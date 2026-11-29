@@ -105,8 +105,8 @@ pub fn close() void {
 
 pub fn draw(world: *const ecs.World) void {
     time.draw(world);
-    pauseButton.draw();
     inventory.draw(world);
+    pauseButton.draw();
 
     if (activePopup) |active| {
         switch (active) {

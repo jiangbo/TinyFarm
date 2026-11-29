@@ -1,7 +1,5 @@
 .{
     .imageId = 3735665499,
-    .buttonImageId = 3829400981,
-    .position = .{ .x = 412, .y = 87 },
     .size = .{ .x = 208, .y = 186 },
     .pageCount = 2,
     .slotSize = .{ .x = 32, .y = 32 },
@@ -27,49 +25,97 @@
         .{ .x = 126, .y = 126 },
         .{ .x = 164, .y = 126 },
     },
-    .prev = .{
-        .rect = .{
-            .min = .{ .x = 60, .y = 162 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-        .normal = .{
-            .min = .{ .x = 384, .y = 0 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-        .pressed = .{
-            .min = .{ .x = 384, .y = 16 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-    },
-    .next = .{
-        .rect = .{
-            .min = .{ .x = 128, .y = 162 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-        .normal = .{
-            .min = .{ .x = 400, .y = 0 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-        .pressed = .{
-            .min = .{ .x = 400, .y = 16 },
-            .size = .{ .x = 16, .y = 16 },
+    .menu = .{
+        .position = .{ .x = 412, .y = 87 },
+        .navKeys = .{ .up = .{}, .down = .{}, .confirm = .{}, .cancel = .{} },
+        .buttons = .{
+            .{
+                .event = 0,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 60, .y = 162 },
+                    .size = .{ .x = 16, .y = 16 },
+                } },
+                .normal = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 384, .y = 0 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+                .hover = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 384, .y = 0 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+                .pressed = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 384, .y = 16 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+            },
+            .{
+                .event = 1,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 128, .y = 162 },
+                    .size = .{ .x = 16, .y = 16 },
+                } },
+                .normal = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 400, .y = 0 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+                .hover = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 400, .y = 0 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+                .pressed = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 400, .y = 16 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+            },
+            .{
+                .event = 2,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 195.2, .y = -3.2 },
+                    .size = .{ .x = 16, .y = 16 },
+                } },
+                .normal = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 272, .y = 64 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+                .hover = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 272, .y = 64 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+                .pressed = .{
+                    .image = 3829400981,
+                    .source = .{
+                        .min = .{ .x = 272, .y = 80 },
+                        .size = .{ .x = 16, .y = 16 },
+                    },
+                },
+            },
         },
     },
     .pageText = .{ .x = 104, .y = 172 },
-    .close = .{
-        .rect = .{
-            .min = .{ .x = 195.2, .y = -3.2 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-        .normal = .{
-            .min = .{ .x = 272, .y = 64 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-        .pressed = .{
-            .min = .{ .x = 272, .y = 80 },
-            .size = .{ .x = 16, .y = 16 },
-        },
-    },
     .panel = .{
         .rect = .{
             .min = .{ .x = 0, .y = 64 },

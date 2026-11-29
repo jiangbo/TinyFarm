@@ -1,11 +1,9 @@
+const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const factory = @import("../factory.zig");
 const item = @import("item.zig");
-const drag = @import("drag.zig");
-const bag = @import("bag.zig");
-const bar = @import("bar.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Notice = @import("../resource/Notice.zig");
 
@@ -13,49 +11,66 @@ const ItemEnum = @import("../component.zig").item.ItemEnum;
 const World = ecs.World;
 
 pub fn reset() void {
-    bag.reset();
-    bar.reset();
+    bag.menu = bag.zon.menu;
+    bag.visible = false;
+    bar.visible = true;
     drag.reset();
 }
 
 pub fn update(world: *const World) void {
     const inventory = world.getResourcePtr(Inventory).?;
-    const notice = world.getResourcePtr(Notice).?;
 
-    const bagCaptured = bag.update(inventory);
-    if (bag.drag != null) return;
+    // 1. 处理快捷栏的显示和选槽按键。
+    bar.updateKeys(inventory);
 
-    const rightClick = !drag.active() and zhu.key.pressed(.MOUSE_RIGHT);
-    if (rightClick and updateUseItem(inventory, notice, bagCaptured)) return;
+    // 2. 处理背包开关，空闲时让背包按钮优先认领按压。
+    if (bag.update(inventory)) return;
 
-    if (!bagCaptured) bar.update(inventory);
-    const canDrag = !bagCaptured or bag.hover(inventory.activePage) != null;
-    drag.update(inventory, canDrag);
-    if (rightClick and !zhu.mouse.captured) inventory.activeHotbar = null;
+    // 3. 更新槽位手势或面板移动。
+    if (drag.update(inventory)) return;
+
+    // 4. 处理悬停和右键。
+    const hit = hitAt(inventory.activePage, zhu.mouse.pos);
+    if (hit != null) zhu.mouse.captured = true;
+    if (!zhu.key.pressed(.MOUSE_RIGHT)) return;
+
+    if (hit) |target| {
+        const index = target.bagIndex(inventory) orelse return;
+        useItem(inventory, world.getResourcePtr(Notice).?, index);
+    } else if (!zhu.mouse.captured) inventory.activeHotbar = null;
 }
 
 pub fn draw(world: *const World) void {
     const inventory = world.getResourcePtr(Inventory).?;
-
-    bag.draw(inventory, drag.hiddenBag());
-    bar.draw(inventory, drag.hiddenBar());
-    drag.draw();
-    const itemType = tooltipItem(inventory) orelse return;
-    item.drawTooltip(itemType);
+    const active = drag.move.active();
+    const showPreview = active and drag.move.started;
+    const stack = if (showPreview) drag.currentStack(inventory) else null;
+    const hidden = if (stack != null) drag.source else null;
+    var hiddenBag: ?usize = null;
+    var hiddenBar: ?usize = null;
+    if (hidden) |slot| switch (slot) {
+        .bag => |index| hiddenBag = index,
+        .bar => |index| hiddenBar = index,
+        else => unreachable,
+    };
+    if (bar.visible) bar.draw(inventory, hiddenBar);
+    if (bag.visible) bag.draw(inventory, hiddenBag);
+    if (stack) |value| {
+        drag.draw(value);
+        return;
+    }
+    if (active) return;
+    const hover = hitAt(inventory.activePage, zhu.mouse.pos) orelse return;
+    const index = hover.bagIndex(inventory) orelse return;
+    const value = inventory.store.get(index) orelse return;
+    item.drawTooltip(value.item);
 }
 
-fn updateUseItem(inventory: *Inventory, notice: *Notice, bagCaptured: bool) bool {
-    const slot: ?usize = if (bag.hover(inventory.activePage)) |bagIndex|
-        bagIndex
-    else if (bagCaptured)
-        return false
-    else if (bar.hover()) |barIndex|
-        inventory.hotbar[barIndex]
-    else
-        return false;
+fn hitAt(page: usize, pos: zhu.Vector2) ?drag.Hit {
+    return bag.hitAt(page, pos) orelse bar.hitAt(pos);
+}
 
-    zhu.mouse.captured = true;
-    const index = slot orelse return true;
+fn useItem(inventory: *Inventory, notice: *Notice, index: usize) void {
     switch (inventory.useAt(index)) {
         .none => {},
         .full => notice.show("背包已满", .{}),
@@ -64,19 +79,581 @@ fn updateUseItem(inventory: *Inventory, notice: *Notice, bagCaptured: bool) bool
             value.count,
         }),
     }
-    return true;
 }
 
-fn tooltipItem(inventory: *Inventory) ?ItemEnum {
-    if (drag.active() or bag.drag != null) return null;
+const bag = struct {
+    const Button = enum { prev, next, close };
 
-    if (bag.hover(inventory.activePage)) |index| {
-        const slot = inventory.store.getPtr(index) orelse return null;
-        return slot.item;
+    const Zon = struct {
+        imageId: zhu.graphics.ImageId,
+        size: zhu.Vector2,
+        pageCount: usize,
+        slotSize: zhu.Vector2,
+        slots: [20]zhu.Vector2,
+        menu: zhu.widget.Menu,
+        pageText: zhu.Vector2,
+        panel: zhu.NineImage.Source,
+        slot: zhu.NineImage.Source,
+    };
+
+    const zon: Zon = @import("bag.zon");
+    const pageSize = zon.slots.len;
+    const panelRect = zhu.Rect.init(.zero, zon.size);
+
+    var visible: bool = false;
+    var menu = zon.menu;
+
+    fn close() void {
+        visible = false;
+        menu.reset();
+        drag.cancel(.bag);
     }
 
-    const barIndex = bar.hover() orelse return null;
-    const bagIndex = inventory.hotbar[barIndex] orelse return null;
-    const slot = inventory.store.getPtr(bagIndex) orelse return null;
-    return slot.item;
+    fn update(inventory: *Inventory) bool {
+        if (zhu.action.pressed(.inventory)) {
+            if (visible) close() else visible = true;
+        }
+
+        const canUseButtons = visible and !drag.move.active();
+        if (!canUseButtons) return false;
+
+        const page = &inventory.activePage;
+        const clicked = menu.updateEnum(Button, .{});
+        if (clicked) |button| switch (button) {
+            .prev => page.* -|= 1,
+            .next => page.* = @min(page.* + 1, zon.pageCount - 1),
+            .close => close(),
+        };
+        if (clicked != null or menu.pressed != null) {
+            zhu.mouse.captured = true;
+            return true;
+        }
+        return false;
+    }
+
+    fn draw(inventory: *Inventory, hidden: ?usize) void {
+        const shift = drag.panelOffset();
+        zhu.camera.push(.windowAt(menu.position.add(shift)));
+
+        const atlas = zhu.assets.getImage(zon.imageId).?;
+        const panelImage = zhu.NineImage.from(atlas, zon.panel);
+        const slotImage = zhu.NineImage.from(atlas, zon.slot);
+
+        zhu.batch.drawNine(panelImage, panelRect);
+
+        const first = inventory.activePage * pageSize;
+        for (zon.slots) |offset| {
+            const slotRect = zhu.Rect.init(offset, zon.slotSize);
+            zhu.batch.drawNine(slotImage, slotRect);
+        }
+
+        for (zon.slots, 0..) |offset, i| {
+            const bagIndex = first + i;
+            const slotRect = zhu.Rect.init(offset, zon.slotSize);
+            const slot = inventory.store.get(bagIndex) orelse continue;
+            if (hidden) |index| if (index == bagIndex) continue;
+
+            item.drawIcon(slot.item, slotRect.center());
+        }
+
+        for (zon.slots, 0..) |offset, i| {
+            const bagIndex = first + i;
+            const slotRect = zhu.Rect.init(offset, zon.slotSize);
+            const slot = inventory.store.get(bagIndex) orelse continue;
+            if (slot.count <= 1) continue;
+            if (hidden) |index| if (index == bagIndex) continue;
+
+            item.drawCount(slot.count, slotRect);
+        }
+
+        zhu.camera.pop();
+        zhu.camera.push(.windowAt(shift));
+        defer zhu.camera.pop();
+
+        menu.drawImage();
+
+        const args = .{ inventory.activePage + 1, zon.pageCount };
+        zhu.text.drawFmt("{d}/{d}", args, zon.pageText.add(menu.position), .{
+            .anchor = .center,
+            .color = .black,
+        });
+    }
+
+    fn buttonAt(pos: zhu.Vector2) bool {
+        for (menu.buttons) |button| {
+            if (button.shape.move(menu.position).contains(pos)) return true;
+        }
+        return false;
+    }
+
+    fn hitAt(page: usize, pos: zhu.Vector2) ?drag.Hit {
+        if (!visible) return null;
+        if (buttonAt(pos)) return .ui;
+        const local = pos.sub(menu.position);
+        if (!panelRect.contains(local)) return null;
+
+        const slotRect = zhu.Rect.init(.zero, zon.slotSize);
+        for (zon.slots, 0..) |offset, i| {
+            if (!slotRect.move(offset).contains(local)) continue;
+            return .{ .bag = page * pageSize + i };
+        }
+        return .panel;
+    }
+};
+
+const bar = struct {
+    const Zon = struct {
+        imageId: zhu.graphics.ImageId,
+        position: zhu.Vector2,
+        size: zhu.Vector2,
+        slotSize: zhu.Vector2,
+        slots: [10]zhu.Vector2,
+        panel: zhu.NineImage.Source,
+        slot: zhu.NineImage.Source,
+        selected: zhu.NineImage.Source,
+    };
+
+    const zon: Zon = @import("bar.zon");
+    var visible: bool = true;
+
+    fn updateKeys(inventory: *Inventory) void {
+        if (zhu.action.pressed(.hotbar)) {
+            visible = !visible;
+            if (!visible) drag.cancel(.bar);
+        }
+
+        const keys = zhu.action.get(.hotbars);
+        std.debug.assert(keys.len == inventory.hotbar.len);
+        for (keys, 0..) |code, index| {
+            if (!zhu.key.pressed(code)) continue;
+            inventory.activeHotbar = index;
+            return;
+        }
+    }
+
+    fn hitAt(pos: zhu.Vector2) ?drag.Hit {
+        if (!visible) return null;
+        const local = pos.sub(zon.position);
+        const panel = zhu.Rect.init(.zero, zon.size);
+        if (!panel.contains(local)) return null;
+        const slotRect = zhu.Rect.init(.zero, zon.slotSize);
+        for (zon.slots, 0..) |offset, i| {
+            if (slotRect.move(offset).contains(local)) return .{ .bar = i };
+        }
+        return .ui;
+    }
+
+    fn draw(inventory: *Inventory, hidden: ?usize) void {
+        zhu.camera.push(.windowAt(zon.position));
+        defer zhu.camera.pop();
+
+        const atlas = zhu.assets.getImage(zon.imageId).?;
+        const panelImage = zhu.NineImage.from(atlas, zon.panel);
+        const slotImage = zhu.NineImage.from(atlas, zon.slot);
+        const selectedImage = zhu.NineImage.from(atlas, zon.selected);
+
+        // 绘制面板
+        const panelRect = zhu.Rect.init(.zero, zon.size);
+        zhu.batch.drawNine(panelImage, panelRect);
+
+        for (zon.slots, 0..) |offset, i| {
+            const rect = zhu.Rect.init(offset, zon.slotSize);
+            // 绘制槽位
+            zhu.batch.drawNine(slotImage, rect);
+
+            if (i == inventory.activeHotbar) {
+                zhu.batch.drawNine(selectedImage, rect);
+            }
+        }
+
+        for (inventory.hotbar, zon.slots, 0..) |binding, offset, i| {
+            const rect = zhu.Rect.init(offset, zon.slotSize);
+            const index = binding orelse continue;
+            const slot = inventory.store.get(index) orelse continue;
+            if (hidden == i) continue;
+
+            item.drawIcon(slot.item, rect.center());
+        }
+
+        for (inventory.hotbar, zon.slots, 0..) |binding, offset, i| {
+            const rect = zhu.Rect.init(offset, zon.slotSize);
+            const index = binding orelse continue;
+            const slot = inventory.store.get(index) orelse continue;
+            if (slot.count <= 1) continue;
+            if (hidden == i) continue;
+
+            item.drawCount(slot.count, rect);
+        }
+    }
+};
+
+const drag = struct {
+    const Hit = union(enum) {
+        bag: usize,
+        bar: usize,
+        panel,
+        ui,
+
+        fn bagIndex(self: Hit, inventory: *const Inventory) ?usize {
+            return switch (self) {
+                .bag => |index| index,
+                .bar => |index| inventory.hotbar[index],
+                else => null,
+            };
+        }
+    };
+
+    const Area = struct {
+        page: usize,
+        hit: ?Hit = null,
+
+        pub fn contains(self: *Area, pos: zhu.Vector2) bool {
+            const hit = hitAt(self.page, pos) orelse return false;
+            if (hit == .ui) return false;
+            self.hit = hit;
+            return true;
+        }
+    };
+
+    var move: zhu.widget.Drag = .{};
+    var source: ?Hit = null;
+    var item: ?struct { index: usize, kind: ItemEnum } = null;
+
+    fn reset() void {
+        move = .{};
+        source = null;
+        drag.item = null;
+    }
+
+    fn cancel(owner: std.meta.Tag(Hit)) void {
+        const from = source orelse return;
+        const movingPanel = from == .panel;
+        const origin = if (movingPanel) .bag else std.meta.activeTag(from);
+        if (origin != owner) return;
+
+        if (!movingPanel and move.active()) zhu.mouse.captured = true;
+        drag.reset();
+    }
+
+    fn update(inventory: *Inventory) bool {
+        var area: Area = .{ .page = inventory.activePage };
+        const event = move.update(&area, 3) orelse {
+            drag.reset();
+            return false;
+        };
+        if (area.hit) |hit| {
+            source = hit;
+            const index = hit.bagIndex(inventory);
+            const value = if (index) |i| inventory.store.get(i) else null;
+            drag.item = if (value) |v| .{ .index = index.?, .kind = v.item } else null;
+        }
+        zhu.mouse.captured = true;
+
+        const hit = source.?;
+        switch (event) {
+            .held, .move => return true,
+            .release => if (hit == .bar) {
+                const target = hitAt(inventory.activePage, move.position);
+                if (std.meta.eql(target, @as(?Hit, hit))) {
+                    inventory.activeHotbar = hit.bar;
+                    zhu.sound.play("audio/UI_button08.ogg");
+                }
+            },
+            .drop => switch (hit) {
+                .panel => bag.menu.position = bag.menu.position.add(move.offset),
+                .bag, .bar => dropItem(inventory, hit),
+                .ui => unreachable,
+            },
+            .cancelled => {},
+        }
+        drag.reset();
+        return true;
+    }
+
+    fn currentStack(inventory: *const Inventory) ?Inventory.Stack {
+        const info = drag.item orelse return null;
+        const index = source.?.bagIndex(inventory) orelse return null;
+        if (index != info.index) return null;
+        const value = inventory.store.get(index) orelse return null;
+        return if (value.item == info.kind) value else null;
+    }
+
+    fn dropItem(inventory: *Inventory, from: Hit) void {
+        _ = currentStack(inventory) orelse return;
+        const index = drag.item.?.index;
+        const target = hitAt(inventory.activePage, move.position) orelse .ui;
+        switch (target) {
+            .bag => |bagIndex| _ = inventory.move(index, bagIndex),
+            .bar => |barIndex| if (from == .bar) {
+                inventory.hotbarMove(from.bar, barIndex);
+            } else inventory.hotbarBind(barIndex, index),
+            else => if (from == .bar) {
+                inventory.hotbar[from.bar] = null;
+            },
+        }
+    }
+
+    fn panelOffset() zhu.Vector2 {
+        const from = source orelse return .zero;
+        if (from != .panel or !move.started or !move.active()) return .zero;
+        return move.offset;
+    }
+
+    fn draw(stack: Inventory.Stack) void {
+        zhu.camera.push(.window);
+        defer zhu.camera.pop();
+
+        const pos = move.position;
+        const icon = factory.itemConfig(stack.item).icon;
+        zhu.batch.drawImage(factory.resolveImage(icon), pos, .{
+            .size = icon.size,
+            .anchor = .center,
+            .color = zhu.Color.white.withAlpha(0.6),
+        });
+
+        if (stack.count <= 1) return;
+        const size = bag.zon.slotSize;
+        const rect = zhu.Rect.init(pos.sub(size.scale(0.5)), size);
+        @import("item.zig").drawCount(stack.count, rect);
+    }
+};
+
+fn testReset() void {
+    reset();
+    zhu.window.resetInput();
+    zhu.mouse.captured = false;
+    zhu.mouse.pos = zhu.Vector2.inf.neg();
+}
+
+fn testWorld() World {
+    testReset();
+    zhu.window.viewRect = .init(.zero, .xy(640, 360));
+    zhu.window.scale = .one;
+    var world = World.init(std.testing.allocator);
+    world.addResource(Inventory{});
+    world.addResource(Notice{});
+    return world;
+}
+
+fn testPointer(pos: zhu.Vector2, phase: enum { press, move, release, cancel }) void {
+    zhu.window.endInput();
+    zhu.window.frameCount +%= 1;
+    zhu.mouse.pos = pos;
+    zhu.mouse.captured = false;
+    if (phase == .press) {
+        zhu.key.set(.MOUSE_LEFT, true);
+        zhu.window.touch.points[0] = .{ .id = 0, .start = pos, .raw = pos, .pos = pos };
+        return;
+    }
+    const point = &zhu.window.touch.points[0].?;
+    point.pos, point.raw = .{ pos, pos };
+    if (phase == .move) return;
+    zhu.key.set(.MOUSE_LEFT, false);
+    point.state = if (phase == .release) .ended else .cancelled;
+}
+
+test "拖出后回到原快捷栏松手不会重新选择该槽位" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inv = world.getResourcePtr(Inventory).?;
+    inv.store.stacks[0] = .{ .item = .strawberry, .count = 2 };
+    inv.hotbar[0] = 0;
+    inv.activeHotbar = 4;
+
+    const pos = bar.zon.position.add(bar.zon.slots[0]).add(bar.zon.slotSize.scale(0.5));
+    testPointer(pos, .press);
+    update(&world);
+    testPointer(pos.add(.xy(8, 0)), .move);
+    update(&world);
+    testPointer(pos, .release);
+    update(&world);
+
+    try std.testing.expectEqual(4, inv.activeHotbar.?);
+}
+
+test "空快捷栏可点击选择但拖动不选择目标槽位" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inv = world.getResourcePtr(Inventory).?;
+    const center = bar.zon.slotSize.scale(0.5);
+    const pos = bar.zon.position.add(bar.zon.slots[4]).add(center);
+
+    testPointer(pos, .press);
+    update(&world);
+    testPointer(pos, .release);
+    update(&world);
+    try std.testing.expectEqual(4, inv.activeHotbar.?);
+
+    testPointer(pos, .press);
+    update(&world);
+    const target = bar.zon.position.add(bar.zon.slots[5]).add(center);
+    testPointer(target, .release);
+    update(&world);
+    try std.testing.expectEqual(4, inv.activeHotbar.?);
+}
+
+test "隐藏快捷栏后数字键仍可选槽且鼠标可穿过原区域" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inventory = world.getResourcePtr(Inventory).?;
+
+    zhu.key.set(zhu.action.get(.hotbar)[0], true);
+    zhu.key.set(zhu.action.get(.hotbars)[4], true);
+    update(&world);
+    try std.testing.expectEqual(4, inventory.activeHotbar.?);
+
+    const pos = bar.zon.position.add(bar.zon.slots[0]).add(.xy(16, 16));
+    testPointer(pos, .press);
+    update(&world);
+    try std.testing.expect(!zhu.mouse.captured);
+    testPointer(pos, .release);
+    update(&world);
+    try std.testing.expectEqual(4, inventory.activeHotbar.?);
+}
+
+test "取消拖出快捷栏的物品不会解除绑定" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inv = world.getResourcePtr(Inventory).?;
+    inv.store.stacks[0] = .{ .item = .strawberry, .count = 2 };
+    inv.hotbar[0] = 0;
+
+    const pos = bar.zon.position.add(bar.zon.slots[0]).add(bar.zon.slotSize.scale(0.5));
+    testPointer(pos, .press);
+    update(&world);
+    testPointer(.xy(10, 10), .move);
+    update(&world);
+    testPointer(.xy(10, 10), .cancel);
+    update(&world);
+
+    try std.testing.expectEqual(0, inv.hotbar[0].?);
+}
+
+test "背包空槽和按钮优先于面板及被遮挡的快捷栏" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inv = world.getResourcePtr(Inventory).?;
+    inv.activeHotbar = 4;
+    inv.store.stacks[1] = .{ .item = .strawberry, .count = 2 };
+    inv.hotbar[0] = 1;
+    bag.visible = true;
+    const offset = bar.zon.slots[0].sub(bag.zon.slots[0]);
+    const origin = bar.zon.position.add(offset);
+    const corner = bag.zon.menu.position.add(.xy(5, 5));
+    testPointer(corner, .press);
+    update(&world);
+    testPointer(corner.add(origin.sub(bag.zon.menu.position)), .release);
+    update(&world);
+
+    const center = bag.zon.slots[0].add(bag.zon.slotSize.scale(0.5));
+    const pos = origin.add(center);
+    try std.testing.expectEqual(0, hitAt(0, pos).?.bag);
+
+    testPointer(pos, .press);
+    update(&world);
+    const target = bar.zon.position.add(bar.zon.slots[9]).add(.xy(16, 16));
+    testPointer(target, .release);
+    update(&world);
+    try std.testing.expectEqual(0, hitAt(0, pos).?.bag);
+    try std.testing.expectEqual(@as(?usize, 1), inv.hotbar[0]);
+    try std.testing.expectEqual(null, inv.hotbar[9]);
+
+    const nextButton = bag.zon.menu.buttons[1].shape.toRect();
+    const next = origin.add(nextButton.center());
+    testPointer(next, .press);
+    update(&world);
+    testPointer(next.add(.xy(1, 0)), .release);
+    update(&world);
+    try std.testing.expectEqual(1, inv.activePage);
+    const edge = origin.add(nextButton.min).add(.xy(0.5, 0.5));
+    try std.testing.expect(bag.buttonAt(edge));
+}
+
+test "按住上页按钮后移到下页按钮松手不会翻页" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inventory = world.getResourcePtr(Inventory).?;
+    bag.visible = true;
+
+    const menu = bag.zon.menu;
+    const prev = menu.position.add(menu.buttons[0].shape.center());
+    const next = menu.position.add(menu.buttons[1].shape.center());
+    testPointer(prev, .press);
+    update(&world);
+    testPointer(next, .release);
+    update(&world);
+
+    try std.testing.expectEqual(0, inventory.activePage);
+}
+
+test "拖动中的种子耗尽后松手保留目标快捷栏绑定" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inventory = world.getResourcePtr(Inventory).?;
+    bag.visible = true;
+    inventory.store.stacks[0] = .{ .item = .strawberry_seed, .count = 1 };
+    inventory.store.stacks[1] = .{ .item = .hoe, .count = 1 };
+    inventory.hotbar[0] = 1;
+
+    const from = bag.zon.menu.position.add(bag.zon.slots[0]).add(.xy(16, 16));
+    const to = bar.zon.position.add(bar.zon.slots[0]).add(.xy(16, 16));
+    testPointer(from, .press);
+    update(&world);
+    try std.testing.expect(inventory.use(.strawberry_seed, 1));
+    testPointer(to, .release);
+    update(&world);
+
+    try std.testing.expectEqual(@as(?usize, 1), inventory.hotbar[0]);
+}
+
+test "快捷键关闭背包时松手不会绑定正在拖动的物品" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    const inventory = world.getResourcePtr(Inventory).?;
+    bag.visible = true;
+    inventory.store.stacks[0] = .{ .item = .strawberry, .count = 1 };
+
+    const from = bag.zon.menu.position.add(bag.zon.slots[0]).add(.xy(16, 16));
+    const to = bar.zon.position.add(bar.zon.slots[0]).add(.xy(16, 16));
+    testPointer(from, .press);
+    update(&world);
+    testPointer(to, .release);
+    zhu.key.set(zhu.action.get(.inventory)[0], true);
+    update(&world);
+
+    try std.testing.expectEqual(null, inventory.hotbar[0]);
+}
+
+test "关闭再打开背包后原触点不会继续拖动面板" {
+    var world = testWorld();
+    defer world.deinit();
+    defer testReset();
+    bag.visible = true;
+
+    const origin = bag.zon.menu.position;
+    const corner = origin.add(.xy(5, 5));
+    const key = zhu.action.get(.inventory)[0];
+    testPointer(corner, .press);
+    update(&world);
+
+    testPointer(corner, .move);
+    zhu.key.set(key, true);
+    update(&world);
+    try std.testing.expect(!bag.visible);
+
+    testPointer(corner.add(.xy(40, 0)), .release);
+    zhu.key.set(key, false);
+    zhu.key.set(key, true);
+    update(&world);
+
+    try std.testing.expect(bag.visible);
+    try std.testing.expectEqual(origin, bag.menu.position);
 }
