@@ -3,11 +3,24 @@ const ecs = @import("ecs");
 
 const Settings = @import("../resource/Settings.zig");
 
+const zon: struct {
+    button: zhu.widget.Button,
+    menu: zhu.widget.Menu,
+} = @import("pause.zon");
+
 const panelSize: zhu.Vector2 = .{ .x = 208, .y = 344 };
 const Mode = enum { title, play };
 pub const Request = enum { close, save, load, title };
 
-var menu: zhu.widget.Menu = @import("pause.zon");
+var menu = zon.menu;
+
+pub fn cornerButton() zhu.widget.ClickButton {
+    var item = zon.button;
+    const width = item.shape.toRect().size.x;
+    const pos = zhu.Vector2.xy(zhu.camera.size.x - 10 - width, 10);
+    item.shape.move(pos);
+    return .{ .button = item };
+}
 
 pub fn open(mode: Mode) void {
     menu.disabled = switch (mode) {
@@ -64,7 +77,7 @@ pub fn draw(world: *const ecs.World) void {
 
         const y = 212 + @as(f32, @floatFromInt(index)) * 38;
         const rect = zhu.Rect.init(.xy(24, y), .xy(160, 32));
-        const pos = rect.move(menu.position).center();
+        const pos = rect.offset(menu.position).center();
         zhu.text.draw(string, pos, .{
             .anchor = .center,
         });

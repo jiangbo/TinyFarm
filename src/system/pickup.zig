@@ -27,7 +27,7 @@ pub fn update(world: *World, delta: f32) void {
     var query = world.queryNot(.{ Pickup, Position, Shape }, .{PickupMotion}).reverse();
     while (query.next()) |row| {
         const pickup = row.getPtr(Pickup);
-        const pickupShape = row.get(Shape).move(row.get(Position));
+        const pickupShape = row.get(Shape).offset(row.get(Position));
         if (!playerShape.intersect(pickupShape)) continue;
 
         const inv = world.getResourcePtr(Inventory).?;
@@ -81,7 +81,7 @@ fn updateMotion(world: *World, delta: f32) void {
 fn worldShape(world: *const World, entity: ecs.Entity) ?Shape {
     const position = world.get(entity, Position) orelse return null;
     const shape = world.get(entity, Shape) orelse return null;
-    return shape.move(position);
+    return shape.offset(position);
 }
 
 fn addTestInventory(world: *World) *Inventory {

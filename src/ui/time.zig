@@ -49,7 +49,7 @@ pub fn draw(world: *const World) void {
 
     const size = labelImage.image.size;
     const rect = zhu.Rect.init(.xy(34, 3), size);
-    const timeRect = rect.move(.xy(0, size.y + 2));
+    const timeRect = rect.offset(.xy(0, size.y + 2));
     zhu.batch.drawNine(labelImage, rect);
     zhu.batch.drawNine(labelImage, timeRect);
 

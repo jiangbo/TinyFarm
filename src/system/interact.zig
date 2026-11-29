@@ -73,7 +73,7 @@ fn markFacingHits(world: *World) void {
     while (query.next()) |row| {
         const position = row.get(Position);
         const body = row.get(Shape);
-        if (body.move(position).intersect(Shape{ .rect = rect })) {
+        if (body.offset(position).intersect(Shape{ .rect = rect })) {
             query.add(world, row.entity, Hit{});
         }
     }
@@ -82,7 +82,7 @@ fn markFacingHits(world: *World) void {
 fn targetCenter(world: *const World, entity: Entity) Position {
     const position = world.get(entity, Position).?;
     const shape = world.get(entity, Shape).?;
-    return shape.move(position).toRect().center();
+    return shape.offset(position).toRect().center();
 }
 
 const testMap: Map = .{

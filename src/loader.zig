@@ -356,7 +356,7 @@ fn loadRest(ctx: *const Context, object: tiled.Object) void {
     ctx.world.add(entity, component.actor.Interact{});
     ctx.world.add(entity, component.map.Rest{});
     ctx.world.add(entity, motion.Shape{
-        .rect = object.rect().move(object.position.neg()),
+        .rect = object.rect().offset(object.position.neg()),
     });
 }
 
@@ -367,7 +367,7 @@ fn loadProp(ctx: *const Context, object: tiled.Object) void {
         const rect = object.rect();
         const position = ctx.world.get(entity, Position).?;
         ctx.world.add(entity, motion.Shape{
-            .rect = rect.move(position.neg()),
+            .rect = rect.offset(position.neg()),
         });
 
         const tile = ctx.loaded.getTile(rect.center()).?;

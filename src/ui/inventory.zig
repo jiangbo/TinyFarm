@@ -181,7 +181,7 @@ const bag = struct {
 
     fn buttonAt(pos: zhu.Vector2) bool {
         for (menu.buttons) |button| {
-            if (button.shape.move(menu.position).contains(pos)) return true;
+            if (button.shape.offset(menu.position).contains(pos)) return true;
         }
         return false;
     }
@@ -194,7 +194,7 @@ const bag = struct {
 
         const slotRect = zhu.Rect.init(.zero, zon.slotSize);
         for (zon.slots, 0..) |offset, i| {
-            if (!slotRect.move(offset).contains(local)) continue;
+            if (!slotRect.offset(offset).contains(local)) continue;
             return .{ .bag = page * pageSize + i };
         }
         return .panel;
@@ -238,7 +238,7 @@ const bar = struct {
         if (!panel.contains(local)) return null;
         const slotRect = zhu.Rect.init(.zero, zon.slotSize);
         for (zon.slots, 0..) |offset, i| {
-            if (slotRect.move(offset).contains(local)) return .{ .bar = i };
+            if (slotRect.offset(offset).contains(local)) return .{ .bar = i };
         }
         return .ui;
     }

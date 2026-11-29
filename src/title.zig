@@ -6,14 +6,12 @@ const pause = @import("ui/pause.zig");
 const save = @import("ui/save.zig");
 const Settings = @import("resource/Settings.zig");
 
-const menus: []const zhu.widget.Menu = @import("zon/title.zon");
-
 pub const Request = enum { start, load };
 const Button = enum(u8) { start, load, exit };
 const Popup = enum { pause, load };
 
-var mainMenu: zhu.widget.Menu = menus[0];
-var pauseButton: zhu.widget.Menu = menus[1];
+var mainMenu: zhu.widget.Menu = @import("zon/title.zon");
+var pauseButton: zhu.widget.ClickButton = undefined;
 var background: zhu.Image = undefined;
 var logo: zhu.Image = undefined;
 var elapsed: f32 = 0;
@@ -23,8 +21,7 @@ pub fn init() void {
     const bgPath = "farm-rpg-bg.png";
     background = zhu.assets.loadImage(bgPath, .xy(1280, 800), .{});
     logo = zhu.getImage("textures/UI/farm-rpg-logo.png").?;
-    const size = pauseButton.buttons[0].shape.toRect().size;
-    pauseButton.position = .xy(zhu.camera.size.x - 10 - size.x, 10);
+    pauseButton = pause.cornerButton();
 }
 
 pub fn enter(world: *ecs.World) void {
@@ -45,7 +42,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (popup) |active| return updatePopup(world, active);
 
     const pauseKey = zhu.action.released(.pause);
-    if (pauseKey or pauseButton.update(.{}) != null) {
+    if (pauseKey or pauseButton.update()) {
         pause.open(.title);
         popup = .pause;
         return null;

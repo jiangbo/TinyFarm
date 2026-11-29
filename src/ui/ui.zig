@@ -10,12 +10,10 @@ const time = @import("time.zig");
 const pause = @import("pause.zig");
 const save = @import("save.zig");
 
-const titleMenus: []const zhu.widget.Menu = @import("../zon/title.zon");
-
 pub const Request = enum { block, title, load };
 const Popup = enum { save, rest, pause };
 
-var pauseButton: zhu.widget.Menu = titleMenus[1];
+var pauseButton: zhu.widget.ClickButton = undefined;
 var activePopup: ?Popup = null;
 
 pub fn init() void {
@@ -24,8 +22,7 @@ pub fn init() void {
     time.init();
     save.init();
     rest.init();
-    const size = pauseButton.buttons[0].shape.toRect().size;
-    pauseButton.position = .xy(zhu.camera.size.x - 10 - size.x, 10);
+    pauseButton = pause.cornerButton();
 }
 
 pub fn deinit() void {}
@@ -61,13 +58,12 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         return .block;
     }
 
-    const mouse = zhu.mouse.pos.sub(pauseButton.position);
-    const button = pauseButton.buttons[0].shape.toRect();
-    if (button.contains(mouse) or pauseButton.pressed != null) {
+    const hover = zhu.mouse.hover(pauseButton.button.shape);
+    if (hover or pauseButton.click.pressed()) {
         zhu.mouse.captured = true;
     }
 
-    if (zhu.action.released(.pause) or pauseButton.update(.{}) != null) {
+    if (zhu.action.released(.pause) or pauseButton.update()) {
         open(.pause);
         return .block;
     }

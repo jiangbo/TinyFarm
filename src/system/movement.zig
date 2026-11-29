@@ -37,7 +37,7 @@ fn slide(
     delta: zhu.Vector2,
 ) zhu.Vector2 {
     const position = world.get(entity, Position).?;
-    const body = world.get(entity, Shape).?.move(position);
+    const body = world.get(entity, Shape).?.offset(position);
     var s = spatial.Slide.init(body, delta);
     while (s.next()) |step| {
         var best = collision.sweep(step.body, step.move);
@@ -45,7 +45,7 @@ fn slide(
         var query = world.query(.{ Position, Shape, Blocking });
         while (query.next()) |row| {
             if (row.entity == entity) continue;
-            const other = row.get(Shape).move(row.get(Position));
+            const other = row.get(Shape).offset(row.get(Position));
             if (step.body.sweep(other, step.move)) |hit| {
                 spatial.Contact.record(&best, hit);
             }
