@@ -153,7 +153,7 @@ const bag = struct {
             const slot = inventory.store.get(bagIndex) orelse continue;
             if (hidden) |index| if (index == bagIndex) continue;
 
-            item.drawIcon(slot.item, slotRect.center());
+            item.drawIcon(slot.item, slotRect.center(), null);
         }
 
         for (zon.slots, 0..) |offset, i| {
@@ -207,6 +207,7 @@ const bar = struct {
         position: zhu.Vector2,
         size: zhu.Vector2,
         slotSize: zhu.Vector2,
+        iconSize: zhu.Vector2,
         slots: [10]zhu.Vector2,
         panel: zhu.NineImage.Source,
         slot: zhu.NineImage.Source,
@@ -272,7 +273,7 @@ const bar = struct {
             const slot = inventory.store.get(index) orelse continue;
             if (hidden == i) continue;
 
-            item.drawIcon(slot.item, rect.center());
+            item.drawIcon(slot.item, rect.center(), zon.iconSize);
         }
 
         for (inventory.hotbar, zon.slots, 0..) |binding, offset, i| {

@@ -51,10 +51,10 @@ pub fn drawTooltip(itemType: ItemEnum) void {
     zhu.text.drawLines(&lines, pos, tooltip.spacing);
 }
 
-pub fn drawIcon(itemType: ItemEnum, position: zhu.Vector2) void {
+pub fn drawIcon(itemType: ItemEnum, position: zhu.Vector2, size: ?zhu.Vector2) void {
     const icon = factory.itemConfig(itemType).icon;
     zhu.batch.drawImage(factory.resolveImage(icon), position, .{
-        .size = icon.size,
+        .size = size orelse icon.size,
         .anchor = .center,
     });
 }
