@@ -75,7 +75,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 fn updatePopup(world: *ecs.World, active: Popup) ?Request {
     switch (active) {
         .save => if (save.update(world)) |result| switch (result) {
-            .close => close(),
+            .close => activePopup = .pause,
             .load => return .load,
         },
         .rest => if (rest.update(world)) close(),

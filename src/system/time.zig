@@ -17,7 +17,6 @@ pub fn update(world: *ecs.World, delta: f32) void {
     world.clearEvent(event.PeriodChanged);
 
     for (world.getEvent(event.Rest)) |rest| {
-        clock.minute = 0;
         for (0..rest.hours) |_| advanceOneHour(world, clock);
     }
     world.clearEvent(event.Rest);
@@ -100,7 +99,7 @@ test "时间推进跨天会发出新一天事件" {
     try std.testing.expectEqual(2, days[0].day);
 }
 
-test "休息按小时推进并清零分钟" {
+test "休息跨天时保留分钟" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     world.addResource(Clock{
@@ -115,7 +114,7 @@ test "休息按小时推进并清零分钟" {
 
     try std.testing.expectEqual(2, clock.day);
     try std.testing.expectEqual(1, clock.hour);
-    try std.testing.expectEqual(@as(f32, 0), clock.minute);
+    try std.testing.expectEqual(@as(f32, 37), clock.minute);
 
     const days = world.getEvent(event.DayChanged);
     try std.testing.expectEqual(1, days.len);
