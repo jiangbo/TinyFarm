@@ -102,13 +102,12 @@ pub fn draw(world: *const World) void {
     drawEmissive(world);
 
     zhu.batch.useTarget(clearColor, .{});
-    zhu.camera.push(.window);
-    defer zhu.camera.pop();
+    zhu.batch.useCamera(.window, false);
     zhu.batch.drawImage(canvas.image, .zero, .{});
 }
 
 fn drawSprites(world: *const World) void {
-    const viewport = zhu.camera.mainWorldRect();
+    const view = zhu.camera.worldRect();
     var query = world.queryBy(Render, .{ Position, Sprite }, .{Hidden});
     while (query.next()) |row| {
         const render = row.get(Render);
@@ -118,7 +117,7 @@ fn drawSprites(world: *const World) void {
         const spriteSize = sprite.size orelse sprite.image.size;
         const spritePosition = position.add(sprite.offset);
         const spriteRect = zhu.Rect.init(spritePosition, spriteSize);
-        if (!viewport.intersect(spriteRect)) continue;
+        if (!view.intersect(spriteRect)) continue;
         zhu.batch.drawImage(sprite.image, spritePosition, .{
             .size = sprite.size,
             .color = render.color,
@@ -143,8 +142,8 @@ fn drawDialog(world: *const World) void {
 
     const position = world.get(entity, Position).?;
     const head = zhu.camera.toWindow(position.addY(-24));
-    zhu.camera.push(.window);
-    defer zhu.camera.pop();
+    const previous = zhu.camera.useCustom(.window);
+    defer _ = zhu.camera.useCustom(previous);
     drawBubble(head, dialog.lines[dialog.index]);
 }
 

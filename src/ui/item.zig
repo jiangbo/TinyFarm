@@ -40,9 +40,6 @@ pub fn drawTooltip(itemType: ItemEnum) void {
         .offset = tooltip.offset,
     });
 
-    zhu.camera.push(.window);
-    defer zhu.camera.pop();
-
     const image = zhu.assets.getImage(tooltip.imageId).?;
     const panel = zhu.NineImage.from(image, tooltip.panel);
     zhu.batch.drawNine(panel, .init(position, size));

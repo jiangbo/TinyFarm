@@ -6,6 +6,7 @@ const Clock = @import("../resource/Clock.zig");
 const World = ecs.World;
 
 const uiScale: f32 = 2.0;
+const clockCamera = zhu.Camera.windowScale(.xy(10, 10), .all(uiScale));
 const clockSize = zhu.Vector2.xy(32, 32);
 
 var extras: zhu.Image = undefined;
@@ -36,8 +37,8 @@ pub fn init() void {
 pub fn draw(world: *const World) void {
     const clock = world.getResourcePtr(Clock).?;
 
-    zhu.camera.push(.windowScale(.xy(10, 10), .all(uiScale)));
-    defer zhu.camera.pop();
+    const previous = zhu.camera.useCustom(clockCamera);
+    defer _ = zhu.camera.useCustom(previous);
 
     zhu.batch.drawNine(panelImage, panelImage.rectAt(.xy(20, 0)));
     zhu.batch.drawImage(clockFace, .xy(0, -2), .{});

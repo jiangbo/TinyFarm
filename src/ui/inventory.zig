@@ -133,7 +133,9 @@ const bag = struct {
 
     fn draw(inventory: *Inventory, hidden: ?usize) void {
         const shift = drag.panelOffset();
-        zhu.camera.push(.windowAt(menu.position.add(shift)));
+        const origin = menu.position.add(shift);
+        const previous = zhu.camera.useCustom(.windowAt(origin));
+        defer _ = zhu.camera.useCustom(previous);
 
         const atlas = zhu.assets.getImage(zon.imageId).?;
         const panelImage = zhu.NineImage.from(atlas, zon.panel);
@@ -166,9 +168,7 @@ const bag = struct {
             item.drawCount(slot.count, slotRect);
         }
 
-        zhu.camera.pop();
-        zhu.camera.push(.windowAt(shift));
-        defer zhu.camera.pop();
+        _ = zhu.camera.useCustom(.windowAt(shift));
 
         menu.drawImage();
 
@@ -245,8 +245,8 @@ const bar = struct {
     }
 
     fn draw(inventory: *Inventory, hidden: ?usize) void {
-        zhu.camera.push(.windowAt(zon.position));
-        defer zhu.camera.pop();
+        const previous = zhu.camera.useCustom(.windowAt(zon.position));
+        defer _ = zhu.camera.useCustom(previous);
 
         const atlas = zhu.assets.getImage(zon.imageId).?;
         const panelImage = zhu.NineImage.from(atlas, zon.panel);
@@ -401,9 +401,6 @@ const drag = struct {
     }
 
     fn draw(stack: Inventory.Stack) void {
-        zhu.camera.push(.window);
-        defer zhu.camera.pop();
-
         const pos = move.position;
         const icon = factory.itemConfig(stack.item).icon;
         zhu.batch.drawImage(factory.resolveImage(icon), pos, .{

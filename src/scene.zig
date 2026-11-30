@@ -109,9 +109,8 @@ pub fn update(delta: f32) void {
 
 pub fn draw() void {
     if (pending != null and fade.alpha() == 1) {
-        zhu.camera.push(.window);
-        defer zhu.camera.pop();
         zhu.batch.beginDraw(.black, .{});
+        zhu.batch.useCamera(.window, false);
         const pos = zhu.camera.size.scale(0.5);
         zhu.text.draw("Loading...", pos, .{ .anchor = .center });
         return;
@@ -126,8 +125,6 @@ pub fn draw() void {
     }
 
     if (!fade.active()) touch.draw();
-    zhu.camera.push(.window);
-    defer zhu.camera.pop();
     if (current == .play) ui.draw(&world);
     fade.draw(.init(.zero, zhu.camera.size), .black);
 }

@@ -25,11 +25,11 @@ fn playEntities(world: *ecs.World) void {
     while (query.next()) |row| {
         const position = row.get(Position);
         const id = row.get(Id);
-        const viewport = zhu.camera.mainWorldRect();
-        if (!viewport.contains(position)) continue;
+        const view = zhu.camera.worldRect();
+        if (!view.contains(position)) continue;
 
-        const center = viewport.center();
-        const halfWidth = viewport.size.x * 0.5;
+        const center = view.center();
+        const halfWidth = view.size.x * 0.5;
         const offset = (position.x - center.x) / halfWidth;
         const pan = std.math.clamp(offset, -1, 1);
 
