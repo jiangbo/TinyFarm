@@ -109,6 +109,7 @@ pub fn draw(world: *const World) void {
 fn drawSprites(world: *const World) void {
     const view = zhu.camera.worldRect();
     var query = world.queryBy(Render, .{ Position, Sprite }, .{Hidden});
+    var group = zhu.batch.group();
     while (query.next()) |row| {
         const render = row.get(Render);
         const position = row.get(Position);
@@ -118,7 +119,7 @@ fn drawSprites(world: *const World) void {
         const spritePosition = position.add(sprite.offset);
         const spriteRect = zhu.Rect.init(spritePosition, spriteSize);
         if (!view.intersect(spriteRect)) continue;
-        zhu.batch.drawImage(sprite.image, spritePosition, .{
+        group.draw(sprite.image, spritePosition, .{
             .size = sprite.size,
             .color = render.color,
             .uvRect = sprite.image.uvFlip(sprite.flip, false),
