@@ -122,7 +122,7 @@ pub fn build(b: *std.Build) !void {
         .{
             .src = "raw-assets/textures/UI/farm-rpg-bg.png",
             .dst = "assets/farm-rpg-bg.png",
-            .premul = true,
+            .pngquant = .{},
         },
         .{ .src = "raw-assets/cursor.png", .dst = "assets/cursor.png" },
         .{ .src = "raw-assets/icon.ico", .dst = "assets/icon.ico" },

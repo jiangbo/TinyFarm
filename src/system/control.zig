@@ -68,6 +68,8 @@ fn readDirection() zhu.Vector2 {
 
 fn targetPosition(world: *const World, player: Entity) ?zhu.Vector2 {
     if (zhu.mouse.captured) return null;
+    const view = zhu.Rect.init(.zero, zhu.camera.size);
+    if (!view.contains(zhu.mouse.pos)) return null;
 
     const playerPos = world.get(player, Position).?;
     const grid = world.getResourcePtr(Map).?.grid;
@@ -235,6 +237,10 @@ test "目标框只在工具或种子选中时显示" {
     setActiveItem(&world, .hoe, 1);
     update(&world);
     try std.testing.expect(world.get(player, Target).?.active);
+
+    zhu.mouse.pos = zhu.Vector2.inf.neg();
+    update(&world);
+    try std.testing.expect(!world.get(player, Target).?.active);
 }
 
 test "点击目标只写入使用意图" {
