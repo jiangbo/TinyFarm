@@ -3,7 +3,6 @@
     .position = .{ .x = 134, .y = 307 },
     .size = .{ .x = 372, .y = 48 },
     .slotSize = .{ .x = 32, .y = 32 },
-    .iconSize = .{ .x = 24, .y = 24 },
     .slots = .{
         .{ .x = 8, .y = 8 },
         .{ .x = 44, .y = 8 },

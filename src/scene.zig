@@ -21,7 +21,6 @@ const resource = struct {
 
 const World = ecs.World;
 const actor = component.actor;
-const touch = zhu.extend.touch;
 const MapId = component.map.Id;
 const Transition = component.map.Transition;
 const Trigger = component.map.Trigger;
@@ -57,11 +56,11 @@ pub fn init(allocator_: std.mem.Allocator) void {
     world.addResource(resource.Notice{});
     world.addResource(resource.Settings.load());
 
-    touch.pad.defaults.set(.enter, .init(.enter, .F, "交互"));
-    touch.pad.defaults.set(.menu, .init(.menu, .I, "背包"));
-    touch.pad.defaults.getPtr(.menu).offset = .xy(0, -50);
-    touch.pad.defaults.set(.extra, .init(.extra, .L, "灯"));
-    touch.init(.pad);
+    zhu.touch.pad.defaults.set(.enter, .init(.enter, .F, "交互"));
+    zhu.touch.pad.defaults.set(.menu, .init(.menu, .I, "背包"));
+    zhu.touch.pad.defaults.getPtr(.menu).offset = .xy(0, -50);
+    zhu.touch.pad.defaults.set(.extra, .init(.extra, .L, "灯"));
+    zhu.touch.init(.pad);
 
     loader.init(allocator);
     ui.init();
@@ -93,7 +92,7 @@ pub fn update(delta: f32) void {
             .title => return enterTitle(),
             .load => pending = .load,
         } else {
-            touch.update();
+            zhu.touch.update();
             updateZoom();
             system.update(&world, delta);
             render.update(&world, allocator);
@@ -124,7 +123,7 @@ pub fn draw() void {
         .play => render.draw(&world),
     }
 
-    if (!fade.active()) touch.draw();
+    if (!fade.active()) zhu.touch.draw();
     if (current == .play) ui.draw(&world);
     fade.draw(.init(.zero, zhu.camera.size), .black);
 }

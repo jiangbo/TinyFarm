@@ -147,7 +147,7 @@
                 // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
                 .imageId = 4096884281,
                 .rect = .{ .min = .{ .x = 96, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .water = .{
@@ -159,7 +159,7 @@
                 // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
                 .imageId = 4096884281,
                 .rect = .{ .min = .{ .x = 0, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .pickaxe = .{
@@ -172,7 +172,7 @@
                 // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
                 .imageId = 4096884281,
                 .rect = .{ .min = .{ .x = 16, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .axe = .{
@@ -185,7 +185,7 @@
                 // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
                 .imageId = 4096884281,
                 .rect = .{ .min = .{ .x = 48, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .sickle = .{
@@ -197,7 +197,7 @@
                 // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
                 .imageId = 4096884281,
                 .rect = .{ .min = .{ .x = 128, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .strawberry_seed = .{
@@ -209,7 +209,7 @@
                 // .path = "farm-rpg/Icons/Crops.png"
                 .imageId = 2346538291,
                 .rect = .{ .min = .{ .x = 0, .y = 32 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .potato_seed = .{
@@ -221,7 +221,7 @@
                 // .path = "farm-rpg/Icons/Crops.png"
                 .imageId = 2346538291,
                 .rect = .{ .min = .{ .x = 0, .y = 64 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .strawberry = .{
@@ -234,7 +234,7 @@
                 // .path = "farm-rpg/Icons/Crops.png"
                 .imageId = 2346538291,
                 .rect = .{ .min = .{ .x = 32, .y = 32 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .potato = .{
@@ -247,7 +247,7 @@
                 // .path = "farm-rpg/Icons/Crops.png"
                 .imageId = 2346538291,
                 .rect = .{ .min = .{ .x = 32, .y = 64 }, .size = .{ .x = 16, .y = 16 } },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .timber = .{
@@ -262,7 +262,7 @@
                     .min = .{ .x = 0, .y = 0 },
                     .size = .{ .x = 16, .y = 16 },
                 },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
         .stone = .{
@@ -277,7 +277,7 @@
                     .min = .{ .x = 0, .y = 16 },
                     .size = .{ .x = 16, .y = 16 },
                 },
-                .size = .{ .x = 32, .y = 32 },
+                .size = .{ .x = 24, .y = 24 },
             },
         },
     },
