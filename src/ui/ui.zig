@@ -10,6 +10,8 @@ const time = @import("time.zig");
 const pause = @import("pause.zig");
 const save = @import("save.zig");
 
+const Gamepad = zhu.touch.Gamepad;
+
 pub const Request = enum { block, title, load };
 const Popup = enum { save, rest, pause };
 
@@ -44,10 +46,12 @@ fn open(next: enum { pause, rest }) void {
     }
 }
 
-pub fn update(world: *ecs.World, delta: f32) ?Request {
+pub fn update(world: *ecs.World, delta: f32, pad: *Gamepad) ?Request {
     notice.update(world, delta);
 
     if (activePopup) |active| {
+        pad.buttons.getPtr(.menu).label = "返回";
+        pad.update();
         if (updatePopup(world, active)) |req| return req;
         return .block;
     }
@@ -69,6 +73,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     }
 
     inventory.update(world);
+    time.update(world);
     return null;
 }
 

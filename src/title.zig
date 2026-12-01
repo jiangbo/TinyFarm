@@ -6,6 +6,8 @@ const pause = @import("ui/pause.zig");
 const save = @import("ui/save.zig");
 const Settings = @import("resource/Settings.zig");
 
+const Gamepad = zhu.touch.Gamepad;
+
 pub const Request = enum { start, load };
 const Button = enum(u8) { start, load, exit };
 const Popup = enum { pause, load };
@@ -36,8 +38,12 @@ pub fn exit() void {
     zhu.music.stop(0);
 }
 
-pub fn update(world: *ecs.World, delta: f32) ?Request {
+pub fn update(world: *ecs.World, delta: f32, pad: *Gamepad) ?Request {
     elapsed += delta;
+
+    const backButton = pad.buttons.getPtr(.menu);
+    backButton.label = if (popup != null) "返回" else "设置";
+    pad.update();
 
     if (popup) |active| return updatePopup(world, active);
 

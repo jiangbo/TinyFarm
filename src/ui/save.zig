@@ -28,6 +28,7 @@ pub fn open(next: Mode) void {
         .load => openLoad(),
         .save => menu.title.text = "Save Game",
     }
+    menu.reset();
 }
 
 pub fn update(world: *const ecs.World) ?Request {
