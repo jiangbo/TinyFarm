@@ -39,32 +39,56 @@ pub fn build(b: *std.Build) !void {
     });
     zhuBuild.installEmsdk(b, zhuyu);
 
-    const assets = b.addInstallDirectory(.{
-        .source_dir = b.path("assets"),
-        .install_dir = if (web) .prefix else .bin,
-        .install_subdir = if (web) "web/assets" else "assets",
-    });
-    b.getInstallStep().dependOn(&assets.step);
-
-    if (web) {
-        const install = try zhuBuild.buildWeb(b, zhuyu, .{
-            .name = "demo",
+    if (target.result.abi.isAndroid()) {
+        const lib = try zhuBuild.buildAndroid(b, zhuyu, .{
+            .name = "tinyfarm",
             .root_module = mod,
-            .shell = b.path("index.html"),
         });
-        b.getInstallStep().dependOn(install);
+        b.installArtifact(lib);
+        try zhuBuild.apk.addStep(b, zhuyu, .{
+            .lib = lib,
+            .compressAssets = false,
+            .app = .{
+                .package = "io.github.jiangbo.tinyfarm",
+                .label = "迷你农场",
+                .icon = b.path("raw-assets/icon-android.png"),
+                .iconColor = "#FFEEBB",
+            },
+        });
     } else {
-        const exe = b.addExecutable(.{ .name = "demo", .root_module = mod });
-        zhuBuild.setLibC(zhuyu, exe);
-        if (target.result.os.tag == .windows and optimize != .debug)
-            exe.subsystem = .windows;
-        b.installArtifact(exe);
+        const assets = b.addInstallDirectory(.{
+            .source_dir = b.path("assets"),
+            .install_dir = if (web) .prefix else .bin,
+            .install_subdir = if (web) "web/assets" else "assets",
+        });
+        b.getInstallStep().dependOn(&assets.step);
 
-        const run = b.addRunArtifact(exe);
-        run.step.dependOn(b.getInstallStep());
-        run.setCwd(.{ .relative = .{ .base = .install_bin } });
-        run.addPassthruArgs();
-        b.step("run", "Run the app").dependOn(&run.step);
+        if (web) {
+            const install = try zhuBuild.buildWeb(b, zhuyu, .{
+                .name = "demo",
+                .root_module = mod,
+                .shell = b.path("index.html"),
+            });
+            b.getInstallStep().dependOn(install);
+        } else {
+            const exe = b.addExecutable(.{ .name = "demo", .root_module = mod });
+            zhuBuild.setLibC(zhuyu, exe);
+            if (target.result.os.tag == .windows) {
+                if (optimize != .debug) exe.subsystem = .windows;
+                const files = b.addWriteFiles();
+                mod.addWin32ResourceFile(.{
+                    .file = files.add("icon.rc", "1 ICON \"icon.ico\"\n"),
+                    .include_paths = &.{b.path("raw-assets")},
+                });
+            }
+            b.installArtifact(exe);
+
+            const run = b.addRunArtifact(exe);
+            run.step.dependOn(b.getInstallStep());
+            run.setCwd(.{ .relative = .{ .base = .install_bin } });
+            run.addPassthruArgs();
+            b.step("run", "Run the app").dependOn(&run.step);
+        }
     }
 
     const tests = b.addTest(.{ .name = "tests", .root_module = mod });

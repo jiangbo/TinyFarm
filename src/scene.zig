@@ -32,6 +32,7 @@ const Spawn = union(enum) { start, saved: save.Player, trigger: Transition };
 pub var world: World = undefined;
 var allocator: std.mem.Allocator = undefined;
 var fade: zhu.widget.Fade = .init(0.15);
+var gamepad: zhu.touch.Gamepad = undefined;
 var current: Scene = .title;
 var pending: ?union(enum) {
     start,
@@ -56,11 +57,11 @@ pub fn init(allocator_: std.mem.Allocator) void {
     world.addResource(resource.Notice{});
     world.addResource(resource.Settings.load());
 
-    zhu.touch.pad.defaults.set(.enter, .init(.enter, .F, "交互"));
-    zhu.touch.pad.defaults.set(.menu, .init(.menu, .I, "背包"));
-    zhu.touch.pad.defaults.getPtr(.menu).offset = .xy(0, -50);
-    zhu.touch.pad.defaults.set(.extra, .init(.extra, .L, "灯"));
-    zhu.touch.init(.pad);
+    gamepad = .init(.pad);
+    gamepad.buttons.set(.enter, .{ .key = .F, .label = "交互" });
+    gamepad.buttons.set(.menu, .{ .key = .I, .label = "背包", .offset = .xy(0, -50) });
+    gamepad.buttons.set(.extra, .{ .key = .L, .label = "灯" });
+    zhu.touch.gesture.setEnabled(&.{.pinch}, true);
 
     loader.init(allocator);
     ui.init();
@@ -92,7 +93,7 @@ pub fn update(delta: f32) void {
             .title => return enterTitle(),
             .load => pending = .load,
         } else {
-            zhu.touch.update();
+            gamepad.update();
             updateZoom();
             system.update(&world, delta);
             render.update(&world, allocator);
@@ -123,7 +124,7 @@ pub fn draw() void {
         .play => render.draw(&world),
     }
 
-    if (!fade.active()) zhu.touch.draw();
+    if (!fade.active()) gamepad.draw();
     if (current == .play) ui.draw(&world);
     fade.draw(.init(.zero, zhu.camera.size), .black);
 }
@@ -183,13 +184,11 @@ fn startPlay() void {
 }
 
 fn updateZoom() void {
-    const scroll = zhu.mouse.scrollY;
-    const reset = zhu.key.pressed(.MOUSE_MIDDLE);
-    if (scroll == 0 and !reset) return;
-
+    const ratio = zhu.touch.gesture.pinch orelse 1;
     const currentZoom = zhu.camera.main.scale.x;
-    const wheelZoom = currentZoom + scroll * 0.15;
-    const zoom = if (reset) defaultZoom else std.math.clamp(wheelZoom, 1.6, 3);
+    const nextZoom = currentZoom * ratio + zhu.mouse.scrollY * 0.15;
+    const reset = zhu.key.pressed(.MOUSE_MIDDLE);
+    const zoom = if (reset) defaultZoom else std.math.clamp(nextZoom, 1.6, 3);
     if (zoom == currentZoom) return;
 
     const halfView = zhu.camera.size.scale(0.5);

@@ -50,7 +50,6 @@ fn drawDebug() void {
 
 fn deinit(_: std.mem.Allocator) void {
     scene.deinit();
-    zhu.audio.deinit();
 }
 
 pub fn main(initInfo: std.process.Init) void {
@@ -58,9 +57,7 @@ pub fn main(initInfo: std.process.Init) void {
     zhu.window.run("迷你农场", .xy(1280, 720), .{
         .logicSize = .xy(640, 360),
         .scaleEnum = .fit,
-        .init = init,
-        .frame = frame,
-        .deinit = deinit,
+        .callbacks = .{ .init = init, .frame = frame, .deinit = deinit },
     });
 }
 

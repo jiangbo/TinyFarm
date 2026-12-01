@@ -439,10 +439,10 @@ fn testPointer(pos: zhu.Vector2, phase: enum { press, move, release, cancel }) v
     zhu.mouse.captured = false;
     if (phase == .press) {
         zhu.key.set(.MOUSE_LEFT, true);
-        zhu.window.touch.points[0] = .{ .id = 0, .start = pos, .raw = pos, .pos = pos };
+        zhu.touch.points[0] = .{ .id = 0, .start = pos, .raw = pos, .pos = pos };
         return;
     }
-    const point = &zhu.window.touch.points[0].?;
+    const point = &zhu.touch.points[0].?;
     point.pos, point.raw = .{ pos, pos };
     if (phase == .move) return;
     zhu.key.set(.MOUSE_LEFT, false);

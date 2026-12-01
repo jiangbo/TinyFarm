@@ -84,6 +84,16 @@ zig build install-emsdk -Dtarget=wasm32-emscripten
 zig build -Dtarget=wasm32-emscripten
 ```
 
+### Android
+
+使用 JDK 11 或更新版本打包 ARM64 APK，支持 Android 8.0 及以上：
+
+```sh
+zig build apk -Dtarget=aarch64-linux-android.26 -Doptimize=fast
+```
+
+调试签名的安装包位于 `zig-out/tinyfarm.apk`。
+
 ## 操作
 
 | 按键 | 操作 |
@@ -95,6 +105,7 @@ zig build -Dtarget=wasm32-emscripten
 | Tab | 切换快捷栏 |
 | 1–9、0 | 选择快捷栏槽位 |
 | 鼠标滚轮 / 中键 | 缩放世界视野 / 恢复 2× |
+| 双指捏合 / 张开 | 缩小 / 放大世界视野 |
 | P / Esc | 暂停 |
 | X | 切换调试信息 |
 
