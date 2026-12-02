@@ -9,7 +9,10 @@ const Notice = @import("../resource/Notice.zig");
 
 const ItemEnum = @import("../component.zig").item.ItemEnum;
 const World = ecs.World;
-const BagState = enum { closed, unusable, usable };
+const Update = union(enum) {
+    closed,
+    open: struct { canUse: bool, barVisible: bool },
+};
 
 var updatedFrame: u64 = 0;
 
@@ -23,11 +26,14 @@ pub fn reset() void {
     drag.reset();
 }
 
-pub fn update(world: *const World) BagState {
+pub fn update(world: *const World) Update {
     const inventory = world.getResourcePtr(Inventory).?;
     updateInput(world, inventory);
     if (!bag.visible) return .closed;
-    return if (bag.useSlot(inventory) != null) .usable else .unusable;
+    return .{ .open = .{
+        .canUse = bag.useSlot(inventory) != null,
+        .barVisible = bar.visible,
+    } };
 }
 
 fn updateInput(world: *const World, inventory: *Inventory) void {
