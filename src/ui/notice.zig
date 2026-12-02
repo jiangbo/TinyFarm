@@ -28,10 +28,9 @@ pub fn draw(world: *const World) void {
     const option = zhu.text.Option{ .color = .black, .max = 168 };
     const textSize = zhu.text.measure(data.entry.text, option);
     const size = textSize.add(.xy(18, 14)).max(.xy(176, 40));
-    const pos = zhu.camera.size.sub(size).sub(.xy(12, 58));
+    const pos = zhu.Vector2.xy((zhu.camera.size.x - size.x) * 0.5, 12);
     const rect: zhu.Rect = .init(pos, size);
 
-    // 物品提示固定在快捷栏上方，和头顶世界提示区分开。
     zhu.batch.drawNine(bubbleImage, rect);
     zhu.text.draw(data.entry.text, rect.min.add(.xy(9, 7)), option);
 }
