@@ -18,7 +18,7 @@ pub const Tooltip = struct {
 
 const tooltip: Tooltip = @import("tooltip.zon");
 
-pub fn drawTooltip(itemType: ItemEnum) void {
+pub fn drawTooltip(itemType: ItemEnum, above: ?zhu.Vector2) void {
     const item = factory.itemConfig(itemType);
 
     const option = tooltip.text;
@@ -30,15 +30,21 @@ pub fn drawTooltip(itemType: ItemEnum) void {
         .{ .text = item.description, .option = option },
     };
 
-    const size = zhu.text.measureLines(&lines, tooltip.spacing)
-        .add(tooltip.padding.scale(2)).max(tooltip.minSize);
-    // 判方向用最大宽度，避免描述长短变化导致 tooltip 左右跳。
-    const position = zhu.widget.popupPosition(.{
+    const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
+    const size = textSize.add(tooltip.padding.scale(2)).max(tooltip.minSize);
+
+    const popup: zhu.widget.Popup = if (above) |anchor| .{
+        .anchor = anchor,
+        .size = size,
+        .offset = .xy(-size.x * 0.5, -size.y - 6),
+    } else .{
         .anchor = zhu.mouse.pos,
         .size = size,
+        // 鼠标定位按最大宽度判方向，避免详情框左右跳。
         .maxSize = .{ .x = 200, .y = size.y },
         .offset = tooltip.offset,
-    });
+    };
+    const position = zhu.widget.popupPosition(popup);
 
     const image = zhu.assets.getImage(tooltip.imageId).?;
     const panel = zhu.NineImage.from(image, tooltip.panel);

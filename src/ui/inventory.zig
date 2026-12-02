@@ -10,14 +10,24 @@ const Notice = @import("../resource/Notice.zig");
 const ItemEnum = @import("../component.zig").item.ItemEnum;
 const World = ecs.World;
 
+var updatedFrame: u64 = 0;
+
 pub fn reset() void {
+    updatedFrame = 0;
     bag.menu = bag.zon.menu;
     bag.visible = false;
     bar.visible = true;
+    bar.tipSlot = null;
     drag.reset();
 }
 
 pub fn update(world: *const World) void {
+    const frame = zhu.window.frameCount;
+    if (frame != updatedFrame +% 1 or zhu.window.press.pressed) {
+        bar.tipSlot = null;
+    }
+    updatedFrame = frame;
+
     const inventory = world.getResourcePtr(Inventory).?;
 
     // 1. 处理快捷栏的显示和选槽按键。
@@ -60,10 +70,28 @@ pub fn draw(world: *const World) void {
         return;
     }
     if (active) return;
-    const hover = hitAt(inventory.activePage, zhu.mouse.pos) orelse return;
-    const index = hover.bagIndex(inventory) orelse return;
-    const value = inventory.store.get(index) orelse return;
-    item.drawTooltip(value.item);
+    if (updatedFrame != zhu.window.frameCount) return;
+
+    if (hitAt(inventory.activePage, zhu.mouse.pos)) |hover| {
+        if (drawTooltip(inventory, hover)) return;
+    }
+    if (bar.tipSlot) |slot| {
+        _ = drawTooltip(inventory, .{ .bar = slot });
+    }
+}
+
+fn drawTooltip(inventory: *const Inventory, hit: drag.Hit) bool {
+    const index = hit.bagIndex(inventory) orelse return false;
+    const stack = inventory.store.get(index) orelse return false;
+
+    if (hit == .bar) {
+        const centerX = bar.zon.slots[hit.bar].x + bar.zon.slotSize.x * 0.5;
+        const above = bar.zon.position.add(.xy(centerX, 0));
+        item.drawTooltip(stack.item, above);
+    } else {
+        item.drawTooltip(stack.item, null);
+    }
+    return true;
 }
 
 fn hitAt(page: usize, pos: zhu.Vector2) ?drag.Hit {
@@ -215,11 +243,15 @@ const bar = struct {
 
     const zon: Zon = @import("bar.zon");
     var visible: bool = true;
+    var tipSlot: ?usize = null;
 
     fn updateKeys(inventory: *Inventory) void {
         if (zhu.action.pressed(.hotbar)) {
             visible = !visible;
-            if (!visible) drag.cancel(.bar);
+            if (!visible) {
+                tipSlot = null;
+                drag.cancel(.bar);
+            }
         }
 
         const keys = zhu.action.get(.hotbars);
@@ -355,7 +387,9 @@ const drag = struct {
             .release => if (hit == .bar) {
                 const target = hitAt(inventory.activePage, move.position);
                 if (std.meta.eql(target, @as(?Hit, hit))) {
-                    inventory.activeHotbar = hit.bar;
+                    const slot = hit.bar;
+                    inventory.activeHotbar = slot;
+                    bar.tipSlot = if (currentStack(inventory) != null) slot else null;
                     zhu.sound.play("audio/UI_button08.ogg");
                 }
             },
