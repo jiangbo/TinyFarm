@@ -18,7 +18,9 @@ pub const Tooltip = struct {
 
 const tooltip: Tooltip = @import("tooltip.zon");
 
-pub fn drawTooltip(itemType: ItemEnum, above: ?zhu.Vector2) void {
+pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.Rect };
+
+pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
     const item = factory.itemConfig(itemType);
 
     const option = tooltip.text;
@@ -33,16 +35,29 @@ pub fn drawTooltip(itemType: ItemEnum, above: ?zhu.Vector2) void {
     const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
     const size = textSize.add(tooltip.padding.scale(2)).max(tooltip.minSize);
 
-    const popup: zhu.widget.Popup = if (above) |anchor| .{
-        .anchor = anchor,
-        .size = size,
-        .offset = .xy(-size.x * 0.5, -size.y - 6),
-    } else .{
-        .anchor = zhu.mouse.pos,
-        .size = size,
-        // 鼠标定位按最大宽度判方向，避免详情框左右跳。
-        .maxSize = .{ .x = 200, .y = size.y },
-        .offset = tooltip.offset,
+    const popup: zhu.widget.Popup = switch (anchor) {
+        .mouse => .{
+            .anchor = zhu.mouse.pos,
+            .size = size,
+            // 鼠标定位按最大宽度判方向，避免详情框左右跳。
+            .maxSize = .{ .x = 200, .y = size.y },
+            .offset = tooltip.offset,
+        },
+        .above => |point| .{
+            .anchor = point,
+            .size = size,
+            .offset = .xy(-size.x * 0.5, -size.y - 6),
+        },
+        .beside => |rect| blk: {
+            const left = rect.center().x > zhu.camera.size.x * 0.5;
+            const edge = if (left) rect.min.x else rect.max().x;
+            const offset = if (left) -size.x - 6 else 6;
+            break :blk .{
+                .anchor = .xy(edge, rect.min.y),
+                .size = size,
+                .offset = .xy(offset, 0),
+            };
+        },
     };
     const position = zhu.widget.popupPosition(popup);
 

@@ -16,6 +16,7 @@ pub fn reset() void {
     updatedFrame = 0;
     bag.menu = bag.zon.menu;
     bag.visible = false;
+    bag.focus = null;
     bar.visible = true;
     bar.tipSlot = null;
     drag.reset();
@@ -72,12 +73,14 @@ pub fn draw(world: *const World) void {
     if (active) return;
     if (updatedFrame != zhu.window.frameCount) return;
 
+    const touch = zhu.window.key.mayNotHave;
     if (hitAt(inventory.activePage, zhu.mouse.pos)) |hover| {
-        if (drawTooltip(inventory, hover)) return;
+        if ((hover != .bag or !touch) and drawTooltip(inventory, hover)) return;
     }
     if (bar.tipSlot) |slot| {
-        _ = drawTooltip(inventory, .{ .bar = slot });
+        if (drawTooltip(inventory, .{ .bar = slot })) return;
     }
+    if (touch) bag.drawFocus(inventory);
 }
 
 fn drawTooltip(inventory: *const Inventory, hit: drag.Hit) bool {
@@ -87,9 +90,9 @@ fn drawTooltip(inventory: *const Inventory, hit: drag.Hit) bool {
     if (hit == .bar) {
         const centerX = bar.zon.slots[hit.bar].x + bar.zon.slotSize.x * 0.5;
         const above = bar.zon.position.add(.xy(centerX, 0));
-        item.drawTooltip(stack.item, above);
+        item.drawTooltip(stack.item, .{ .above = above });
     } else {
-        item.drawTooltip(stack.item, null);
+        item.drawTooltip(stack.item, .mouse);
     }
     return true;
 }
@@ -130,6 +133,7 @@ const bag = struct {
 
     var visible: bool = false;
     var menu = zon.menu;
+    var focus: ?usize = null;
 
     fn close() void {
         visible = false;
@@ -152,6 +156,14 @@ const bag = struct {
             .next => page.* = @min(page.* + 1, zon.pageCount - 1),
             .close => close(),
         };
+        if (visible and zhu.window.key.mayNotHave) {
+            if (focus == null or focus.? / pageSize != page.*) {
+                const first = page.* * pageSize;
+                focus = for (first..first + pageSize) |i| {
+                    if (inventory.store.get(i) != null) break i;
+                } else null;
+            }
+        }
         if (clicked != null or menu.pressed != null) {
             zhu.mouse.captured = true;
             return true;
@@ -172,9 +184,15 @@ const bag = struct {
         zhu.batch.drawNine(panelImage, panelRect);
 
         const first = inventory.activePage * pageSize;
-        for (zon.slots) |offset| {
-            const slotRect = zhu.Rect.init(offset, zon.slotSize);
-            zhu.batch.drawNine(slotImage, slotRect);
+        const selected = if (zhu.window.key.mayNotHave) focus else null;
+        for (zon.slots, 0..) |offset, i| {
+            const rect = zhu.Rect.init(offset, zon.slotSize);
+            zhu.batch.drawNine(slotImage, rect);
+            if (selected == first + i) {
+                const sheet = zhu.assets.getImage(bar.zon.imageId).?;
+                const frame = zhu.NineImage.from(sheet, bar.zon.selected);
+                zhu.batch.drawNine(frame, rect);
+            }
         }
 
         for (zon.slots, 0..) |offset, i| {
@@ -205,6 +223,14 @@ const bag = struct {
             .anchor = .center,
             .color = .black,
         });
+    }
+
+    fn drawFocus(inventory: *const Inventory) void {
+        if (!visible) return;
+        const index = focus orelse return;
+        if (index / pageSize != inventory.activePage) return;
+        const stack = inventory.store.get(index) orelse return;
+        item.drawTooltip(stack.item, .{ .beside = panelRect.offset(menu.position) });
     }
 
     fn buttonAt(pos: zhu.Vector2) bool {
@@ -384,14 +410,20 @@ const drag = struct {
         const hit = source.?;
         switch (event) {
             .held, .move => return true,
-            .release => if (hit == .bar) {
+            .release => {
                 const target = hitAt(inventory.activePage, move.position);
-                if (std.meta.eql(target, @as(?Hit, hit))) {
-                    const slot = hit.bar;
-                    inventory.activeHotbar = slot;
-                    bar.tipSlot = if (currentStack(inventory) != null) slot else null;
-                    zhu.sound.play("audio/UI_button08.ogg");
-                }
+                const hasItem = currentStack(inventory) != null;
+                if (std.meta.eql(target, @as(?Hit, hit))) switch (hit) {
+                    .bag => |index| if (zhu.window.key.mayNotHave and hasItem) {
+                        bag.focus = index;
+                    },
+                    .bar => |slot| {
+                        inventory.activeHotbar = slot;
+                        bar.tipSlot = if (hasItem) slot else null;
+                        zhu.sound.play("audio/UI_button08.ogg");
+                    },
+                    else => {},
+                };
             },
             .drop => switch (hit) {
                 .panel => bag.menu.position = bag.menu.position.add(move.offset),
