@@ -9,6 +9,7 @@ const Notice = @import("../resource/Notice.zig");
 
 const ItemEnum = @import("../component.zig").item.ItemEnum;
 const World = ecs.World;
+const BagState = enum { closed, unusable, usable };
 
 var updatedFrame: u64 = 0;
 
@@ -22,14 +23,19 @@ pub fn reset() void {
     drag.reset();
 }
 
-pub fn update(world: *const World) void {
+pub fn update(world: *const World) BagState {
+    const inventory = world.getResourcePtr(Inventory).?;
+    updateInput(world, inventory);
+    if (!bag.visible) return .closed;
+    return if (bag.useSlot(inventory) != null) .usable else .unusable;
+}
+
+fn updateInput(world: *const World, inventory: *Inventory) void {
     const frame = zhu.window.frameCount;
     if (frame != updatedFrame +% 1 or zhu.window.press.pressed) {
         bar.tipSlot = null;
     }
     updatedFrame = frame;
-
-    const inventory = world.getResourcePtr(Inventory).?;
 
     // 1. 处理快捷栏的显示和选槽按键。
     bar.updateKeys(inventory);
@@ -39,6 +45,13 @@ pub fn update(world: *const World) void {
 
     // 3. 更新槽位手势或面板移动。
     if (drag.update(inventory)) return;
+
+    if (zhu.action.pressed(.use_item)) {
+        if (bag.useSlot(inventory)) |index| {
+            useItem(inventory, world.getResourcePtr(Notice).?, index);
+            return;
+        }
+    }
 
     // 4. 处理悬停和右键。
     const hit = hitAt(inventory.activePage, zhu.mouse.pos);
@@ -137,6 +150,7 @@ const bag = struct {
 
     fn close() void {
         visible = false;
+        focus = null;
         menu.reset();
         drag.cancel(.bag);
     }
@@ -149,26 +163,27 @@ const bag = struct {
         const canUseButtons = visible and !drag.move.active();
         if (!canUseButtons) return false;
 
-        const page = &inventory.activePage;
+        const page = inventory.activePage;
         const clicked = menu.updateEnum(Button, .{});
         if (clicked) |button| switch (button) {
-            .prev => page.* -|= 1,
-            .next => page.* = @min(page.* + 1, zon.pageCount - 1),
+            .prev => inventory.activePage -|= 1,
+            .next => inventory.activePage = @min(page + 1, zon.pageCount - 1),
             .close => close(),
         };
-        if (visible and zhu.window.key.mayNotHave) {
-            if (focus == null or focus.? / pageSize != page.*) {
-                const first = page.* * pageSize;
-                focus = for (first..first + pageSize) |i| {
-                    if (inventory.store.get(i) != null) break i;
-                } else null;
-            }
-        }
+        if (inventory.activePage != page) focus = null;
         if (clicked != null or menu.pressed != null) {
             zhu.mouse.captured = true;
             return true;
         }
         return false;
+    }
+
+    fn useSlot(inventory: *const Inventory) ?usize {
+        if (!visible) return null;
+        const index = focus orelse return null;
+        if (index / pageSize != inventory.activePage) return null;
+        const stack = inventory.store.get(index) orelse return null;
+        return if (factory.itemConfig(stack.item).product != null) index else null;
     }
 
     fn draw(inventory: *Inventory, hidden: ?usize) void {
@@ -414,8 +429,8 @@ const drag = struct {
                 const target = hitAt(inventory.activePage, move.position);
                 const hasItem = currentStack(inventory) != null;
                 if (std.meta.eql(target, @as(?Hit, hit))) switch (hit) {
-                    .bag => |index| if (zhu.window.key.mayNotHave and hasItem) {
-                        bag.focus = index;
+                    .bag => |index| if (zhu.window.key.mayNotHave) {
+                        bag.focus = if (hasItem) index else null;
                     },
                     .bar => |slot| {
                         inventory.activeHotbar = slot;
@@ -427,7 +442,10 @@ const drag = struct {
             },
             .drop => switch (hit) {
                 .panel => bag.menu.position = bag.menu.position.add(move.offset),
-                .bag, .bar => dropItem(inventory, hit),
+                .bag, .bar => {
+                    bag.focus = null;
+                    dropItem(inventory, hit);
+                },
                 .ui => unreachable,
             },
             .cancelled => {},
@@ -468,14 +486,14 @@ const drag = struct {
     fn draw(stack: Inventory.Stack) void {
         const pos = move.position;
         const icon = factory.itemConfig(stack.item).icon;
+        const size = bag.zon.slotSize;
         zhu.batch.drawImage(factory.resolveImage(icon), pos, .{
-            .size = icon.size,
+            .size = size,
             .anchor = .center,
             .color = zhu.Color.white.withAlpha(0.6),
         });
 
         if (stack.count <= 1) return;
-        const size = bag.zon.slotSize;
         const rect = zhu.Rect.init(pos.sub(size.scale(0.5)), size);
         @import("item.zig").drawCount(stack.count, rect);
     }
@@ -526,11 +544,11 @@ test "拖出后回到原快捷栏松手不会重新选择该槽位" {
 
     const pos = bar.zon.position.add(bar.zon.slots[0]).add(bar.zon.slotSize.scale(0.5));
     testPointer(pos, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(pos.add(.xy(8, 0)), .move);
-    update(&world);
+    _ = update(&world);
     testPointer(pos, .release);
-    update(&world);
+    _ = update(&world);
 
     try std.testing.expectEqual(4, inv.activeHotbar.?);
 }
@@ -544,16 +562,16 @@ test "空快捷栏可点击选择但拖动不选择目标槽位" {
     const pos = bar.zon.position.add(bar.zon.slots[4]).add(center);
 
     testPointer(pos, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(pos, .release);
-    update(&world);
+    _ = update(&world);
     try std.testing.expectEqual(4, inv.activeHotbar.?);
 
     testPointer(pos, .press);
-    update(&world);
+    _ = update(&world);
     const target = bar.zon.position.add(bar.zon.slots[5]).add(center);
     testPointer(target, .release);
-    update(&world);
+    _ = update(&world);
     try std.testing.expectEqual(4, inv.activeHotbar.?);
 }
 
@@ -565,15 +583,15 @@ test "隐藏快捷栏后数字键仍可选槽且鼠标可穿过原区域" {
 
     zhu.key.set(zhu.action.get(.hotbar)[0], true);
     zhu.key.set(zhu.action.get(.hotbars)[4], true);
-    update(&world);
+    _ = update(&world);
     try std.testing.expectEqual(4, inventory.activeHotbar.?);
 
     const pos = bar.zon.position.add(bar.zon.slots[0]).add(.xy(16, 16));
     testPointer(pos, .press);
-    update(&world);
+    _ = update(&world);
     try std.testing.expect(!zhu.mouse.captured);
     testPointer(pos, .release);
-    update(&world);
+    _ = update(&world);
     try std.testing.expectEqual(4, inventory.activeHotbar.?);
 }
 
@@ -587,11 +605,11 @@ test "取消拖出快捷栏的物品不会解除绑定" {
 
     const pos = bar.zon.position.add(bar.zon.slots[0]).add(bar.zon.slotSize.scale(0.5));
     testPointer(pos, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(.xy(10, 10), .move);
-    update(&world);
+    _ = update(&world);
     testPointer(.xy(10, 10), .cancel);
-    update(&world);
+    _ = update(&world);
 
     try std.testing.expectEqual(0, inv.hotbar[0].?);
 }
@@ -609,19 +627,19 @@ test "背包空槽和按钮优先于面板及被遮挡的快捷栏" {
     const origin = bar.zon.position.add(offset);
     const corner = bag.zon.menu.position.add(.xy(5, 5));
     testPointer(corner, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(corner.add(origin.sub(bag.zon.menu.position)), .release);
-    update(&world);
+    _ = update(&world);
 
     const center = bag.zon.slots[0].add(bag.zon.slotSize.scale(0.5));
     const pos = origin.add(center);
     try std.testing.expectEqual(0, hitAt(0, pos).?.bag);
 
     testPointer(pos, .press);
-    update(&world);
+    _ = update(&world);
     const target = bar.zon.position.add(bar.zon.slots[9]).add(.xy(16, 16));
     testPointer(target, .release);
-    update(&world);
+    _ = update(&world);
     try std.testing.expectEqual(0, hitAt(0, pos).?.bag);
     try std.testing.expectEqual(@as(?usize, 1), inv.hotbar[0]);
     try std.testing.expectEqual(null, inv.hotbar[9]);
@@ -629,9 +647,9 @@ test "背包空槽和按钮优先于面板及被遮挡的快捷栏" {
     const nextButton = bag.zon.menu.buttons[1].shape.toRect();
     const next = origin.add(nextButton.center());
     testPointer(next, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(next.add(.xy(1, 0)), .release);
-    update(&world);
+    _ = update(&world);
     try std.testing.expectEqual(1, inv.activePage);
     const edge = origin.add(nextButton.min).add(.xy(0.5, 0.5));
     try std.testing.expect(bag.buttonAt(edge));
@@ -648,9 +666,9 @@ test "按住上页按钮后移到下页按钮松手不会翻页" {
     const prev = menu.position.add(menu.buttons[0].shape.center());
     const next = menu.position.add(menu.buttons[1].shape.center());
     testPointer(prev, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(next, .release);
-    update(&world);
+    _ = update(&world);
 
     try std.testing.expectEqual(0, inventory.activePage);
 }
@@ -668,10 +686,10 @@ test "拖动中的种子耗尽后松手保留目标快捷栏绑定" {
     const from = bag.zon.menu.position.add(bag.zon.slots[0]).add(.xy(16, 16));
     const to = bar.zon.position.add(bar.zon.slots[0]).add(.xy(16, 16));
     testPointer(from, .press);
-    update(&world);
+    _ = update(&world);
     try std.testing.expect(inventory.use(.strawberry_seed, 1));
     testPointer(to, .release);
-    update(&world);
+    _ = update(&world);
 
     try std.testing.expectEqual(@as(?usize, 1), inventory.hotbar[0]);
 }
@@ -687,10 +705,10 @@ test "快捷键关闭背包时松手不会绑定正在拖动的物品" {
     const from = bag.zon.menu.position.add(bag.zon.slots[0]).add(.xy(16, 16));
     const to = bar.zon.position.add(bar.zon.slots[0]).add(.xy(16, 16));
     testPointer(from, .press);
-    update(&world);
+    _ = update(&world);
     testPointer(to, .release);
     zhu.key.set(zhu.action.get(.inventory)[0], true);
-    update(&world);
+    _ = update(&world);
 
     try std.testing.expectEqual(null, inventory.hotbar[0]);
 }
@@ -705,17 +723,17 @@ test "关闭再打开背包后原触点不会继续拖动面板" {
     const corner = origin.add(.xy(5, 5));
     const key = zhu.action.get(.inventory)[0];
     testPointer(corner, .press);
-    update(&world);
+    _ = update(&world);
 
     testPointer(corner, .move);
     zhu.key.set(key, true);
-    update(&world);
+    _ = update(&world);
     try std.testing.expect(!bag.visible);
 
     testPointer(corner.add(.xy(40, 0)), .release);
     zhu.key.set(key, false);
     zhu.key.set(key, true);
-    update(&world);
+    _ = update(&world);
 
     try std.testing.expect(bag.visible);
     try std.testing.expectEqual(origin, bag.menu.position);

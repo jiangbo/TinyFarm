@@ -17,6 +17,7 @@ pub fn build(b: *std.Build) !void {
             \\    .pause = .{ .P, .ESCAPE },
             \\    .interact = .{.F},
             \\    .tool = .{.G},
+            \\    .use_item = .{.U},
             \\    .light = .{.L},
             \\    .inventory = .{.I},
             \\    .hotbar = .{.TAB},

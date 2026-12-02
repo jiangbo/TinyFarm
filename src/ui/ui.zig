@@ -17,8 +17,14 @@ const Popup = enum { save, rest, pause };
 
 var pauseButton: zhu.widget.ClickButton = undefined;
 var activePopup: ?Popup = null;
+var playPad: Gamepad = undefined;
 
 pub fn init() void {
+    playPad = .init(.stick);
+    playPad.buttons.set(.enter, .{ .key = .G, .label = "工具" });
+    playPad.buttons.set(.menu, .{ .key = .I, .label = "背包", .offset = .xy(0, -50) });
+    playPad.buttons.set(.extra, .{ .key = .F, .label = "交互" });
+
     inventory.reset();
     notice.init();
     time.init();
@@ -46,12 +52,10 @@ fn open(next: enum { pause, rest }) void {
     }
 }
 
-pub fn update(world: *ecs.World, delta: f32, pad: *Gamepad) ?Request {
+pub fn update(world: *ecs.World, delta: f32) ?Request {
     notice.update(world, delta);
 
     if (activePopup) |active| {
-        pad.buttons.getPtr(.menu).label = "返回";
-        pad.update();
         if (updatePopup(world, active)) |req| return req;
         return .block;
     }
@@ -72,8 +76,18 @@ pub fn update(world: *ecs.World, delta: f32, pad: *Gamepad) ?Request {
         return .block;
     }
 
-    inventory.update(world);
+    playPad.updateButtons();
+    const bagState = inventory.update(world);
+    const prevKey = playPad.buttons.get(.enter).key;
+    const enter: Gamepad.Option = switch (bagState) {
+        .closed => .{ .key = .G, .label = "工具" },
+        .unusable => .{ .hidden = true },
+        .usable => .{ .key = .U, .label = "使用" },
+    };
+    if (enter.key != prevKey) playPad.buttonTouches = @splat(null);
+    playPad.buttons.set(.enter, enter);
     time.update(world);
+    playPad.updateStick();
     return null;
 }
 
@@ -118,4 +132,5 @@ pub fn draw(world: *const ecs.World) void {
     }
 
     notice.draw(world);
+    playPad.draw();
 }

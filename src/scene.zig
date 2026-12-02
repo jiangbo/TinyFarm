@@ -32,8 +32,6 @@ const Spawn = union(enum) { start, saved: save.Player, trigger: Transition };
 pub var world: World = undefined;
 var allocator: std.mem.Allocator = undefined;
 var fade: zhu.widget.Fade = .init(0.15);
-var playPad: zhu.touch.Gamepad = undefined;
-var menuPad: zhu.touch.Gamepad = undefined;
 var current: Scene = .title;
 var pending: ?union(enum) {
     start,
@@ -58,15 +56,6 @@ pub fn init(allocator_: std.mem.Allocator) void {
     world.addResource(resource.Notice{});
     world.addResource(resource.Settings.load());
 
-    playPad = .init(.pad);
-    playPad.buttons.set(.enter, .{ .key = .G, .label = "工具" });
-    playPad.buttons.set(.menu, .{ .key = .I, .label = "背包", .offset = .xy(0, -50) });
-    playPad.buttons.set(.extra, .{ .key = .F, .label = "交互" });
-
-    menuPad = .init(.pad);
-    menuPad.buttons.set(.enter, .{ .key = .ENTER, .label = "确定" });
-    menuPad.buttons.set(.menu, .{ .key = .ESCAPE, .label = "返回" });
-    menuPad.buttons.set(.extra, .{ .hidden = true });
     zhu.touch.gesture.setEnabled(&.{.pinch}, true);
 
     loader.init(allocator);
@@ -91,15 +80,14 @@ pub fn update(delta: f32) void {
 
     switch (current) {
         .title => {
-            const req = title.update(&world, delta, &menuPad) orelse return;
+            const req = title.update(&world, delta) orelse return;
             pending = if (req == .start) .start else .load;
         },
-        .play => if (ui.update(&world, delta, &menuPad)) |req| switch (req) {
+        .play => if (ui.update(&world, delta)) |req| switch (req) {
             .block => return,
             .title => return enterTitle(),
             .load => pending = .load,
         } else {
-            playPad.update();
             updateZoom();
             system.update(&world, delta);
             render.update(&world, allocator);
@@ -130,9 +118,7 @@ pub fn draw() void {
         .play => render.draw(&world),
     }
 
-    if (!fade.active()) playPad.draw();
     if (current == .play) ui.draw(&world);
-    if (!fade.active()) menuPad.draw();
     fade.draw(.init(.zero, zhu.camera.size), .black);
 }
 
