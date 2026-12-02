@@ -5,7 +5,6 @@ const scene = @import("scene.zig");
 
 var commandBuffer: [64]zhu.batch.Command = undefined;
 var soundBuffer: [20]zhu.audio.Sound = undefined;
-var debug = false;
 
 fn init(allocator: std.mem.Allocator) void {
     zhu.camera.snap = true;
@@ -24,12 +23,12 @@ fn init(allocator: std.mem.Allocator) void {
 }
 
 fn frame(delta: f32) void {
-    if (zhu.key.released(.X)) debug = !debug;
+    zhu.extend.debug.toggle(.X);
 
     scene.update(delta);
 
     scene.draw();
-    if (debug) drawDebug();
+    if (zhu.extend.debug.enabled) drawDebug();
     zhu.batch.endDraw();
 }
 
@@ -44,7 +43,6 @@ fn drawDebug() void {
         .left = zhu.format(&entityBuffer, "实体 {}/{}", entities),
         .right = zhu.format(&componentBuffer, "组件 {}", .{stats.stores}),
     }};
-    zhu.extend.debug.enabled = true;
     zhu.extend.debug.draw(.{ .extra = &rows });
 }
 

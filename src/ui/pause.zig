@@ -2,6 +2,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const Settings = @import("../resource/Settings.zig");
+const debug = zhu.extend.debug;
 
 const zon: struct {
     button: zhu.widget.Button,
@@ -13,6 +14,9 @@ const Mode = enum { title, play };
 pub const Request = enum { close, save, load, title };
 
 var menu = zon.menu;
+var debugClick: zhu.widget.Click = .{};
+var debugTaps: u8 = 0;
+var lastDebugTap: u64 = 0;
 
 pub fn cornerButton() zhu.widget.ClickButton {
     var item = zon.button;
@@ -29,10 +33,15 @@ pub fn open(mode: Mode) void {
     };
     menu.position = zhu.camera.size.sub(panelSize).scale(0.5);
     menu.reset();
+    debugClick = .{};
+    debugTaps = 0;
 }
 
 pub fn update(world: *ecs.World) ?Request {
-    const event = menu.update(.{}) orelse return null;
+    const event = menu.update(.{}) orelse return updateDebug();
+    debugClick = .{};
+    debugTaps = 0;
+
     const settings = world.getResourcePtr(Settings).?;
     switch (event) {
         0 => return .close,
@@ -46,6 +55,19 @@ pub fn update(world: *ecs.World) ?Request {
         8 => settings.setSoundVolume(settings.sound - 0.1),
         9 => settings.setSoundVolume(settings.sound + 0.1),
         else => unreachable,
+    }
+    return null;
+}
+
+fn updateDebug() ?Request {
+    const area = zhu.Rect.init(.zero, zhu.camera.size);
+    if (!debugClick.update(area, .release)) return null;
+    const elapsed = zhu.sokol.time.laptime(&lastDebugTap);
+    if (zhu.sokol.time.ms(elapsed) > 500) debugTaps = 0;
+    debugTaps += 1;
+    if (debugTaps == 4) {
+        debug.enabled = !debug.enabled;
+        debugTaps = 0;
     }
     return null;
 }

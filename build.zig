@@ -55,40 +55,39 @@ pub fn build(b: *std.Build) !void {
                 .iconColor = "#FFEEBB",
             },
         });
+    } else if (web) {
+        const install = try zhuBuild.buildWeb(b, zhuyu, .{
+            .name = "demo",
+            .root_module = mod,
+            .shell = b.path("index.html"),
+            .assets = b.path("assets"),
+        });
+        b.getInstallStep().dependOn(install);
     } else {
         const assets = b.addInstallDirectory(.{
             .source_dir = b.path("assets"),
-            .install_dir = if (web) .prefix else .bin,
-            .install_subdir = if (web) "web/assets" else "assets",
+            .install_dir = .bin,
+            .install_subdir = "assets",
         });
         b.getInstallStep().dependOn(&assets.step);
 
-        if (web) {
-            const install = try zhuBuild.buildWeb(b, zhuyu, .{
-                .name = "demo",
-                .root_module = mod,
-                .shell = b.path("index.html"),
+        const exe = b.addExecutable(.{ .name = "demo", .root_module = mod });
+        zhuBuild.setLibC(zhuyu, exe);
+        if (target.result.os.tag == .windows) {
+            if (optimize != .debug) exe.subsystem = .windows;
+            const files = b.addWriteFiles();
+            mod.addWin32ResourceFile(.{
+                .file = files.add("icon.rc", "1 ICON \"icon.ico\"\n"),
+                .include_paths = &.{b.path("raw-assets")},
             });
-            b.getInstallStep().dependOn(install);
-        } else {
-            const exe = b.addExecutable(.{ .name = "demo", .root_module = mod });
-            zhuBuild.setLibC(zhuyu, exe);
-            if (target.result.os.tag == .windows) {
-                if (optimize != .debug) exe.subsystem = .windows;
-                const files = b.addWriteFiles();
-                mod.addWin32ResourceFile(.{
-                    .file = files.add("icon.rc", "1 ICON \"icon.ico\"\n"),
-                    .include_paths = &.{b.path("raw-assets")},
-                });
-            }
-            b.installArtifact(exe);
-
-            const run = b.addRunArtifact(exe);
-            run.step.dependOn(b.getInstallStep());
-            run.setCwd(.{ .relative = .{ .base = .install_bin } });
-            run.addPassthruArgs();
-            b.step("run", "Run the app").dependOn(&run.step);
         }
+        b.installArtifact(exe);
+
+        const run = b.addRunArtifact(exe);
+        run.step.dependOn(b.getInstallStep());
+        run.setCwd(.{ .relative = .{ .base = .install_bin } });
+        run.addPassthruArgs();
+        b.step("run", "Run the app").dependOn(&run.step);
     }
 
     const tests = b.addTest(.{ .name = "tests", .root_module = mod });
@@ -96,7 +95,7 @@ pub fn build(b: *std.Build) !void {
     const runTests = b.addRunArtifact(tests);
     b.step("test", "Run farm tests").dependOn(&runTests.step);
 
-    try zhuBuild.fontbm.addStep(b, zhuyu, .{
+    try zhuBuild.font.addStep(b, zhuyu, .{
         .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
         .input = "src",
         .size = 16,
