@@ -60,24 +60,38 @@ fn readDirection() zhu.Vector2 {
     return direction;
 }
 
-fn targetPosition(world: *const World, player: Entity) ?zhu.Vector2 {
-    if (zhu.mouse.captured) return null;
-    const view = zhu.Rect.init(.zero, zhu.camera.size);
-    if (!view.contains(zhu.mouse.pos)) return null;
-
-    const playerPos = world.get(player, Position).?;
+fn targetPosition(world: *const World, player: Entity, item: ItemEnum) ?zhu.Vector2 {
     const grid = world.getResourcePtr(Map).?.grid;
-    const playerTile = grid.worldToCell(playerPos);
-    const mouseWorld = zhu.camera.toWorld(zhu.mouse.pos);
-    const mouseTile = grid.worldToCell(mouseWorld);
+    const pos = world.get(player, Position).?;
+    var cell: zhu.extend.spatial.Cell = undefined;
 
-    if (grid.cellToIndex(mouseTile) == null) return null;
+    if (zhu.window.key.mayNotHave) {
+        var probe = pos;
+        if (item == .axe or item == .pickaxe) {
+            const shape = world.get(player, component.motion.Shape).?;
+            probe = shape.offset(pos).toRect().center();
+        }
 
-    const outOfRangeX = @abs(mouseTile.x - playerTile.x) > tileRange;
-    const outOfRangeY = @abs(mouseTile.y - playerTile.y) > tileRange;
-    if (outOfRangeX or outOfRangeY) return null;
+        const half = grid.halfCell();
+        switch (world.get(player, Actor).?.facing) {
+            .up => probe.y -= half.y,
+            .down => probe.y += half.y,
+            .left => probe.x -= half.x,
+            .right => probe.x += half.x,
+        }
+        cell = grid.worldToCell(probe);
+    } else {
+        const view = zhu.Rect.init(.zero, zhu.camera.size);
+        if (zhu.mouse.captured or !view.contains(zhu.mouse.pos)) return null;
 
-    return grid.cellToWorld(mouseTile);
+        const here = grid.worldToCell(pos);
+        cell = grid.worldToCell(zhu.camera.toWorld(zhu.mouse.pos));
+        if (@abs(cell.x - here.x) > tileRange) return null;
+        if (@abs(cell.y - here.y) > tileRange) return null;
+    }
+
+    if (grid.cellToIndex(cell) == null) return null;
+    return grid.cellToWorld(cell);
 }
 
 fn updateTargetAction(world: *World, player: Entity) void {
@@ -88,19 +102,21 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const item = inv.active() orelse return;
     if (!isTargetItem(item)) return;
 
-    const position = targetPosition(world, player) orelse return;
+    const position = targetPosition(world, player, item) orelse return;
 
     target.position = position;
     target.active = true;
 
-    if (!zhu.key.pressed(.MOUSE_LEFT)) return;
+    const touch = zhu.window.key.mayNotHave;
+    const click = !touch and zhu.key.pressed(.MOUSE_LEFT);
+    if (!click and !zhu.action.pressed(.tool)) return;
+
     const actor = world.getPtr(player, Actor).?;
-    const playerPos = world.get(player, Position).?;
-    // 朝向按点击位置计算，目标格只负责工具结算。
-    const mouseWorld = zhu.camera.toWorld(zhu.mouse.pos);
-    const direction = mouseWorld.sub(playerPos);
-    if (!direction.approxEqual(.zero)) {
-        actor.facing = facingFromDirection(direction);
+    if (!touch) {
+        // 鼠标点击会让角色面向点击位置。
+        const pos = world.get(player, Position).?;
+        const dir = zhu.camera.toWorld(zhu.mouse.pos).sub(pos);
+        if (!dir.approxEqual(.zero)) actor.facing = facingFromDirection(dir);
     }
 
     actor.action = actionFromItem(item);

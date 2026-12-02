@@ -59,9 +59,9 @@ pub fn init(allocator_: std.mem.Allocator) void {
     world.addResource(resource.Settings.load());
 
     playPad = .init(.pad);
-    playPad.buttons.set(.enter, .{ .key = .F, .label = "交互" });
+    playPad.buttons.set(.enter, .{ .key = .G, .label = "工具" });
     playPad.buttons.set(.menu, .{ .key = .I, .label = "背包", .offset = .xy(0, -50) });
-    playPad.buttons.set(.extra, .{ .hidden = true });
+    playPad.buttons.set(.extra, .{ .key = .F, .label = "交互" });
 
     menuPad = .init(.pad);
     menuPad.buttons.set(.enter, .{ .key = .ENTER, .label = "确定" });
