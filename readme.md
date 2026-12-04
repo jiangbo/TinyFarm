@@ -21,7 +21,8 @@
 | `raw-assets/circle.png`、`raw-assets/light.png` | 图集中的绘制素材 |
 | `raw-assets/audio/` | 音乐和音效 |
 | `raw-assets/textures/UI/farm-rpg-bg.png` | 首页背景 |
-| `raw-assets/cursor.png`、`raw-assets/icon.ico` | 鼠标光标和窗口图标 |
+| `raw-assets/cursor.png` | 鼠标光标 |
+| `raw-assets/icon.png` | 窗口、网页和打包图标的原图 |
 
 重新生成资产需要将这些工具放到 `PATH` 中：
 
@@ -35,6 +36,7 @@ zig build font
 zig build atlas
 zig build audio
 zig build copy
+zig build icon
 zig build tiled
 ```
 
@@ -43,7 +45,8 @@ zig build tiled
 | `font` | 从 `src/` 和引擎统计界面收集字符，补齐可打印 ASCII；输出固定 1024×1024 的无抗锯齿位图到 `assets/font/`，更新 `src/zon/font.zon` |
 | `atlas` | 筛选图片并预乘 Alpha，生成固定 1024×1024 的图集到 `assets/atlas/`，更新 `src/zon/atlas.zon`，同时引用字体页面 |
 | `audio` | 输出到 `assets/audio/`，采样率 11025Hz，Vorbis 质量 0 |
-| `copy` | 更新首页背景、鼠标光标和窗口图标到 `assets/` |
+| `copy` | 更新首页背景和鼠标光标到 `assets/` |
+| `icon` | 将原图转换为 `assets/icon.ico`，供窗口和网页使用 |
 | `tiled` | 从 `raw-assets/maps/` 生成 `assets/maps/` 下的地图和瓦片集 `.zlib` |
 
 字体由 ZhuYu 的 TrueType 工具直接生成。使用本地引擎时，给命令加
@@ -52,7 +55,7 @@ zig build tiled
 修改源码中的文字后，依次运行 `font`、`atlas`。字体工具写完新图片和字体描述后，
 会清理 `assets/font/` 中的旧 PNG。运行 `atlas` 更新合并图集中的字体页路径。
 修改图集素材后运行 `atlas`；修改音频后运行 `audio`。这两个命令会重建各自的输出目录。
-修改首页背景、鼠标光标或窗口图标后运行 `zig build copy`。
+修改首页背景或鼠标光标后运行 `zig build copy`，修改图标后运行 `zig build icon`。
 修改 Tiled 素材后运行 `zig build tiled`。构建时安装已生成的地图和瓦片集，游戏按需加载。
 
 ## 构建与运行
@@ -87,17 +90,8 @@ zig build install-emsdk -Dtarget=wasm32-emscripten
 zig build -Dtarget=wasm32-emscripten
 ```
 
-将 `zig-out/web/` 作为静态站点目录，通过 HTTP 打开 `demo.html`。
+将 `zig-out/web/` 作为静态站点目录，通过 HTTP 访问站点根路径即可打开 `index.html`。
 
-### Android
-
-使用 JDK 11 或更新版本打包 ARM64 APK，支持 Android 8.0 及以上：
-
-```sh
-zig build apk -Dtarget=aarch64-linux-android.26 -Doptimize=fast
-```
-
-调试签名的安装包位于 `zig-out/tinyfarm.apk`。
 
 ## 操作
 

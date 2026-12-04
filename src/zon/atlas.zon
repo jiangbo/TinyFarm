@@ -1,9 +1,9 @@
 .{
     .imagePaths = .{
         "atlas/aec74afdf7512057.png",
-        "atlas/9557f8f7d6a8c295.png",
+        "atlas/512cc590385b872b.png",
         "atlas/e005aeafd409c8a9.png",
-        "font/dafac153c870e2f8.png",
+        "font/fd3845afba8757e4.png",
     },
     .size = .{ .x = 1024, .y = 1024 },
     .images = .{

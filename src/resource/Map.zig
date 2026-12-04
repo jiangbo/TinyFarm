@@ -137,18 +137,18 @@ pub fn advanceAnimations(self: *Map, delta: f32) void {
 pub fn drawBack(self: *const Map, image: zhu.Image) void {
     const vertexes = self.vertexes.items;
     if (vertexes.len == 0) return;
-    zhu.batch.drawVertices(image, vertexes[0..self.frontStart]);
+    zhu.batch.drawVertices(image, vertexes[0..self.frontStart], .{});
 }
 
 pub fn drawGround(self: *const Map) void {
     std.debug.assert(!self.groundDirty);
     if (self.groundVertexes.items.len == 0) return;
-    zhu.batch.drawVertices(self.soil.?.image, self.groundVertexes.items);
+    zhu.batch.drawVertices(self.soil.?.image, self.groundVertexes.items, .{});
 }
 
 pub fn drawFront(self: *const Map, image: zhu.Image) void {
     const front = self.vertexes.items[self.frontStart..];
-    if (front.len != 0) zhu.batch.drawVertices(image, front);
+    if (front.len != 0) zhu.batch.drawVertices(image, front, .{});
 }
 
 pub fn getTile(self: *const Map, position: zhu.Vector2) ?*Tile {

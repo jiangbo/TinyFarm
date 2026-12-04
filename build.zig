@@ -4,7 +4,6 @@ const zhuBuild = @import("zhuyu");
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const web = target.result.os.tag == .emscripten;
     const zhuyu = b.dependency("zhuyu", .{
         .target = target,
         .optimize = optimize,
@@ -39,58 +38,18 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "zhu", .module = zhuyu.module("zhu") },
         },
     });
-    zhuBuild.installEmsdk(b, zhuyu);
 
-    if (target.result.abi.isAndroid()) {
-        const lib = try zhuBuild.buildAndroid(b, zhuyu, .{
-            .name = "tinyfarm",
-            .root_module = mod,
-        });
-        b.installArtifact(lib);
-        try zhuBuild.apk.addStep(b, zhuyu, .{
-            .lib = lib,
-            .compressAssets = false,
-            .app = .{
-                .package = "io.github.jiangbo.tinyfarm",
-                .label = "迷你农场",
-                .icon = b.path("raw-assets/icon-android.png"),
-                .iconColor = "#FFEEBB",
-            },
-        });
-    } else if (web) {
-        const install = try zhuBuild.buildWeb(b, zhuyu, .{
-            .name = "demo",
-            .root_module = mod,
-            .shell = b.path("index.html"),
-            .assets = b.path("assets"),
-        });
-        b.getInstallStep().dependOn(install);
-    } else {
-        const assets = b.addInstallDirectory(.{
-            .source_dir = b.path("assets"),
-            .install_dir = .bin,
-            .install_subdir = "assets",
-        });
-        b.getInstallStep().dependOn(&assets.step);
-
-        const exe = b.addExecutable(.{ .name = "demo", .root_module = mod });
-        zhuBuild.setLibC(zhuyu, exe);
-        if (target.result.os.tag == .windows) {
-            if (optimize != .debug) exe.subsystem = .windows;
-            const files = b.addWriteFiles();
-            mod.addWin32ResourceFile(.{
-                .file = files.add("icon.rc", "1 ICON \"icon.ico\"\n"),
-                .include_paths = &.{b.path("raw-assets")},
-            });
-        }
-        b.installArtifact(exe);
-
-        const run = b.addRunArtifact(exe);
-        run.step.dependOn(b.getInstallStep());
-        run.setCwd(.{ .relative = .{ .base = .install_bin } });
-        run.addPassthruArgs();
-        b.step("run", "Run the app").dependOn(&run.step);
-    }
+    try zhuBuild.package.addStep(b, zhuyu, .{
+        .module = mod,
+        .name = "tinyfarm",
+        .bundleId = "io.github.jiangbo.tinyfarm",
+        .label = "迷你农场",
+        .assets = b.path("assets"),
+        .icon = b.path("raw-assets/icon.png"),
+        .iconIndexed = true,
+        .macosIconMax = .px256,
+        .webShell = b.path("index.html"),
+    });
 
     const tests = b.addTest(.{ .name = "tests", .root_module = mod });
     zhuBuild.setLibC(zhuyu, tests);
@@ -143,13 +102,16 @@ pub fn build(b: *std.Build) !void {
         .fixed = true,
         .mergeFont = true,
     });
-    zhuBuild.copy.addStep(b, zhuyu, .{ .items = &.{
+    try zhuBuild.copy.addStep(b, zhuyu, .{ .items = &.{
         .{
             .src = "raw-assets/textures/UI/farm-rpg-bg.png",
             .dst = "assets/farm-rpg-bg.png",
             .pngquant = .{},
         },
         .{ .src = "raw-assets/cursor.png", .dst = "assets/cursor.png" },
-        .{ .src = "raw-assets/icon.ico", .dst = "assets/icon.ico" },
     } });
+    zhuBuild.icon.addStep(b, zhuyu, .{
+        .input = b.path("raw-assets/icon.png"),
+        .output = "assets/icon.ico",
+    });
 }
