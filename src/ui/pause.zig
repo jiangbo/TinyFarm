@@ -9,9 +9,17 @@ const zon: struct {
     menu: zhu.widget.Menu,
 } = @import("pause.zon");
 
-const panelSize: zhu.Vector2 = .{ .x = 208, .y = 344 };
 const Mode = enum { title, play };
 pub const Request = enum { close, save, load, title };
+
+const Outside = struct {
+    panel: zhu.Rect,
+
+    pub fn contains(self: Outside, pos: zhu.Vector2) bool {
+        const screen = zhu.camera.windowRect();
+        return screen.contains(pos) and !self.panel.contains(pos);
+    }
+};
 
 var menu = zon.menu;
 var debugClick: zhu.widget.Click = .{};
@@ -31,7 +39,7 @@ pub fn open(mode: Mode) void {
         .title => &.{ 1, 2, 3 },
         .play => &.{},
     };
-    menu.position = zhu.camera.size.sub(panelSize).scale(0.5);
+    menu.centerInWindow();
     menu.reset();
     debugClick = .{};
     debugTaps = 0;
@@ -60,7 +68,7 @@ pub fn update(world: *ecs.World) ?Request {
 }
 
 fn updateDebug() ?Request {
-    const area = zhu.Rect.init(.zero, zhu.camera.size);
+    const area: Outside = .{ .panel = .init(menu.position, menu.panel.size) };
     if (!debugClick.update(area, .release)) return null;
     const elapsed = zhu.sokol.time.laptime(&lastDebugTap);
     if (zhu.sokol.time.ms(elapsed) > 500) debugTaps = 0;
@@ -74,34 +82,20 @@ fn updateDebug() ?Request {
 
 pub fn draw(world: *const ecs.World) void {
     const settings = world.getResourcePtr(Settings).?;
-    // 全屏覆盖
-    const overlayRect = zhu.Rect.init(.zero, zhu.camera.size);
-    zhu.batch.drawRect(overlayRect, .{ .color = .gray(0, 89) });
-
-    // 暂停面板背景
-    const back = zhu.Rect.init(menu.position, panelSize);
-    zhu.batch.drawRect(back, .{ .color = .gray(0, 115) });
-
     menu.draw();
 
     for (0..3) |index| {
         var buffer: [40]u8 = undefined;
         const string: []const u8 = switch (index) {
             0 => zhu.format(&buffer, "Speed {d:.2}x", .{settings.timeScale}),
-            1 => zhu.format(&buffer, "Music {d:.0}%", .{
-                settings.music * 100,
-            }),
-            2 => zhu.format(&buffer, "SFX {d:.0}%", .{
-                settings.sound * 100,
-            }),
+            1 => zhu.format(&buffer, "Music {d:.0}%", .{settings.music * 100}),
+            2 => zhu.format(&buffer, "SFX {d:.0}%", .{settings.sound * 100}),
             else => unreachable,
         };
 
         const y = 212 + @as(f32, @floatFromInt(index)) * 38;
         const rect = zhu.Rect.init(.xy(24, y), .xy(160, 32));
         const pos = rect.offset(menu.position).center();
-        zhu.text.draw(string, pos, .{
-            .anchor = .center,
-        });
+        zhu.text.draw(string, pos, .{ .anchor = .center });
     }
 }

@@ -30,6 +30,11 @@
     .menu = .{
         .cancelEvent = 0,
         .navKeys = .{ .cancel = .{ .ESCAPE, .P } },
+        .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 89 },
+        .panel = .{
+            .size = .{ .x = 208, .y = 344 },
+            .color = .{ .r = 0, .g = 0, .b = 0, .a = 115 },
+        },
         .hoverSound = "audio/Fantasy_UI (1).ogg",
         .clickSound = "audio/Fantasy_UI (10).ogg",
         .buttons = .{
