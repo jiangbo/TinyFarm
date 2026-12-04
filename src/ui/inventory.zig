@@ -195,8 +195,8 @@ const bag = struct {
     fn draw(inventory: *Inventory, hidden: ?usize) void {
         const shift = drag.panelOffset();
         const origin = menu.position.add(shift);
-        const previous = zhu.camera.useCustom(.windowAt(origin));
-        defer _ = zhu.camera.useCustom(previous);
+        const previous = zhu.batch.swapCamera(.windowAt(origin));
+        defer _ = zhu.batch.swapCamera(previous);
 
         const atlas = zhu.assets.getImage(zon.imageId).?;
         const panelImage = zhu.NineImage.from(atlas, zon.panel);
@@ -235,7 +235,7 @@ const bag = struct {
             item.drawCount(slot.count, slotRect);
         }
 
-        _ = zhu.camera.useCustom(.windowAt(shift));
+        _ = zhu.batch.swapCamera(.windowAt(shift));
 
         menu.drawImage();
 
@@ -323,8 +323,8 @@ const bar = struct {
     }
 
     fn draw(inventory: *Inventory, hidden: ?usize) void {
-        const previous = zhu.camera.useCustom(.windowAt(zon.position));
-        defer _ = zhu.camera.useCustom(previous);
+        const previous = zhu.batch.swapCamera(.windowAt(zon.position));
+        defer _ = zhu.batch.swapCamera(previous);
 
         const atlas = zhu.assets.getImage(zon.imageId).?;
         const panelImage = zhu.NineImage.from(atlas, zon.panel);

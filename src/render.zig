@@ -102,14 +102,14 @@ pub fn draw(world: *const World) void {
     drawEmissive(world);
 
     zhu.batch.useTarget(clearColor, .{});
-    zhu.batch.useCamera(.window, false);
+    zhu.batch.useCamera(.window);
     zhu.batch.drawImage(canvas.image, .zero, .{});
 }
 
 fn drawSprites(world: *const World) void {
     const view = zhu.camera.worldRect();
     var query = world.queryBy(Render, .{ Position, Sprite }, .{Hidden});
-    var group = zhu.batch.group();
+    var group = zhu.batch.imageGroup();
     while (query.next()) |row| {
         const render = row.get(Render);
         const position = row.get(Position);
@@ -143,8 +143,8 @@ fn drawDialog(world: *const World) void {
 
     const position = world.get(entity, Position).?;
     const head = zhu.camera.toWindow(position.addY(-24));
-    const previous = zhu.camera.useCustom(.window);
-    defer _ = zhu.camera.useCustom(previous);
+    const previous = zhu.batch.swapCamera(.window);
+    defer _ = zhu.batch.swapCamera(previous);
     drawBubble(head, dialog.lines[dialog.index]);
 }
 

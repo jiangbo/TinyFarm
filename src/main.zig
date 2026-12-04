@@ -3,11 +3,11 @@ const zhu = @import("zhu");
 
 const scene = @import("scene.zig");
 
-var commandBuffer: [64]zhu.batch.Command = undefined;
+var commandBuffer: [32]zhu.batch.Command = undefined;
 var soundBuffer: [20]zhu.audio.Sound = undefined;
 
 fn init(allocator: std.mem.Allocator) void {
-    zhu.camera.snap = true;
+    zhu.camera.main.snap = true;
     _ = zhu.loadAtlas(@import("zon/atlas.zon"), .{});
     zhu.batch.init(&commandBuffer, zhu.getImage("circle.png").?);
     zhu.audio.init(&soundBuffer, .{ .sampleRate = 11025 });
