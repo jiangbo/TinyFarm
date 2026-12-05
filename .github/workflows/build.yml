@@ -42,6 +42,16 @@ jobs:
           printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
           sudo apt-get update
           sudo apt-get install -y pngquant
+          oxipng=oxipng-10.2.1-x86_64-unknown-linux-musl
+          url=https://github.com/oxipng/oxipng/releases/download/v10.2.1
+          sha=1813750ef592c5350ca79c88f98b2c0876d05c826dc7156245256d4255c1ad17
+          (
+            cd "$RUNNER_TEMP"
+            curl -fsSLO "$url/$oxipng.tar.gz"
+            echo "$sha  $oxipng.tar.gz" | sha256sum --check
+            tar -xzf "$oxipng.tar.gz" "$oxipng/oxipng"
+            sudo install -m 755 "$oxipng/oxipng" /usr/local/bin/oxipng
+          )
           mkdir -p zig-out/release
 
       - name: Build Windows and Linux executables
@@ -60,10 +70,17 @@ jobs:
           windows-x86.exe x86-windows.win8-gnu tinyfarm.exe
           windows-x64.exe x86_64-windows.win8-gnu tinyfarm.exe
           windows-arm64.exe aarch64-windows.win8-gnu tinyfarm.exe
+          windows-x86-msvc.exe x86-windows.win8-msvc tinyfarm.exe
+          windows-x64-msvc.exe x86_64-windows.win8-msvc tinyfarm.exe
+          windows-arm64-msvc.exe aarch64-windows.win8-msvc tinyfarm.exe
           linux-x86 x86-linux.2.6.4-gnu.2.16 tinyfarm
           linux-x64 x86_64-linux.2.6.4-gnu.2.16 tinyfarm
           linux-armhf arm-linux.2.6.4-gnueabihf.2.16 tinyfarm
           linux-arm64 aarch64-linux.3.7-gnu.2.17 tinyfarm
+          linux-x86-musl x86-linux.2.6.4-musl tinyfarm
+          linux-x64-musl x86_64-linux.2.6.4-musl tinyfarm
+          linux-armhf-musl arm-linux.2.6.4-musleabihf tinyfarm
+          linux-arm64-musl aarch64-linux.3.7-musl tinyfarm
           TARGETS
           exit "$failed"
 
@@ -126,6 +143,29 @@ jobs:
           cp "zig-out/app/tinyfarm-$VERSION.zip" \
             "zig-out/tinyfarm-$VERSION-ios-simulator-arm64.zip"
 
+      - name: Build iOS x64 simulator app
+        id: ios_simulator_x64
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          zig build pkg -Dpack=true -Doptimize=fast -Dtarget=x86_64-ios.15.0-simulator
+          cp "zig-out/app/tinyfarm-$VERSION.zip" \
+            "zig-out/tinyfarm-$VERSION-ios-simulator-x64.zip"
+
+      - name: Build iOS ARM64 device app
+        id: ios_device
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          zig build pkg -Dpack=true -Doptimize=fast -Dtarget=aarch64-ios.15.0
+          cp "zig-out/app/tinyfarm-$VERSION.zip" \
+            "zig-out/tinyfarm-$VERSION-ios-device-arm64.zip"
+
+      - name: Build Web ZIP
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          zig build install-emsdk -Dtarget=wasm32-emscripten
+          zig build pkg -Doptimize=fast -Dtarget=wasm32-emscripten
+          cp "zig-out/tinyfarm-$VERSION.zip" "zig-out/release/tinyfarm-$VERSION-web.zip"
+
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         with:
@@ -136,6 +176,18 @@ jobs:
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
         with:
           path: zig-out/tinyfarm-${{ env.VERSION }}-ios-simulator-arm64.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.ios_simulator_x64.outcome == 'success' }}
+        with:
+          path: zig-out/tinyfarm-${{ env.VERSION }}-ios-simulator-x64.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.ios_device.outcome == 'success' }}
+        with:
+          path: zig-out/tinyfarm-${{ env.VERSION }}-ios-device-arm64.zip
           archive: false
           if-no-files-found: error
 
