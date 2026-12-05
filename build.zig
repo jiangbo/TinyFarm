@@ -56,6 +56,7 @@ pub fn build(b: *std.Build) !void {
         .icon = b.path("raw-assets/icon.png"),
         .iconIndexed = true,
         .macosIconMax = .px256,
+        .versionName = @import("build.zig.zon").version,
         .webShell = b.path("index.html"),
     });
 

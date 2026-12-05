@@ -1,6 +1,6 @@
 .{
     .name = .demo,
-    .version = "0.0.0",
+    .version = "0.1.0",
     .fingerprint = 0xd642dfa0c0da2385,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
@@ -9,8 +9,8 @@
             .hash = "migu-0.4.0-1dj5Ji82AQBd-njepP7-FFQ6zuoApM2eT2wEOvtU-ZEK",
         },
         .zhuyu = .{
-            .url = "git+https://github.com/jiangbo/ZhuYu#6b2521cb1856b862d33c2b4850afde7703680236",
-            .hash = "zhuyu-0.1.0-U4gVRvN8DADZE7TTu_BlRoF_mDRFe79R_rm8Co5Ss_-J",
+            .url = "git+https://github.com/jiangbo/ZhuYu#c7dba1ac8502904ca1a9bf11486e9f310643a249",
+            .hash = "zhuyu-0.1.0-U4gVRumkDACmL6uQeUFXBHIbRwp9fCXNWVje0Z0TUwQm",
         },
     },
 

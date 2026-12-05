@@ -1,0 +1,170 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+          use-cache: false
+      - name: Prepare packaging tools
+        id: prepare
+        run: |
+          version=$(sed -n 's/^[[:space:]]*\.version = "\([^"]*\)",$/\1/p' \
+            build.zig.zon)
+          : "${version:?Missing version in build.zig.zon}"
+          ref=$GITHUB_REF_NAME
+          if [[ "$GITHUB_EVENT_NAME" == push && "$ref" != "v$version" ]]; then
+            echo "Expected tag v$version from build.zig.zon, got $ref" >&2
+            exit 1
+          fi
+          printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y pngquant
+          mkdir -p zig-out/release
+
+      - name: Build Windows and Linux executables
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          failed=0
+          while read -r name target binary; do
+            echo "::group::$target"
+            release="zig-out/release/tinyfarm-$VERSION-$name"
+            if ! zig build -Dpack=true -Doptimize=fast -Dtarget="$target" ||
+              ! cp "zig-out/bin/$binary" "$release"; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done <<'TARGETS'
+          windows-x86.exe x86-windows.win8-gnu tinyfarm.exe
+          windows-x64.exe x86_64-windows.win8-gnu tinyfarm.exe
+          windows-arm64.exe aarch64-windows.win8-gnu tinyfarm.exe
+          linux-x86 x86-linux.2.6.4-gnu.2.16 tinyfarm
+          linux-x64 x86_64-linux.2.6.4-gnu.2.16 tinyfarm
+          linux-armhf arm-linux.2.6.4-gnueabihf.2.16 tinyfarm
+          linux-arm64 aarch64-linux.3.7-gnu.2.17 tinyfarm
+          TARGETS
+          exit "$failed"
+
+      - name: Build macOS executables and app archives
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          failed=0
+          while read -r arch target; do
+            echo "::group::$target"
+            release="zig-out/release/tinyfarm-$VERSION-macos-$arch"
+            if ! zig build install pkg -Dpack=true -Doptimize=fast -Dtarget="$target" ||
+              ! cp zig-out/bin/tinyfarm "$release" ||
+              ! cp "zig-out/app/macos/tinyfarm-$VERSION.zip" "$release.zip"; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done <<'TARGETS'
+          arm64 aarch64-macos.14.0
+          x64 x86_64-macos.14.0
+          TARGETS
+          exit "$failed"
+
+      - name: Build Android APKs
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${ANDROID_KEYSTORE_BASE64:?Missing Android keystore secret}"
+          : "${ANDROID_STORE_PASSWORD:?Missing Android store password secret}"
+          : "${ANDROID_KEY_PASSWORD:?Missing Android key password secret}"
+          ANDROID_KEYSTORE=$(mktemp "$RUNNER_TEMP/tinyfarm.XXXXXXXX")
+          export ANDROID_KEYSTORE
+          trap 'rm -- "$ANDROID_KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE"
+          unset ANDROID_KEYSTORE_BASE64
+          failed=0
+          while read -r arch target; do
+            echo "::group::$target"
+            release="zig-out/release/tinyfarm-$VERSION-android-$arch.apk"
+            if ! zig build pkg -Dpack=true -Doptimize=fast -Dtarget="$target" ||
+              ! cp "zig-out/tinyfarm-$VERSION.apk" "$release"; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done <<'TARGETS'
+          armv7 arm-linux-androideabi.26
+          arm64 aarch64-linux-android.26
+          x86 x86-linux-android.26
+          x64 x86_64-linux-android.26
+          TARGETS
+          exit "$failed"
+
+      - name: Build iOS ARM64 simulator app
+        id: ios
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          zig build pkg -Dpack=true -Doptimize=fast -Dtarget=aarch64-ios.15.0-simulator
+          cp "zig-out/app/tinyfarm-$VERSION.zip" \
+            "zig-out/tinyfarm-$VERSION-ios-simulator-arm64.zip"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        with:
+          name: tinyfarm-packages
+          path: zig-out/release/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        with:
+          path: zig-out/tinyfarm-${{ env.VERSION }}-ios-simulator-arm64.zip
+          archive: false
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: tinyfarm-packages
+          path: release
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          export GH_REPO="$GITHUB_REPOSITORY"
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              echo "Release $TAG is already published."
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --verify-tag --draft \
+              --generate-notes --title "$TAG"
+          fi
+          gh release upload "$TAG" release/* --clobber
+          gh release edit "$TAG" --draft=false
