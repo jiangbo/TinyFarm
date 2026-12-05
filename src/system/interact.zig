@@ -119,7 +119,7 @@ test "interact 按下交互键会给最近目标挂交互标记" {
     const near = addTestNpc(&world, .xy(0, 10));
     const far = addTestNpc(&world, .xy(0, 18));
 
-    zhu.key.set(.F, true);
+    zhu.window.testing.setKey(.F, true);
     update(&world, 0);
 
     try std.testing.expectEqual(near, world.getIdentity(Interact).?);
@@ -145,12 +145,12 @@ test "interact 冷却中的 NPC 让位给宝箱，到期后恢复优先选择" {
     world.add(chest, Interact{});
     world.add(chest, component.item.Chest{});
 
-    zhu.key.set(.F, true);
+    zhu.window.testing.setKey(.F, true);
     update(&world, 0.25);
     try std.testing.expectEqual(chest, world.getIdentity(Interact).?);
 
     zhu.window.resetInput();
-    zhu.key.set(.F, true);
+    zhu.window.testing.setKey(.F, true);
     update(&world, 0.10);
     try std.testing.expectEqual(npc, world.getIdentity(Interact).?);
 }
@@ -168,7 +168,7 @@ test "interact 对话中不会重新寻找目标" {
     const target = addTestNpc(&world, .xy(0, 10));
     world.setIdentity(talking, Dialog);
 
-    zhu.key.set(.F, true);
+    zhu.window.testing.setKey(.F, true);
     update(&world, 0);
 
     try std.testing.expectEqual(talking, world.getIdentity(Dialog).?);

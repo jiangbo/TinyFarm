@@ -62,7 +62,7 @@ fn updateActor(world: *const ecs.World) void {
 }
 
 test "动画系统会按角色方向行更新精灵" {
-    const frames = comptime [_]zhu.graphics.Frame{
+    const frames = comptime [_]zhu.Animation.Frame{
         .{ .offset = .zero, .duration = 0.1 },
     };
     const image = comptime zhu.Image{ .size = .xy(32, 32) };
@@ -71,7 +71,7 @@ test "动画系统会按角色方向行更新精灵" {
     defer world.deinit();
 
     const entity = world.createEntity();
-    const sources = comptime [_]zhu.graphics.SourceT(Action){
+    const sources = comptime [_]zhu.Animation.SourceT(Action){
         .{ .imageId = 1, .frames = &frames, .size = image.size },
         .{ .imageId = 1, .frames = &frames, .size = image.size, .extend = .walk },
     };
@@ -91,7 +91,7 @@ test "动画系统会按角色方向行更新精灵" {
 }
 
 test "负数行号表示翻转" {
-    const frames = comptime [_]zhu.graphics.Frame{
+    const frames = comptime [_]zhu.Animation.Frame{
         .{ .offset = .zero, .duration = 0.1 },
     };
     const image = comptime zhu.Image{ .size = .xy(32, 32) };
@@ -100,7 +100,7 @@ test "负数行号表示翻转" {
     defer world.deinit();
 
     const entity = world.createEntity();
-    const sources = comptime [_]zhu.graphics.SourceT(Action){
+    const sources = comptime [_]zhu.Animation.SourceT(Action){
         .{ .imageId = 1, .frames = &frames, .size = image.size },
     };
     world.add(entity, Actor{
@@ -120,7 +120,7 @@ test "负数行号表示翻转" {
 }
 
 test "工具动画结束后解除忙碌状态" {
-    const frames = comptime [_]zhu.graphics.Frame{
+    const frames = comptime [_]zhu.Animation.Frame{
         .{ .offset = .zero, .duration = 0.1 },
     };
     const image = comptime zhu.Image{ .size = .xy(32, 32) };
@@ -129,7 +129,7 @@ test "工具动画结束后解除忙碌状态" {
     defer world.deinit();
 
     const entity = world.createEntity();
-    const sources = comptime [_]zhu.graphics.SourceT(Action){
+    const sources = comptime [_]zhu.Animation.SourceT(Action){
         .{ .imageId = 1, .frames = &frames, .size = image.size },
         .{ .imageId = 1, .frames = &frames, .size = image.size },
         .{ .imageId = 1, .frames = &frames, .size = image.size },
@@ -158,7 +158,7 @@ test "工具动画结束后解除忙碌状态" {
 }
 
 test "动画进入关键帧时挂上生效标记" {
-    const frames = comptime [_]zhu.graphics.Frame{
+    const frames = comptime [_]zhu.Animation.Frame{
         .{ .offset = .zero, .duration = 0.1 },
         .{
             .offset = .xy(32, 0),
@@ -172,7 +172,7 @@ test "动画进入关键帧时挂上生效标记" {
     defer world.deinit();
 
     const entity = world.createEntity();
-    const sources = comptime [_]zhu.graphics.SourceT(Action){
+    const sources = comptime [_]zhu.Animation.SourceT(Action){
         .{ .imageId = 1, .frames = &frames, .size = image.size },
         .{ .imageId = 1, .frames = &frames, .size = image.size },
         .{ .imageId = 1, .frames = &frames, .size = image.size },

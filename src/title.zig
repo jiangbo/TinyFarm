@@ -19,7 +19,7 @@ var popup: ?Popup = null;
 
 pub fn init() void {
     const bgPath = "farm-rpg-bg.png";
-    background = zhu.assets.loadImage(bgPath, .xy(1280, 800), .{});
+    background = zhu.loadImage(bgPath, .xy(1280, 800), .{});
     logo = zhu.getImage("textures/UI/farm-rpg-logo.png").?;
     pauseButton = pause.cornerButton();
 }

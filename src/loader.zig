@@ -243,7 +243,7 @@ fn loadFlags(ctx: *const Context, index: usize, names: []const u8) void {
 }
 
 fn parseImageLayer(ctx: *const Context, layer: *const tiled.Layer) void {
-    const image = zhu.assets.getImage(layer.image).?
+    const image = zhu.getImageById(layer.image).?
         .sub(.init(.zero, .xy(layer.width, layer.height)));
     addImage(ctx, layer.offset, image);
 }

@@ -13,7 +13,7 @@ pub const motion = struct {
 
 pub const render = struct {
     pub const Sprite = struct {
-        image: zhu.graphics.Image,
+        image: zhu.Image,
         offset: zhu.Vector2 = .zero,
         size: ?zhu.Vector2 = null,
         flip: bool = false,
@@ -70,7 +70,7 @@ pub const actor = struct {
         pickaxe, // 镐头
     };
 
-    pub const Animation = zhu.graphics.Animation;
+    pub const Animation = zhu.Animation;
 
     pub const Player = struct {};
     pub const Npc = struct {};
@@ -83,7 +83,7 @@ pub const actor = struct {
         action: Action = .idle,
         facing: Facing = .down,
         rows: [4]i8 = .{ 1, 2, -3, 3 },
-        sources: zhu.graphics.Sources(Action) = .init(&.{}),
+        sources: zhu.Animation.Sources(Action) = .init(&.{}),
 
         pub fn flip(self: Actor) bool {
             return self.rows[@backingInt(self.facing)] < 0;

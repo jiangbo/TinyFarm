@@ -46,7 +46,7 @@ pub fn init() void {
     canvas = zhu.graphics.createRenderTarget(zhu.camera.size, .nearest);
     lightCanvas = zhu.graphics.createRenderTarget(zhu.camera.size, .nearest);
     const mul = zhu.graphics.createQuadPipeline(.multiply);
-    zhu.assets.gpu.putView(lightCanvas.image.view, mul);
+    zhu.setViewPipeline(lightCanvas.image.view, mul);
 
     const dialogImage = zhu.getImage("farm-rpg/UI/dialogue box.png").?;
     bubbleImage = zhu.NineImage.from(dialogImage, .{

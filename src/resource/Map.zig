@@ -78,7 +78,7 @@ pub fn bindSoil(self: *Map, sets: []const tiled.TileSet) void {
     for (sets) |*set| {
         const rules = set.getWangSet("soil") orelse continue;
         std.debug.assert(set.columns != 0);
-        const image = zhu.assets.getImage(set.image) orelse
+        const image = zhu.getImageById(set.image) orelse
             zhu.panic("missing soil image {} in atlas", .{set.image});
         self.soil = .{ .rules = rules, .set = set, .image = image };
         return;

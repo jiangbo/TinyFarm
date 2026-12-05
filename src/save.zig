@@ -443,7 +443,7 @@ test "恢复已打开宝箱会移除动画组件" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
-    const frames = [_]zhu.graphics.Frame{
+    const frames = [_]zhu.Animation.Frame{
         .{ .offset = .xy(0, 0), .duration = 0.1 },
         .{ .offset = .xy(16, 0), .duration = 0.1 },
     };

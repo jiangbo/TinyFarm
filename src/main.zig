@@ -46,7 +46,7 @@ fn drawDebug() void {
     zhu.extend.debug.draw(.{ .extra = &rows });
 }
 
-fn deinit(_: std.mem.Allocator) void {
+fn deinit() void {
     scene.deinit();
 }
 

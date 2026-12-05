@@ -183,8 +183,8 @@ test "玩家控制会把方向键写入速度" {
     zhu.window.resetInput();
     defer zhu.window.resetInput();
 
-    zhu.key.set(.D, true);
-    zhu.key.set(.W, true);
+    zhu.window.testing.setKey(.D, true);
+    zhu.window.testing.setKey(.W, true);
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();
@@ -210,7 +210,7 @@ test "忙碌状态会跳过输入并保持动作" {
     zhu.window.resetInput();
     defer zhu.window.resetInput();
 
-    zhu.key.set(.D, true);
+    zhu.window.testing.setKey(.D, true);
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();
@@ -262,7 +262,7 @@ test "点击目标只写入使用意图" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
     setActiveItem(&world, .hoe, 1);
-    zhu.key.set(.MOUSE_LEFT, true);
+    zhu.window.testing.setKey(.MOUSE_LEFT, true);
 
     const player = addTestPlayer(&world, .xy(24, 40));
 

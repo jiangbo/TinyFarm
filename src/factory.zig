@@ -22,13 +22,13 @@ const Object = tiled.Object;
 pub const Actor = struct {
     sprite: Sprite,
     rows: [4]i8,
-    sources: zhu.graphics.SliceSource(actor.Action),
+    sources: zhu.Animation.SliceSource(actor.Action),
 };
 
 pub const Character = struct {
     sprite: Sprite,
     rows: [4]i8,
-    sources: zhu.graphics.SliceSource(actor.Action),
+    sources: zhu.Animation.SliceSource(actor.Action),
     speed: f32,
     wanderRadius: f32,
     soundId: ?sound.Id = null,
@@ -38,7 +38,7 @@ pub const Character = struct {
 };
 
 pub const Sprite = struct {
-    imageId: zhu.graphics.ImageId,
+    imageId: zhu.assets.Id,
     rect: zhu.Rect,
     offset: zhu.Vector2 = .zero,
     size: zhu.Vector2,
@@ -113,8 +113,8 @@ pub fn advanceCropOneDay(crop: *farm.Crop, watered: bool) bool {
     return true;
 }
 
-pub fn resolveImage(sprite: Sprite) zhu.graphics.Image {
-    return zhu.assets.getImage(sprite.imageId).?.sub(sprite.rect);
+pub fn resolveImage(sprite: Sprite) zhu.Image {
+    return zhu.getImageById(sprite.imageId).?.sub(sprite.rect);
 }
 
 pub fn spawnPlayer(world: *World, spawn: zhu.Vector2, facing: actor.Facing) void {
@@ -219,7 +219,7 @@ pub fn spawnMapObject(
 ) Entity {
     const entity = world.createEntity();
 
-    var image: zhu.graphics.Image = .empty;
+    var image: zhu.Image = .empty;
     const tile = data.getTile(object.gid).?;
     if (data.getAnimation(object.gid)) |a| {
         var animation = a;
@@ -267,7 +267,7 @@ pub fn spawnMapTile(world: *World, data: tiled.Map, gid: u32, rect: zhu.Rect) En
     const topLeft = rect.min;
     const size = rect.size;
     const position = topLeft.addY(size.y);
-    var image = data.getImage(gid) orelse zhu.graphics.Image{ .size = size };
+    var image = data.getImage(gid) orelse zhu.Image{ .size = size };
     const entity = world.createEntity();
 
     if (data.getAnimation(gid)) |baseAnimation| {
@@ -631,7 +631,7 @@ test "带 anim_id 的地图摆件会创建停止的非循环动画" {
     const imageId = 1234;
     const tileSetId = 5678;
 
-    const frames = [_]zhu.graphics.Frame{
+    const frames = [_]zhu.Animation.Frame{
         .{ .offset = .xy(0, 0), .duration = 0.1 },
         .{ .offset = .xy(16, 0), .duration = 0.1 },
     };

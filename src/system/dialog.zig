@@ -122,13 +122,13 @@ test "dialog 连按 F 可以读完对话，结束后才进入冷却" {
     update(&world);
     world.removeIdentity(Interact);
 
-    zhu.key.set(.F, true);
+    zhu.window.testing.setKey(.F, true);
     update(&world);
     try std.testing.expectEqual(@as(usize, 1), world.get(npc, Dialog).?.index);
     try std.testing.expect(!world.has(npc, Interact.Cooldown));
 
     zhu.window.resetInput();
-    zhu.key.set(.F, true);
+    zhu.window.testing.setKey(.F, true);
     update(&world);
 
     try std.testing.expectEqual(null, world.getIdentity(Dialog));

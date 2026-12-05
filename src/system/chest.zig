@@ -78,7 +78,7 @@ fn showNotice(chest: *const Chest, full: bool, notice: *Notice) void {
 }
 
 fn addTestChest(world: *World, itemType: ItemEnum, count: u32) ecs.Entity {
-    const frames = [_]zhu.graphics.Frame{
+    const frames = [_]zhu.Animation.Frame{
         .{ .offset = .zero },
         .{ .offset = .xy(16, 0) },
     };
