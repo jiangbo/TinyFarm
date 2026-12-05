@@ -4,6 +4,7 @@ const zhuBuild = @import("zhuyu");
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const embedAssets = b.option(bool, "pack", "Embed the asset pack") orelse false;
     const zhuyu = b.dependency("zhuyu", .{
         .target = target,
         .optimize = optimize,
@@ -38,13 +39,20 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "zhu", .module = zhuyu.module("zhu") },
         },
     });
+    const options = b.addOptions();
+    options.addOption(bool, "embedAssets", embedAssets);
+    mod.addOptions("options", options);
+    if (embedAssets) {
+        const pack = zhuBuild.pack.addStep(b, zhuyu, .{});
+        mod.addAnonymousImport("assets.pack", .{ .root_source_file = pack });
+    }
 
     try zhuBuild.package.addStep(b, zhuyu, .{
         .module = mod,
         .name = "tinyfarm",
         .bundleId = "io.github.jiangbo.tinyfarm",
         .label = "迷你农场",
-        .assets = b.path("assets"),
+        .assets = if (embedAssets) null else b.path("assets"),
         .icon = b.path("raw-assets/icon.png"),
         .iconIndexed = true,
         .macosIconMax = .px256,

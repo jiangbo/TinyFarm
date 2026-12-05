@@ -7,6 +7,10 @@ var commandBuffer: [32]zhu.batch.Command = undefined;
 var soundBuffer: [20]zhu.audio.Sound = undefined;
 
 fn init(allocator: std.mem.Allocator) void {
+    if (@import("options").embedAssets) {
+        zhu.assets.addPack(@embedFile("assets.pack"), .raw) catch |err|
+            zhu.panic("invalid assets pack: {}", .{err});
+    }
     zhu.camera.main.snap = true;
     _ = zhu.loadAtlas(@import("zon/atlas.zon"), .{});
     zhu.batch.init(&commandBuffer, zhu.getImage("circle.png").?);

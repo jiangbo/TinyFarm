@@ -73,7 +73,16 @@ zig build
 zig build test
 ```
 
-原生产物位于 `zig-out/bin/`，包括可执行文件 `demo` 和 `assets/`。
+原生产物位于 `zig-out/bin/`，默认安装可执行文件 `tinyfarm` 和 `assets/`。
+
+构建嵌入版：
+
+```sh
+zig build -Dpack=true
+```
+
+构建时会把已生成的 `assets/` 打成未压缩的 `assets.pack` 并嵌入程序。嵌入版运行时
+无需旁边的 `assets/` 目录，复用构建输出目录时可能仍看到普通构建留下的资产目录。
 
 发布构建：
 
