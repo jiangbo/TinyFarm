@@ -21,7 +21,7 @@ fn init(allocator: std.mem.Allocator) void {
     zhu.text.static.initBitmap(font, .{});
 
     if (!zhu.isWeb) zhu.window.useWindowIcon("icon.ico");
-    zhu.window.useCursor("cursor.png", .{});
+    zhu.window.useCursor(.CUSTOM_1, "cursor.png", .{});
 
     scene.init(allocator);
 }

@@ -24,8 +24,8 @@ var playPad: Gamepad = undefined;
 pub fn init() void {
     playPad = .init(.stick);
     playPad.buttons.set(.enter, toolButton);
-    playPad.buttons.set(.menu, .{ .key = .I, .label = "背包", .offset = .xy(0, -50) });
-    playPad.buttons.set(.extra, interactButton);
+    playPad.buttons.set(.menu, .init(.I, "背包"));
+    playPad.buttons.set(.action, interactButton);
 
     inventory.reset();
     notice.init();
@@ -86,12 +86,12 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
             .init(.TAB, if (bag.barVisible) "隐藏栏" else "显示栏"),
         },
     };
-    const enter, const extra = options;
+    const enter, const action = options;
     const changed = enter.key != playPad.buttons.get(.enter).key or
-        extra.key != playPad.buttons.get(.extra).key;
+        action.key != playPad.buttons.get(.action).key;
     if (changed) playPad.buttonTouches = @splat(null);
     playPad.buttons.set(.enter, enter);
-    playPad.buttons.set(.extra, extra);
+    playPad.buttons.set(.action, action);
     time.update(world);
     playPad.updateStick();
     return null;

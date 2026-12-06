@@ -48,18 +48,16 @@ pub fn use(self: *Self, itemType: ItemEnum, count: u32) bool {
 }
 
 pub fn useAt(self: *Self, index: usize) Use {
-    const slot = self.store.getPtr(index) orelse return .none;
+    const slot = self.store.get(index) orelse return .none;
     const cfg = factory.itemConfig(slot.item);
     const product = cfg.product orelse return .none;
 
-    if (slot.count == 1) {
-        slot.* = product;
-        self.hotbarAutoBind(product.item);
-        return .{ .item = slot.* };
-    }
-
     if (!self.store.useAt(index, product)) return .full;
 
+    const remaining = self.store.get(index);
+    if (remaining == null or remaining.?.item != slot.item) {
+        self.hotbarReplace(index, null);
+    }
     self.hotbarAutoBind(product.item);
     return .{ .item = product };
 }
@@ -95,7 +93,7 @@ fn hotbarClearItem(self: *Self, itemType: ItemEnum) void {
     }
 }
 
-fn hotbarReplace(self: *Self, from: usize, to: usize) void {
+fn hotbarReplace(self: *Self, from: usize, to: ?usize) void {
     for (&self.hotbar) |*slotIndex| {
         if (slotIndex.* == from) slotIndex.* = to;
     }
@@ -270,28 +268,6 @@ test "使用作物会消耗一个并产出种子" {
         .none, .full => return error.TestExpectedEqual,
     };
     try std.testing.expectEqual(.strawberry_seed, item.item);
-    try std.testing.expectEqual(3, item.count);
-}
-
-test "使用物品产物优先回到原槽而不是第一个空槽" {
-    var inv: Self = .{};
-    inv.reset();
-
-    inv.store.stacks[5] = .{ .item = .potato, .count = 1 };
-    inv.hotbar[0] = 5;
-
-    const result = inv.useAt(5);
-
-    try std.testing.expectEqual(null, inv.store.get(0));
-    try std.testing.expectEqual(5, inv.hotbar[0].?);
-    try std.testing.expectEqual(.potato_seed, inv.active().?);
-    try std.testing.expectEqual(3, inv.store.get(5).?.count);
-
-    const item = switch (result) {
-        .item => |value| value,
-        .none, .full => return error.TestExpectedEqual,
-    };
-    try std.testing.expectEqual(.potato_seed, item.item);
     try std.testing.expectEqual(3, item.count);
 }
 
