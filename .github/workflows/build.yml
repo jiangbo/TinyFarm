@@ -136,28 +136,25 @@ jobs:
           exit "$failed"
 
       - name: Build iOS ARM64 simulator app
-        id: ios
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           zig build pkg -Dpack=true -Doptimize=fast -Dtarget=aarch64-ios.15.0-simulator
           cp "zig-out/app/tinyfarm-$VERSION.zip" \
-            "zig-out/tinyfarm-$VERSION-ios-simulator-arm64.zip"
+            "zig-out/release/tinyfarm-$VERSION-ios-simulator-arm64.zip"
 
       - name: Build iOS x64 simulator app
-        id: ios_simulator_x64
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           zig build pkg -Dpack=true -Doptimize=fast -Dtarget=x86_64-ios.15.0-simulator
           cp "zig-out/app/tinyfarm-$VERSION.zip" \
-            "zig-out/tinyfarm-$VERSION-ios-simulator-x64.zip"
+            "zig-out/release/tinyfarm-$VERSION-ios-simulator-x64.zip"
 
       - name: Build iOS ARM64 device app
-        id: ios_device
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           zig build pkg -Dpack=true -Doptimize=fast -Dtarget=aarch64-ios.15.0
           cp "zig-out/app/tinyfarm-$VERSION.zip" \
-            "zig-out/tinyfarm-$VERSION-ios-device-arm64.zip"
+            "zig-out/release/tinyfarm-$VERSION-ios-device-arm64.zip"
 
       - name: Build Web ZIP
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
@@ -171,24 +168,6 @@ jobs:
         with:
           name: tinyfarm-packages
           path: zig-out/release/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
-        with:
-          path: zig-out/tinyfarm-${{ env.VERSION }}-ios-simulator-arm64.zip
-          archive: false
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.ios_simulator_x64.outcome == 'success' }}
-        with:
-          path: zig-out/tinyfarm-${{ env.VERSION }}-ios-simulator-x64.zip
-          archive: false
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.ios_device.outcome == 'success' }}
-        with:
-          path: zig-out/tinyfarm-${{ env.VERSION }}-ios-device-arm64.zip
-          archive: false
           if-no-files-found: error
 
   release:
