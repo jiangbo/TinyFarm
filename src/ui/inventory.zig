@@ -9,6 +9,7 @@ const Notice = @import("../resource/Notice.zig");
 
 const ItemEnum = @import("../component.zig").item.ItemEnum;
 const World = ecs.World;
+const dpad = [_]zhu.key.Code{ .PAD_LEFT, .PAD_RIGHT, .PAD_UP, .PAD_DOWN };
 const Update = union(enum) {
     closed,
     open: struct { canUse: bool, barVisible: bool },
@@ -30,6 +31,7 @@ pub fn update(world: *const World) Update {
     const inventory = world.getResourcePtr(Inventory).?;
     updateInput(world, inventory);
     if (!bag.visible) return .closed;
+    zhu.key.block(&dpad);
     return .{ .open = .{
         .canUse = bag.useSlot(inventory) != null,
         .barVisible = bar.visible,
@@ -43,23 +45,24 @@ fn updateInput(world: *const World, inventory: *Inventory) void {
     }
     updatedFrame = frame;
 
-    // 1. 处理快捷栏的显示和选槽按键。
+    // 1. 先处理背包开关和翻页，再处理快捷栏按键。
+    const wasOpen = bag.visible;
+    const bagHandled = bag.update(inventory);
+    const use = (wasOpen or bag.visible) and zhu.action.takePressed(.use_item);
     bar.updateKeys(inventory);
+    if (bagHandled) return;
 
-    // 2. 处理背包开关，空闲时让背包按钮优先认领按压。
-    if (bag.update(inventory)) return;
-
-    // 3. 更新槽位手势或面板移动。
+    // 2. 更新槽位手势或面板移动。
     if (drag.update(inventory)) return;
 
-    if (zhu.action.pressed(.use_item)) {
+    if (use) {
         if (bag.useSlot(inventory)) |index| {
             useItem(inventory, world.getResourcePtr(Notice).?, index);
             return;
         }
     }
 
-    // 4. 处理悬停和右键。
+    // 3. 处理悬停和右键。
     const hit = hitAt(inventory.activePage, zhu.mouse.pos);
     if (hit != null) zhu.mouse.captured = true;
     if (!zhu.key.pressed(.MOUSE_RIGHT)) return;
@@ -92,14 +95,15 @@ pub fn draw(world: *const World) void {
     if (active) return;
     if (updatedFrame != zhu.window.frameCount) return;
 
-    const touch = zhu.window.key.mayNotHave;
-    if (hitAt(inventory.activePage, zhu.mouse.pos)) |hover| {
-        if ((hover != .bag or !touch) and drawTooltip(inventory, hover)) return;
+    if (zhu.window.lastDevice == .mouse) {
+        if (hitAt(inventory.activePage, zhu.mouse.pos)) |hover| {
+            if (drawTooltip(inventory, hover)) return;
+        }
     }
     if (bar.tipSlot) |slot| {
         if (drawTooltip(inventory, .{ .bar = slot })) return;
     }
-    if (touch) bag.drawFocus(inventory);
+    bag.drawFocus(inventory);
 }
 
 fn drawTooltip(inventory: *const Inventory, hit: drag.Hit) bool {
@@ -138,6 +142,7 @@ const bag = struct {
         imageId: zhu.assets.Id,
         size: zhu.Vector2,
         pageCount: usize,
+        columns: usize,
         slotSize: zhu.Vector2,
         slots: [20]zhu.Vector2,
         menu: zhu.widget.Menu,
@@ -162,6 +167,10 @@ const bag = struct {
     }
 
     fn update(inventory: *Inventory) bool {
+        if (visible and zhu.key.takePressed(.PAD_EAST)) {
+            close();
+            return true;
+        }
         if (zhu.action.pressed(.inventory)) {
             if (visible) close() else visible = true;
         }
@@ -172,16 +181,55 @@ const bag = struct {
         const page = inventory.activePage;
         const clicked = menu.updateEnum(Button, .{ .nav = .none });
         if (clicked) |button| switch (button) {
-            .prev => inventory.activePage -|= 1,
-            .next => inventory.activePage = @min(page + 1, zon.pageCount - 1),
+            .prev => turnPage(inventory, false),
+            .next => turnPage(inventory, true),
             .close => close(),
         };
-        if (inventory.activePage != page) focus = null;
         if (clicked != null or menu.pressed != null) {
+            if (inventory.activePage != page) focus = null;
             zhu.mouse.captured = true;
             return true;
         }
+
+        const prev = zhu.action.pressed(.hotbar_prev);
+        const next = zhu.action.pressed(.hotbar_next);
+        if (prev != next) {
+            turnPage(inventory, next);
+            const slot = (focus orelse 0) % pageSize;
+            focus = inventory.activePage * pageSize + slot;
+        }
+        moveFocus(inventory.activePage);
         return false;
+    }
+
+    fn turnPage(inventory: *Inventory, next: bool) void {
+        const page = &inventory.activePage;
+        page.* = if (next) @min(page.* + 1, zon.pageCount - 1) else page.* -| 1;
+    }
+
+    fn moveFocus(page: usize) void {
+        const left, const right, const up, const down = dpad;
+        const dx = buttonStep(left, right);
+        const dy = buttonStep(up, down);
+        if (dx == 0 and dy == 0) return;
+
+        const first = page * pageSize;
+        const index = focus orelse {
+            focus = first;
+            return;
+        };
+        const slot = index % pageSize;
+        const cols = zon.columns;
+        const column: i32 = @intCast(slot % cols);
+        const row: i32 = @intCast(slot / cols);
+        const x: usize = @intCast(std.math.clamp(column + dx, 0, cols - 1));
+        const y: usize = @intCast(std.math.clamp(row + dy, 0, pageSize / cols - 1));
+        focus = first + y * cols + x;
+    }
+
+    fn buttonStep(before: zhu.key.Code, after: zhu.key.Code) i32 {
+        const back: i32 = @intFromBool(zhu.key.pressed(before));
+        return @as(i32, @intFromBool(zhu.key.pressed(after))) - back;
     }
 
     fn useSlot(inventory: *const Inventory) ?usize {
@@ -205,11 +253,10 @@ const bag = struct {
         zhu.batch.drawNine(panelImage, panelRect);
 
         const first = inventory.activePage * pageSize;
-        const selected = if (zhu.window.key.mayNotHave) focus else null;
         for (zon.slots, 0..) |offset, i| {
             const rect = zhu.Rect.init(offset, zon.slotSize);
             zhu.batch.drawNine(slotImage, rect);
-            if (selected == first + i) {
+            if (focus == first + i) {
                 const sheet = zhu.getImageById(bar.zon.imageId).?;
                 const frame = zhu.NineImage.from(sheet, bar.zon.selected);
                 zhu.batch.drawNine(frame, rect);
@@ -307,6 +354,19 @@ const bar = struct {
             if (!zhu.key.pressed(code)) continue;
             inventory.activeHotbar = index;
             return;
+        }
+
+        if (bag.visible) return;
+        const prev = zhu.action.pressed(.hotbar_prev);
+        const next = zhu.action.pressed(.hotbar_next);
+        if (prev == next) return;
+
+        const count = inventory.hotbar.len;
+        if (inventory.activeHotbar) |slot| {
+            const step = if (prev) count - 1 else 1;
+            inventory.activeHotbar = (slot + step) % count;
+        } else {
+            inventory.activeHotbar = if (prev) count - 1 else 0;
         }
     }
 
@@ -435,8 +495,9 @@ const drag = struct {
                 const target = hitAt(inventory.activePage, move.position);
                 const hasItem = currentStack(inventory) != null;
                 if (std.meta.eql(target, @as(?Hit, hit))) switch (hit) {
-                    .bag => |index| if (zhu.window.key.mayNotHave) {
-                        bag.focus = if (hasItem) index else null;
+                    .bag => |index| {
+                        const touch = zhu.window.key.mayNotHave;
+                        bag.focus = if (touch and hasItem) index else null;
                     },
                     .bar => |slot| {
                         inventory.activeHotbar = slot;

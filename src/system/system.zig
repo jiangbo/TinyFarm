@@ -30,7 +30,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
     // 控制系统可能生成拾取物，所以拾取放在控制之后。
     pickup.update(world, delta);
 
-    // 按 F 的处理、相机跟随、动画和排序都读取本帧已结算的位置。
+    // 交互、相机跟随、动画和排序都读取本帧已结算的位置。
     interact.update(world, delta);
     dialog.update(world);
     chest.update(world);

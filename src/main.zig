@@ -5,6 +5,7 @@ const scene = @import("scene.zig");
 
 var commandBuffer: [32]zhu.batch.Command = undefined;
 var soundBuffer: [20]zhu.audio.Sound = undefined;
+var keyboardTime: f32 = 0;
 
 fn init(allocator: std.mem.Allocator) void {
     if (@import("options").embedAssets) {
@@ -29,6 +30,13 @@ fn init(allocator: std.mem.Allocator) void {
 fn frame(delta: f32) void {
     zhu.extend.debug.toggle(.X);
 
+    const device = zhu.window.lastDevice;
+    keyboardTime = if (device == .keyboard) keyboardTime + delta else 0;
+    zhu.window.showCursor(switch (device) {
+        .mouse => true,
+        .keyboard => keyboardTime < 3,
+        .touch, .gamepad => false,
+    });
     scene.update(delta);
 
     scene.draw();

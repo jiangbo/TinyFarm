@@ -47,40 +47,6 @@ fn updateMovement(world: *const World, player: Entity) void {
     }
 }
 
-fn targetPosition(world: *const World, player: Entity, item: ItemEnum) ?zhu.Vector2 {
-    const grid = world.getResourcePtr(Map).?.grid;
-    const pos = world.get(player, Position).?;
-    var cell: zhu.extend.spatial.Cell = undefined;
-
-    if (zhu.window.key.mayNotHave) {
-        var probe = pos;
-        if (item == .axe or item == .pickaxe) {
-            const shape = world.get(player, component.motion.Shape).?;
-            probe = shape.offset(pos).toRect().center();
-        }
-
-        const half = grid.halfCell();
-        switch (world.get(player, Actor).?.facing) {
-            .up => probe.y -= half.y,
-            .down => probe.y += half.y,
-            .left => probe.x -= half.x,
-            .right => probe.x += half.x,
-        }
-        cell = grid.worldToCell(probe);
-    } else {
-        const view = zhu.Rect.init(.zero, zhu.camera.size);
-        if (zhu.mouse.captured or !view.contains(zhu.mouse.pos)) return null;
-
-        const here = grid.worldToCell(pos);
-        cell = grid.worldToCell(zhu.camera.toWorld(zhu.mouse.pos));
-        if (@abs(cell.x - here.x) > tileRange) return null;
-        if (@abs(cell.y - here.y) > tileRange) return null;
-    }
-
-    if (grid.cellToIndex(cell) == null) return null;
-    return grid.cellToWorld(cell);
-}
-
 fn updateTargetAction(world: *World, player: Entity) void {
     const target = world.getPtr(player, Target).?;
     target.active = false;
@@ -89,19 +55,48 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const item = inv.active() orelse return;
     if (!isTargetItem(item)) return;
 
-    const position = targetPosition(world, player, item) orelse return;
+    const tool = zhu.action.pressed(.tool);
+    const click = zhu.key.pressed(.MOUSE_LEFT);
+    const pointer = !tool and (click or zhu.window.lastDevice == .mouse);
 
+    const grid = world.getResourcePtr(Map).?.grid;
+    const pos = world.get(player, Position).?;
+    const actor = world.getPtr(player, Actor).?;
+    var cell: zhu.extend.spatial.Cell = undefined;
+
+    if (pointer) {
+        const view = zhu.Rect.init(.zero, zhu.camera.size);
+        if (zhu.mouse.captured or !view.contains(zhu.mouse.pos)) return;
+
+        const here = grid.worldToCell(pos);
+        cell = grid.worldToCell(zhu.camera.toWorld(zhu.mouse.pos));
+        if (@abs(cell.x - here.x) > tileRange) return;
+        if (@abs(cell.y - here.y) > tileRange) return;
+    } else {
+        var probe = pos;
+        if (item == .axe or item == .pickaxe) {
+            const shape = world.get(player, component.motion.Shape).?;
+            probe = shape.offset(pos).toRect().center();
+        }
+
+        const half = grid.halfCell();
+        switch (actor.facing) {
+            .up => probe.y -= half.y,
+            .down => probe.y += half.y,
+            .left => probe.x -= half.x,
+            .right => probe.x += half.x,
+        }
+        cell = grid.worldToCell(probe);
+    }
+
+    if (grid.cellToIndex(cell) == null) return;
+    const position = grid.cellToWorld(cell);
     target.position = position;
     target.active = true;
 
-    const touch = zhu.window.key.mayNotHave;
-    const click = !touch and zhu.key.pressed(.MOUSE_LEFT);
-    if (!click and !zhu.action.pressed(.tool)) return;
-
-    const actor = world.getPtr(player, Actor).?;
-    if (!touch) {
-        // 鼠标点击会让角色面向点击位置。
-        const pos = world.get(player, Position).?;
+    if (!tool and !click) return;
+    if (pointer) {
+        // 使用指针目标时，角色转向指针。
         const dir = zhu.camera.toWorld(zhu.mouse.pos).sub(pos);
         if (!dir.approxEqual(.zero)) {
             const facing = zhu.Direction.fromVector(dir).?;
@@ -212,6 +207,9 @@ test "忙碌状态会跳过输入并保持动作" {
 test "目标框只在工具或种子选中时显示" {
     zhu.window.resetInput();
     defer zhu.window.resetInput();
+    const device = zhu.window.lastDevice;
+    defer zhu.window.lastDevice = device;
+    zhu.window.lastDevice = .mouse;
 
     zhu.camera.init(.xy(640, 360));
     zhu.mouse.pos = .xy(32, 48);
