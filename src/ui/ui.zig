@@ -27,7 +27,7 @@ pub fn init() void {
     playPad.buttons.set(.menu, .initAction(.inventory, "背包"));
     playPad.buttons.set(.action, interactButton);
 
-    inventory.reset();
+    inventory.init();
     notice.init();
     time.init();
     save.init();

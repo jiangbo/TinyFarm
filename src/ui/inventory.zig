@@ -17,9 +17,16 @@ const Update = union(enum) {
 
 var updatedFrame: u64 = 0;
 
+pub fn init() void {
+    if (zhu.window.key.mayNotHave) {
+        bag.menu.position = zhu.camera.size.sub(bag.zon.size).scale(0.5);
+    }
+    reset();
+}
+
 pub fn reset() void {
     updatedFrame = 0;
-    bag.menu = bag.zon.menu;
+    bag.menu.reset();
     bag.visible = false;
     bag.focus = null;
     bar.visible = true;
