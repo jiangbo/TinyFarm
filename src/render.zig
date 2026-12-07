@@ -90,7 +90,7 @@ pub fn draw(world: *const World) void {
 
     drawLights(world);
 
-    zhu.batch.useTarget(clearColor, .{ .target = &canvas });
+    zhu.batch.beginTarget(clearColor, .{ .target = &canvas });
     current.drawBack(mapImage);
     current.drawGround();
     drawSprites(world);
@@ -101,8 +101,8 @@ pub fn draw(world: *const World) void {
     zhu.batch.drawCamera(lightCanvas.image, .zero, .window, .{});
     drawEmissive(world);
 
-    zhu.batch.useTarget(clearColor, .{});
-    zhu.batch.useCamera(.window);
+    zhu.batch.beginTarget(clearColor, .{});
+    _ = zhu.batch.useCamera(.window);
     zhu.batch.drawImage(canvas.image, .zero, .{});
 }
 

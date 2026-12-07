@@ -170,7 +170,7 @@ const bag = struct {
         if (!canUseButtons) return false;
 
         const page = inventory.activePage;
-        const clicked = menu.updateEnum(Button, .{});
+        const clicked = menu.updateEnum(Button, .{ .nav = .none });
         if (clicked) |button| switch (button) {
             .prev => inventory.activePage -|= 1,
             .next => inventory.activePage = @min(page + 1, zon.pageCount - 1),

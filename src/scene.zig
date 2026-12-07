@@ -104,7 +104,7 @@ pub fn update(delta: f32) void {
 pub fn draw() void {
     if (pending != null and fade.alpha() == 1) {
         zhu.batch.beginDraw(.black, .{});
-        zhu.batch.useCamera(.window);
+        _ = zhu.batch.useCamera(.window);
         const pos = zhu.camera.size.scale(0.5);
         zhu.text.draw("Loading...", pos, .{ .anchor = .center });
         return;

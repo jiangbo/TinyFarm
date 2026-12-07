@@ -303,7 +303,7 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
 
 fn loadAnimal(ctx: *const Context, object: tiled.Object) void {
     // animal 是没有 gid 的 Tiled 点对象，name 直接对应 AnimalEnum。
-    const kind = zhu.enums.to(actor.AnimalEnum, object.name);
+    const kind = zhu.enums.fromTag(actor.AnimalEnum, object.name);
     const entity = factory.spawnAnimal(ctx.world, kind);
     // Tiled 点对象的位置就是动物脚底点，和玩家、YSort 使用同一套坐标。
     ctx.world.add(entity, object.position);
@@ -322,7 +322,7 @@ fn loadTrigger(ctx: *const Context, object: tiled.Object) void {
         .rect = rect,
         .selfId = object.getProperty("self_id", i32).?,
         .targetId = object.getProperty("target_id", i32).?,
-        .targetMap = zhu.enums.to(component.map.Id, target),
+        .targetMap = zhu.enums.fromTag(component.map.Id, target),
         .spawn = spawnPosition(rect, offset orelse .none),
     };
     _ = factory.spawnMapTrigger(ctx.world, trigger);

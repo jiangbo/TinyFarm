@@ -11,8 +11,8 @@ const pause = @import("pause.zig");
 const save = @import("save.zig");
 
 const Gamepad = zhu.touch.Gamepad;
-const toolButton: Gamepad.Option = .init(.G, "工具");
-const interactButton: Gamepad.Option = .init(.F, "交互");
+const toolButton: Gamepad.Option = .initAction(.tool, "工具");
+const interactButton: Gamepad.Option = .initAction(.interact, "交互");
 
 pub const Request = enum { block, title, load };
 const Popup = enum { save, rest, pause };
@@ -24,7 +24,7 @@ var playPad: Gamepad = undefined;
 pub fn init() void {
     playPad = .init(.stick);
     playPad.buttons.set(.enter, toolButton);
-    playPad.buttons.set(.menu, .init(.I, "背包"));
+    playPad.buttons.set(.menu, .initAction(.inventory, "背包"));
     playPad.buttons.set(.action, interactButton);
 
     inventory.reset();
@@ -82,13 +82,13 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     const options: [2]Gamepad.Option = switch (inventory.update(world)) {
         .closed => .{ toolButton, interactButton },
         .open => |bag| .{
-            if (bag.canUse) .init(.U, "使用") else .hidden,
-            .init(.TAB, if (bag.barVisible) "隐藏栏" else "显示栏"),
+            if (bag.canUse) .initAction(.use_item, "使用") else .hidden,
+            .initAction(.hotbar, if (bag.barVisible) "隐藏栏" else "显示栏"),
         },
     };
     const enter, const action = options;
-    const changed = enter.key != playPad.buttons.get(.enter).key or
-        action.key != playPad.buttons.get(.action).key;
+    const changed = playPad.bindingChanged(.enter, enter.binding) or
+        playPad.bindingChanged(.action, action.binding);
     if (changed) playPad.buttonTouches = @splat(null);
     playPad.buttons.set(.enter, enter);
     playPad.buttons.set(.action, action);

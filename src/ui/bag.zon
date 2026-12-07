@@ -27,7 +27,6 @@
     },
     .menu = .{
         .position = .{ .x = 412, .y = 87 },
-        .navKeys = .{ .up = .{}, .down = .{}, .confirm = .{}, .cancel = .{} },
         .buttons = .{
             .{
                 .event = 0,
