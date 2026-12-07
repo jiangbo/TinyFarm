@@ -35,29 +35,16 @@ pub fn update(world: *World) void {
 fn updateMovement(world: *const World, player: Entity) void {
     if (world.has(player, Busy)) return;
 
-    const direction = readDirection();
-    const velocity = direction.scale(playerSpeed);
-    world.getPtr(player, Velocity).?.value = velocity;
-
+    const velocity = world.getPtr(player, Velocity).?;
     const actor = world.getPtr(player, Actor).?;
-    if (direction.length2() == 0) {
-        actor.action = Action.idle;
-        return;
+    if (zhu.action.direction()) |dir| {
+        velocity.value = dir.toVector().scale(playerSpeed);
+        actor.action = .walk;
+        actor.facing = zhu.enums.fromTag(Facing, dir);
+    } else {
+        velocity.value = .zero;
+        actor.action = .idle;
     }
-
-    actor.action = Action.walk;
-    actor.facing = facingFromDirection(direction);
-}
-
-fn readDirection() zhu.Vector2 {
-    var direction: zhu.Vector2 = .zero;
-    if (zhu.action.held(.left)) direction.x -= 1;
-    if (zhu.action.held(.right)) direction.x += 1;
-    if (zhu.action.held(.up)) direction.y -= 1;
-    if (zhu.action.held(.down)) direction.y += 1;
-
-    if (direction.length2() > 1) return direction.normalize();
-    return direction;
 }
 
 fn targetPosition(world: *const World, player: Entity, item: ItemEnum) ?zhu.Vector2 {
@@ -116,7 +103,10 @@ fn updateTargetAction(world: *World, player: Entity) void {
         // 鼠标点击会让角色面向点击位置。
         const pos = world.get(player, Position).?;
         const dir = zhu.camera.toWorld(zhu.mouse.pos).sub(pos);
-        if (!dir.approxEqual(.zero)) actor.facing = facingFromDirection(dir);
+        if (!dir.approxEqual(.zero)) {
+            const facing = zhu.Direction.fromVector(dir).?;
+            actor.facing = zhu.enums.fromTag(Facing, facing);
+        }
     }
 
     actor.action = actionFromItem(item);
@@ -143,13 +133,6 @@ fn actionFromItem(item: ItemEnum) Action {
         .strawberry_seed, .potato_seed => .planting,
         .strawberry, .potato, .timber, .stone => unreachable,
     };
-}
-
-fn facingFromDirection(direction: zhu.Vector2) Facing {
-    if (@abs(direction.x) > @abs(direction.y)) {
-        return if (direction.x < 0) .left else .right;
-    }
-    return if (direction.y < 0) .up else .down;
 }
 
 fn testInventory(world: *World) *Inventory {
@@ -179,12 +162,12 @@ fn addTestPlayer(world: *World, position: zhu.Vector2) Entity {
 
 const testTarget = zhu.Vector2.xy(32, 48);
 
-test "玩家控制会把方向键写入速度" {
+test "玩家同时输入两个方向时沿横轴移动" {
     zhu.window.resetInput();
     defer zhu.window.resetInput();
 
-    zhu.window.testing.setKey(.D, true);
-    zhu.window.testing.setKey(.W, true);
+    zhu.window.testing.setAction(.right, true);
+    zhu.window.testing.setAction(.up, true);
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();
@@ -196,21 +179,19 @@ test "玩家控制会把方向键写入速度" {
     update(&world);
 
     const velocity = world.get(player, Velocity).?;
-    try std.testing.expect(velocity.value.x > 0);
-    try std.testing.expect(velocity.value.y < 0);
-    const speed = velocity.value.length();
-    try std.testing.expectApproxEqAbs(playerSpeed, speed, 0.01);
+    try std.testing.expectApproxEqAbs(playerSpeed, velocity.value.x, 0.01);
+    try std.testing.expectEqual(@as(f32, 0), velocity.value.y);
 
     const actor = world.get(player, Actor).?;
     try std.testing.expectEqual(Action.walk, actor.action);
-    try std.testing.expectEqual(Facing.up, actor.facing);
+    try std.testing.expectEqual(Facing.right, actor.facing);
 }
 
 test "忙碌状态会跳过输入并保持动作" {
     zhu.window.resetInput();
     defer zhu.window.resetInput();
 
-    zhu.window.testing.setKey(.D, true);
+    zhu.window.testing.setAction(.right, true);
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();

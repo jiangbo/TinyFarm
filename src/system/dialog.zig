@@ -109,7 +109,7 @@ test "dialog 消费交互标记并开始对话" {
     try std.testing.expectEqual(.up, world.get(npc, Actor).?.facing);
 }
 
-test "dialog 连按 F 可以读完对话，结束后才进入冷却" {
+test "dialog 连续交互可以读完对话，结束后才进入冷却" {
     zhu.window.resetInput();
     defer zhu.window.resetInput();
 
@@ -122,13 +122,13 @@ test "dialog 连按 F 可以读完对话，结束后才进入冷却" {
     update(&world);
     world.removeIdentity(Interact);
 
-    zhu.window.testing.setKey(.F, true);
+    zhu.window.testing.setAction(.interact, true);
     update(&world);
     try std.testing.expectEqual(@as(usize, 1), world.get(npc, Dialog).?.index);
     try std.testing.expect(!world.has(npc, Interact.Cooldown));
 
-    zhu.window.resetInput();
-    zhu.window.testing.setKey(.F, true);
+    zhu.window.testing.setAction(.interact, false);
+    zhu.window.testing.setAction(.interact, true);
     update(&world);
 
     try std.testing.expectEqual(null, world.getIdentity(Dialog));

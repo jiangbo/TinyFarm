@@ -59,6 +59,7 @@ pub fn main(initInfo: std.process.Init) void {
     zhu.window.run("迷你农场", .xy(1280, 720), .{
         .logicSize = .xy(640, 360),
         .scaleEnum = .fit,
+        .gamepad = true,
         .callbacks = .{ .init = init, .frame = frame, .deinit = deinit },
     });
 }
