@@ -15,6 +15,7 @@ pub fn build(b: *std.Build) !void {
             \\    .up = .{ .W, .UP, .PAD_UP },
             \\    .down = .{ .S, .DOWN, .PAD_DOWN },
             \\    .pause = .{ .P, .ESCAPE, .PAD_START },
+            \\    .cancel = .{ .ESCAPE, .P, .PAD_EAST },
             \\    .interact = .{ .F, .PAD_SOUTH },
             \\    .tool = .{ .G, .PAD_WEST },
             \\    .use_item = .{ .U, .PAD_EAST },

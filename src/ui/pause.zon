@@ -29,7 +29,6 @@
     },
     .menu = .{
         .cancelEvent = 0,
-        .navKeys = .{ .cancel = .{ .ESCAPE, .P } },
         .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 89 },
         .panel = .{
             .size = .{ .x = 208, .y = 344 },

@@ -1,6 +1,5 @@
 .{
     .cancelEvent = 3,
-    .navKeys = .{ .cancel = .{ .ESCAPE, .P } },
     .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 71 },
     .panel = .{
         .size = .{ .x = 280, .y = 152 },
