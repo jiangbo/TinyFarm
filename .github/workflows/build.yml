@@ -73,6 +73,10 @@ jobs:
           windows-x86-msvc.exe x86-windows.win8-msvc tinyfarm.exe
           windows-x64-msvc.exe x86_64-windows.win8-msvc tinyfarm.exe
           windows-arm64-msvc.exe aarch64-windows.win8-msvc tinyfarm.exe
+          windows7-x86.exe x86-windows.win7-gnu tinyfarm.exe
+          windows7-x64.exe x86_64-windows.win7-gnu tinyfarm.exe
+          windows7-x86-msvc.exe x86-windows.win7-msvc tinyfarm.exe
+          windows7-x64-msvc.exe x86_64-windows.win7-msvc tinyfarm.exe
           linux-x86 x86-linux.2.6.4-gnu.2.16 tinyfarm
           linux-x64 x86_64-linux.2.6.4-gnu.2.16 tinyfarm
           linux-armhf arm-linux.2.6.4-gnueabihf.2.16 tinyfarm
