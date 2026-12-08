@@ -29,7 +29,7 @@ var lastDebugTap: u64 = 0;
 pub fn cornerButton() zhu.widget.ClickButton {
     var item = zon.button;
     const width = item.shape.toRect().size.x;
-    const pos = zhu.Vector2.xy(zhu.camera.size.x - 10 - width, 10);
+    const pos = zhu.Vector2.xy(zhu.camera.size().x - 10 - width, 10);
     item.shape.move(pos);
     return .{ .button = item };
 }

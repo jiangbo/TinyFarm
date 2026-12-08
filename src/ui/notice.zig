@@ -28,7 +28,7 @@ pub fn draw(world: *const World) void {
     const option = zhu.text.Option{ .color = .black, .max = 168 };
     const textSize = zhu.text.measure(data.entry.text, option);
     const size = textSize.add(.xy(18, 14)).max(.xy(176, 40));
-    const pos = zhu.Vector2.xy((zhu.camera.size.x - size.x) * 0.5, 12);
+    const pos = zhu.Vector2.xy((zhu.camera.size().x - size.x) * 0.5, 12);
     const rect: zhu.Rect = .init(pos, size);
 
     zhu.batch.drawNine(bubbleImage, rect);

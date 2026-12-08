@@ -105,7 +105,7 @@ pub fn draw() void {
     if (pending != null and fade.alpha() == 1) {
         zhu.batch.beginDraw(.black, .{});
         _ = zhu.batch.useCamera(.window);
-        const pos = zhu.camera.size.scale(0.5);
+        const pos = zhu.camera.windowRect().center();
         zhu.text.draw("Loading...", pos, .{ .anchor = .center });
         return;
     }
@@ -119,7 +119,7 @@ pub fn draw() void {
     }
 
     if (current == .play) ui.draw(&world);
-    fade.draw(.init(.zero, zhu.camera.size), .black);
+    fade.draw(zhu.camera.windowRect(), .black);
 }
 
 fn updateFade(delta: f32) bool {
@@ -184,8 +184,8 @@ fn updateZoom() void {
     const zoom = if (reset) defaultZoom else std.math.clamp(nextZoom, 1.6, 3);
     if (zoom == currentZoom) return;
 
-    const halfView = zhu.camera.size.scale(0.5);
-    const center = zhu.camera.toWorld(halfView);
+    const halfView = zhu.camera.windowRect().center();
+    const center = zhu.camera.main.toWorld(halfView);
     zhu.camera.main.scale = .all(zoom);
     zhu.camera.main.position = center.sub(halfView.div(zhu.camera.main.scale));
     zhu.camera.clampBound();

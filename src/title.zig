@@ -81,7 +81,7 @@ fn updatePopup(world: *ecs.World, active: Popup) ?Request {
 
 pub fn draw(world: *const ecs.World) void {
     zhu.batch.drawImage(background, .zero, .{
-        .size = zhu.camera.size,
+        .size = zhu.camera.size(),
     });
     const y = 115 + @sin(elapsed * 2) * 5;
     zhu.batch.drawImage(logo, .xy(320, y), .{

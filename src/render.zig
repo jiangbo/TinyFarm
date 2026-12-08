@@ -43,8 +43,9 @@ var spotImage: zhu.Image = undefined;
 var mapImage: zhu.Image = undefined;
 
 pub fn init() void {
-    canvas = zhu.graphics.createRenderTarget(zhu.camera.size, .nearest);
-    lightCanvas = zhu.graphics.createRenderTarget(zhu.camera.size, .nearest);
+    const size = zhu.camera.size();
+    canvas = zhu.graphics.createRenderTarget(size, .nearest);
+    lightCanvas = zhu.graphics.createRenderTarget(size, .nearest);
     const mul = zhu.graphics.createQuadPipeline(.multiply);
     zhu.setViewPipeline(lightCanvas.image.view, mul);
 
@@ -142,7 +143,7 @@ fn drawDialog(world: *const World) void {
     if (dialog.index >= dialog.lines.len) return;
 
     const position = world.get(entity, Position).?;
-    const head = zhu.camera.toWindow(position.addY(-24));
+    const head = zhu.camera.main.toWindow(position.addY(-24));
     const previous = zhu.batch.swapCamera(.window);
     defer _ = zhu.batch.swapCamera(previous);
     drawBubble(head, dialog.lines[dialog.index]);

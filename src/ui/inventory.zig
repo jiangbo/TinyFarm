@@ -19,7 +19,7 @@ var updatedFrame: u64 = 0;
 
 pub fn init() void {
     if (zhu.window.key.mayNotHave) {
-        bag.menu.position = zhu.camera.size.sub(bag.zon.size).scale(0.5);
+        bag.menu.position = zhu.camera.place(bag.zon.size, .center);
     }
     reset();
 }

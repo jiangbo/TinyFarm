@@ -49,7 +49,7 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
             .offset = .xy(-size.x * 0.5, -size.y - 6),
         },
         .beside => |rect| blk: {
-            const left = rect.center().x > zhu.camera.size.x * 0.5;
+            const left = rect.center().x > zhu.camera.size().x * 0.5;
             const edge = if (left) rect.min.x else rect.max().x;
             const offset = if (left) -size.x - 6 else 6;
             break :blk .{

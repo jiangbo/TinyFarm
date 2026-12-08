@@ -65,11 +65,11 @@ fn updateTargetAction(world: *World, player: Entity) void {
     var cell: zhu.extend.spatial.Cell = undefined;
 
     if (pointer) {
-        const view = zhu.Rect.init(.zero, zhu.camera.size);
+        const view = zhu.camera.windowRect();
         if (zhu.mouse.captured or !view.contains(zhu.mouse.pos)) return;
 
         const here = grid.worldToCell(pos);
-        cell = grid.worldToCell(zhu.camera.toWorld(zhu.mouse.pos));
+        cell = grid.worldToCell(zhu.camera.main.toWorld(zhu.mouse.pos));
         if (@abs(cell.x - here.x) > tileRange) return;
         if (@abs(cell.y - here.y) > tileRange) return;
     } else {
@@ -97,7 +97,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     if (!tool and !click) return;
     if (pointer) {
         // 使用指针目标时，角色转向指针。
-        const dir = zhu.camera.toWorld(zhu.mouse.pos).sub(pos);
+        const dir = zhu.camera.main.toWorld(zhu.mouse.pos).sub(pos);
         if (!dir.approxEqual(.zero)) {
             const facing = zhu.Direction.fromVector(dir).?;
             actor.facing = zhu.enums.fromTag(Facing, facing);
