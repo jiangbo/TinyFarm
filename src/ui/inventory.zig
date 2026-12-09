@@ -257,16 +257,16 @@ const bag = struct {
         const panelImage = zhu.NineImage.from(atlas, zon.panel);
         const slotImage = zhu.NineImage.from(atlas, zon.slot);
 
-        zhu.batch.drawNine(panelImage, panelRect);
+        zhu.batch.drawNine(panelImage, panelRect, .{});
 
         const first = inventory.activePage * pageSize;
         for (zon.slots, 0..) |offset, i| {
             const rect = zhu.Rect.init(offset, zon.slotSize);
-            zhu.batch.drawNine(slotImage, rect);
+            zhu.batch.drawNine(slotImage, rect, .{});
             if (focus == first + i) {
                 const sheet = zhu.getImageById(bar.zon.imageId).?;
                 const frame = zhu.NineImage.from(sheet, bar.zon.selected);
-                zhu.batch.drawNine(frame, rect);
+                zhu.batch.drawNine(frame, rect, .{});
             }
         }
 
@@ -400,15 +400,15 @@ const bar = struct {
 
         // 绘制面板
         const panelRect = zhu.Rect.init(.zero, zon.size);
-        zhu.batch.drawNine(panelImage, panelRect);
+        zhu.batch.drawNine(panelImage, panelRect, .{});
 
         for (zon.slots, 0..) |offset, i| {
             const rect = zhu.Rect.init(offset, zon.slotSize);
             // 绘制槽位
-            zhu.batch.drawNine(slotImage, rect);
+            zhu.batch.drawNine(slotImage, rect, .{});
 
             if (i == inventory.activeHotbar) {
-                zhu.batch.drawNine(selectedImage, rect);
+                zhu.batch.drawNine(selectedImage, rect, .{});
             }
         }
 

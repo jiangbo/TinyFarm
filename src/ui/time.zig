@@ -60,7 +60,7 @@ pub fn draw(world: *const World) void {
     const previous = zhu.batch.swapCamera(clockCamera);
     defer _ = zhu.batch.swapCamera(previous);
 
-    zhu.batch.drawNine(panelImage, panelImage.rectAt(.xy(20, 0)));
+    zhu.batch.drawNine(panelImage, panelImage.rectAt(.xy(20, 0)), .{});
     zhu.batch.drawImage(clockFace, clockOrigin, .{});
 
     const index: u8 = ((clock.hour + 13) % 24) / 3;
@@ -71,8 +71,8 @@ pub fn draw(world: *const World) void {
     const size = labelImage.image.size;
     const rect = zhu.Rect.init(.xy(34, 3), size);
     const timeRect = rect.offset(.xy(0, size.y + 2));
-    zhu.batch.drawNine(labelImage, rect);
-    zhu.batch.drawNine(labelImage, timeRect);
+    zhu.batch.drawNine(labelImage, rect, .{});
+    zhu.batch.drawNine(labelImage, timeRect, .{});
 
     var buffer: [16]u8 = undefined;
     var option: zhu.text.Option = .{

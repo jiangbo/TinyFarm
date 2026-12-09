@@ -134,7 +134,7 @@ fn drawTarget(world: *const World, cellSize: zhu.Vector2) void {
     if (!target.active) return;
 
     const rect = zhu.Rect.init(target.position, cellSize);
-    zhu.batch.drawRect(rect, .{ .color = target.color });
+    zhu.batch.drawShape(rect, .{ .color = target.color });
 }
 
 fn drawDialog(world: *const World) void {
@@ -158,7 +158,7 @@ fn drawBubble(head: zhu.Vector2, text: []const u8) void {
     // 对话气泡在窗口坐标取整，避免位图文字亚像素闪烁。
     const bubblePos = head.addXY(-size.x / 2, -4 - size.y).round();
     const bubbleRect: zhu.Rect = .init(bubblePos, size);
-    zhu.batch.drawNine(bubbleImage, bubbleRect);
+    zhu.batch.drawNine(bubbleImage, bubbleRect, .{});
     zhu.text.draw(text, bubbleRect.min.add(.xy(8, 8)), option);
 }
 
@@ -190,7 +190,7 @@ fn drawLights(world: *const World) void {
 
 fn drawEmissive(world: *const World) void {
     // 白块内部颜色一致，使用线性采样以便与光晕合批。
-    const white = zhu.batch.whiteImage.withFilter(.linear);
+    const white = zhu.batch.getWhiteImage().withFilter(.linear);
     var query = world.query(.{ Position, Emissive, Enabled });
     while (query.next()) |row| {
         const pos = row.get(Position);

@@ -31,6 +31,6 @@ pub fn draw(world: *const World) void {
     const pos = zhu.Vector2.xy((zhu.camera.size().x - size.x) * 0.5, 12);
     const rect: zhu.Rect = .init(pos, size);
 
-    zhu.batch.drawNine(bubbleImage, rect);
+    zhu.batch.drawNine(bubbleImage, rect, .{});
     zhu.text.draw(data.entry.text, rect.min.add(.xy(9, 7)), option);
 }

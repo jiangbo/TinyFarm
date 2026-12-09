@@ -3,7 +3,7 @@
     .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 71 },
     .panel = .{
         .size = .{ .x = 280, .y = 152 },
-        .color = .{ .r = 0, .g = 0, .b = 0, .a = 219 },
+        .paint = .{ .color = .{ .r = 0, .g = 0, .b = 0, .a = 219 } },
     },
     .title = .{
         .text = "Rest",
@@ -19,36 +19,52 @@
                 .min = .{ .x = 50, .y = 66 },
                 .size = .{ .x = 48, .y = 32 },
             } },
-            .patch = .{
-                .min = .{ .x = 3, .y = 5 },
-                .max = .{ .x = 3, .y = 5 },
-            },
-            .normal = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+            .styles = .{
+                .normal = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
                 },
-            },
-            .hover = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+                .hover = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .color = .{ .r = 252, .g = 232, .b = 135 },
+                    },
                 },
-                .text = .{
-                    .color = .{ .r = 252, .g = 232, .b = 135 },
-                },
-            },
-            .pressed = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 32 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
-                .text = .{
-                    .offset = .{ .x = 0, .y = 2 },
-                    .color = .{ .r = 153, .g = 153, .b = 153 },
+                .pressed = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 32 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .offset = .{ .x = 0, .y = 2 },
+                        .color = .{ .r = 153, .g = 153, .b = 153 },
+                    },
                 },
             },
         },
@@ -59,36 +75,52 @@
                 .min = .{ .x = 182, .y = 66 },
                 .size = .{ .x = 48, .y = 32 },
             } },
-            .patch = .{
-                .min = .{ .x = 3, .y = 5 },
-                .max = .{ .x = 3, .y = 5 },
-            },
-            .normal = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+            .styles = .{
+                .normal = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
                 },
-            },
-            .hover = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+                .hover = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .color = .{ .r = 252, .g = 232, .b = 135 },
+                    },
                 },
-                .text = .{
-                    .color = .{ .r = 252, .g = 232, .b = 135 },
-                },
-            },
-            .pressed = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 32 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
-                .text = .{
-                    .offset = .{ .x = 0, .y = 2 },
-                    .color = .{ .r = 153, .g = 153, .b = 153 },
+                .pressed = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 32 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .offset = .{ .x = 0, .y = 2 },
+                        .color = .{ .r = 153, .g = 153, .b = 153 },
+                    },
                 },
             },
         },
@@ -99,36 +131,52 @@
                 .min = .{ .x = 34, .y = 110 },
                 .size = .{ .x = 100, .y = 32 },
             } },
-            .patch = .{
-                .min = .{ .x = 3, .y = 5 },
-                .max = .{ .x = 3, .y = 5 },
-            },
-            .normal = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+            .styles = .{
+                .normal = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
                 },
-            },
-            .hover = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+                .hover = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .color = .{ .r = 252, .g = 232, .b = 135 },
+                    },
                 },
-                .text = .{
-                    .color = .{ .r = 252, .g = 232, .b = 135 },
-                },
-            },
-            .pressed = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 32 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
-                .text = .{
-                    .offset = .{ .x = 0, .y = 2 },
-                    .color = .{ .r = 153, .g = 153, .b = 153 },
+                .pressed = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 32 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .offset = .{ .x = 0, .y = 2 },
+                        .color = .{ .r = 153, .g = 153, .b = 153 },
+                    },
                 },
             },
         },
@@ -139,36 +187,52 @@
                 .min = .{ .x = 146, .y = 110 },
                 .size = .{ .x = 100, .y = 32 },
             } },
-            .patch = .{
-                .min = .{ .x = 3, .y = 5 },
-                .max = .{ .x = 3, .y = 5 },
-            },
-            .normal = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+            .styles = .{
+                .normal = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
                 },
-            },
-            .hover = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 16 },
-                    .size = .{ .x = 48, .y = 16 },
+                .hover = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 16 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .color = .{ .r = 252, .g = 232, .b = 135 },
+                    },
                 },
-                .text = .{
-                    .color = .{ .r = 252, .g = 232, .b = 135 },
-                },
-            },
-            .pressed = .{
-                .image = 2508770722,
-                .source = .{
-                    .min = .{ .x = 0, .y = 32 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
-                .text = .{
-                    .offset = .{ .x = 0, .y = 2 },
-                    .color = .{ .r = 153, .g = 153, .b = 153 },
+                .pressed = .{
+                    .paint = .{
+                        .image = 2508770722,
+                        .source = .{
+                            .min = .{ .x = 0, .y = 32 },
+                            .size = .{ .x = 48, .y = 16 },
+                        },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .offset = .{ .x = 0, .y = 2 },
+                        .color = .{ .r = 153, .g = 153, .b = 153 },
+                    },
                 },
             },
         },

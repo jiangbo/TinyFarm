@@ -503,8 +503,8 @@ test "恢复已移除的产出对象时只清除它自己的阻挡" {
     current.tiles[0].object = .{ .kind = .product, .entity = entity };
     world.add(entity, component.map.SolidRange{ .start = 0, .count = 1 });
 
-    const productArea: zhu.Shape = .{ .rect = .init(.xy(5, 1), .one) };
-    const neighborArea: zhu.Shape = .{ .rect = .init(.xy(9, 1), .one) };
+    const productArea = zhu.Rect.init(.xy(5, 1), .one);
+    const neighborArea = zhu.Rect.init(.xy(9, 1), .one);
     try std.testing.expect(current.collision.overlaps(productArea));
     try std.testing.expect(current.collision.overlaps(neighborArea));
 

@@ -63,7 +63,7 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
 
     const image = zhu.getImageById(tooltip.imageId).?;
     const panel = zhu.NineImage.from(image, tooltip.panel);
-    zhu.batch.drawNine(panel, .init(position, size));
+    zhu.batch.drawNine(panel, .init(position, size), .{});
 
     const pos = position.add(tooltip.padding);
     zhu.text.drawLines(&lines, pos, tooltip.spacing);

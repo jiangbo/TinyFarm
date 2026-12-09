@@ -76,7 +76,7 @@ fn hoe(current: *Map, position: zhu.Vector2) bool {
     if (!marks.contains(.arable)) return false;
     if (marks.contains(.water)) return false;
     if (marks.contains(.occupied)) return false;
-    const body: zhu.Shape = .{ .rect = current.grid.indexToRect(index) };
+    const body = current.grid.indexToRect(index);
     if (current.collision.overlaps(body)) return false;
     current.setGround(index, .dry);
     return true;

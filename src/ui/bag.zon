@@ -35,25 +35,33 @@
                     .min = .{ .x = 60, .y = 162 },
                     .size = .{ .x = 16, .y = 16 },
                 } },
-                .normal = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 384, .y = 0 },
-                        .size = .{ .x = 16, .y = 16 },
+                .styles = .{
+                    .normal = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 384, .y = 0 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
-                },
-                .hover = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 384, .y = 0 },
-                        .size = .{ .x = 16, .y = 16 },
+                    .hover = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 384, .y = 0 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
-                },
-                .pressed = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 384, .y = 16 },
-                        .size = .{ .x = 16, .y = 16 },
+                    .pressed = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 384, .y = 16 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
                 },
             },
@@ -63,25 +71,33 @@
                     .min = .{ .x = 128, .y = 162 },
                     .size = .{ .x = 16, .y = 16 },
                 } },
-                .normal = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 400, .y = 0 },
-                        .size = .{ .x = 16, .y = 16 },
+                .styles = .{
+                    .normal = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 400, .y = 0 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
-                },
-                .hover = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 400, .y = 0 },
-                        .size = .{ .x = 16, .y = 16 },
+                    .hover = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 400, .y = 0 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
-                },
-                .pressed = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 400, .y = 16 },
-                        .size = .{ .x = 16, .y = 16 },
+                    .pressed = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 400, .y = 16 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
                 },
             },
@@ -91,25 +107,33 @@
                     .min = .{ .x = 195.2, .y = -3.2 },
                     .size = .{ .x = 16, .y = 16 },
                 } },
-                .normal = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 272, .y = 64 },
-                        .size = .{ .x = 16, .y = 16 },
+                .styles = .{
+                    .normal = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 272, .y = 64 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
-                },
-                .hover = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 272, .y = 64 },
-                        .size = .{ .x = 16, .y = 16 },
+                    .hover = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 272, .y = 64 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
-                },
-                .pressed = .{
-                    .image = 3829400981,
-                    .source = .{
-                        .min = .{ .x = 272, .y = 80 },
-                        .size = .{ .x = 16, .y = 16 },
+                    .pressed = .{
+                        .paint = .{
+                            .image = 3829400981,
+                            .source = .{
+                                .min = .{ .x = 272, .y = 80 },
+                                .size = .{ .x = 16, .y = 16 },
+                            },
+                        },
                     },
                 },
             },
