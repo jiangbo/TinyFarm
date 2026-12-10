@@ -39,10 +39,10 @@ pub fn init() void {
 }
 
 pub fn update(world: *World) void {
-    // 绘制时使用缩放相机，点击区域要换算到窗口逻辑坐标。
-    const origin = clockCamera.toWindow(clockOrigin);
-    const area = zhu.Rect.init(origin, clockSize.scale(uiScale));
-
+    const area = zhu.Rect.init(
+        clockCamera.toWindow(clockOrigin),
+        clockSize.mul(clockCamera.scale),
+    );
     // 已捕获鼠标的 HUD 控件优先。悬停或按住钟面时拦截地图工具输入。
     const overClock = zhu.mouse.hover(area) or click.pressed();
     const clicked = !zhu.mouse.captured and click.update(area, .release);
@@ -57,8 +57,8 @@ pub fn update(world: *World) void {
 pub fn draw(world: *const World) void {
     const clock = world.getResourcePtr(Clock).?;
 
-    const previous = zhu.batch.swapCamera(clockCamera);
-    defer _ = zhu.batch.swapCamera(previous);
+    const previous = zhu.camera.swapLocal(clockCamera);
+    defer _ = zhu.camera.swapLocal(previous);
 
     zhu.batch.drawNine(panelImage, panelImage.rectAt(.xy(20, 0)), .{});
     zhu.batch.drawImage(clockFace, clockOrigin, .{});

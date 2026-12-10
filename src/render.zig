@@ -144,8 +144,8 @@ fn drawDialog(world: *const World) void {
 
     const position = world.get(entity, Position).?;
     const head = zhu.camera.main.toWindow(position.addY(-24));
-    const previous = zhu.batch.swapCamera(.window);
-    defer _ = zhu.batch.swapCamera(previous);
+    const previous = zhu.camera.swapLocal(.window);
+    defer _ = zhu.camera.swapLocal(previous);
     drawBubble(head, dialog.lines[dialog.index]);
 }
 

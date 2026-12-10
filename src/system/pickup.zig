@@ -132,8 +132,8 @@ test "pickup 碰撞后会被销毁并播放音效" {
     update(&world, 0.016);
 
     try std.testing.expectEqual(null, world.get(pickup, Pickup));
-    try std.testing.expectEqual(.potato, inv.store.get(0).?.item);
-    try std.testing.expectEqual(2, inv.store.get(0).?.count);
+    try std.testing.expectEqual(.potato, inv.bag.get(0).?.item);
+    try std.testing.expectEqual(2, inv.bag.get(0).?.count);
 
     const sounds = world.getEvent(event.SoundPlay);
     try std.testing.expectEqual(1, sounds.len);
@@ -149,7 +149,7 @@ test "背包满时 pickup 不会消失" {
     world.add(player, Position.xy(0, 0));
     world.add(player, Shape{ .circle = .init(.zero, 6) });
 
-    for (&inv.store.stacks) |*stack| {
+    for (&inv.bag.store.stacks) |*stack| {
         stack.* = .{ .item = .hoe, .count = 1 };
     }
 
@@ -173,11 +173,11 @@ test "背包只有部分空间时 pickup 只减少已拾取数量" {
     world.add(player, Position.xy(0, 0));
     world.add(player, Shape{ .circle = .init(.zero, 6) });
 
-    for (&inv.store.stacks) |*stack| {
+    for (&inv.bag.store.stacks) |*stack| {
         stack.* = .{ .item = .hoe, .count = 1 };
     }
     const limit = factory.itemConfig(.potato).limit;
-    inv.store.stacks[0] = .{ .item = .potato, .count = limit - 1 };
+    inv.bag.store.stacks[0] = .{ .item = .potato, .count = limit - 1 };
 
     const pickup = world.createEntity();
     world.add(pickup, Position.xy(0, 0));
@@ -186,7 +186,7 @@ test "背包只有部分空间时 pickup 只减少已拾取数量" {
 
     update(&world, 0.016);
 
-    try std.testing.expectEqual(limit, inv.store.get(0).?.count);
+    try std.testing.expectEqual(limit, inv.bag.get(0).?.count);
     try std.testing.expectEqual(@as(u32, 2), world.get(pickup, Pickup).?.count);
     try std.testing.expectEqual(0, world.getEvent(event.SoundPlay).len);
 }

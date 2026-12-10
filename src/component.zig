@@ -178,7 +178,7 @@ pub const item = struct {
         stone,
     };
 
-    pub const Stack = zhu.extend.bag.StackT(ItemEnum);
+    pub const Stack = zhu.extend.slot.StackT(ItemEnum);
     pub const Product = struct { drop: Stack, health: u8 };
 
     pub const Pickup = struct { item: ItemEnum, count: u32 = 1 };

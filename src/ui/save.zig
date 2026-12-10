@@ -10,7 +10,7 @@ pub const Mode = enum { load, save };
 pub const Request = enum { close, load };
 
 var mode: Mode = .load;
-var disabledBuffer: [menus[0].buttons.len]usize = undefined;
+var disabledBuffer: [menus[0].buttons.items.len]usize = undefined;
 var disabled: std.ArrayList(usize) = .initBuffer(&disabledBuffer);
 var menu: zhu.widget.Menu = menus[0];
 
@@ -23,7 +23,7 @@ pub fn open(next: Mode) void {
     mode = next;
     popup.slot = null;
 
-    menu.disabled = &.{};
+    menu.buttons.disabled = &.{};
     switch (mode) {
         .load => openLoad(),
         .save => menu.title.text = "Save Game",
@@ -84,7 +84,7 @@ fn openLoad() void {
         .valid => {},
         .empty => disabled.appendAssumeCapacity(index),
     };
-    menu.disabled = disabled.items;
+    menu.buttons.disabled = disabled.items;
     menu.title.text = "Load Game";
 }
 

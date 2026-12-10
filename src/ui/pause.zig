@@ -35,7 +35,7 @@ pub fn cornerButton() zhu.widget.ClickButton {
 }
 
 pub fn open(mode: Mode) void {
-    menu.disabled = switch (mode) {
+    menu.buttons.disabled = switch (mode) {
         .title => &.{ 1, 2, 3 },
         .play => &.{},
     };
