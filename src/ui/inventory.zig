@@ -85,7 +85,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
         },
     };
     if (view.busy() or click != null) return;
-    if (!zhu.mouse.captured and zhu.key.pressed(.MOUSE_RIGHT)) {
+    if (!zhu.mouse.blocked and zhu.key.pressed(.MOUSE_RIGHT)) {
         inv.bag.select(null);
         return;
     }

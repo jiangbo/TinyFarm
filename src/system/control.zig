@@ -66,7 +66,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
 
     if (pointer) {
         const view = zhu.camera.windowRect();
-        if (zhu.mouse.captured or !view.contains(zhu.mouse.pos)) return;
+        if (zhu.mouse.blocked or !view.contains(zhu.mouse.pos)) return;
 
         const here = grid.worldToCell(pos);
         cell = grid.worldToCell(zhu.camera.main.toWorld(zhu.mouse.pos));

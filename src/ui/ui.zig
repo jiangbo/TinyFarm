@@ -69,14 +69,12 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     }
 
     const hover = zhu.mouse.hover(pauseButton.button.shape);
-    if (hover or pauseButton.click.pressed()) {
-        zhu.mouse.captured = true;
-    }
-
+    const active = hover or pauseButton.click.pressed();
     if (zhu.action.released(.pause) or pauseButton.update()) {
         open(.pause);
         return .block;
     }
+    if (active) zhu.mouse.block();
 
     playPad.updateButtons();
     const options: [2]Gamepad.Option = switch (inventory.update(world)) {

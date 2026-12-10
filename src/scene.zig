@@ -75,7 +75,6 @@ pub fn deinit() void {
 }
 
 pub fn update(delta: f32) void {
-    zhu.mouse.captured = false;
     if (updateFade(delta)) return;
 
     switch (current) {
