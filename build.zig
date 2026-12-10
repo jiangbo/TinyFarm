@@ -75,20 +75,6 @@ pub fn build(b: *std.Build) !void {
         .maxSize = 1024,
         .fixed = true,
     });
-    _ = zhuBuild.zon.addStep(b, zhuyu, .{
-        .items = &.{
-            .{
-                .input = b.path("src/zon/font.zon"),
-                .typeName = "text.static.Font",
-                .output = "assets/font.bin",
-            },
-            .{
-                .input = b.path("src/zon/font.zon"),
-                .typeName = "text.static.Font",
-                .output = "assets/font.zlib",
-            },
-        },
-    });
     zhuBuild.tiled.addStep(b, zhuyu, .{
         .input = "raw-assets",
         .format = .zlib,

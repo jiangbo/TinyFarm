@@ -179,7 +179,7 @@ fn startPlay() void {
 fn updateZoom() void {
     const ratio = zhu.touch.gesture.pinch orelse 1;
     const currentZoom = zhu.camera.main.scale.x;
-    const nextZoom = currentZoom * ratio + zhu.mouse.scrollY * 0.15;
+    const nextZoom = currentZoom * ratio + zhu.mouse.takeScrollY() * 0.15;
     const reset = zhu.key.pressed(.MOUSE_MIDDLE);
     const zoom = if (reset) defaultZoom else std.math.clamp(nextZoom, 1.6, 3);
     if (zoom == currentZoom) return;
