@@ -40,8 +40,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     elapsed += delta;
     if (popup) |active| return updatePopup(world, active);
 
-    const pauseKey = zhu.action.released(.pause);
-    if (pauseKey or pauseButton.update()) {
+    if (pauseButton.update() or zhu.action.released(.pause)) {
         pause.open(.title);
         popup = .pause;
         return null;

@@ -68,12 +68,11 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         return .block;
     }
 
-    const hover = zhu.mouse.hover(pauseButton.button.shape);
-    const active = hover or pauseButton.click.pressed();
-    if (zhu.action.released(.pause) or pauseButton.update()) {
+    if (pauseButton.update() or zhu.action.released(.pause)) {
         open(.pause);
         return .block;
     }
+    const active = pauseButton.hovered() or pauseButton.click.pressed();
     if (active) zhu.mouse.block();
 
     playPad.updateButtons();

@@ -44,8 +44,8 @@ pub fn update(world: *World) void {
         clockSize.mul(clockCamera.scale),
     );
     // 已捕获鼠标的 HUD 控件优先。悬停或按住钟面时拦截地图工具输入。
-    const overClock = zhu.mouse.hover(area) or click.pressed();
-    const clicked = !zhu.mouse.blocked and click.update(area, .release);
+    const clicked = click.update(area, .release);
+    const overClock = zhu.mouse.takeHover(area) or click.pressed();
     if (overClock) zhu.mouse.block();
 
     if (clicked or zhu.action.pressed(.light)) {
