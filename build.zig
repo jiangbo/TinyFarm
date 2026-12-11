@@ -56,7 +56,7 @@ pub fn build(b: *std.Build) !void {
         .bundleId = "io.github.jiangbo.tinyfarm",
         .label = "迷你农场",
         .assets = if (embedAssets) null else b.path("assets"),
-        .icon = b.path("raw-assets/icon.png"),
+        .icon = b.path("raw-assets/custom/icon.png"),
         .iconIndexed = true,
         .macosIconMax = .px256,
         .versionName = @import("build.zig.zon").version,
@@ -82,34 +82,33 @@ pub fn build(b: *std.Build) !void {
         .tileSetDir = "maps",
     });
     zhuBuild.audio.addStep(b, zhuyu, .{ .rate = 11025, .quality = 0 });
-    // 兼容原始素材目录；目标已存在时保留两个文件。
-    const oldCrop = "raw-assets/farm-rpg/Farm Crops/Spring/Spring Crops.png";
-    const newCrop = "raw-assets/farm-rpg/Farm Crops/Spring Crops.png";
-    b.graph.poisonCache();
-    const oldPath = try b.root.joinString(b.allocator, oldCrop);
-    const newPath = try b.root.joinString(b.allocator, newCrop);
-    const cwd = std.Io.Dir.cwd();
-    if (cwd.renamePreserve(oldPath, cwd, newPath, b.graph.io)) |_| {
-        std.log.info("moved {s} -> {s}", .{ oldCrop, newCrop });
-    } else |err| switch (err) {
-        error.FileNotFound, error.PathAlreadyExists => {},
-        else => return err,
-    }
     zhuBuild.atlas.addStep(b, zhuyu, .{
         .input = "raw-assets",
         .include = &.{
-            "circle.png",
-            "gradient.png",
-            "light.png",
-            "spot.png",
+            "custom/circle.png",
+            "custom/gradient.png",
+            "custom/light.png",
+            "custom/spot.png",
             "textures/",
             "farm-rpg/",
         },
         .exclude = &.{
-            "textures/reserve/",
-            "farm-rpg/Farm Animals/Cow/Highlighter Cow/",
-            "textures/Tileset/wet.png",
+            "textures/BattleBg/",
+            "textures/UI/circle.png",
             "textures/UI/farm-rpg-bg.png",
+            // 暂未使用的素材，后续按功能逐步恢复。
+            "textures/UI/pixel_style4.png",
+            "farm-rpg/Character and Portrait/Character/PNG/",
+            "farm-rpg/Character and Portrait/Character/Pre-made/Josh/",
+            "farm-rpg/Character and Portrait/Character/Pre-made/Manu/",
+            "farm-rpg/Character and Portrait/Character/Pre-made/Tori/",
+            "farm-rpg/Character and Portrait/Portrait/",
+            "farm-rpg/Enemy/",
+            "farm-rpg/Icons/Weapons/Books and Potions/",
+            "farm-rpg/Icons/Weapons/RPG/1.png",
+            "farm-rpg/Icons/Weapons/RPG/3.png",
+            "farm-rpg/UI/Bars.png",
+            "farm-rpg/UI/Inventory/Slot Armor.png",
         },
         .fixed = true,
         .mergeFont = true,
@@ -120,10 +119,10 @@ pub fn build(b: *std.Build) !void {
             .dst = "assets/farm-rpg-bg.png",
             .pngquant = .{},
         },
-        .{ .src = "raw-assets/cursor.png", .dst = "assets/cursor.png" },
+        .{ .src = "raw-assets/custom/cursor.png", .dst = "assets/cursor.png" },
     } });
     zhuBuild.icon.addStep(b, zhuyu, .{
-        .input = b.path("raw-assets/icon.png"),
+        .input = b.path("raw-assets/custom/icon.png"),
         .output = "assets/icon.ico",
     });
 }

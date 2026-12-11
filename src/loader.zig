@@ -291,11 +291,17 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         return;
     }
 
-    if (object.isNamed("friend")) {
+    if (object.isNamed("lyria")) {
         const entity = factory.spawnFriend(ctx.world);
         // Tiled 点对象的位置就是 NPC 脚底点，和 YSort 使用同一套坐标。
         ctx.world.add(entity, object.position);
         ctx.world.getPtr(entity, actor.Wander).?.home = object.position;
+        return;
+    }
+    if (object.isNamed("merchant") or object.isNamed("quest") or
+        object.isNamed("tori"))
+    {
+        // TODO 接入商人/任务等NPC
         return;
     }
     zhu.panic("unknown actor object: {s}", .{object.name});

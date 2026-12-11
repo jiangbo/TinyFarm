@@ -54,10 +54,10 @@ pub fn init() void {
         .rect = .init(.xy(0, 48), .xy(48, 48)),
         .patch = .{ .min = .xy(3, 4), .max = .xy(3, 3) },
     });
-    gradientImage = zhu.getImage("gradient.png").?.withFilter(.linear);
-    glowImage = zhu.getImage("light.png").?.withFilter(.linear);
-    spotImage = zhu.getImage("spot.png").?.withFilter(.linear);
-    mapImage = zhu.getImage("circle.png").?;
+    gradientImage = zhu.getImage("custom/gradient.png").?.withFilter(.linear);
+    glowImage = zhu.getImage("custom/light.png").?.withFilter(.linear);
+    spotImage = zhu.getImage("custom/spot.png").?.withFilter(.linear);
+    mapImage = zhu.getImage("custom/circle.png").?;
 }
 
 pub fn deinit() void {
@@ -84,7 +84,7 @@ pub fn draw(world: *const World) void {
     zhu.batch.beginDraw(ambient.mix(.black, sun), .{ .target = &lightCanvas });
     if (sun > 0) zhu.batch.drawCamera(gradientImage, .zero, .window, .{
         .size = lightCanvas.image.size,
-        .uvRect = gradientImage.uvFlip(!morning, false),
+        .flip = .{ .x = !morning },
         .color = .all(0),
         .addColor = ambient.scaleAlpha(sun),
     });
@@ -110,7 +110,6 @@ pub fn draw(world: *const World) void {
 fn drawSprites(world: *const World) void {
     const view = zhu.camera.worldRect();
     var query = world.queryBy(Render, .{ Position, Sprite }, .{Hidden});
-    var group = zhu.batch.imageGroup();
     while (query.next()) |row| {
         const render = row.get(Render);
         const position = row.get(Position);
@@ -120,10 +119,10 @@ fn drawSprites(world: *const World) void {
         const spritePosition = position.add(sprite.offset);
         const spriteRect = zhu.Rect.init(spritePosition, spriteSize);
         if (!view.intersect(spriteRect)) continue;
-        group.draw(sprite.image, spritePosition, .{
+        zhu.batch.drawImage(sprite.image, spritePosition, .{
             .size = sprite.size,
             .color = render.color,
-            .uvRect = sprite.image.uvFlip(sprite.flip, false),
+            .flip = .{ .x = sprite.flip },
         });
     }
 }
@@ -144,8 +143,8 @@ fn drawDialog(world: *const World) void {
 
     const position = world.get(entity, Position).?;
     const head = zhu.camera.main.toWindow(position.addY(-24));
-    const previous = zhu.camera.swapLocal(.window);
-    defer _ = zhu.camera.swapLocal(previous);
+    const previous = zhu.batch.swapLocal(.window);
+    defer _ = zhu.batch.swapLocal(previous);
     drawBubble(head, dialog.lines[dialog.index]);
 }
 

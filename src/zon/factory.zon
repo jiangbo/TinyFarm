@@ -494,10 +494,10 @@
     },
     .crops = .{
         .strawberry = .{
-            // .path = "farm-rpg/Farm Crops/Spring Crops.png"
+            // .path = "farm-rpg/Farm Crops/Spring/Spring Crops.png"
             .seed = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 0, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -509,7 +509,7 @@
             },
             .sprout = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 16, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -521,7 +521,7 @@
             },
             .growing = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 32, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -533,7 +533,7 @@
             },
             .mature = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 80, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -548,7 +548,7 @@
             // .path = "farm-rpg/Farm Crops/Spring/Spring Crops.png"
             .seed = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 0, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },
@@ -560,7 +560,7 @@
             },
             .sprout = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 32, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },
@@ -572,7 +572,7 @@
             },
             .growing = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 48, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },
@@ -584,7 +584,7 @@
             },
             .mature = .{
                 .sprite = .{
-                    .imageId = 4041761859,
+                    .imageId = 1560425469,
                     .rect = .{
                         .min = .{ .x = 80, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },

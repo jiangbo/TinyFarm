@@ -18,11 +18,11 @@
 | --- | --- |
 | `raw-assets/fonts/VonwaonBitmap-16px.ttf` | 16px 位图字体 |
 | `raw-assets/farm-rpg/`、`raw-assets/textures/` | 游戏图集，筛选规则见 `build.zig` |
-| `raw-assets/circle.png`、`raw-assets/light.png` | 图集中的绘制素材 |
+| `raw-assets/custom/circle.png`、`light.png`、`gradient.png`、`spot.png` | 图集中的自建绘制素材 |
 | `raw-assets/audio/` | 音乐和音效 |
 | `raw-assets/textures/UI/farm-rpg-bg.png` | 首页背景 |
-| `raw-assets/cursor.png` | 鼠标光标 |
-| `raw-assets/icon.png` | 窗口、网页和打包图标的原图 |
+| `raw-assets/custom/cursor.png` | 鼠标光标 |
+| `raw-assets/custom/icon.png` | 窗口、网页和打包图标的原图 |
 
 重新生成资产需要将这些工具放到 `PATH` 中：
 

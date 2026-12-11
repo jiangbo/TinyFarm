@@ -269,7 +269,22 @@ TinyFarm 和 ZhuYu 评估所需功能。保留全部课程记录；涉及行为�
 - L14《分层角色外观与头像》已看完：已理解纸娃娃分层外观的逻辑选择与渲染分离、
   换装时预计算并缓存各层布局（渲染帧只做查表采样）、头像按需生成缓存，以及换装
   草稿提交和战斗外观快照。纸娃娃系统是否适合放入 ZhuYu 引擎留待后续评估，暂无
-  代码改动待办。
+  代码改动待办。实测真实素材中 `Character/PNG`（419 张，9.56 页）与
+  `Portrait/PNG`（80 张，4.69 页）合计原始面积 14.25 页（以 1024×1024 计）：
+  整图裁四边为 6.55 页；按原帧大小（32×32 / 64×64）切并丢空帧去重后为 3.76 页
+  （Character 3.27 页 / 3349 唯一格，Portrait 0.49 页 / 125 唯一格）；按帧全裁
+  透明边不去重为 2.00 页，全裁透明边并去重后为 0.37 页（Character 0.23 页 / 2170
+  唯一块，Portrait 0.14 页 / 125 唯一块）。当前暂时考虑使用按原帧大小切并去重，
+  等做到 L14 纸娃娃时再评估按帧全裁透明边并设计独立模块方案。备忘全裁透明边思路：
+  不改 `graphics.Image`，新增 `Trimmed{ image, offset, canvas }` 与网格表，装箱
+  算法与着色器不动（描述表宜走 `.zlib` 二进制并配合像素块去重）；绘制 `drawTrimmed`
+  将原格 `canvas` 的 `pivot`/`anchor` 换算到小图坐标系——翻转时先镜像偏移
+  `min.x = canvas.x - min.x - s.x` 并 `uvFlip`，再算 `opt.size = s * (size / canvas)`、
+  `opt.pivot = (option.pivot * canvas - min) / s`、`opt.anchor = opt.pivot`，
+  以原格变换中心 `pos + size * (option.pivot - option.anchor)` 交给 `drawImage`，
+  使缩放、旋转、斜切与翻转均绕原格中心对齐。控件 `widget.Paint` 暂时不支持
+  `TrimImage`（UI 底图不应裁剪，图标/头像由业务层直接用 `batch.drawTrim` 绘制），
+  后续遇到明确需求再考虑补充。
 
 ## 阶段实现计划（L08–L14 探索侧）
 

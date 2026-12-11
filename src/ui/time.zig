@@ -57,8 +57,8 @@ pub fn update(world: *World) void {
 pub fn draw(world: *const World) void {
     const clock = world.getResourcePtr(Clock).?;
 
-    const previous = zhu.camera.swapLocal(clockCamera);
-    defer _ = zhu.camera.swapLocal(previous);
+    const previous = zhu.batch.swapLocal(clockCamera);
+    defer _ = zhu.batch.swapLocal(previous);
 
     zhu.batch.drawNine(panelImage, panelImage.rectAt(.xy(20, 0)), .{});
     zhu.batch.drawImage(clockFace, clockOrigin, .{});
