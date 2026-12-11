@@ -264,7 +264,8 @@
                  "gid":2401,
                  "height":112,
                  "id":1,
-                 "name":"",
+                 "name":"seed_cache",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -276,6 +277,7 @@
                  "height":0,
                  "id":2,
                  "name":"player",
+                 "opacity":1,
                  "point":true,
                  "rotation":0,
                  "type":"actor",
@@ -288,7 +290,8 @@
                  "gid":2840,
                  "height":48,
                  "id":11,
-                 "name":"",
+                 "name":"seed_cache",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -301,6 +304,7 @@
                  "height":48,
                  "id":12,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -313,6 +317,7 @@
                  "height":48,
                  "id":13,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -325,6 +330,7 @@
                  "height":48,
                  "id":14,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -337,6 +343,7 @@
                  "height":48,
                  "id":15,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -349,6 +356,7 @@
                  "height":48,
                  "id":16,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -361,6 +369,7 @@
                  "height":48,
                  "id":17,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -373,6 +382,7 @@
                  "height":48,
                  "id":18,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -385,6 +395,7 @@
                  "height":48,
                  "id":19,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -397,6 +408,7 @@
                  "height":48,
                  "id":20,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -409,6 +421,7 @@
                  "height":48,
                  "id":21,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -421,6 +434,7 @@
                  "height":48,
                  "id":22,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -433,6 +447,7 @@
                  "height":48,
                  "id":23,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -445,6 +460,7 @@
                  "height":48,
                  "id":24,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -457,6 +473,7 @@
                  "height":48,
                  "id":25,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -469,6 +486,7 @@
                  "height":48,
                  "id":27,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -481,6 +499,7 @@
                  "height":128,
                  "id":28,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -493,6 +512,7 @@
                  "height":96,
                  "id":29,
                  "name":"",
+                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -504,6 +524,7 @@
                  "height":0,
                  "id":30,
                  "name":"cow",
+                 "opacity":1,
                  "point":true,
                  "rotation":0,
                  "type":"animal",
@@ -516,6 +537,7 @@
                  "height":0,
                  "id":31,
                  "name":"sheep",
+                 "opacity":1,
                  "point":true,
                  "rotation":0,
                  "type":"animal",
@@ -527,8 +549,20 @@
                 {
                  "height":0,
                  "id":32,
-                 "name":"friend",
+                 "name":"lyria",
+                 "opacity":1,
                  "point":true,
+                 "properties":[
+                        {
+                         "name":"recruit_actor_id",
+                         "type":"string",
+                         "value":"actor.lyria"
+                        }, 
+                        {
+                         "name":"scripted_interaction",
+                         "type":"bool",
+                         "value":true
+                        }],
                  "rotation":0,
                  "type":"actor",
                  "visible":true,
@@ -541,16 +575,22 @@
                  "height":16,
                  "id":50,
                  "name":"",
+                 "opacity":1,
                  "properties":[
                         {
-                         "name":"potato_seed",
-                         "type":"int",
-                         "value":2
+                         "name":"script_event",
+                         "type":"string",
+                         "value":"home_exterior.seed_cache"
                         }, 
                         {
-                         "name":"strawberry_seed",
-                         "type":"int",
-                         "value":3
+                         "name":"script_once_key",
+                         "type":"string",
+                         "value":"map.home_exterior.seed_cache.opened"
+                        }, 
+                        {
+                         "name":"scripted_interaction",
+                         "type":"bool",
+                         "value":true
                         }],
                  "rotation":0,
                  "type":"",
@@ -558,6 +598,88 @@
                  "width":16,
                  "x":208,
                  "y":144
+                }, 
+                {
+                 "height":0,
+                 "id":51,
+                 "name":"merchant",
+                 "opacity":1,
+                 "point":true,
+                 "properties":[
+                        {
+                         "name":"actor_id",
+                         "type":"string",
+                         "value":"npc.josh"
+                        }, 
+                        {
+                         "name":"scripted_interaction",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"shop_id",
+                         "type":"string",
+                         "value":"shop.village.general"
+                        }],
+                 "rotation":0,
+                 "type":"actor",
+                 "visible":true,
+                 "width":0,
+                 "x":370,
+                 "y":197
+                }, 
+                {
+                 "height":0,
+                 "id":52,
+                 "name":"quest",
+                 "opacity":1,
+                 "point":true,
+                 "properties":[
+                        {
+                         "name":"actor_id",
+                         "type":"string",
+                         "value":"npc.manu"
+                        }, 
+                        {
+                         "name":"quest_offer_id",
+                         "type":"string",
+                         "value":"quest.village.goblin_cleanup"
+                        }, 
+                        {
+                         "name":"scripted_interaction",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"actor",
+                 "visible":true,
+                 "width":0,
+                 "x":503,
+                 "y":175.5
+                }, 
+                {
+                 "height":0,
+                 "id":53,
+                 "name":"tori",
+                 "opacity":1,
+                 "point":true,
+                 "properties":[
+                        {
+                         "name":"recruit_actor_id",
+                         "type":"string",
+                         "value":"actor.tori"
+                        }, 
+                        {
+                         "name":"scripted_interaction",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"actor",
+                 "visible":true,
+                 "width":0,
+                 "x":238.25,
+                 "y":359
                 }],
          "opacity":1,
          "properties":[
@@ -580,6 +702,7 @@
                  "height":2,
                  "id":38,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -597,6 +720,7 @@
                  "height":2,
                  "id":39,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -614,6 +738,7 @@
                  "height":2,
                  "id":40,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -631,6 +756,7 @@
                  "height":2,
                  "id":41,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"intensity",
@@ -653,6 +779,7 @@
                  "height":2,
                  "id":42,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -670,6 +797,7 @@
                  "height":2,
                  "id":43,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -687,6 +815,7 @@
                  "height":2,
                  "id":44,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -704,6 +833,7 @@
                  "height":2,
                  "id":45,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -721,6 +851,7 @@
                  "height":2,
                  "id":46,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -738,6 +869,7 @@
                  "height":2,
                  "id":47,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -755,6 +887,7 @@
                  "height":2,
                  "id":48,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -772,6 +905,7 @@
                  "height":2,
                  "id":49,
                  "name":"emissive",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"night_only",
@@ -800,6 +934,7 @@
                  "height":10.9999666666667,
                  "id":36,
                  "name":"",
+                 "opacity":1,
                  "properties":[
                         {
                          "name":"self_id",
@@ -835,10 +970,10 @@
          "y":0
         }],
  "nextlayerid":12,
- "nextobjectid":51,
+ "nextobjectid":55,
  "orientation":"orthogonal",
  "renderorder":"right-down",
- "tiledversion":"1.11.2",
+ "tiledversion":"1.12.1",
  "tileheight":16,
  "tilesets":[
         {
