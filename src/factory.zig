@@ -38,7 +38,7 @@ pub const Character = struct {
 };
 
 pub const Sprite = struct {
-    imageId: zhu.assets.Id,
+    image: zhu.Image.Static,
     rect: zhu.Rect,
     offset: zhu.Vector2 = .zero,
     size: zhu.Vector2,
@@ -114,7 +114,7 @@ pub fn advanceCropOneDay(crop: *farm.Crop, watered: bool) bool {
 }
 
 pub fn resolveImage(sprite: Sprite) zhu.Image {
-    return zhu.getImageById(sprite.imageId).?.sub(sprite.rect);
+    return zhu.image(sprite.image).sub(sprite.rect);
 }
 
 pub fn spawnPlayer(world: *World, spawn: zhu.Vector2, facing: actor.Facing) void {

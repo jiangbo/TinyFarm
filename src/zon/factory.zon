@@ -6,9 +6,8 @@
         .intensity = 1,
     },
     .player = .{
-        // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png",
         .sprite = .{
-            .imageId = 2802575066,
+            .image = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png",
             .rect = .{
                 .min = .{ .x = 0, .y = 0 },
                 .size = .{ .x = 32, .y = 32 },
@@ -17,125 +16,117 @@
             .offset = .{ .x = -16, .y = -24 },
         },
         .rows = .{ 1, 2, -3, 3 },
-        .sources = .{
-            .{ // 0: idle
-                .extend = .idle,
-                .size = .{ .x = 32, .y = 32 },
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png",
-                .imageId = 2802575066,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.2 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.2 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.2 },
-                },
+        // farm-rpg/Character and Portrait/Character/Pre-made/Alex/
+        // 0: idle  Idle.png
+        // 1: walk  Walk.png
+        // 2: hoe  Hoe.png
+        // 3: watering  Watering.png
+        // 4: planting  Throwing items.png
+        // 5: sickle  Sickle.png
+        // 6: axe  Axe.png
+        // 7: pickaxe  Pickaxe.png
+        .sources = .{ .{
+            .extend = .idle,
+            .size = .{ .x = 32, .y = 32 },
+            .imageId = 2802575066,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.2 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.2 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.2 },
             },
-            .{ // 1: walk
-                .extend = .walk,
-                .size = .{ .x = 32, .y = 32 },
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Walk.png",
-                .imageId = 535056189,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
-                },
+        }, .{
+            .extend = .walk,
+            .size = .{ .x = 32, .y = 32 },
+            .imageId = 535056189,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
             },
-            .{ // 2: hoe
-                .extend = .hoe,
-                .size = .{ .x = 32, .y = 32 },
-                .loop = false,
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png",
-                .imageId = 2082138294,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1, .extend = 1 },
-                },
+        }, .{
+            .extend = .hoe,
+            .size = .{ .x = 32, .y = 32 },
+            .loop = false,
+            .imageId = 2082138294,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1, .extend = 1 },
             },
-            .{ // 3: watering
-                .extend = .watering,
-                .size = .{ .x = 32, .y = 32 },
-                .loop = false,
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Watering.png",
-                .imageId = 1853782309,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1, .extend = 1 },
-                    .{ .offset = .{ .x = 192, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 224, .y = 0 }, .duration = 0.1 },
-                },
+        }, .{
+            .extend = .watering,
+            .size = .{ .x = 32, .y = 32 },
+            .loop = false,
+            .imageId = 1853782309,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1, .extend = 1 },
+                .{ .offset = .{ .x = 192, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 224, .y = 0 }, .duration = 0.1 },
             },
-            .{ // 4: planting
-                .extend = .planting,
-                .size = .{ .x = 32, .y = 32 },
-                .loop = false,
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Throwing items.png",
-                .imageId = 1015570928,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1, .extend = 1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                },
+        }, .{
+            .extend = .planting,
+            .size = .{ .x = 32, .y = 32 },
+            .loop = false,
+            .imageId = 1015570928,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1, .extend = 1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
             },
-            .{ // 5: sickle
-                .extend = .sickle,
-                .size = .{ .x = 32, .y = 32 },
-                .loop = false,
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Sickle.png",
-                .imageId = 3515628865,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1, .extend = 1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
-                },
+        }, .{
+            .extend = .sickle,
+            .size = .{ .x = 32, .y = 32 },
+            .loop = false,
+            .imageId = 3515628865,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1, .extend = 1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
             },
-            .{ // 6: axe
-                .extend = .axe,
-                .size = .{ .x = 32, .y = 32 },
-                .loop = false,
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Axe.png",
-                .imageId = 3546124322,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1, .extend = 1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
-                },
+        }, .{
+            .extend = .axe,
+            .size = .{ .x = 32, .y = 32 },
+            .loop = false,
+            .imageId = 3546124322,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1, .extend = 1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
             },
-            .{ // 7: pickaxe
-                .extend = .pickaxe,
-                .size = .{ .x = 32, .y = 32 },
-                .loop = false,
-                // .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Pickaxe.png",
-                .imageId = 1558108969,
-                .frames = .{
-                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1, .extend = 1 },
-                    .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
-                    .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
-                },
+        }, .{
+            .extend = .pickaxe,
+            .size = .{ .x = 32, .y = 32 },
+            .loop = false,
+            .imageId = 1558108969,
+            .frames = .{
+                .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.1, .extend = 1 },
+                .{ .offset = .{ .x = 128, .y = 0 }, .duration = 0.1 },
+                .{ .offset = .{ .x = 160, .y = 0 }, .duration = 0.1 },
             },
-        },
+        } },
     },
     .items = .{
         .hoe = .{
@@ -144,8 +135,7 @@
             .description = "翻开土地，准备播种。",
             .limit = 1,
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
-                .imageId = 4096884281,
+                .image = .@"farm-rpg/Icons/Weapons/RPG/5.png",
                 .rect = .{ .min = .{ .x = 96, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -156,8 +146,7 @@
             .description = "给作物浇水。",
             .limit = 1,
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
-                .imageId = 4096884281,
+                .image = .@"farm-rpg/Icons/Weapons/RPG/5.png",
                 .rect = .{ .min = .{ .x = 0, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -169,8 +158,7 @@
             .limit = 1,
             .hit = .{ .drop = .{ .item = .stone, .count = 3 }, .health = 3 },
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
-                .imageId = 4096884281,
+                .image = .@"farm-rpg/Icons/Weapons/RPG/5.png",
                 .rect = .{ .min = .{ .x = 16, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -182,8 +170,7 @@
             .limit = 1,
             .hit = .{ .drop = .{ .item = .timber, .count = 3 }, .health = 5 },
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
-                .imageId = 4096884281,
+                .image = .@"farm-rpg/Icons/Weapons/RPG/5.png",
                 .rect = .{ .min = .{ .x = 48, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -194,8 +181,7 @@
             .description = "收割成熟作物。",
             .limit = 1,
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/RPG/5.png"
-                .imageId = 4096884281,
+                .image = .@"farm-rpg/Icons/Weapons/RPG/5.png",
                 .rect = .{ .min = .{ .x = 128, .y = 0 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -206,8 +192,7 @@
             .description = "种下后会长出草莓。",
             .limit = 999,
             .icon = .{
-                // .path = "farm-rpg/Icons/Crops.png"
-                .imageId = 2346538291,
+                .image = .@"farm-rpg/Icons/Crops.png",
                 .rect = .{ .min = .{ .x = 0, .y = 32 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -218,8 +203,7 @@
             .description = "种下后会长出土豆。",
             .limit = 999,
             .icon = .{
-                // .path = "farm-rpg/Icons/Crops.png"
-                .imageId = 2346538291,
+                .image = .@"farm-rpg/Icons/Crops.png",
                 .rect = .{ .min = .{ .x = 0, .y = 64 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -231,8 +215,7 @@
             .limit = 999,
             .product = .{ .item = .strawberry_seed, .count = 3 },
             .icon = .{
-                // .path = "farm-rpg/Icons/Crops.png"
-                .imageId = 2346538291,
+                .image = .@"farm-rpg/Icons/Crops.png",
                 .rect = .{ .min = .{ .x = 32, .y = 32 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -244,8 +227,7 @@
             .limit = 999,
             .product = .{ .item = .potato_seed, .count = 3 },
             .icon = .{
-                // .path = "farm-rpg/Icons/Crops.png"
-                .imageId = 2346538291,
+                .image = .@"farm-rpg/Icons/Crops.png",
                 .rect = .{ .min = .{ .x = 32, .y = 64 }, .size = .{ .x = 16, .y = 16 } },
                 .size = .{ .x = 24, .y = 24 },
             },
@@ -256,8 +238,7 @@
             .description = "砍伐树木得到的基础材料。",
             .limit = 999,
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/14.png"
-                .imageId = 563877801,
+                .image = .@"farm-rpg/Icons/Weapons/14.png",
                 .rect = .{
                     .min = .{ .x = 0, .y = 0 },
                     .size = .{ .x = 16, .y = 16 },
@@ -271,8 +252,7 @@
             .description = "敲碎石块得到的基础材料。",
             .limit = 999,
             .icon = .{
-                // .path = "farm-rpg/Icons/Weapons/14.png"
-                .imageId = 563877801,
+                .image = .@"farm-rpg/Icons/Weapons/14.png",
                 .rect = .{
                     .min = .{ .x = 0, .y = 16 },
                     .size = .{ .x = 16, .y = 16 },
@@ -292,8 +272,7 @@
             },
             .name = "cow",
             .sprite = .{
-                // .path = "farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png",
-                .imageId = 1920799980,
+                .image = .@"farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png",
                 .rect = .{
                     .min = .{ .x = 0, .y = 0 },
                     .size = .{ .x = 32, .y = 32 },
@@ -302,51 +281,46 @@
                 .size = .{ .x = 32, .y = 32 },
             },
             .rows = .{ 2, 3, 1, -1 },
-            .sources = .{
-                .{ // idle
-                    .extend = .idle,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 1920799980,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
-                    },
+            .sources = .{ .{
+                .extend = .idle,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 1920799980,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
                 },
-                .{ // walk
-                    .extend = .walk,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 1920799980,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.2 },
-                    },
+            }, .{
+                .extend = .walk,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 1920799980,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.2 },
                 },
-                .{
-                    .extend = .sleep,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 1920799980,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 96 }, .duration = 1.0 },
-                        .{ .offset = .{ .x = 32, .y = 96 }, .duration = 1.0 },
-                        .{ .offset = .{ .x = 64, .y = 96 }, .duration = 1.0 },
-                        .{ .offset = .{ .x = 96, .y = 96 }, .duration = 1.0 },
-                    },
+            }, .{
+                .extend = .sleep,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 1920799980,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 96 }, .duration = 1.0 },
+                    .{ .offset = .{ .x = 32, .y = 96 }, .duration = 1.0 },
+                    .{ .offset = .{ .x = 64, .y = 96 }, .duration = 1.0 },
+                    .{ .offset = .{ .x = 96, .y = 96 }, .duration = 1.0 },
                 },
-                .{
-                    .extend = .eat,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 1920799980,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 32, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 96, .y = 160 }, .duration = 0.2 },
-                    },
+            }, .{
+                .extend = .eat,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 1920799980,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 32, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 96, .y = 160 }, .duration = 0.2 },
                 },
-            },
+            } },
         },
         .sheep = .{
             .speed = 10.0,
@@ -358,8 +332,7 @@
             },
             .name = "sheep",
             .sprite = .{
-                // .path = "farm-rpg/Farm Animals/Sheep/Sheep Male 2.png",
-                .imageId = 3986680349,
+                .image = .@"farm-rpg/Farm Animals/Sheep/Sheep Male 2.png",
                 .rect = .{
                     .min = .{ .x = 0, .y = 0 },
                     .size = .{ .x = 32, .y = 32 },
@@ -368,51 +341,46 @@
                 .size = .{ .x = 32, .y = 32 },
             },
             .rows = .{ 2, 3, 1, -1 },
-            .sources = .{
-                .{ // idle
-                    .extend = .idle,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 3986680349,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
-                    },
+            .sources = .{ .{
+                .extend = .idle,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 3986680349,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
                 },
-                .{ // walk
-                    .extend = .walk,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 3986680349,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.2 },
-                    },
+            }, .{
+                .extend = .walk,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 3986680349,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 0 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 32, .y = 0 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 0 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 96, .y = 0 }, .duration = 0.2 },
                 },
-                .{
-                    .extend = .sleep,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 3986680349,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 96 }, .duration = 1.0 },
-                        .{ .offset = .{ .x = 32, .y = 96 }, .duration = 1.0 },
-                        .{ .offset = .{ .x = 64, .y = 96 }, .duration = 1.0 },
-                        .{ .offset = .{ .x = 96, .y = 96 }, .duration = 1.0 },
-                    },
+            }, .{
+                .extend = .sleep,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 3986680349,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 96 }, .duration = 1.0 },
+                    .{ .offset = .{ .x = 32, .y = 96 }, .duration = 1.0 },
+                    .{ .offset = .{ .x = 64, .y = 96 }, .duration = 1.0 },
+                    .{ .offset = .{ .x = 96, .y = 96 }, .duration = 1.0 },
                 },
-                .{
-                    .extend = .eat,
-                    .size = .{ .x = 32, .y = 32 },
-                    .imageId = 3986680349,
-                    .frames = .{
-                        .{ .offset = .{ .x = 0, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 32, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
-                        .{ .offset = .{ .x = 96, .y = 160 }, .duration = 0.2 },
-                    },
+            }, .{
+                .extend = .eat,
+                .size = .{ .x = 32, .y = 32 },
+                .imageId = 3986680349,
+                .frames = .{
+                    .{ .offset = .{ .x = 0, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 32, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 64, .y = 160 }, .duration = 0.2 },
+                    .{ .offset = .{ .x = 96, .y = 160 }, .duration = 0.2 },
                 },
-            },
+            } },
         },
     },
     .friend = .{
@@ -424,9 +392,7 @@
             "镇上的大家都很期待你的收成。",
         },
         .sprite = .{
-            // .path =
-            // "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png",
-            .imageId = 1355702369,
+            .image = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png",
             .rect = .{
                 .min = .{ .x = 0, .y = 0 },
                 .size = .{ .x = 32, .y = 32 },
@@ -435,69 +401,53 @@
             .size = .{ .x = 32, .y = 32 },
         },
         .rows = .{ 1, 2, -3, 3 },
-        .sources = .{
-            .{ // idle
-                .extend = .idle,
-                .size = .{ .x = 32, .y = 32 },
-                .imageId = 1355702369,
-                .frames = .{
-                    .{
-                        .offset = .{ .x = 0, .y = 0 },
-                        .duration = 0.2,
-                    },
-                    .{
-                        .offset = .{ .x = 32, .y = 0 },
-                        .duration = 0.2,
-                    },
-                    .{
-                        .offset = .{ .x = 64, .y = 0 },
-                        .duration = 0.2,
-                    },
-                    .{
-                        .offset = .{ .x = 96, .y = 0 },
-                        .duration = 0.2,
-                    },
-                },
-            },
-            .{ // walk
-                .extend = .walk,
-                .size = .{ .x = 32, .y = 32 },
-                .imageId = 1120279514,
-                .frames = .{
-                    .{
-                        .offset = .{ .x = 0, .y = 0 },
-                        .duration = 0.1,
-                    },
-                    .{
-                        .offset = .{ .x = 32, .y = 0 },
-                        .duration = 0.1,
-                    },
-                    .{
-                        .offset = .{ .x = 64, .y = 0 },
-                        .duration = 0.1,
-                    },
-                    .{
-                        .offset = .{ .x = 96, .y = 0 },
-                        .duration = 0.1,
-                    },
-                    .{
-                        .offset = .{ .x = 128, .y = 0 },
-                        .duration = 0.1,
-                    },
-                    .{
-                        .offset = .{ .x = 160, .y = 0 },
-                        .duration = 0.1,
-                    },
-                },
-            },
-        },
+        .sources = .{ .{
+            .extend = .idle,
+            .size = .{ .x = 32, .y = 32 },
+            .imageId = 1355702369,
+            .frames = .{ .{
+                .offset = .{ .x = 0, .y = 0 },
+                .duration = 0.2,
+            }, .{
+                .offset = .{ .x = 32, .y = 0 },
+                .duration = 0.2,
+            }, .{
+                .offset = .{ .x = 64, .y = 0 },
+                .duration = 0.2,
+            }, .{
+                .offset = .{ .x = 96, .y = 0 },
+                .duration = 0.2,
+            } },
+        }, .{
+            .extend = .walk,
+            .size = .{ .x = 32, .y = 32 },
+            .imageId = 1120279514,
+            .frames = .{ .{
+                .offset = .{ .x = 0, .y = 0 },
+                .duration = 0.1,
+            }, .{
+                .offset = .{ .x = 32, .y = 0 },
+                .duration = 0.1,
+            }, .{
+                .offset = .{ .x = 64, .y = 0 },
+                .duration = 0.1,
+            }, .{
+                .offset = .{ .x = 96, .y = 0 },
+                .duration = 0.1,
+            }, .{
+                .offset = .{ .x = 128, .y = 0 },
+                .duration = 0.1,
+            }, .{
+                .offset = .{ .x = 160, .y = 0 },
+                .duration = 0.1,
+            } },
+        } },
     },
     .crops = .{
         .strawberry = .{
-            // .path = "farm-rpg/Farm Crops/Spring/Spring Crops.png"
             .seed = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 0, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -509,7 +459,7 @@
             },
             .sprout = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 16, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -521,7 +471,7 @@
             },
             .growing = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 32, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -533,7 +483,7 @@
             },
             .mature = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 80, .y = 16 },
                         .size = .{ .x = 16, .y = 16 },
@@ -545,10 +495,9 @@
             },
         },
         .potato = .{
-            // .path = "farm-rpg/Farm Crops/Spring/Spring Crops.png"
             .seed = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 0, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },
@@ -560,7 +509,7 @@
             },
             .sprout = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 32, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },
@@ -572,7 +521,7 @@
             },
             .growing = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 48, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },
@@ -584,7 +533,7 @@
             },
             .mature = .{
                 .sprite = .{
-                    .imageId = 1560425469,
+                    .image = .@"farm-rpg/Farm Crops/Spring/Spring Crops.png",
                     .rect = .{
                         .min = .{ .x = 80, .y = 80 },
                         .size = .{ .x = 16, .y = 16 },

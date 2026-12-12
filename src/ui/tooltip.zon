@@ -1,5 +1,5 @@
 .{
-    .imageId = 3390820121,
+    .image = .@"farm-rpg/UI/Inventory/Banner.png",
     .minSize = .{ .x = 120, .y = 24 },
     .offset = .{ .x = 12, .y = 16 },
     .padding = .{ .x = 8, .y = 8 },

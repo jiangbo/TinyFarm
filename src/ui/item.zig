@@ -7,7 +7,7 @@ const ItemEnum = component.item.ItemEnum;
 const NineSource = zhu.NineImage.Source;
 
 pub const Tooltip = struct {
-    imageId: zhu.assets.Id,
+    image: zhu.Image.Static,
     minSize: zhu.Vector2,
     offset: zhu.Vector2,
     padding: zhu.Vector2,
@@ -17,6 +17,7 @@ pub const Tooltip = struct {
 };
 
 const tooltip: Tooltip = @import("tooltip.zon");
+const panel = zhu.NineImage.from(zhu.image(tooltip.image), tooltip.panel);
 
 pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.Rect };
 
@@ -61,8 +62,6 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
     };
     const position = zhu.widget.popupPosition(popup);
 
-    const image = zhu.getImageById(tooltip.imageId).?;
-    const panel = zhu.NineImage.from(image, tooltip.panel);
     zhu.batch.drawNine(panel, .init(position, size), .{});
 
     const pos = position.add(tooltip.padding);

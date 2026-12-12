@@ -8,6 +8,7 @@ pub fn build(b: *std.Build) !void {
     const zhuyu = b.dependency("zhuyu", .{
         .target = target,
         .optimize = optimize,
+        .atlas = b.path("src/zon/atlas.zon"),
         .action = b.addWriteFiles().add("action.zon",
             \\.{
             \\    .left = .{ .A, .LEFT, .PAD_LEFT },

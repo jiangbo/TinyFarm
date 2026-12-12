@@ -36,11 +36,15 @@ const clearColor: zhu.Color = .rgb(59, 79, 69);
 
 var canvas: zhu.graphics.RenderTarget = .{};
 var lightCanvas: zhu.graphics.RenderTarget = .{};
-var bubbleImage: zhu.NineImage = undefined;
-var gradientImage: zhu.Image = undefined;
-var glowImage: zhu.Image = undefined;
-var spotImage: zhu.Image = undefined;
-var mapImage: zhu.Image = undefined;
+const dialogImage = zhu.image(.@"farm-rpg/UI/dialogue box.png");
+const bubbleImage = zhu.NineImage.from(dialogImage, .{
+    .rect = .init(.xy(0, 48), .xy(48, 48)),
+    .patch = .{ .min = .xy(3, 4), .max = .xy(3, 3) },
+});
+const gradientImage = zhu.image(.@"custom/gradient.png").withFilter(.linear);
+const glowImage = zhu.image(.@"custom/light.png").withFilter(.linear);
+const spotImage = zhu.image(.@"custom/spot.png").withFilter(.linear);
+const mapImage = zhu.staticAtlas();
 
 pub fn init() void {
     const size = zhu.camera.size();
@@ -48,16 +52,6 @@ pub fn init() void {
     lightCanvas = zhu.graphics.createRenderTarget(size, .nearest);
     const mul = zhu.graphics.createQuadPipeline(.multiply);
     zhu.setViewPipeline(lightCanvas.image.view, mul);
-
-    const dialogImage = zhu.getImage("farm-rpg/UI/dialogue box.png").?;
-    bubbleImage = zhu.NineImage.from(dialogImage, .{
-        .rect = .init(.xy(0, 48), .xy(48, 48)),
-        .patch = .{ .min = .xy(3, 4), .max = .xy(3, 3) },
-    });
-    gradientImage = zhu.getImage("custom/gradient.png").?.withFilter(.linear);
-    glowImage = zhu.getImage("custom/light.png").?.withFilter(.linear);
-    spotImage = zhu.getImage("custom/spot.png").?.withFilter(.linear);
-    mapImage = zhu.getImage("custom/circle.png").?;
 }
 
 pub fn deinit() void {

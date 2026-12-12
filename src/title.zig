@@ -10,17 +10,17 @@ pub const Request = enum { start, load };
 const Button = enum(u8) { start, load, exit };
 const Popup = enum { pause, load };
 
+const logo = zhu.image(.@"textures/UI/farm-rpg-logo.png");
+
 var mainMenu: zhu.widget.Menu = @import("zon/title.zon");
 var pauseButton: zhu.widget.ClickButton = undefined;
 var background: zhu.Image = undefined;
-var logo: zhu.Image = undefined;
 var elapsed: f32 = 0;
 var popup: ?Popup = null;
 
 pub fn init() void {
     const bgPath = "farm-rpg-bg.png";
     background = zhu.loadImage(bgPath, .xy(1280, 800), .{});
-    logo = zhu.getImage("textures/UI/farm-rpg-logo.png").?;
     pauseButton = pause.cornerButton();
 }
 

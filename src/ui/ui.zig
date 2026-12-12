@@ -28,8 +28,6 @@ pub fn init() void {
     playPad.buttons.set(.action, interactButton);
 
     inventory.init();
-    notice.init();
-    time.init();
     save.init();
     rest.init();
     pauseButton = pause.cornerButton();

@@ -12,31 +12,20 @@ const clockCamera = zhu.Camera.windowScale(.xy(10, 10), .all(uiScale));
 const clockOrigin = zhu.Vector2.xy(0, -2);
 const clockSize = zhu.Vector2.xy(32, 32);
 
+const extras = zhu.image(.@"farm-rpg/UI/Clock/Extras.png");
+const clockSheet = zhu.image(.@"farm-rpg/UI/Clock/Clock.png");
+const clockFace = clockSheet.sub(.init(.zero, clockSize));
+const clockHand = zhu.image(.@"farm-rpg/UI/Clock/clock hand.png");
+const panelImage = zhu.NineImage.from(extras, .{
+    .rect = .init(.xy(66, 65), .xy(59, 28)),
+    .patch = .{ .min = .xy(1, 3), .max = .xy(1, 1) },
+});
+const labelImage = zhu.NineImage.from(extras, .{
+    .rect = .init(.xy(71, 99), .xy(33, 10)),
+    .patch = .{ .min = .xy(1, 1), .max = .xy(1, 1) },
+});
+
 var click: zhu.widget.Click = .{};
-var extras: zhu.Image = undefined;
-var clockFace: zhu.Image = undefined;
-var clockHand: zhu.Image = undefined;
-var panelImage: zhu.NineImage = undefined;
-var labelImage: zhu.NineImage = undefined;
-
-pub fn init() void {
-    extras = zhu.getImage("farm-rpg/UI/Clock/Extras.png").?;
-    clockFace = zhu.getImage("farm-rpg/UI/Clock/Clock.png").?
-        .sub(.init(.zero, clockSize));
-    clockHand = zhu.getImage("farm-rpg/UI/Clock/clock hand.png").?;
-
-    var image = extras.sub(.init(.xy(66, 65), .xy(59, 28)));
-    panelImage = .{
-        .image = image,
-        .patch = .{ .min = .xy(1, 3), .max = .xy(1, 1) },
-    };
-
-    image = extras.sub(.init(.xy(71, 99), .xy(33, 10)));
-    labelImage = .{
-        .image = image,
-        .patch = .{ .min = .xy(1, 1), .max = .xy(1, 1) },
-    };
-}
 
 pub fn update(world: *World) void {
     const area = zhu.Rect.init(

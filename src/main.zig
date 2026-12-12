@@ -13,8 +13,7 @@ fn init(allocator: std.mem.Allocator) void {
             zhu.panic("invalid assets pack: {}", .{err});
     }
     zhu.camera.main.snap = true;
-    _ = zhu.loadAtlas(@import("zon/atlas.zon"), .{});
-    zhu.batch.init(&commandBuffer, zhu.getImage("custom/circle.png").?);
+    zhu.batch.init(&commandBuffer, zhu.image(.@"custom/circle.png"));
     zhu.audio.init(&soundBuffer, .{ .sampleRate = 11025 });
 
     var font: zhu.text.static.Font = @import("zon/font.zon");
