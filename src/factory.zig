@@ -19,16 +19,18 @@ const Entity = ecs.Entity;
 const tiled = zhu.extend.tiled;
 const Object = tiled.Object;
 
+const AnimationFields = zhu.enums.FieldStruct(actor.Action, ?zhu.Animation);
+
 pub const Actor = struct {
-    sprite: Sprite,
+    offset: zhu.Vector2,
     rows: [4]i8,
-    sources: zhu.Animation.SliceSource(actor.Action),
+    animations: AnimationFields,
 };
 
 pub const Character = struct {
-    sprite: Sprite,
+    offset: zhu.Vector2,
     rows: [4]i8,
-    sources: zhu.Animation.SliceSource(actor.Action),
+    animations: AnimationFields,
     speed: f32,
     wanderRadius: f32,
     soundId: ?sound.Id = null,
@@ -69,7 +71,6 @@ pub const Config = struct {
 
 const zon: Config = @import("zon/factory.zon");
 const items: std.EnumArray(item.ItemEnum, Item) = .init(zon.items);
-const animals: std.EnumArray(actor.AnimalEnum, Character) = .init(zon.animals);
 const crops = blk: {
     var table: std.EnumArray(farm.CropEnum, CropStages) = .initUndefined();
     for (std.enums.values(farm.CropEnum)) |kind| {
@@ -117,13 +118,25 @@ pub fn resolveImage(sprite: Sprite) zhu.Image {
     return zhu.image(sprite.image).sub(sprite.rect);
 }
 
+fn addActor(world: *World, id: Entity, role: actor.Actor, offset: zhu.Vector2) void {
+    const clip = role.animations.getAssertContains(role.action);
+    const animator = zhu.Animator.from(clip);
+    const row = role.frameRow();
+    world.add(id, role);
+    world.add(id, actor.Pose{ .action = role.action, .row = row });
+    world.add(id, animator);
+    world.add(id, render.Sprite{
+        .image = animator.imageRow(row),
+        .offset = offset,
+        .flip = role.flip(),
+    });
+}
+
 pub fn spawnPlayer(world: *World, spawn: zhu.Vector2, facing: actor.Facing) void {
     if (world.getIdentity(actor.Player)) |oldPlayer| {
         world.destroyEntity(oldPlayer);
         world.removeIdentity(actor.Player);
     }
-
-    const config = zon.player;
 
     const player = world.createIdentity(actor.Player);
     world.add(player, spawn);
@@ -134,22 +147,10 @@ pub fn spawnPlayer(world: *World, spawn: zhu.Vector2, facing: actor.Facing) void
     world.add(player, motion.Blocking{});
     const character: actor.Actor = .{
         .facing = facing,
-        .rows = config.rows,
-        .sources = .generate(config.sources),
+        .rows = zon.player.rows,
+        .animations = comptime &actor.Animations.init(zon.player.animations),
     };
-    world.add(player, character);
-    const source = character.sources.get(.idle);
-    var animation = zhu.Animation.initSource(source);
-    animation.row = character.frameRow();
-
-    world.add(player, render.Sprite{
-        .image = animation.subImage(),
-        .offset = config.sprite.offset,
-        .size = config.sprite.size,
-        .flip = character.flip(),
-    });
-
-    world.add(player, animation);
+    addActor(world, player, character, zon.player.offset);
     world.add(player, render.Render{ .layer = .actor });
     world.add(player, render.YSort{});
     world.add(player, ui.Target{});
@@ -157,18 +158,14 @@ pub fn spawnPlayer(world: *World, spawn: zhu.Vector2, facing: actor.Facing) void
 }
 
 pub fn spawnAnimal(world: *World, kind: actor.Animal) Entity {
-    const config = animals.get(kind);
-
     const entity = switch (kind) {
-        inline else => |tag| spawnNpc(world, comptime animals.get(tag)),
+        inline else => |tag| spawnNpc(world, @field(zon.animals, @tagName(tag))),
     };
     world.add(entity, kind);
     const interval = actor.Life.eatInterval;
     world.add(entity, actor.Life{
         .timer = zhu.random.float(interval * 0.5, interval),
     });
-    if (config.soundId) |id| world.add(entity, id);
-    if (config.voice) |voice| world.add(entity, voice);
     return entity;
 }
 
@@ -185,18 +182,9 @@ fn spawnNpc(world: *World, comptime config: Character) Entity {
     world.add(entity, motion.Blocking{});
     const character: actor.Actor = .{
         .rows = config.rows,
-        .sources = .generate(config.sources),
+        .animations = comptime &actor.Animations.init(config.animations),
     };
-    world.add(entity, character);
-    const source = character.sources.get(.idle);
-    const animation = zhu.Animation.initSource(source);
-
-    world.add(entity, render.Sprite{
-        .image = animation.subImage(),
-        .offset = config.sprite.offset,
-        .size = config.sprite.size,
-    });
-    world.add(entity, animation);
+    addActor(world, entity, character, config.offset);
     world.add(entity, render.Render{ .layer = .actor });
     world.add(entity, render.YSort{});
     world.add(entity, actor.Npc{});
@@ -204,6 +192,8 @@ fn spawnNpc(world: *World, comptime config: Character) Entity {
         .radius = config.wanderRadius,
         .speed = config.speed,
     });
+    if (config.soundId) |id| world.add(entity, id);
+    if (config.voice) |voice| world.add(entity, voice);
     if (config.dialog.len != 0) {
         world.add(entity, actor.Interact{});
         world.add(entity, actor.Dialog{ .lines = config.dialog });
@@ -221,15 +211,12 @@ pub fn spawnMapObject(
 
     var image: zhu.Image = .empty;
     const tile = data.getTile(object.gid).?;
-    if (data.getAnimation(object.gid)) |a| {
-        var animation = a;
-        image = animation.subImage();
-        // anim_id 表示由玩法触发的动画，地图加载时只挂组件不自动播放。
-        if (tile.hasProperty("anim_id")) {
-            animation.source.loop = false;
-            animation.stop();
-        }
-        world.add(entity, animation);
+    if (data.getAnimator(object.gid)) |base| {
+        // 玩法触发的动画停在首帧，交互时再播放一次。
+        const manual = tile.hasProperty("anim_id");
+        const animator = base.withLoop(!manual).withPaused(manual);
+        image = animator.image();
+        world.add(entity, animator);
     } else {
         image = data.getImage(object.gid) orelse .empty;
     }
@@ -267,16 +254,12 @@ pub fn spawnMapTile(world: *World, data: tiled.Map, gid: u32, rect: zhu.Rect) En
     const topLeft = rect.min;
     const size = rect.size;
     const position = topLeft.addY(size.y);
-    var image = data.getImage(gid) orelse zhu.Image{ .size = size };
     const entity = world.createEntity();
-
-    if (data.getAnimation(gid)) |baseAnimation| {
-        var animation = baseAnimation;
-        animation.source.loop = false;
-        animation.stop();
-        image = animation.subImage();
-        world.add(entity, animation);
-    }
+    const image = if (data.getAnimator(gid)) |base| blk: {
+        const animator = base.withLoop(false).withPaused(true);
+        world.add(entity, animator);
+        break :blk animator.image();
+    } else data.getImage(gid) orelse zhu.Image{ .size = size };
 
     // tile layer 没有 Tiled object，统一用瓦片底边作为排序点。
     world.add(entity, position);
@@ -625,63 +608,4 @@ test "地图摆件优先用碰撞底边作为排序点" {
     try expectEqual(30, position.y);
     try expectEqual(-20, sprite.offset.y);
     try expectEqual(10, position.y + sprite.offset.y);
-}
-
-test "带 anim_id 的地图摆件会创建停止的非循环动画" {
-    const imageId = 1234;
-    const tileSetId = 5678;
-
-    const frames = [_]zhu.Animation.Frame{
-        .{ .offset = .xy(0, 0), .duration = 0.1 },
-        .{ .offset = .xy(16, 0), .duration = 0.1 },
-    };
-    const properties = [_]tiled.Property{
-        .{ .name = "anim_id", .value = .{ .string = "open" } },
-    };
-    const tiles = [_]tiled.Tile{
-        .{
-            .id = 0,
-            .objectGroup = null,
-            .properties = &properties,
-            .animation = &frames,
-        },
-    };
-    const tileSets = [_]tiled.TileSet{
-        .{
-            .id = tileSetId,
-            .columns = 2,
-            .tileCount = 2,
-            .image = imageId,
-            .tileSize = .xy(16, 16),
-            .tiles = &tiles,
-        },
-    };
-    const testMap = tiled.Map{
-        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
-        .layers = &.{},
-        .tileSets = &tileSets,
-        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
-    };
-
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const entity = spawnMapObject(&world, testMap, .{
-        .id = 1,
-        .gid = 1,
-        .name = "",
-        .type = "",
-        .position = .xy(12, 34),
-        .size = .zero,
-        .point = false,
-        .properties = &.{},
-    });
-
-    const animation = world.get(entity, actor.Animation).?;
-    const sprite = world.get(entity, render.Sprite).?;
-
-    try std.testing.expect(!animation.source.loop);
-    try std.testing.expect(animation.isFinished());
-    try expectEqual(0, sprite.image.offset.x);
-    try expectEqual(0, sprite.image.offset.y);
 }

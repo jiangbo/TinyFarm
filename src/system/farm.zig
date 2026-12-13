@@ -10,7 +10,6 @@ const Map = @import("../resource/Map.zig");
 const Player = component.actor.Player;
 const UseFrame = component.actor.UseFrame;
 const WantUse = component.actor.WantUse;
-const Animation = component.actor.Animation;
 const Crop = component.farm.Crop;
 const CropEnum = component.farm.CropEnum;
 const ItemEnum = component.item.ItemEnum;
@@ -137,7 +136,7 @@ fn hitProduct(world: *World, current: *Map, want: WantUse) void {
     std.debug.assert(product.health > 0);
     product.health -= 1;
     // reset 后动画系统会在下一次 update 立即处理第一帧。
-    if (world.getPtr(entity, Animation)) |a| a.reset();
+    if (world.getPtr(entity, zhu.Animator)) |animator| animator.reset();
 
     world.addEvent(event.SoundPlay{ .id = toolSound(want.item) });
     if (product.health != 0) return;

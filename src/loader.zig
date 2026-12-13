@@ -170,15 +170,15 @@ fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
             loadRockTile(ctx, globalId, index);
             continue;
         }
-        if (map.getImage(globalId)) |image| {
-            const position = ctx.loaded.grid.indexToWorld(index);
-            if (map.getAnimation(globalId)) |animation| {
-                ctx.loaded.animatedTiles.append(ctx.gpa, .{
-                    .vertex = ctx.loaded.vertexes.items.len,
-                    .animation = animation,
-                }) catch zhu.oom();
-                addImage(ctx, position, animation.subImage());
-            } else addImage(ctx, position, image);
+        const position = ctx.loaded.grid.indexToWorld(index);
+        if (map.getAnimator(globalId)) |animator| {
+            ctx.loaded.animatedTiles.append(ctx.gpa, .{
+                .vertex = ctx.loaded.vertexes.items.len,
+                .animator = animator,
+            }) catch zhu.oom();
+            addImage(ctx, position, animator.image());
+        } else if (map.getImage(globalId)) |image| {
+            addImage(ctx, position, image);
         }
 
         const tile = map.getTile(globalId) orelse continue;
@@ -442,7 +442,6 @@ fn setProductTiles(ctx: *const Context, entity: ecs.Entity, rect: zhu.Rect) void
 }
 
 test "对象层产出对象按碰撞范围占用格子" {
-    const imageId = 4321;
     const tileSetId = 8765;
 
     const treeProps = [_]tiled.Property{
@@ -471,9 +470,9 @@ test "对象层产出对象按碰撞范围占用格子" {
     }};
     const testTileSets = [_]tiled.TileSet{.{
         .id = tileSetId,
-        .columns = 1,
+        .columns = 0,
         .tileCount = 1,
-        .image = imageId,
+        .image = 0,
         .tileSize = .xy(32, 16),
         .tiles = &tiles,
     }};

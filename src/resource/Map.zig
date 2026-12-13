@@ -11,7 +11,7 @@ const spatial = zhu.extend.spatial;
 const tiled = zhu.extend.tiled;
 const farm = component.farm;
 const SolidRange = component.map.SolidRange;
-const AnimatedTile = struct { vertex: usize, animation: zhu.Animation };
+const AnimatedTile = struct { vertex: usize, animator: zhu.Animator };
 
 const Soil = struct {
     rules: *const tiled.WangSet,
@@ -128,8 +128,8 @@ pub fn updateGround(self: *Map, gpa: Allocator) void {
 
 pub fn advanceAnimations(self: *Map, delta: f32) void {
     for (self.animatedTiles.items) |*tile| {
-        if (!tile.animation.update(delta)) continue;
-        const image = tile.animation.subImage();
+        if (!tile.animator.update(delta)) continue;
+        const image = tile.animator.image();
         self.vertexes.items[tile.vertex].uvRect = image.uvRect();
     }
 }

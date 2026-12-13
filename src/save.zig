@@ -308,15 +308,13 @@ fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) v
             chest.* = saved;
             if (!saved.opened) return;
 
-            const animation = world.getPtr(
-                object.entity,
-                actor.Animation,
-            ).?;
-            const sprite = world.getPtr(object.entity, render.Sprite).?;
+            const entity = object.entity;
+            const animator = world.getPtr(entity, zhu.Animator).?;
+            const sprite = world.getPtr(entity, render.Sprite).?;
             // 已打开的宝箱固定显示最后一帧。
-            sprite.image = animation.subImageAt(animation.source.frames.len - 1);
-            world.remove(object.entity, actor.Animation);
-            world.remove(object.entity, motion.Shape);
+            sprite.image = animator.withFinished().image();
+            world.remove(entity, zhu.Animator);
+            world.remove(entity, motion.Shape);
         },
         .product => |saved| {
             const object = map.tiles[index].object.?;
@@ -444,21 +442,22 @@ test "恢复已打开宝箱会移除动画组件" {
     defer world.deinit();
 
     const frames = [_]zhu.Animation.Frame{
-        .{ .offset = .xy(0, 0), .duration = 0.1 },
-        .{ .offset = .xy(16, 0), .duration = 0.1 },
+        .{ .index = 0 },
+        .{ .index = 1 },
     };
     const image = zhu.Image{ .size = .xy(32, 16) };
 
     const chest = world.createEntity();
     world.add(chest, item.Chest{});
-    world.add(chest, actor.Animation.init(image, .xy(16, 16), &frames));
+    const animator = zhu.Animator.init(.init(image, .xy(16, 16)), &frames);
+    world.add(chest, animator.withLoop(false).withPaused(true));
     world.add(chest, render.Sprite{ .image = image });
     current.tiles[0].object = .{ .kind = .chest, .entity = chest };
 
     applyTiles(&current, &world, &.{.{ .object = .{ .chest = .{ .opened = true } } }});
 
     try std.testing.expect(world.get(chest, item.Chest).?.opened);
-    try std.testing.expect(!world.has(chest, actor.Animation));
+    try std.testing.expect(!world.has(chest, zhu.Animator));
     try std.testing.expectEqual(
         16,
         world.get(chest, render.Sprite).?.image.offset.x,

@@ -11,7 +11,6 @@ const World = ecs.World;
 const Interact = component.actor.Interact;
 const ItemEnum = component.item.ItemEnum;
 const Chest = component.item.Chest;
-const Animation = component.actor.Animation;
 const Shape = component.motion.Shape;
 
 pub fn update(world: *World) void {
@@ -39,9 +38,8 @@ pub fn update(world: *World) void {
 
     chest.opened = true;
 
-    const animation = world.getPtr(target, Animation).?;
     // anim_id 地图摆件已经是非循环动画，交互只负责重新播放。
-    animation.reset();
+    world.getPtr(target, zhu.Animator).?.reset();
     world.remove(target, Shape);
 }
 
@@ -78,24 +76,18 @@ fn showNotice(chest: *const Chest, full: bool, notice: *Notice) void {
 }
 
 fn addTestChest(world: *World, itemType: ItemEnum, count: u32) ecs.Entity {
-    const frames = [_]zhu.Animation.Frame{
-        .{ .offset = .zero },
-        .{ .offset = .xy(16, 0) },
+    const frames = comptime [_]zhu.Animation.Frame{
+        .{ .index = 0 },
+        .{ .index = 1 },
     };
     var items = Chest{ .items = .initFill(0) };
     items.items.set(itemType, count);
 
-    var animation = Animation.init(
-        zhu.Image{ .size = .xy(32, 16) },
-        .xy(16, 16),
-        &frames,
-    );
-    animation.index = 1;
-
+    const animator = zhu.Animator.init(.empty, &frames).withLoop(false);
     const chest = world.createEntity();
     world.add(chest, items);
     world.add(chest, Interact{});
-    world.add(chest, animation);
+    world.add(chest, animator.withPaused(true));
     world.add(chest, Shape{ .rect = .init(.zero, .xy(16, 16)) });
     return chest;
 }
@@ -117,7 +109,7 @@ test "chest 交互会打开宝箱并移除碰撞" {
     update(&world);
 
     const chestState = world.get(chest, Chest).?;
-    const animation = world.get(chest, Animation).?;
+    const animator = world.get(chest, zhu.Animator).?;
 
     try std.testing.expectEqual(chest, world.getIdentity(Interact).?);
     try std.testing.expect(chestState.opened);
@@ -125,7 +117,7 @@ test "chest 交互会打开宝箱并移除碰撞" {
     try std.testing.expectEqual(.potato, inv.bag.get(0).?.item);
     try std.testing.expectEqual(2, inv.bag.get(0).?.count);
     try std.testing.expectEqual(null, world.get(chest, Shape));
-    try std.testing.expectEqual(0, animation.index);
+    try std.testing.expectEqual(0, animator.index);
 }
 
 test "chest 背包满时奖励留在宝箱里" {

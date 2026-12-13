@@ -70,7 +70,8 @@ pub const actor = struct {
         pickaxe, // 镐头
     };
 
-    pub const Animation = zhu.Animation;
+    pub const Animations = std.EnumMap(Action, zhu.Animation);
+    pub const Pose = struct { action: Action = .idle, row: u8 = 0 };
 
     pub const Player = struct {};
     pub const Npc = struct {};
@@ -83,7 +84,7 @@ pub const actor = struct {
         action: Action = .idle,
         facing: Facing = .down,
         rows: [4]i8 = .{ 1, 2, -3, 3 },
-        sources: zhu.Animation.Sources(Action) = .init(&.{}),
+        animations: *const Animations = &.empty,
 
         pub fn flip(self: Actor) bool {
             return self.rows[@backingInt(self.facing)] < 0;
