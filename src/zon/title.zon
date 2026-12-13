@@ -10,22 +10,14 @@
                 .size = .{ .x = 96, .y = 32 },
             } },
             .normal = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 64 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
                 },
             } },
             .hover = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 64 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
@@ -35,11 +27,7 @@
                 .offset = .{ .x = 0, .y = -0.5 },
             } },
             .pressed = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 80 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/pressed" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
@@ -56,22 +44,14 @@
                 .size = .{ .x = 96, .y = 32 },
             } },
             .normal = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 64 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
                 },
             } },
             .hover = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 64 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
@@ -81,11 +61,7 @@
                 .offset = .{ .x = 0, .y = -1 },
             } },
             .pressed = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 80 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/pressed" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
@@ -102,22 +78,14 @@
                 .size = .{ .x = 96, .y = 32 },
             } },
             .normal = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 64 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
                 },
             } },
             .hover = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 64 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },
@@ -127,11 +95,7 @@
                 .offset = .{ .x = 0, .y = -1 },
             } },
             .pressed = .{ .paint = .{
-                .image = .{ .static = .@"farm-rpg/UI/button.png" },
-                .source = .{
-                    .min = .{ .x = 0, .y = 80 },
-                    .size = .{ .x = 48, .y = 16 },
-                },
+                .image = .{ .static = .@"ui/button/title/pressed" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
                     .max = .{ .x = 3, .y = 5 },

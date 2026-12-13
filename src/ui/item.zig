@@ -4,7 +4,6 @@ const component = @import("../component.zig");
 const factory = @import("../factory.zig");
 
 const ItemEnum = component.item.ItemEnum;
-const NineSource = zhu.NineImage.Source;
 
 pub const Tooltip = struct {
     image: zhu.Image.Static,
@@ -13,11 +12,11 @@ pub const Tooltip = struct {
     padding: zhu.Vector2,
     spacing: f32,
     text: zhu.text.Option,
-    panel: NineSource,
+    patch: zhu.NineImage.Patch,
 };
 
 const tooltip: Tooltip = @import("tooltip.zon");
-const panel = zhu.NineImage.from(zhu.image(tooltip.image), tooltip.panel);
+const panel = zhu.NineImage.init(zhu.image(tooltip.image), tooltip.patch);
 
 pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.Rect };
 

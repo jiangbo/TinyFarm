@@ -40,24 +40,22 @@ const NpcConfig = struct {
     dialog: []const []const u8 = &.{},
 };
 
-pub const Sprite = struct {
-    image: zhu.Image.Static,
-    rect: zhu.Rect,
-    offset: zhu.Vector2 = .zero,
-    size: zhu.Vector2,
-};
-
 pub const Item = struct {
     name: []const u8,
     category: []const u8,
     description: []const u8,
     limit: u32,
-    icon: Sprite,
+    icon: zhu.Image.Static,
     product: ?item.Stack = null,
     hit: ?item.Product = null,
 };
 
-pub const CropStage = struct { sprite: Sprite, duration: f32 };
+pub const CropStage = struct {
+    image: zhu.Image.Static,
+    offset: zhu.Vector2 = .zero,
+    duration: f32,
+};
+
 const StageFields = zhu.enums.FieldStruct(farm.GrowthEnum, CropStage);
 const CropStages = std.EnumArray(farm.GrowthEnum, CropStage);
 
@@ -113,10 +111,6 @@ pub fn advanceCropOneDay(crop: *farm.Crop, watered: bool) bool {
     crop.stage = zhu.enums.next(crop.stage);
     crop.next = cropStage(crop.kind, crop.stage).duration;
     return true;
-}
-
-pub fn resolveImage(sprite: Sprite) zhu.Image {
-    return zhu.image(sprite.image).sub(sprite.rect);
 }
 
 fn addActor(world: *World, id: Entity, role: actor.Actor, offset: zhu.Vector2) void {
@@ -402,9 +396,9 @@ pub fn refreshCropSprite(world: *const World, entity: Entity, crop: farm.Crop) v
 }
 
 fn cropAppearance(crop: farm.Crop) struct { render.Sprite, render.Layer } {
-    const sprite = cropStage(crop.kind, crop.stage).sprite;
+    const stage = cropStage(crop.kind, crop.stage);
     return .{
-        .{ .image = resolveImage(sprite), .offset = sprite.offset },
+        .{ .image = zhu.image(stage.image), .offset = stage.offset },
         if (crop.stage == .seed) .crop else .actor,
     };
 }
@@ -414,9 +408,8 @@ pub fn spawnPickup(world: *World, args: struct {
     count: u32 = 1,
     origin: zhu.Vector2,
 }) void {
-    const config = itemConfig(args.item);
-    const image = resolveImage(config.icon);
-    // 地图掉落物使用原始像素尺寸，背包图标才使用配置中的 UI 尺寸。
+    const image = zhu.image(itemConfig(args.item).icon);
+    // 掉落物使用原始像素尺寸，背包图标尺寸由界面布局决定。
     const size = image.size;
     const offset = size.scale(-0.5);
 

@@ -76,8 +76,10 @@ pub fn build(b: *std.Build) !void {
         .maxSize = 1024,
         .fixed = true,
     });
+    const manifest = "src/zon/images.zon";
     zhuBuild.tiled.addStep(b, zhuyu, .{
         .input = "raw-assets",
+        .manifest = manifest,
         .format = .zlib,
         .terrain = true,
         .tileSetDir = "maps",
@@ -85,33 +87,14 @@ pub fn build(b: *std.Build) !void {
     zhuBuild.audio.addStep(b, zhuyu, .{ .rate = 11025, .quality = 0 });
     zhuBuild.atlas.addStep(b, zhuyu, .{
         .input = "raw-assets",
-        .include = &.{
-            "custom/circle.png",
-            "custom/gradient.png",
-            "custom/light.png",
-            "custom/spot.png",
-            "textures/",
-            "farm-rpg/",
-        },
+        .manifest = manifest,
+        .include = &.{"custom/"},
         .exclude = &.{
-            "textures/BattleBg/",
-            "textures/UI/circle.png",
-            "textures/UI/farm-rpg-bg.png",
-            // 暂未使用的素材，后续按功能逐步恢复。
-            "textures/UI/pixel_style4.png",
-            "farm-rpg/Character and Portrait/Character/PNG/",
-            "farm-rpg/Character and Portrait/Character/Pre-made/Manu/",
-            "farm-rpg/Character and Portrait/Character/Pre-made/Tori/",
-            "farm-rpg/Character and Portrait/Portrait/",
-            "farm-rpg/Enemy/",
-            "farm-rpg/Icons/Weapons/Books and Potions/",
-            "farm-rpg/Icons/Weapons/RPG/1.png",
-            "farm-rpg/Icons/Weapons/RPG/3.png",
-            "farm-rpg/UI/Bars.png",
-            "farm-rpg/UI/Inventory/Slot Armor.png",
+            "custom/cursor.png",
+            "custom/icon.png",
         },
         .fixed = true,
-        .mergeFont = true,
+        .font = "src/zon/font.zon",
     });
     try zhuBuild.copy.addStep(b, zhuyu, .{ .items = &.{
         .{

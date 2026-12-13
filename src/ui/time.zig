@@ -12,17 +12,16 @@ const clockCamera = zhu.Camera.windowScale(.xy(10, 10), .all(uiScale));
 const clockOrigin = zhu.Vector2.xy(0, -2);
 const clockSize = zhu.Vector2.xy(32, 32);
 
-const extras = zhu.image(.@"farm-rpg/UI/Clock/Extras.png");
 const clockSheet = zhu.image(.@"farm-rpg/UI/Clock/Clock.png");
 const clockFace = clockSheet.sub(.init(.zero, clockSize));
 const clockHand = zhu.image(.@"farm-rpg/UI/Clock/clock hand.png");
-const panelImage = zhu.NineImage.from(extras, .{
-    .rect = .init(.xy(66, 65), .xy(59, 28)),
-    .patch = .{ .min = .xy(1, 3), .max = .xy(1, 1) },
+const panelImage = zhu.NineImage.init(zhu.image(.@"ui/clock/panel"), .{
+    .min = .xy(1, 3),
+    .max = .xy(1, 1),
 });
-const labelImage = zhu.NineImage.from(extras, .{
-    .rect = .init(.xy(71, 99), .xy(33, 10)),
-    .patch = .{ .min = .xy(1, 1), .max = .xy(1, 1) },
+const labelImage = zhu.NineImage.init(zhu.image(.@"ui/clock/label"), .{
+    .min = .xy(1, 1),
+    .max = .xy(1, 1),
 });
 
 var click: zhu.widget.Click = .{};

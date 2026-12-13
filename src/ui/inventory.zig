@@ -22,7 +22,7 @@ const pageSize = zon.bag.slots.len;
 
 const Icons = struct {
     pub fn icon(_: Icons, kind: ItemEnum) zhu.Image {
-        return factory.resolveImage(factory.itemConfig(kind).icon);
+        return zhu.image(factory.itemConfig(kind).icon);
     }
 };
 

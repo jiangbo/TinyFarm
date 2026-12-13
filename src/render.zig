@@ -36,10 +36,9 @@ const clearColor: zhu.Color = .rgb(59, 79, 69);
 
 var canvas: zhu.graphics.RenderTarget = .{};
 var lightCanvas: zhu.graphics.RenderTarget = .{};
-const dialogImage = zhu.image(.@"farm-rpg/UI/dialogue box.png");
-const bubbleImage = zhu.NineImage.from(dialogImage, .{
-    .rect = .init(.xy(0, 48), .xy(48, 48)),
-    .patch = .{ .min = .xy(3, 4), .max = .xy(3, 3) },
+const dialogPanel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
+    .min = .xy(3, 4),
+    .max = .xy(3, 3),
 });
 const gradientImage = zhu.image(.@"custom/gradient.png").withFilter(.linear);
 const glowImage = zhu.image(.@"custom/light.png").withFilter(.linear);
@@ -151,7 +150,7 @@ fn drawBubble(head: zhu.Vector2, text: []const u8) void {
     // 对话气泡在窗口坐标取整，避免位图文字亚像素闪烁。
     const bubblePos = head.addXY(-size.x / 2, -4 - size.y).round();
     const bubbleRect: zhu.Rect = .init(bubblePos, size);
-    zhu.batch.drawNine(bubbleImage, bubbleRect, .{});
+    zhu.batch.drawNine(dialogPanel, bubbleRect, .{});
     zhu.text.draw(text, bubbleRect.min.add(.xy(8, 8)), option);
 }
 

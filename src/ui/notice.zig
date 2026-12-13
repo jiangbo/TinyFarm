@@ -5,10 +5,9 @@ const Notice = @import("../resource/Notice.zig");
 
 const World = ecs.World;
 
-const image = zhu.image(.@"farm-rpg/UI/dialogue box.png");
-const panelImage = zhu.NineImage.from(image, .{
-    .rect = .init(.xy(0, 48), .xy(48, 48)),
-    .patch = .{ .min = .xy(3, 4), .max = .xy(3, 3) },
+const panel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
+    .min = .xy(3, 4),
+    .max = .xy(3, 3),
 });
 
 pub fn update(world: *const World, delta: f32) void {
@@ -27,6 +26,6 @@ pub fn draw(world: *const World) void {
     const pos = zhu.Vector2.xy((zhu.camera.size().x - size.x) * 0.5, 12);
     const rect: zhu.Rect = .init(pos, size);
 
-    zhu.batch.drawNine(panelImage, rect, .{});
+    zhu.batch.drawNine(panel, rect, .{});
     zhu.text.draw(data.entry.text, rect.min.add(.xy(9, 7)), option);
 }
