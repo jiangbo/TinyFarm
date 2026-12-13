@@ -60,7 +60,7 @@ fn followPlayer(world: *const World, delta: f32) void {
     const position = world.get(entity, Position).?;
 
     const speed: f32 = 9;
-    zhu.camera.smoothFollow(position, speed, delta);
+    zhu.camera.snappyFollow(position, speed, delta);
 }
 
 test "有碰撞形状的实体只有带 Blocking 才阻挡移动" {

@@ -84,7 +84,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     const enter, const action = options;
     const changed = playPad.bindingChanged(.enter, enter.binding) or
         playPad.bindingChanged(.action, action.binding);
-    if (changed) playPad.buttonTouches = @splat(null);
+    if (changed) playPad.cancelButtons();
     playPad.buttons.set(.enter, enter);
     playPad.buttons.set(.action, action);
     time.update(world);

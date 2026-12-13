@@ -19,8 +19,8 @@ pub fn update(world: *World, delta: f32) void {
     var cooldowns = world.query(.{Cooldown}).reverse();
     while (cooldowns.next()) |row| {
         const timer = &row.getPtr(Cooldown).timer;
-        if (timer.updateFinished(delta))
-            world.remove(row.entity, Cooldown);
+        if (timer.updateRunning(delta)) continue;
+        world.remove(row.entity, Cooldown);
     }
 
     world.removeIdentity(Interact);

@@ -65,8 +65,7 @@ fn updateMotion(world: *World, delta: f32) void {
 
         const running = motion.timer.updateRunning(delta);
         const t = motion.timer.progress();
-        const inv = 1 - t;
-        const eased = 1 - inv * inv * inv;
+        const eased = zhu.ease.cubeOut(t);
 
         // 位置沿水平散射方向插值，Y 轴额外叠加抛物线弧度。
         pos.* = motion.start.mix(motion.target, eased);
