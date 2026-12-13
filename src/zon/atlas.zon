@@ -2,9 +2,9 @@
     .imagePaths = .{
         "atlas/7f8d2254f52eb26e.png",
         "atlas/354e742e2edc041a.png",
-        "atlas/6e541cf4c5f649c8.png",
-        "atlas/9d8203d26328c82f.png",
-        "font/fd3845afba8757e4.png",
+        "atlas/dbe364f4156e81eb.png",
+        "atlas/eea043016a039bb0.png",
+        "font/c79745f92ee8381e.png",
     },
     .size = .{ .x = 1024, .y = 1024 },
     .images = .{
@@ -29,7 +29,7 @@
         .{
             .view = .{ .id = 580602680 },
             .layer = 3,
-            .offset = .{ .x = 131, .y = 1 },
+            .offset = .{ .x = 1, .y = 99 },
             .size = .{ .x = 128, .y = 128 },
         },
         .{
@@ -47,7 +47,7 @@
         .{
             .view = .{ .id = 1007611224 },
             .layer = 3,
-            .offset = .{ .x = 1, .y = 1 },
+            .offset = .{ .x = 195, .y = 1 },
             .size = .{ .x = 128, .y = 128 },
         },
         .{
@@ -70,8 +70,8 @@
         },
         .{
             .view = .{ .id = 1120279514 },
-            .layer = 2,
-            .offset = .{ .x = 743, .y = 919 },
+            .layer = 3,
+            .offset = .{ .x = 1, .y = 1 },
             .size = .{ .x = 192, .y = 96 },
         },
         .{
@@ -89,7 +89,7 @@
         .{
             .view = .{ .id = 1355702369 },
             .layer = 3,
-            .offset = .{ .x = 261, .y = 1 },
+            .offset = .{ .x = 455, .y = 1 },
             .size = .{ .x = 128, .y = 96 },
         },
         .{
@@ -153,6 +153,12 @@
             .size = .{ .x = 128, .y = 112 },
         },
         .{
+            .view = .{ .id = 2176790242 },
+            .layer = 3,
+            .offset = .{ .x = 325, .y = 1 },
+            .size = .{ .x = 128, .y = 96 },
+        },
+        .{
             .view = .{ .id = 2185395808 },
             .layer = 0,
             .offset = .{ .x = 1, .y = 547 },
@@ -213,6 +219,12 @@
             .size = .{ .x = 128, .y = 96 },
         },
         .{
+            .view = .{ .id = 2809592677 },
+            .layer = 2,
+            .offset = .{ .x = 743, .y = 919 },
+            .size = .{ .x = 192, .y = 96 },
+        },
+        .{
             .view = .{ .id = 2910937375 },
             .layer = 2,
             .offset = .{ .x = 387, .y = 527 },
@@ -269,7 +281,7 @@
         .{
             .view = .{ .id = 3735665499 },
             .layer = 3,
-            .offset = .{ .x = 391, .y = 1 },
+            .offset = .{ .x = 585, .y = 1 },
             .size = .{ .x = 112, .y = 112 },
         },
         .{
@@ -328,6 +340,7 @@
         "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png",
         "farm-rpg/Farm/Props/Spring/props water.png",
         "farm-rpg/Exterior/Houses/3.png",
+        "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png",
         "farm-rpg/Farm/Tileset/Modular/Tileset House.png",
         "farm-rpg/Icons/Crops.png",
         "textures/Elements/Interior.png",
@@ -338,6 +351,7 @@
         "farm-rpg/Farm/Props/Spring/Ground stones.png",
         "farm-rpg/Exterior/Fence and Bridge/Fence Wood.png",
         "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png",
+        "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png",
         "farm-rpg/Farm/Tileset/Modular/ALL props seasons.png",
         "textures/school-fg.png",
         "farm-rpg/Farm/Tileset/Modular/Tilled Soil and wet soil.png",

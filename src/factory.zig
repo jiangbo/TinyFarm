@@ -27,7 +27,9 @@ pub const Actor = struct {
     animations: AnimationFields,
 };
 
-pub const Character = struct {
+pub const CharacterId = enum { lyria, josh };
+
+const NpcConfig = struct {
     offset: zhu.Vector2,
     rows: [4]i8,
     animations: AnimationFields,
@@ -35,7 +37,6 @@ pub const Character = struct {
     wanderRadius: f32,
     soundId: ?sound.Id = null,
     voice: ?sound.Voice = null,
-    name: []const u8,
     dialog: []const []const u8 = &.{},
 };
 
@@ -64,8 +65,8 @@ pub const Config = struct {
     player: Actor,
     playerLight: light.Point,
     items: zhu.enums.FieldStruct(item.ItemEnum, Item),
-    animals: zhu.enums.FieldStruct(actor.AnimalEnum, Character),
-    friend: Character,
+    animals: zhu.enums.FieldStruct(actor.AnimalEnum, NpcConfig),
+    characters: zhu.enums.FieldStruct(CharacterId, NpcConfig),
     crops: zhu.enums.FieldStruct(farm.CropEnum, StageFields),
 };
 
@@ -169,11 +170,18 @@ pub fn spawnAnimal(world: *World, kind: actor.Animal) Entity {
     return entity;
 }
 
-pub fn spawnFriend(world: *World) Entity {
-    return spawnNpc(world, zon.friend);
+pub fn spawnCharacter(world: *World, id: CharacterId) Entity {
+    const entity = switch (id) {
+        inline else => |tag| blk: {
+            const config = @field(zon.characters, @tagName(tag));
+            break :blk spawnNpc(world, config);
+        },
+    };
+    world.add(entity, id);
+    return entity;
 }
 
-fn spawnNpc(world: *World, comptime config: Character) Entity {
+fn spawnNpc(world: *World, comptime config: NpcConfig) Entity {
     const entity = world.createEntity();
     world.add(entity, motion.Velocity{});
     world.add(entity, motion.Shape{
@@ -486,11 +494,11 @@ test "spawnAnimal 会创建可漫游动物实体" {
     try expectEqual(null, world.get(entity, actor.Dialog));
 }
 
-test "spawnFriend 会创建可对话 NPC 实体" {
+test "spawnCharacter 会创建可对话 NPC 实体" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
 
-    const entity = spawnFriend(&world);
+    const entity = spawnCharacter(&world, .lyria);
 
     try std.testing.expect(world.has(entity, actor.Npc));
     try std.testing.expect(world.has(entity, actor.Wander));

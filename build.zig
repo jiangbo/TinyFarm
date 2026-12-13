@@ -100,7 +100,6 @@ pub fn build(b: *std.Build) !void {
             // 暂未使用的素材，后续按功能逐步恢复。
             "textures/UI/pixel_style4.png",
             "farm-rpg/Character and Portrait/Character/PNG/",
-            "farm-rpg/Character and Portrait/Character/Pre-made/Josh/",
             "farm-rpg/Character and Portrait/Character/Pre-made/Manu/",
             "farm-rpg/Character and Portrait/Character/Pre-made/Tori/",
             "farm-rpg/Character and Portrait/Portrait/",

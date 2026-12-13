@@ -254,7 +254,6 @@
                 .probability = 0.4,
                 .coolDown = 6.0,
             },
-            .name = "cow",
             .offset = .{ .x = -16, .y = -29 },
             .rows = .{ 2, 3, 1, -1 },
             .animations = .{
@@ -307,7 +306,6 @@
                 .probability = 0.35,
                 .coolDown = 7.0,
             },
-            .name = "sheep",
             .offset = .{ .x = -16, .y = -29 },
             .rows = .{ 2, 3, 1, -1 },
             .animations = .{
@@ -353,37 +351,69 @@
             },
         },
     },
-    .friend = .{
-        .speed = 20.0,
-        .wanderRadius = 48.0,
-        .name = "Lyria",
-        .dialog = .{
-            "早上好，今天也要照顾好农场哦。",
-            "镇上的大家都很期待你的收成。",
-        },
-        .offset = .{ .x = -16, .y = -24 },
-        .rows = .{ 1, 2, -3, 3 },
-        .animations = .{
-            .idle = .{
-                .size = .{ .x = 32, .y = 32 },
-                .image = .{ .static = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png" },
-                .frames = .{
-                    .{ .index = 0, .duration = 0.2 },
-                    .{ .index = 1, .duration = 0.2 },
-                    .{ .index = 2, .duration = 0.2 },
-                    .{ .index = 3, .duration = 0.2 },
+    .characters = .{
+        .lyria = .{
+            .speed = 20,
+            .wanderRadius = 48,
+            .dialog = .{
+                "早上好，今天也要照顾好农场哦。",
+                "镇上的大家都很期待你的收成。",
+            },
+            .offset = .{ .x = -16, .y = -24 },
+            .rows = .{ 1, 2, -3, 3 },
+            .animations = .{
+                .idle = .{
+                    .size = .{ .x = 32, .y = 32 },
+                    .image = .{ .static = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png" },
+                    .frames = .{
+                        .{ .index = 0, .duration = 0.2 },
+                        .{ .index = 1, .duration = 0.2 },
+                        .{ .index = 2, .duration = 0.2 },
+                        .{ .index = 3, .duration = 0.2 },
+                    },
+                },
+                .walk = .{
+                    .size = .{ .x = 32, .y = 32 },
+                    .image = .{ .static = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
+                    .frames = .{
+                        .{ .index = 0 },
+                        .{ .index = 1 },
+                        .{ .index = 2 },
+                        .{ .index = 3 },
+                        .{ .index = 4 },
+                        .{ .index = 5 },
+                    },
                 },
             },
-            .walk = .{
-                .size = .{ .x = 32, .y = 32 },
-                .image = .{ .static = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
-                .frames = .{
-                    .{ .index = 0 },
-                    .{ .index = 1 },
-                    .{ .index = 2 },
-                    .{ .index = 3 },
-                    .{ .index = 4 },
-                    .{ .index = 5 },
+        },
+        .josh = .{
+            .speed = 20,
+            .wanderRadius = 48,
+            .dialog = .{"你好，我是乔希，村里的杂货商。"},
+            .offset = .{ .x = -16, .y = -24 },
+            .rows = .{ 1, 2, -3, 3 },
+            .animations = .{
+                .idle = .{
+                    .size = .{ .x = 32, .y = 32 },
+                    .image = .{ .static = .@"farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png" },
+                    .frames = .{
+                        .{ .index = 0, .duration = 0.2 },
+                        .{ .index = 1, .duration = 0.2 },
+                        .{ .index = 2, .duration = 0.2 },
+                        .{ .index = 3, .duration = 0.2 },
+                    },
+                },
+                .walk = .{
+                    .size = .{ .x = 32, .y = 32 },
+                    .image = .{ .static = .@"farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png" },
+                    .frames = .{
+                        .{ .index = 0 },
+                        .{ .index = 1 },
+                        .{ .index = 2 },
+                        .{ .index = 3 },
+                        .{ .index = 4 },
+                        .{ .index = 5 },
+                    },
                 },
             },
         },

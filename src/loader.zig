@@ -291,29 +291,31 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         return;
     }
 
-    if (object.isNamed("lyria")) {
-        const entity = factory.spawnFriend(ctx.world);
-        // Tiled 点对象的位置就是 NPC 脚底点，和 YSort 使用同一套坐标。
-        ctx.world.add(entity, object.position);
-        ctx.world.getPtr(entity, actor.Wander).?.home = object.position;
-        return;
-    }
-    if (object.isNamed("merchant") or object.isNamed("quest") or
-        object.isNamed("tori"))
-    {
-        // TODO 接入商人/任务等NPC
-        return;
-    }
-    zhu.panic("unknown actor object: {s}", .{object.name});
+    // TODO 接入委托人 Manu 和 Tori。
+    if (object.isNamed("quest") or object.isNamed("tori")) return;
+
+    // 商人用 actor_id（npc.josh），Lyria 直接用对象名。
+    const key = if (object.getProperty("actor_id", []const u8)) |id|
+        std.mem.cutPrefix(u8, id, "npc.").?
+    else
+        object.name;
+    const id = zhu.enums.fromTag(factory.CharacterId, key);
+    const entity = factory.spawnCharacter(ctx.world, id);
+    placeNpc(ctx, entity, object.position);
 }
 
 fn loadAnimal(ctx: *const Context, object: tiled.Object) void {
     // animal 是没有 gid 的 Tiled 点对象，name 直接对应 AnimalEnum。
     const kind = zhu.enums.fromTag(actor.AnimalEnum, object.name);
     const entity = factory.spawnAnimal(ctx.world, kind);
-    // Tiled 点对象的位置就是动物脚底点，和玩家、YSort 使用同一套坐标。
-    ctx.world.add(entity, object.position);
-    ctx.world.getPtr(entity, actor.Wander).?.home = object.position;
+    placeNpc(ctx, entity, object.position);
+}
+
+fn placeNpc(ctx: *const Context, entity: ecs.Entity, position: Position) void {
+    // Tiled 点对象标记脚底位置，与玩家和 YSort 使用同一套坐标。
+    // NPC 以初始脚底位置为漫游中心。
+    ctx.world.add(entity, position);
+    ctx.world.getPtr(entity, actor.Wander).?.home = position;
 }
 
 fn loadTrigger(ctx: *const Context, object: tiled.Object) void {
