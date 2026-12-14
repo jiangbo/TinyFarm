@@ -27,18 +27,17 @@
 重新生成资产需要将这些工具放到 `PATH` 中：
 
 - [FFmpeg](https://ffmpeg.org/)：音频转换，需要 `ffmpeg` 和 `ffprobe`。
+- [pngquant](https://pngquant.org/) 用于压缩首页背景。
 - [oxipng](https://github.com/oxipng/oxipng)：可选，检测到时自动无损优化 PNG 和 ICO。
 
-先生成字体，再生成引用字体图片的图集。音频转换、独立素材复制和地图转换可分别执行：
+运行以下命令重新生成全部资产，图集会等字体生成后再处理，其他步骤可以并行执行。
 
 ```sh
-zig build font
-zig build atlas
-zig build audio
-zig build copy
-zig build icon
-zig build tiled
+zig build assets
 ```
+
+只修改部分素材时，可以单独运行下表中的步骤。例如，修改源码文字或图集素材后，
+运行 `zig build atlas` 会自动先生成字体。只修改音频时，运行 `zig build audio`。
 
 | 命令 | 当前配置及输出 |
 | --- | --- |
@@ -49,14 +48,10 @@ zig build tiled
 | `icon` | 将原图转换为 `assets/icon.ico`，供窗口和网页使用 |
 | `tiled` | 从 `raw-assets/maps/` 生成 `assets/maps/` 下的地图和瓦片集 `.zlib` |
 
+`atlas` 和 `audio` 每次都会重建各自的输出目录。普通构建直接使用已生成的资产。
+
 字体由 ZhuYu 的 TrueType 工具直接生成。使用本地引擎时，给命令加
 `--fork ../ZhuYu`，例如 `zig build --fork ../ZhuYu font`。
-
-修改源码中的文字后，依次运行 `font`、`atlas`。字体工具写完新图片和字体描述后，
-会清理 `assets/font/` 中的旧 PNG。运行 `atlas` 更新合并图集中的字体页路径。
-修改图集素材后运行 `atlas`；修改音频后运行 `audio`。这两个命令会重建各自的输出目录。
-修改首页背景或鼠标光标后运行 `zig build copy`，修改图标后运行 `zig build icon`。
-修改 Tiled 素材后运行 `zig build tiled`。构建时安装已生成的地图和瓦片集，游戏按需加载。
 
 ## 构建与运行
 

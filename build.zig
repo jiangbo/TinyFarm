@@ -69,7 +69,8 @@ pub fn build(b: *std.Build) !void {
     const runTests = b.addRunArtifact(tests);
     b.step("test", "Run farm tests").dependOn(&runTests.step);
 
-    try zhuBuild.font.addStep(b, zhuyu, .{
+    const assets = b.step("assets", "Generate all game assets");
+    const font = try zhuBuild.font.addStep(b, zhuyu, .{
         .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
         .input = "src",
         .size = 16,
@@ -77,15 +78,7 @@ pub fn build(b: *std.Build) !void {
         .fixed = true,
     });
     const manifest = "src/zon/images.zon";
-    zhuBuild.tiled.addStep(b, zhuyu, .{
-        .input = "raw-assets",
-        .manifest = manifest,
-        .format = .zlib,
-        .terrain = true,
-        .tileSetDir = "maps",
-    });
-    zhuBuild.audio.addStep(b, zhuyu, .{ .rate = 11025, .quality = 0 });
-    zhuBuild.atlas.addStep(b, zhuyu, .{
+    const atlas = zhuBuild.atlas.addStep(b, zhuyu, .{
         .input = "raw-assets",
         .manifest = manifest,
         .include = &.{"custom/"},
@@ -96,16 +89,30 @@ pub fn build(b: *std.Build) !void {
         .fixed = true,
         .font = "src/zon/font.zon",
     });
-    try zhuBuild.copy.addStep(b, zhuyu, .{ .items = &.{
+    atlas.dependOn(font);
+    assets.dependOn(atlas);
+
+    assets.dependOn(zhuBuild.tiled.addStep(b, zhuyu, .{
+        .input = "raw-assets",
+        .manifest = manifest,
+        .format = .zlib,
+        .terrain = true,
+        .tileSetDir = "maps",
+    }));
+    assets.dependOn(zhuBuild.audio.addStep(b, zhuyu, .{
+        .rate = 11025,
+        .quality = 0,
+    }));
+    assets.dependOn(try zhuBuild.copy.addStep(b, zhuyu, .{ .items = &.{
         .{
             .src = "raw-assets/textures/UI/farm-rpg-bg.png",
             .dst = "assets/farm-rpg-bg.png",
             .pngquant = .{},
         },
         .{ .src = "raw-assets/custom/cursor.png", .dst = "assets/cursor.png" },
-    } });
-    zhuBuild.icon.addStep(b, zhuyu, .{
+    } }));
+    assets.dependOn(zhuBuild.icon.addStep(b, zhuyu, .{
         .input = b.path("raw-assets/custom/icon.png"),
         .output = "assets/icon.ico",
-    });
+    }));
 }
