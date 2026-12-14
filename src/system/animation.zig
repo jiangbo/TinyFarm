@@ -31,12 +31,12 @@ pub fn update(world: *ecs.World, delta: f32) void {
         }
         if (!animator.advance(delta)) continue;
 
-        while (animator.nextStep()) |step| switch (step) {
-            .start, .next, .loop => |extend| {
-                if (extend == 0) continue;
+        while (animator.nextEvent()) |event| switch (event) {
+            .start, .next, .loop => |value| {
+                if (value == 0) continue;
 
                 // 进入关键帧时记录标记，保留追帧途中的动作。
-                query.add(world, row.entity, UseFrame{});
+                row.add(world, UseFrame{});
             },
             .end => {
                 if (!world.has(row.entity, Busy)) continue;
@@ -62,7 +62,7 @@ const Animations = component.actor.Animations;
 const testImage: zhu.Image.Static =
     .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png";
 
-fn testClip(frames: zhu.Animation.Frames) zhu.Animation {
+fn testClip(frames: zhu.Animation.Clip) zhu.Animation {
     const image = zhu.Image.Ref{ .static = testImage };
     return .{ .image = image, .size = .xy(32, 32), .frames = frames };
 }
@@ -123,7 +123,7 @@ test "负数行号表示翻转" {
     try std.testing.expectEqual(image.offset.y, sprite.image.offset.y);
 }
 
-fn toolAnimations(frames: zhu.Animation.Frames) Animations {
+fn toolAnimations(frames: zhu.Animation.Clip) Animations {
     const idle = testClip(frames);
     var hoe = idle;
     hoe.loop = false;
@@ -159,7 +159,7 @@ test "工具动画结束后解除忙碌状态" {
 test "动画进入关键帧时挂上生效标记" {
     const frames = [_]zhu.Animation.Frame{
         .{ .index = 0 },
-        .{ .index = 1, .extend = 1 },
+        .{ .index = 1, .event = 1 },
     };
     const image = zhu.image(testImage);
 

@@ -529,7 +529,7 @@
             .size = .{ .x = 16, .y = 16 },
         },
     },
-    .names = .{
+    .imageNames = .{
         "ui/hotbar/slot",
         "ui/inventory/selected",
         "custom/circle.png",

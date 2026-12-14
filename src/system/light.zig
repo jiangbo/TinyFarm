@@ -36,10 +36,10 @@ fn updateDarkChanged(world: *ecs.World, dark: bool) void {
     world.clear(Enabled);
     if (dark) {
         var query = world.query(.{Night});
-        while (query.next()) |row| query.add(world, row.entity, Enabled{});
+        while (query.next()) |row| row.add(world, Enabled{});
     } else {
         var query = world.query(.{Day});
-        while (query.next()) |row| query.add(world, row.entity, Enabled{});
+        while (query.next()) |row| row.add(world, Enabled{});
     }
 }
 
@@ -67,7 +67,7 @@ test "地图灯初次同步和明暗切换" {
     update(&world);
     try std.testing.expect(world.has(night, Enabled));
     try std.testing.expect(!world.has(day, Enabled));
-    try std.testing.expectEqual(0, world.getComponents(Pending).len);
+    try std.testing.expectEqual(0, world.count(Pending));
 
     world.getResourcePtr(Clock).?.hour = 6;
     world.addEvent(event.DarkChanged{});

@@ -74,7 +74,7 @@ fn markFacingHits(world: *World) void {
         const position = row.get(Position);
         const body = row.get(Shape);
         if (body.offset(position).intersect(Shape{ .rect = rect })) {
-            query.add(world, row.entity, Hit{});
+            row.add(world, Hit{});
         }
     }
 }
@@ -124,7 +124,7 @@ test "interact 触发交互会给最近目标挂交互标记" {
 
     try std.testing.expectEqual(near, world.getIdentity(Interact).?);
     try std.testing.expect(world.getIdentity(Interact) != far);
-    try std.testing.expectEqual(0, world.getComponents(Hit).len);
+    try std.testing.expectEqual(0, world.count(Hit));
 }
 
 test "interact 冷却中的 NPC 让位给宝箱，到期后恢复优先选择" {

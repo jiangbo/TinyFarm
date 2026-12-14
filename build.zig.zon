@@ -5,12 +5,12 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .migu = .{
-            .url = "https://github.com/jiangbo/MiGu/archive/refs/tags/v0.4.0.tar.gz",
-            .hash = "migu-0.4.0-1dj5Ji82AQBd-njepP7-FFQ6zuoApM2eT2wEOvtU-ZEK",
+            .url = "https://github.com/jiangbo/MiGu/archive/refs/tags/v0.5.0.tar.gz",
+            .hash = "migu-0.5.0-1dj5JlI-AQA2tymUbmYzMVmZRGFGWjs6ySSBEJ9CLeYJ",
         },
         .zhuyu = .{
-            .url = "git+https://github.com/jiangbo/ZhuYu#dd1a035c275c6d82efc4b808c6c304409d922d5f",
-            .hash = "zhuyu-0.2.0-U4gVRgSSDwA_UBQddVg_gAfA21HajAL1wGrodXuxQXaD",
+            .url = "git+https://github.com/jiangbo/ZhuYu#557dae3cc8d2d81b3f8baac172e508a185ad2bb4",
+            .hash = "zhuyu-0.2.0-U4gVRhW-DwDyqVohBOMATCZidHw5jSIt1G_8doGUrVfH",
         },
     },
 

@@ -405,7 +405,7 @@ test "斧头命中木材产出对象会减少生命" {
 
     try std.testing.expectEqual(entity, current.getTile(testTarget).?.get(.product).?);
     try std.testing.expectEqual(1, world.get(entity, Product).?.health);
-    try std.testing.expectEqual(0, world.getComponents(Pickup).len);
+    try std.testing.expectEqual(0, world.count(Pickup));
 }
 
 test "错误工具不会命中产出对象" {
@@ -423,7 +423,7 @@ test "错误工具不会命中产出对象" {
 
     try std.testing.expectEqual(entity, current.getTile(testTarget).?.get(.product).?);
     try std.testing.expectEqual(2, world.get(entity, Product).?.health);
-    try std.testing.expectEqual(0, world.getComponents(Pickup).len);
+    try std.testing.expectEqual(0, world.count(Pickup));
 }
 
 test "镐子击碎石头会生成掉落" {
@@ -446,7 +446,7 @@ test "镐子击碎石头会生成掉落" {
     try std.testing.expectEqual(null, current.getTile(testTarget).?.get(.product));
     try std.testing.expect(!world.has(entity, Product));
 
-    const pickups = world.getComponents(Pickup);
+    _, const pickups = world.slice(Pickup);
     try std.testing.expectEqual(1, pickups.len);
     try std.testing.expectEqual(ItemEnum.stone, pickups[0].item);
     try std.testing.expect(pickups[0].count >= 1);
@@ -473,7 +473,7 @@ test "sickle 会收获成熟作物并生成掉落物" {
     try std.testing.expectEqual(null, current.getTile(testTarget).?.get(.crop));
     try std.testing.expectEqual(null, world.get(crop, Crop));
 
-    const pickups = world.getComponents(Pickup);
+    _, const pickups = world.slice(Pickup);
     try std.testing.expectEqual(1, pickups.len);
     try std.testing.expectEqual(ItemEnum.potato, pickups[0].item);
 }

@@ -58,7 +58,7 @@ pub fn update(world: *World, delta: f32) void {
 }
 
 fn updateMotion(world: *World, delta: f32) void {
-    var query = world.query(.{ PickupMotion, Position });
+    var query = world.query(.{ PickupMotion, Position }).reverse();
     while (query.next()) |row| {
         const motion = row.getPtr(PickupMotion);
         const pos = row.getPtr(Position);
