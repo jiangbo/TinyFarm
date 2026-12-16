@@ -19,7 +19,7 @@ pub fn load() Settings {
 }
 
 pub fn setMusicVolume(self: *Settings, volume: f32) void {
-    const next = zhu.clamp(volume, 0, 1);
+    const next = std.math.clamp(volume, 0, 1);
     if (self.music == next) return;
     self.music = next;
     zhu.music.setVolume(self.music);
@@ -27,7 +27,7 @@ pub fn setMusicVolume(self: *Settings, volume: f32) void {
 }
 
 pub fn setSoundVolume(self: *Settings, volume: f32) void {
-    const next = zhu.clamp(volume, 0, 1);
+    const next = std.math.clamp(volume, 0, 1);
     if (self.sound == next) return;
     self.sound = next;
     zhu.sound.setVolume(self.sound);

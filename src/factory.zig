@@ -18,6 +18,7 @@ const World = ecs.World;
 const Entity = ecs.Entity;
 const tiled = zhu.extend.tiled;
 const Object = tiled.Object;
+const Map = tiled.Map;
 
 const AnimationFields = zhu.enums.FieldStruct(actor.Action, ?zhu.Animation);
 
@@ -45,13 +46,13 @@ pub const Item = struct {
     category: []const u8,
     description: []const u8,
     limit: u32,
-    icon: zhu.Image.Static,
+    icon: zhu.Image.Name,
     product: ?item.Stack = null,
     hit: ?item.Product = null,
 };
 
 pub const CropStage = struct {
-    image: zhu.Image.Static,
+    image: zhu.Image.Name,
     offset: zhu.Vector2 = .zero,
     duration: f32,
 };
@@ -115,7 +116,7 @@ pub fn advanceCropOneDay(crop: *farm.Crop, watered: bool) bool {
 
 fn addActor(world: *World, id: Entity, role: actor.Actor, offset: zhu.Vector2) void {
     const clip = role.animations.getAssertContains(role.action);
-    const animator = zhu.Animator.from(clip);
+    const animator = clip.animator();
     const row = role.frameRow();
     world.add(id, role);
     world.add(id, actor.Pose{ .action = role.action, .row = row });
@@ -204,24 +205,13 @@ fn spawnNpc(world: *World, comptime config: NpcConfig) Entity {
     return entity;
 }
 
-pub fn spawnMapObject(
-    world: *World,
-    data: tiled.Map,
-    object: Object,
-) Entity {
+pub fn spawnMapObject(world: *World, data: Map, object: Object) Entity {
     const entity = world.createEntity();
 
-    var image: zhu.Image = .empty;
-    const tile = data.getTile(object.gid).?;
-    if (data.getAnimator(object.gid)) |base| {
-        // 玩法触发的动画停在首帧，交互时再播放一次。
-        const manual = tile.hasProperty("anim_id");
-        const animator = base.withLoop(!manual).withPaused(manual);
-        image = animator.image();
-        world.add(entity, animator);
-    } else {
-        image = data.getImage(object.gid) orelse .empty;
-    }
+    const gid = object.gid;
+    const tile = data.getTile(gid).?;
+    const manual = tile.hasProperty("anim_id");
+    const image = mapImage(world, entity, data, gid, manual) orelse zhu.Image.empty;
 
     const hasSize = object.size.x > 0 and object.size.y > 0;
     const size = if (hasSize) object.size else image.size;
@@ -252,16 +242,13 @@ pub fn spawnMapObject(
     return entity;
 }
 
-pub fn spawnMapTile(world: *World, data: tiled.Map, gid: u32, rect: zhu.Rect) Entity {
+pub fn spawnMapTile(world: *World, data: Map, gid: u32, rect: zhu.Rect) Entity {
     const topLeft = rect.min;
     const size = rect.size;
     const position = topLeft.addY(size.y);
     const entity = world.createEntity();
-    const image = if (data.getAnimator(gid)) |base| blk: {
-        const animator = base.withLoop(false).withPaused(true);
-        world.add(entity, animator);
-        break :blk animator.image();
-    } else data.getImage(gid) orelse zhu.Image{ .size = size };
+    const fallback = zhu.Image{ .size = size };
+    const image = mapImage(world, entity, data, gid, true) orelse fallback;
 
     // tile layer 没有 Tiled object，统一用瓦片底边作为排序点。
     world.add(entity, position);
@@ -277,6 +264,14 @@ pub fn spawnMapTile(world: *World, data: tiled.Map, gid: u32, rect: zhu.Rect) En
         addMapItemProduct(world, entity, tile);
     }
     return entity;
+}
+
+fn mapImage(world: *World, id: Entity, data: Map, gid: u32, manual: bool) ?zhu.Image {
+    const base = data.getSheetAnimator(gid) orelse return data.getImage(gid);
+    // 玩法触发的动画停在首帧，交互时再播放一次。
+    const animation = base.withLoop(!manual).withPaused(manual);
+    world.add(id, animation);
+    return animation.image();
 }
 
 fn addMapItemProduct(
@@ -522,7 +517,7 @@ test "地图摆件按底边定位生成实体" {
             .tiles = &tiles,
         },
     };
-    const testMap = tiled.Map{
+    const testMap = Map{
         .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
         .layers = &.{},
         .tileSets = &tileSets,
@@ -581,7 +576,7 @@ test "地图摆件优先用碰撞底边作为排序点" {
         .tileSize = .xy(20, 40),
         .tiles = &tiles,
     }};
-    const testMap = tiled.Map{
+    const testMap = Map{
         .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
         .layers = &.{},
         .tileSets = &tileSets,

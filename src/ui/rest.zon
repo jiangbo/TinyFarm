@@ -10,8 +10,8 @@
         .position = .{ .x = 140, .y = 34 },
     },
     .buttons = .{
-        .hoverSound = "audio/Fantasy_UI (1).ogg",
-        .clickSound = "audio/Fantasy_UI (10).ogg",
+        .hoverSound = .{ .name = .hover },
+        .clickSound = .{ .name = .click },
         .items = .{ .{
             .label = "-",
             .event = 0,
@@ -21,7 +21,7 @@
             } },
             .normal = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -30,7 +30,7 @@
             },
             .hover = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -42,7 +42,7 @@
             },
             .pressed = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/pressed" },
+                    .image = .{ .name = .@"ui/button/pressed" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -62,7 +62,7 @@
             } },
             .normal = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -71,7 +71,7 @@
             },
             .hover = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -83,7 +83,7 @@
             },
             .pressed = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/pressed" },
+                    .image = .{ .name = .@"ui/button/pressed" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -103,7 +103,7 @@
             } },
             .normal = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -112,7 +112,7 @@
             },
             .hover = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -124,7 +124,7 @@
             },
             .pressed = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/pressed" },
+                    .image = .{ .name = .@"ui/button/pressed" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -144,7 +144,7 @@
             } },
             .normal = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -153,7 +153,7 @@
             },
             .hover = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/normal" },
+                    .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },
@@ -165,7 +165,7 @@
             },
             .pressed = .{
                 .paint = .{
-                    .image = .{ .static = .@"ui/button/pressed" },
+                    .image = .{ .name = .@"ui/button/pressed" },
                     .patch = .{
                         .min = .{ .x = 3, .y = 5 },
                         .max = .{ .x = 3, .y = 5 },

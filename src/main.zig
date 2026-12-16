@@ -9,19 +9,19 @@ var keyboardTime: f32 = 0;
 
 fn init(allocator: std.mem.Allocator) void {
     if (@import("options").embedAssets) {
-        zhu.assets.addPack(@embedFile("assets.pack"), .raw) catch |err|
+        zhu.assets.addPack(@embedFile("assets.pack")) catch |err|
             zhu.panic("invalid assets pack: {}", .{err});
     }
     zhu.camera.main.snap = true;
     zhu.batch.init(&commandBuffer, zhu.image(.@"custom/circle.png"));
     zhu.audio.init(&soundBuffer, .{ .sampleRate = 11025 });
 
-    var font: zhu.text.static.Font = @import("zon/font.zon");
+    var font: zhu.text.static.Font = @import("font");
     font.lineHeight += 2;
     zhu.text.static.initBitmap(font, .{});
 
     if (!zhu.isWeb) zhu.window.useWindowIcon("icon.ico");
-    zhu.window.useCursor(.CUSTOM_1, "cursor.png", .{});
+    zhu.window.useCursor(.CUSTOM_1, zhu.path(.cursor), .{});
 
     scene.init(allocator);
 }

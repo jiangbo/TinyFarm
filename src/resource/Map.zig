@@ -11,7 +11,7 @@ const spatial = zhu.extend.spatial;
 const tiled = zhu.extend.tiled;
 const farm = component.farm;
 const SolidRange = component.map.SolidRange;
-const AnimatedTile = struct { vertex: usize, animator: zhu.Animator };
+const AnimatedTile = struct { vertex: usize, animator: zhu.SheetAnimator };
 
 const Soil = struct {
     rules: *const tiled.WangSet,
@@ -78,7 +78,7 @@ pub fn bindSoil(self: *Map, sets: []const tiled.TileSet) void {
     for (sets) |*set| {
         const rules = set.getWangSet("soil") orelse continue;
         std.debug.assert(set.columns != 0);
-        const image = zhu.getImageById(set.image) orelse
+        const image = zhu.assets.getImageById(set.image) orelse
             zhu.panic("missing soil image {} in atlas", .{set.image});
         self.soil = .{ .rules = rules, .set = set, .image = image };
         return;

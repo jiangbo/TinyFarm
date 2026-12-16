@@ -8,26 +8,7 @@ pub fn build(b: *std.Build) !void {
     const zhuyu = b.dependency("zhuyu", .{
         .target = target,
         .optimize = optimize,
-        .atlas = b.path("src/zon/atlas.zon"),
-        .action = b.addWriteFiles().add("action.zon",
-            \\.{
-            \\    .left = .{ .A, .LEFT, .PAD_LEFT },
-            \\    .right = .{ .D, .RIGHT, .PAD_RIGHT },
-            \\    .up = .{ .W, .UP, .PAD_UP },
-            \\    .down = .{ .S, .DOWN, .PAD_DOWN },
-            \\    .pause = .{ .P, .ESCAPE, .PAD_START },
-            \\    .cancel = .{ .ESCAPE, .P, .PAD_EAST },
-            \\    .interact = .{ .F, .PAD_SOUTH },
-            \\    .tool = .{ .G, .PAD_WEST },
-            \\    .use_item = .{ .U, .PAD_SOUTH },
-            \\    .light = .{ .L, .PAD_EAST },
-            \\    .inventory = .{ .I, .PAD_NORTH },
-            \\    .hotbar = .{ .TAB, .PAD_BACK },
-            \\    .hotbar_prev = .{.PAD_LB},
-            \\    .hotbar_next = .{.PAD_RB},
-            \\    .hotbars = .{ ._1, ._2, ._3, ._4, ._5, ._6, ._7, ._8, ._9, ._0 },
-            \\}
-        ),
+        .assets = b.path("assets/assets.zon"),
     });
     const migu = b.dependency("migu", .{
         .target = target,
@@ -42,6 +23,9 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "ecs", .module = migu.module("ecs") },
             .{ .name = "zhu", .module = zhuyu.module("zhu") },
         },
+    });
+    mod.addAnonymousImport("font", .{
+        .root_source_file = b.path("assets/font.zon"),
     });
     const options = b.addOptions();
     options.addOption(bool, "embedAssets", embedAssets);
@@ -69,50 +53,5 @@ pub fn build(b: *std.Build) !void {
     const runTests = b.addRunArtifact(tests);
     b.step("test", "Run farm tests").dependOn(&runTests.step);
 
-    const assets = b.step("assets", "Generate all game assets");
-    const font = try zhuBuild.font.addStep(b, zhuyu, .{
-        .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
-        .input = "src",
-        .size = 16,
-        .maxSize = 1024,
-        .fixed = true,
-    });
-    const manifest = "src/zon/images.zon";
-    const atlas = zhuBuild.atlas.addStep(b, zhuyu, .{
-        .input = "raw-assets",
-        .manifest = manifest,
-        .include = &.{"custom/"},
-        .exclude = &.{
-            "custom/cursor.png",
-            "custom/icon.png",
-        },
-        .fixed = true,
-        .font = "src/zon/font.zon",
-    });
-    atlas.dependOn(font);
-    assets.dependOn(atlas);
-
-    assets.dependOn(zhuBuild.tiled.addStep(b, zhuyu, .{
-        .input = "raw-assets",
-        .manifest = manifest,
-        .format = .zlib,
-        .terrain = true,
-        .tileSetDir = "maps",
-    }));
-    assets.dependOn(zhuBuild.audio.addStep(b, zhuyu, .{
-        .rate = 11025,
-        .quality = 0,
-    }));
-    assets.dependOn(try zhuBuild.copy.addStep(b, zhuyu, .{ .items = &.{
-        .{
-            .src = "raw-assets/textures/UI/farm-rpg-bg.png",
-            .dst = "assets/farm-rpg-bg.png",
-            .pngquant = .{},
-        },
-        .{ .src = "raw-assets/custom/cursor.png", .dst = "assets/cursor.png" },
-    } }));
-    assets.dependOn(zhuBuild.icon.addStep(b, zhuyu, .{
-        .input = b.path("raw-assets/custom/icon.png"),
-        .output = "assets/icon.ico",
-    }));
+    try zhuBuild.assets.addStep(b, zhuyu, .{});
 }

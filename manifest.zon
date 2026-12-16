@@ -1,0 +1,367 @@
+.{
+    .full = true,
+    .actions = .{
+        .left = .{ .A, .LEFT, .PAD_LEFT },
+        .right = .{ .D, .RIGHT, .PAD_RIGHT },
+        .up = .{ .W, .UP, .PAD_UP },
+        .down = .{ .S, .DOWN, .PAD_DOWN },
+        .pause = .{ .P, .ESCAPE, .PAD_START },
+        .cancel = .{ .ESCAPE, .P, .PAD_EAST },
+        .interact = .{ .F, .PAD_SOUTH },
+        .tool = .{ .G, .PAD_WEST },
+        .use_item = .{ .U, .PAD_SOUTH },
+        .light = .{ .L, .PAD_EAST },
+        .inventory = .{ .I, .PAD_NORTH },
+        .hotbar = .{ .TAB, .PAD_BACK },
+        .hotbar_prev = .{.PAD_LB},
+        .hotbar_next = .{.PAD_RB},
+        .hotbars = .{ ._1, ._2, ._3, ._4, ._5, ._6, ._7, ._8, ._9, ._0 },
+    },
+    .font = .{
+        .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
+        .input = "src",
+        .size = 16,
+    },
+    .icon = "raw-assets/custom/icon.png",
+    .atlas = .{
+        .include = .{"custom/"},
+        .exclude = .{ "custom/cursor.png", "custom/icon.png" },
+        .items = .{
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Axe.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Pickaxe.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Sickle.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Throwing items.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Walk.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Watering.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
+            .{ .path = "farm-rpg/Exterior/Fence and Bridge/Fence Wood.png" },
+            .{ .path = "farm-rpg/Exterior/Houses/3.png" },
+            .{ .path = "farm-rpg/Exterior/Houses/6.png" },
+            .{ .path = "farm-rpg/Exterior/Houses/8.png" },
+            .{ .path = "farm-rpg/Exterior/Road.png" },
+            .{ .path = "farm-rpg/Exterior/Water fountain.png" },
+            .{ .path = "farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png" },
+            .{ .path = "farm-rpg/Farm Animals/Sheep/Sheep Male 2.png" },
+            .{
+                .path = "farm-rpg/Farm Crops/Spring/Spring Crops.png",
+                .regions = .{
+                    .{
+                        .name = "crop/strawberry/seed",
+                        .rect = .{ .x = 0, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/strawberry/sprout",
+                        .rect = .{ .x = 16, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/strawberry/growing",
+                        .rect = .{ .x = 32, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/strawberry/mature",
+                        .rect = .{ .x = 80, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/potato/seed",
+                        .rect = .{ .x = 0, .y = 80, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/potato/sprout",
+                        .rect = .{ .x = 32, .y = 80, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/potato/growing",
+                        .rect = .{ .x = 48, .y = 80, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "crop/potato/mature",
+                        .rect = .{ .x = 80, .y = 80, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{ .path = "farm-rpg/Farm/Props/Spring/Ground stones.png" },
+            .{ .path = "farm-rpg/Farm/Props/Spring/props water.png" },
+            .{ .path = "farm-rpg/Farm/Tileset/Modular/ALL props seasons.png" },
+            // 以下四张瓦片集保留原路径作为资源 ID 的依据。Tiled 按原列数计算坐标，
+            // 只裁右边和下边，覆盖地图引用和已导出的 Wang 规则。
+            // 新增瓦片、对象、动画帧或地形规则时，需复核对应矩形。
+            .{
+                .path = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Cliff Tileset Spring.png",
+                .regions = .{.{
+                    .name = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Cliff Tileset Spring.png",
+                    .rect = .{ .x = 0, .y = 0, .w = 368, .h = 224 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Spring.png",
+                .regions = .{.{
+                    .name = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Spring.png",
+                    .rect = .{ .x = 0, .y = 0, .w = 384, .h = 320 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Water Spring.png",
+                .regions = .{.{
+                    .name = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Water Spring.png",
+                    .rect = .{ .x = 0, .y = 0, .w = 768, .h = 192 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Farm/Tileset/Modular/Tileset House.png",
+                .regions = .{.{
+                    .name = "farm-rpg/Farm/Tileset/Modular/Tileset House.png",
+                    .rect = .{ .x = 0, .y = 0, .w = 304, .h = 112 },
+                }},
+            },
+            // 农田根据地形规则动态选取干湿瓦片，保留整图。
+            .{ .path = "farm-rpg/Farm/Tileset/Modular/Tilled Soil and wet soil.png" },
+            .{ .path = "farm-rpg/Farm/Tree/Common/Shadow/Birch Tree Animation.png" },
+            .{
+                .path = "farm-rpg/Icons/Crops.png",
+                .regions = .{
+                    .{
+                        .name = "item/strawberry_seed",
+                        .rect = .{ .x = 0, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/potato_seed",
+                        .rect = .{ .x = 0, .y = 64, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/strawberry",
+                        .rect = .{ .x = 32, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/potato",
+                        .rect = .{ .x = 32, .y = 64, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/Icons/Weapons/14.png",
+                .regions = .{
+                    .{
+                        .name = "item/timber",
+                        .rect = .{ .x = 0, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/stone",
+                        .rect = .{ .x = 0, .y = 16, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/Icons/Weapons/RPG/5.png",
+                .regions = .{
+                    .{
+                        .name = "item/water",
+                        .rect = .{ .x = 0, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/pickaxe",
+                        .rect = .{ .x = 16, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/axe",
+                        .rect = .{ .x = 48, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/hoe",
+                        .rect = .{ .x = 96, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/sickle",
+                        .rect = .{ .x = 128, .y = 0, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{ .path = "farm-rpg/UI/Clock/Clock.png" },
+            .{
+                .path = "farm-rpg/UI/Clock/Extras.png",
+                .regions = .{
+                    .{
+                        .name = "ui/clock/panel",
+                        .rect = .{ .x = 66, .y = 65, .w = 59, .h = 28 },
+                    },
+                    .{
+                        .name = "ui/clock/label",
+                        .rect = .{ .x = 71, .y = 99, .w = 33, .h = 10 },
+                    },
+                },
+            },
+            .{ .path = "farm-rpg/UI/Clock/clock hand.png" },
+            .{
+                .path = "farm-rpg/UI/HUD.png",
+                .regions = .{
+                    .{
+                        .name = "ui/button/prev/normal",
+                        .rect = .{ .x = 384, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/prev/pressed",
+                        .rect = .{ .x = 384, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/next/normal",
+                        .rect = .{ .x = 400, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/next/pressed",
+                        .rect = .{ .x = 400, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/close/normal",
+                        .rect = .{ .x = 272, .y = 64, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/close/pressed",
+                        .rect = .{ .x = 272, .y = 80, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/UI/Inventory/Banner.png",
+                .regions = .{
+                    .{
+                        .name = "ui/tooltip",
+                        .rect = .{ .x = 3, .y = 3, .w = 42, .h = 42 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/UI/Inventory/Slots.png",
+                .regions = .{
+                    .{
+                        .name = "ui/hotbar/panel",
+                        .rect = .{ .x = 6, .y = 105, .w = 164, .h = 28 },
+                    },
+                    .{
+                        .name = "ui/hotbar/slot",
+                        .rect = .{ .x = 151, .y = 38, .w = 18, .h = 18 },
+                    },
+                    .{
+                        .name = "ui/inventory/selected",
+                        .rect = .{ .x = 119, .y = 6, .w = 18, .h = 18 },
+                    },
+                },
+            },
+            .{ .path = "farm-rpg/UI/Inventory/inventory.png" },
+            .{
+                .path = "farm-rpg/UI/button.png",
+                .regions = .{
+                    .{
+                        .name = "ui/button/normal",
+                        .rect = .{ .x = 0, .y = 16, .w = 48, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/pressed",
+                        .rect = .{ .x = 0, .y = 32, .w = 48, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/title/normal",
+                        .rect = .{ .x = 0, .y = 64, .w = 48, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/title/pressed",
+                        .rect = .{ .x = 0, .y = 80, .w = 48, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/menu/normal",
+                        .rect = .{ .x = 432, .y = 208, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/menu/pressed",
+                        .rect = .{ .x = 432, .y = 224, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/speed_down/normal",
+                        .rect = .{ .x = 384, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/speed_down/pressed",
+                        .rect = .{ .x = 384, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/speed_up/normal",
+                        .rect = .{ .x = 368, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/speed_up/pressed",
+                        .rect = .{ .x = 368, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/volume_down/normal",
+                        .rect = .{ .x = 256, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/volume_down/pressed",
+                        .rect = .{ .x = 256, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/volume_up/normal",
+                        .rect = .{ .x = 240, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/volume_up/pressed",
+                        .rect = .{ .x = 240, .y = 32, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/UI/dialogue box.png",
+                .regions = .{
+                    .{
+                        .name = "ui/dialog",
+                        .rect = .{ .x = 0, .y = 48, .w = 48, .h = 48 },
+                    },
+                },
+            },
+            .{ .path = "textures/Elements/Interior.png" },
+            .{ .path = "textures/Elements/chest.png" },
+            .{ .path = "textures/UI/farm-rpg-logo.png" },
+            .{ .path = "textures/school-bg.png" },
+            .{ .path = "textures/school-fg.png" },
+        },
+    },
+    .audio = .{
+        .rate = 11025,
+        .quality = 0,
+        .items = .{
+            .{ .name = "farm", .path = "01_spring_journey.ogg" },
+            .{ .name = "title", .path = "02_spring_fairy_tale.ogg" },
+            .{ .name = "hover", .path = "Fantasy_UI (1).wav" },
+            .{ .name = "click", .path = "Fantasy_UI (10).wav" },
+            .{ .name = "inventory", .path = "UI_button08.wav" },
+            .{ .name = "hoe", .path = "shovel-stab.wav" },
+            .{ .name = "water", .path = "water_splash.wav" },
+            .{ .name = "harvest", .path = "plant_harvest.wav" },
+            .{ .name = "pickup", .path = "pop.mp3" },
+            .{ .name = "plant", .path = "planting-sounds.wav" },
+            .{ .name = "axe", .path = "chop-wood.wav" },
+            .{ .name = "pickaxe", .path = "pick-axe-striking.mp3" },
+            .{ .name = "cow", .path = "calf-and-cow.wav" },
+            .{ .name = "sheep", .path = "sheep-baaing-3.wav" },
+        },
+    },
+    .tiled = .{
+        .terrain = true,
+        .items = .{
+            .{ .name = "home_exterior", .path = "maps/home_exterior.tmj" },
+            .{ .name = "home_interior", .path = "maps/home_interior.tmj" },
+            .{ .name = "school", .path = "maps/school.tmj" },
+            .{ .name = "town", .path = "maps/town.tmj" },
+            .{ .name = "tileSet", .path = "maps/tileSet.zlib" },
+        },
+    },
+    .copy = .{
+        .items = .{
+            .{ .name = "titleBackground", .path = "textures/UI/farm-rpg-bg.png", .pngquant = .{} },
+            .{ .name = "cursor", .path = "custom/cursor.png" },
+        },
+    },
+}

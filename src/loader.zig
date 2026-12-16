@@ -39,7 +39,7 @@ pub fn fetch(mapId: Id) void {
     if (cache.contains(mapId)) return;
 
     if (cache.count() == 0) {
-        zhu.assets.load("maps/tileSet.zlib", 0, struct {
+        zhu.assets.load(zhu.path(.tileSet), 0, struct {
             fn callback(_: u64, bytes: []const u8) void {
                 const gpa = arena.allocator();
                 tileSets = tiled.decodeTileSets(bytes, gpa) catch |err|
@@ -48,10 +48,10 @@ pub fn fetch(mapId: Id) void {
         }.callback);
     }
     cache.put(mapId, null);
-    const path: []const u8 = switch (mapId) {
-        inline else => |tag| "maps/" ++ @tagName(tag) ++ ".zlib",
+    const name: zhu.FileName = switch (mapId) {
+        inline else => |tag| @field(zhu.FileName, @tagName(tag)),
     };
-    zhu.assets.load(path, @backingInt(mapId), struct {
+    zhu.assets.load(zhu.path(name), @backingInt(mapId), struct {
         fn callback(handle: u64, bytes: []const u8) void {
             const id: Id = @fromBackingInt(@intCast(handle));
             const gpa = arena.allocator();
@@ -171,7 +171,7 @@ fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
             continue;
         }
         const position = ctx.loaded.grid.indexToWorld(index);
-        if (map.getAnimator(globalId)) |animator| {
+        if (map.getSheetAnimator(globalId)) |animator| {
             ctx.loaded.animatedTiles.append(ctx.gpa, .{
                 .vertex = ctx.loaded.vertexes.items.len,
                 .animator = animator,
@@ -243,7 +243,7 @@ fn loadFlags(ctx: *const Context, index: usize, names: []const u8) void {
 }
 
 fn parseImageLayer(ctx: *const Context, layer: *const tiled.Layer) void {
-    const image = zhu.getImageById(layer.image).?
+    const image = zhu.assets.getImageById(layer.image).?
         .sub(.init(.zero, .xy(layer.width, layer.height)));
     addImage(ctx, layer.offset, image);
 }

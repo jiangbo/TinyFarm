@@ -29,7 +29,7 @@
             .{ .x = 164, .y = 126 },
         },
         .panel = .{
-            .image = .{ .static = .@"farm-rpg/UI/Inventory/inventory.png" },
+            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
             .source = .{
                 .min = .{ .x = 0, .y = 64 },
                 .size = .{ .x = 48, .y = 48 },
@@ -37,7 +37,7 @@
             .patch = .{ .min = .{ .x = 10, .y = 10 }, .max = .{ .x = 10, .y = 10 } },
         },
         .slot = .{
-            .image = .{ .static = .@"farm-rpg/UI/Inventory/inventory.png" },
+            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
             .source = .{
                 .min = .{ .x = 39, .y = 9 },
                 .size = .{ .x = 18, .y = 18 },
@@ -45,7 +45,7 @@
             .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
         },
         .selected = .{
-            .image = .{ .static = .@"ui/inventory/selected" },
+            .image = .{ .name = .@"ui/inventory/selected" },
             .patch = .{ .min = .{ .x = 4, .y = 4 }, .max = .{ .x = 4, .y = 4 } },
         },
     },
@@ -67,15 +67,15 @@
             .{ .x = 332, .y = 8 },
         },
         .panel = .{
-            .image = .{ .static = .@"ui/hotbar/panel" },
+            .image = .{ .name = .@"ui/hotbar/panel" },
             .patch = .{ .min = .{ .x = 7, .y = 7 }, .max = .{ .x = 7, .y = 6 } },
         },
         .slot = .{
-            .image = .{ .static = .@"ui/hotbar/slot" },
+            .image = .{ .name = .@"ui/hotbar/slot" },
             .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 3 } },
         },
         .selected = .{
-            .image = .{ .static = .@"ui/inventory/selected" },
+            .image = .{ .name = .@"ui/inventory/selected" },
             .patch = .{ .min = .{ .x = 4, .y = 4 }, .max = .{ .x = 4, .y = 4 } },
         },
     },
@@ -93,13 +93,13 @@
             .size = .{ .x = 16, .y = 16 },
         } },
         .normal = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/prev/normal" },
+            .image = .{ .name = .@"ui/button/prev/normal" },
         } },
         .hover = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/prev/normal" },
+            .image = .{ .name = .@"ui/button/prev/normal" },
         } },
         .pressed = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/prev/pressed" },
+            .image = .{ .name = .@"ui/button/prev/pressed" },
         } },
     }, .{
         .event = 1,
@@ -108,13 +108,13 @@
             .size = .{ .x = 16, .y = 16 },
         } },
         .normal = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/next/normal" },
+            .image = .{ .name = .@"ui/button/next/normal" },
         } },
         .hover = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/next/normal" },
+            .image = .{ .name = .@"ui/button/next/normal" },
         } },
         .pressed = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/next/pressed" },
+            .image = .{ .name = .@"ui/button/next/pressed" },
         } },
     }, .{
         .event = 2,
@@ -123,13 +123,13 @@
             .size = .{ .x = 16, .y = 16 },
         } },
         .normal = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/close/normal" },
+            .image = .{ .name = .@"ui/button/close/normal" },
         } },
         .hover = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/close/normal" },
+            .image = .{ .name = .@"ui/button/close/normal" },
         } },
         .pressed = .{ .paint = .{
-            .image = .{ .static = .@"ui/button/close/pressed" },
+            .image = .{ .name = .@"ui/button/close/pressed" },
         } },
     } } },
 }

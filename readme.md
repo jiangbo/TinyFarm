@@ -17,7 +17,7 @@
 | 原始素材 | 用途 |
 | --- | --- |
 | `raw-assets/fonts/VonwaonBitmap-16px.ttf` | 16px 位图字体 |
-| `raw-assets/farm-rpg/`、`raw-assets/textures/` | 游戏图集，筛选规则见 `build.zig` |
+| `raw-assets/farm-rpg/`、`raw-assets/textures/` | 游戏图集，筛选规则见 `manifest.zon` |
 | `raw-assets/custom/circle.png`、`light.png`、`gradient.png`、`spot.png` | 图集中的自建绘制素材 |
 | `raw-assets/audio/` | 音乐和音效 |
 | `raw-assets/textures/UI/farm-rpg-bg.png` | 首页背景 |
@@ -30,28 +30,17 @@
 - [pngquant](https://pngquant.org/) 用于压缩首页背景。
 - [oxipng](https://github.com/oxipng/oxipng)：可选，检测到时自动无损优化 PNG 和 ICO。
 
-运行以下命令重新生成全部资产，图集会等字体生成后再处理，其他步骤可以并行执行。
+修改素材、字体用字或 `manifest.zon` 后，重新生成资产：
 
 ```sh
-zig build assets
+zig build res
 ```
 
-只修改部分素材时，可以单独运行下表中的步骤。例如，修改源码文字或图集素材后，
-运行 `zig build atlas` 会自动先生成字体。只修改音频时，运行 `zig build audio`。
-
-| 命令 | 当前配置及输出 |
-| --- | --- |
-| `font` | 从 `src/` 和引擎统计界面收集字符，补齐可打印 ASCII；输出固定 1024×1024 的无抗锯齿位图到 `assets/font/`，更新 `src/zon/font.zon` |
-| `atlas` | 筛选图片并预乘 Alpha，生成固定 1024×1024 的图集到 `assets/atlas/`，更新 `src/zon/atlas.zon`，同时引用字体页面 |
-| `audio` | 输出到 `assets/audio/`，采样率 11025Hz，Vorbis 质量 0 |
-| `copy` | 更新首页背景和鼠标光标到 `assets/` |
-| `icon` | 将原图转换为 `assets/icon.ico`，供窗口和网页使用 |
-| `tiled` | 从 `raw-assets/maps/` 生成 `assets/maps/` 下的地图和瓦片集 `.zlib` |
-
-`atlas` 和 `audio` 每次都会重建各自的输出目录。普通构建直接使用已生成的资产。
-
-字体由 ZhuYu 的 TrueType 工具直接生成。使用本地引擎时，给命令加
-`--fork ../ZhuYu`，例如 `zig build --fork ../ZhuYu font`。
+本项目启用了 `.full = true`，生成前会清空整个 `assets/`，请勿在其中保存原始素材。
+非空目录必须含有普通文件 `assets.zon`，目录本身和内部均不能有符号链接。
+资源按内容哈希平铺，保留 `font.zon`、`assets.zon` 和 `icon.ico` 的文件名。
+游戏在编译时导入字体，引擎导入资源清单。
+普通构建直接使用已生成的资产。
 
 ## 构建与运行
 

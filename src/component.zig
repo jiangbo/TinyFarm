@@ -230,17 +230,7 @@ pub const light = struct {
 };
 
 pub const sound = struct {
-    pub const Id = enum {
-        hoe,
-        water,
-        harvest,
-        pickup,
-        plant,
-        axe,
-        pickaxe,
-        cow,
-        sheep,
-    };
+    pub const Id = zhu.audio.Name;
 
     // 发声请求标记：音效系统播放后立即移除。
     pub const Emit = struct {};

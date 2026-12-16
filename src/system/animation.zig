@@ -12,18 +12,18 @@ const Pose = component.actor.Pose;
 const Sprite = component.render.Sprite;
 
 pub fn update(world: *ecs.World, delta: f32) void {
-    var objects = world.queryNot(.{ zhu.Animator, Sprite }, .{Actor});
+    var objects = world.queryNot(.{ zhu.SheetAnimator, Sprite }, .{Actor});
     while (objects.next()) |row| {
-        const animator = row.getPtr(zhu.Animator);
+        const animator = row.getPtr(zhu.SheetAnimator);
         if (animator.update(delta))
             row.getPtr(Sprite).image = animator.image();
     }
 
-    var query = world.query(.{ Actor, Pose, zhu.Animator, Sprite });
+    var query = world.query(.{ Actor, Pose, zhu.SheetAnimator, Sprite });
     while (query.next()) |row| {
         const actor = row.getPtr(Actor);
         const pose = row.getPtr(Pose);
-        const animator = row.getPtr(zhu.Animator);
+        const animator = row.getPtr(zhu.SheetAnimator);
         const sprite = row.getPtr(Sprite);
         sprite.flip = actor.flip();
         if (pose.action != actor.action or pose.row != actor.frameRow()) {
@@ -53,24 +53,24 @@ pub fn update(world: *ecs.World, delta: f32) void {
     if (world.getResourcePtr(Map)) |current| current.advanceAnimations(delta);
 }
 
-fn play(actor: Actor, pose: *Pose, animator: *zhu.Animator) void {
+fn play(actor: Actor, pose: *Pose, animator: *zhu.SheetAnimator) void {
     pose.* = .{ .action = actor.action, .row = actor.frameRow() };
     animator.play(actor.animations.getAssertContains(actor.action));
 }
 
 const Animations = component.actor.Animations;
-const testImage: zhu.Image.Static =
+const testImage: zhu.Image.Name =
     .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png";
 
 fn testClip(frames: zhu.Animation.Clip) zhu.Animation {
-    const image = zhu.Image.Ref{ .static = testImage };
+    const image = zhu.Image.Ref{ .name = testImage };
     return .{ .image = image, .size = .xy(32, 32), .frames = frames };
 }
 
 fn addIdle(world: *ecs.World, entity: ecs.Entity, animations: *const Animations) void {
     const clip = animations.getAssertContains(.idle);
     world.add(entity, Pose{});
-    world.add(entity, zhu.Animator.from(clip));
+    world.add(entity, clip.animator());
 }
 
 test "动画系统会按角色方向行更新精灵" {

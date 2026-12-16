@@ -19,15 +19,14 @@ var elapsed: f32 = 0;
 var popup: ?Popup = null;
 
 pub fn init() void {
-    const bgPath = "farm-rpg-bg.png";
-    background = zhu.loadImage(bgPath, .xy(1280, 800), .{});
+    background = zhu.assets.loadImageByName(.titleBackground, .{});
     pauseButton = pause.cornerButton();
 }
 
 pub fn enter(world: *ecs.World) void {
     world.getResourcePtr(Settings).?.timeScale = 1;
     zhu.camera.main.reset();
-    zhu.music.play("audio/02_spring_fairy_tale.ogg", .{ .fadeIn = 0.2 });
+    zhu.music.play(.title, .{ .fadeIn = 0.2 });
     elapsed = 0;
     popup = null;
 }

@@ -39,7 +39,7 @@ pub fn update(world: *World) void {
     chest.opened = true;
 
     // anim_id 地图摆件已经是非循环动画，交互只负责重新播放。
-    world.getPtr(target, zhu.Animator).?.reset();
+    world.getPtr(target, zhu.SheetAnimator).?.reset();
     world.remove(target, Shape);
 }
 
@@ -83,11 +83,13 @@ fn addTestChest(world: *World, itemType: ItemEnum, count: u32) ecs.Entity {
     var items = Chest{ .items = .initFill(0) };
     items.items.set(itemType, count);
 
-    const animator = zhu.Animator.init(.empty, &frames).withLoop(false);
+    const sheet = zhu.Sheet.init(.{ .size = .xy(32, 16) }, .xy(16, 16));
+    const animation = zhu.SheetAnimator.init(sheet, &frames)
+        .withLoop(false).withPaused(true);
     const chest = world.createEntity();
     world.add(chest, items);
     world.add(chest, Interact{});
-    world.add(chest, animator.withPaused(true));
+    world.add(chest, animation);
     world.add(chest, Shape{ .rect = .init(.zero, .xy(16, 16)) });
     return chest;
 }
@@ -109,7 +111,7 @@ test "chest 交互会打开宝箱并移除碰撞" {
     update(&world);
 
     const chestState = world.get(chest, Chest).?;
-    const animator = world.get(chest, zhu.Animator).?;
+    const animation = world.get(chest, zhu.SheetAnimator).?;
 
     try std.testing.expectEqual(chest, world.getIdentity(Interact).?);
     try std.testing.expect(chestState.opened);
@@ -117,7 +119,7 @@ test "chest 交互会打开宝箱并移除碰撞" {
     try std.testing.expectEqual(.potato, inv.bag.get(0).?.item);
     try std.testing.expectEqual(2, inv.bag.get(0).?.count);
     try std.testing.expectEqual(null, world.get(chest, Shape));
-    try std.testing.expectEqual(0, animator.index);
+    try std.testing.expectEqual(0, animation.index);
 }
 
 test "chest 背包满时奖励留在宝箱里" {

@@ -43,7 +43,7 @@ const dialogPanel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
 const gradientImage = zhu.image(.@"custom/gradient.png").withFilter(.linear);
 const glowImage = zhu.image(.@"custom/light.png").withFilter(.linear);
 const spotImage = zhu.image(.@"custom/spot.png").withFilter(.linear);
-const mapImage = zhu.staticAtlas();
+const mapImage = zhu.assets.staticAtlas();
 
 pub fn init() void {
     const size = zhu.camera.size();
@@ -111,7 +111,7 @@ fn drawSprites(world: *const World) void {
         const spriteSize = sprite.size orelse sprite.image.size;
         const spritePosition = position.add(sprite.offset);
         const spriteRect = zhu.Rect.init(spritePosition, spriteSize);
-        if (!view.intersect(spriteRect)) continue;
+        if (view.overlapArea(spriteRect) == null) continue;
         zhu.batch.drawImage(sprite.image, spritePosition, .{
             .size = sprite.size,
             .color = render.color,

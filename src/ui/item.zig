@@ -6,7 +6,7 @@ const factory = @import("../factory.zig");
 const ItemEnum = component.item.ItemEnum;
 
 pub const Tooltip = struct {
-    image: zhu.Image.Static,
+    image: zhu.Image.Name,
     minSize: zhu.Vector2,
     offset: zhu.Vector2,
     padding: zhu.Vector2,

@@ -138,7 +138,7 @@ fn updateFade(delta: f32) bool {
     if (current == .title) {
         title.exit();
         zhu.camera.main.scale = .all(defaultZoom);
-        zhu.music.play("audio/01_spring_journey.ogg", .{ .fadeIn = 0.2 });
+        zhu.music.play(.farm, .{ .fadeIn = 0.2 });
         current = .play;
     }
     switch (next) {

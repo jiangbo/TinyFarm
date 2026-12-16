@@ -309,11 +309,11 @@ fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) v
             if (!saved.opened) return;
 
             const entity = object.entity;
-            const animator = world.getPtr(entity, zhu.Animator).?;
+            const animator = world.getPtr(entity, zhu.SheetAnimator).?;
             const sprite = world.getPtr(entity, render.Sprite).?;
             // 已打开的宝箱固定显示最后一帧。
             sprite.image = animator.withFinished().image();
-            world.remove(entity, zhu.Animator);
+            world.remove(entity, zhu.SheetAnimator);
             world.remove(entity, motion.Shape);
         },
         .product => |saved| {
@@ -449,15 +449,17 @@ test "恢复已打开宝箱会移除动画组件" {
 
     const chest = world.createEntity();
     world.add(chest, item.Chest{});
-    const animator = zhu.Animator.init(.init(image, .xy(16, 16)), &frames);
-    world.add(chest, animator.withLoop(false).withPaused(true));
+    const sheet = zhu.Sheet.init(image, .xy(16, 16));
+    const animation = zhu.SheetAnimator.init(sheet, &frames)
+        .withLoop(false).withPaused(true);
+    world.add(chest, animation);
     world.add(chest, render.Sprite{ .image = image });
     current.tiles[0].object = .{ .kind = .chest, .entity = chest };
 
     applyTiles(&current, &world, &.{.{ .object = .{ .chest = .{ .opened = true } } }});
 
     try std.testing.expect(world.get(chest, item.Chest).?.opened);
-    try std.testing.expect(!world.has(chest, zhu.Animator));
+    try std.testing.expect(!world.has(chest, zhu.SheetAnimator));
     try std.testing.expectEqual(
         16,
         world.get(chest, render.Sprite).?.image.offset.x,

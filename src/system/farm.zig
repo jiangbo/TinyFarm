@@ -136,7 +136,7 @@ fn hitProduct(world: *World, current: *Map, want: WantUse) void {
     std.debug.assert(product.health > 0);
     product.health -= 1;
     // reset 后动画系统会在下一次 update 立即处理第一帧。
-    if (world.getPtr(entity, zhu.Animator)) |animator| animator.reset();
+    if (world.getPtr(entity, zhu.SheetAnimator)) |animator| animator.reset();
 
     world.addEvent(event.SoundPlay{ .id = toolSound(want.item) });
     if (product.health != 0) return;
