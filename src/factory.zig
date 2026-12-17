@@ -8,7 +8,6 @@ const actor = component.actor;
 const farm = component.farm;
 const item = component.item;
 const light = component.light;
-const map = component.map;
 const motion = component.motion;
 const render = component.render;
 const sound = component.sound;
@@ -16,9 +15,6 @@ const ui = component.ui;
 
 const World = ecs.World;
 const Entity = ecs.Entity;
-const tiled = zhu.extend.tiled;
-const Object = tiled.Object;
-const Map = tiled.Map;
 
 const AnimationFields = zhu.enums.FieldStruct(actor.Action, ?zhu.Animation);
 
@@ -205,174 +201,6 @@ fn spawnNpc(world: *World, comptime config: NpcConfig) Entity {
     return entity;
 }
 
-pub fn spawnMapObject(world: *World, data: Map, object: Object) Entity {
-    const entity = world.createEntity();
-
-    const gid = object.gid;
-    const tile = data.getTile(gid).?;
-    const manual = tile.hasProperty("anim_id");
-    const image = mapImage(world, entity, data, gid, manual) orelse zhu.Image.empty;
-
-    const hasSize = object.size.x > 0 and object.size.y > 0;
-    const size = if (hasSize) object.size else image.size;
-    const drawPosition = object.position.addY(-size.y);
-    const sortY = mapObjectSortY(object, tile, size);
-    const sortPosition = zhu.Vector2.xy(object.position.x, sortY);
-
-    world.add(entity, sortPosition);
-    world.add(entity, render.Sprite{
-        .image = image,
-        .offset = drawPosition.sub(sortPosition),
-        .size = size,
-        .flip = object.extend.flipX,
-    });
-    world.add(entity, render.Render{ .layer = .actor });
-    world.add(entity, render.YSort{});
-
-    addMapItemProduct(world, entity, tile);
-
-    // Tiled 转换数据沿用 obj_type，值为 chest 时挂宝箱组件。
-    if (tile.getProperty("obj_type", []const u8)) |kind| {
-        if (std.mem.eql(u8, kind, "chest")) {
-            world.add(entity, actor.Interact{});
-            world.add(entity, item.Chest{ .items = chestItems(object) });
-        }
-    }
-
-    return entity;
-}
-
-pub fn spawnMapTile(world: *World, data: Map, gid: u32, rect: zhu.Rect) Entity {
-    const topLeft = rect.min;
-    const size = rect.size;
-    const position = topLeft.addY(size.y);
-    const entity = world.createEntity();
-    const fallback = zhu.Image{ .size = size };
-    const image = mapImage(world, entity, data, gid, true) orelse fallback;
-
-    // tile layer 没有 Tiled object，统一用瓦片底边作为排序点。
-    world.add(entity, position);
-    world.add(entity, render.Sprite{
-        .image = image,
-        .offset = topLeft.sub(position),
-        .size = size,
-    });
-    world.add(entity, render.Render{ .layer = .actor });
-    world.add(entity, render.YSort{});
-
-    if (data.getTile(gid)) |tile| {
-        addMapItemProduct(world, entity, tile);
-    }
-    return entity;
-}
-
-fn mapImage(world: *World, id: Entity, data: Map, gid: u32, manual: bool) ?zhu.Image {
-    const base = data.getSheetAnimator(gid) orelse return data.getImage(gid);
-    // 玩法触发的动画停在首帧，交互时再播放一次。
-    const animation = base.withLoop(!manual).withPaused(manual);
-    world.add(id, animation);
-    return animation.image();
-}
-
-fn addMapItemProduct(
-    world: *World,
-    entity: Entity,
-    tile: *const tiled.Tile,
-) void {
-    const animation = tile.getProperty("anim_id", []const u8) orelse return;
-    const tool = std.meta.stringToEnum(item.ItemEnum, animation) orelse return;
-    const hit = itemConfig(tool).hit orelse return;
-    // 工具命中配置提供掉落和生命值，anim_id 只负责选中工具。
-    world.add(entity, hit);
-}
-
-fn chestItems(object: Object) item.Counts {
-    var result = item.Counts.initFill(0);
-
-    for (std.enums.values(item.ItemEnum)) |itemType| {
-        const count = object.getProperty(@tagName(itemType), u32);
-        result.set(itemType, count orelse continue);
-    }
-    return result;
-}
-
-fn mapObjectSortY(object: Object, tile: *const tiled.Tile, size: zhu.Vector2) f32 {
-    const group = tile.objectGroup orelse return object.position.y;
-    var result: f32 = 0;
-    var found = false;
-
-    for (group.objects) |local| {
-        if (local.size.x <= 0 or local.size.y <= 0) continue;
-
-        // Tiled 瓦片对象 position 是图片底边，碰撞框坐标从图片左上角开始。
-        const bottom = object.position.y - size.y +
-            local.position.y + local.size.y;
-        if (!found or bottom > result) {
-            result = bottom;
-            found = true;
-        }
-    }
-
-    return if (found) result else object.position.y;
-}
-
-pub fn spawnMapTrigger(world: *World, trigger: map.Trigger) Entity {
-    const entity = world.createEntity();
-    world.add(entity, trigger);
-    return entity;
-}
-
-pub fn spawnPointLight(world: *World, object: Object) Entity {
-    const entity = world.createEntity();
-    world.add(entity, light.Point{
-        .radius = object.getProperty("radius", f32) orelse 96,
-    });
-    world.add(entity, object.position);
-    applyLight(world, entity, object);
-    return entity;
-}
-
-pub fn spawnSpotLight(world: *World, object: Object) Entity {
-    const entity = world.createEntity();
-    const spot = object.getClass("spot").?;
-    std.debug.assert(spot.is("Spotlight"));
-    world.add(entity, light.Spot{
-        .radius = spot.get("radius", f32).?,
-        .direction = spotDirection(spot),
-    });
-    world.add(entity, object.position);
-    applyLight(world, entity, object);
-    return entity;
-}
-
-pub fn spawnEmissiveLight(world: *World, object: Object) Entity {
-    const entity = world.createEntity();
-    world.add(entity, light.Emissive{
-        .size = object.size,
-        .intensity = object.getProperty("intensity", f32) orelse 1.0,
-    });
-    world.add(entity, object.position);
-    applyLight(world, entity, object);
-    return entity;
-}
-
-fn spotDirection(spot: zhu.extend.tiled.ClassProperty) zhu.Vector2 {
-    const degrees = spot.get("direction_deg", f32).?;
-    const radians = std.math.degreesToRadians(degrees);
-    return .xy(@cos(radians), @sin(radians));
-}
-
-// 根据 Tiled 属性设置灯光的昼夜可见性
-fn applyLight(world: *World, entity: Entity, object: Object) void {
-    const day = object.getProperty("day_only", bool) orelse false;
-    const night = object.getProperty("night_only", bool) orelse !day;
-    world.add(entity, light.Pending{});
-
-    if (day) world.add(entity, light.Day{});
-
-    if (night) world.add(entity, light.Night{});
-}
-
 pub fn spawnCrop(world: *World, position: zhu.Vector2, crop: farm.Crop) Entity {
     const sprite, const layer = cropAppearance(crop);
     const entity = world.createEntity();
@@ -411,7 +239,7 @@ pub fn spawnPickup(world: *World, args: struct {
     // 在图标大小范围内随机一个落点，作为出生飞散动画的终点。
     const radius = @sqrt(zhu.random.float(0, 1)) * size.maxAxis();
     const angle = zhu.random.float(0, std.math.tau);
-    const scatter = zhu.Vector2.xy(@cos(angle), @sin(angle)).scale(radius);
+    const scatter = zhu.Vector2.fromRadians(angle).scale(radius);
 
     const entity = world.createEntity();
     world.add(entity, args.origin);
@@ -493,115 +321,4 @@ test "spawnCharacter 会创建可对话 NPC 实体" {
     try std.testing.expect(world.has(entity, actor.Interact));
     const dialog = world.get(entity, actor.Dialog).?;
     try std.testing.expect(dialog.lines.len != 0);
-}
-
-test "地图摆件按底边定位生成实体" {
-    const imageId = 1234;
-    const tileSetId = 5678;
-
-    const tiles = [_]tiled.Tile{
-        .{
-            .id = imageId,
-            .objectGroup = null,
-            .properties = &.{},
-            .animation = &.{},
-        },
-    };
-    const tileSets = [_]tiled.TileSet{
-        .{
-            .id = tileSetId,
-            .columns = 0,
-            .tileCount = 1,
-            .image = imageId,
-            .tileSize = .xy(16, 16),
-            .tiles = &tiles,
-        },
-    };
-    const testMap = Map{
-        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
-        .layers = &.{},
-        .tileSets = &tileSets,
-        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
-    };
-
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const entity = spawnMapObject(&world, testMap, .{
-        .id = 1,
-        .gid = 1,
-        .name = "",
-        .type = "",
-        .position = .xy(12, 34),
-        .size = .xy(20, 30),
-        .point = false,
-        .properties = &.{},
-    });
-
-    const position = world.get(entity, component.Position).?;
-    const sprite = world.get(entity, render.Sprite).?;
-
-    try expectEqual(12, position.x);
-    try expectEqual(34, position.y);
-    try expectEqual(-30, sprite.offset.y);
-    try expectEqual(20, sprite.size.?.x);
-    try expectEqual(30, sprite.size.?.y);
-}
-
-test "地图摆件优先用碰撞底边作为排序点" {
-    const imageId = 1234;
-    const tileSetId = 5678;
-
-    const collisions = [_]tiled.Object{.{
-        .id = 1,
-        .gid = 0,
-        .name = "",
-        .type = "",
-        .position = .xy(2, 12),
-        .size = .xy(16, 8),
-        .point = false,
-        .properties = &.{},
-    }};
-    const tiles = [_]tiled.Tile{.{
-        .id = imageId,
-        .objectGroup = .{ .visible = true, .objects = &collisions },
-        .properties = &.{},
-        .animation = &.{},
-    }};
-    const tileSets = [_]tiled.TileSet{.{
-        .id = tileSetId,
-        .columns = 0,
-        .tileCount = 1,
-        .image = imageId,
-        .tileSize = .xy(20, 40),
-        .tiles = &tiles,
-    }};
-    const testMap = Map{
-        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
-        .layers = &.{},
-        .tileSets = &tileSets,
-        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
-    };
-
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const entity = spawnMapObject(&world, testMap, .{
-        .id = 1,
-        .gid = 1,
-        .name = "",
-        .type = "",
-        .position = .xy(12, 50),
-        .size = .xy(20, 40),
-        .point = false,
-        .properties = &.{},
-    });
-
-    const position = world.get(entity, component.Position).?;
-    const sprite = world.get(entity, render.Sprite).?;
-
-    try expectEqual(12, position.x);
-    try expectEqual(30, position.y);
-    try expectEqual(-20, sprite.offset.y);
-    try expectEqual(10, position.y + sprite.offset.y);
 }

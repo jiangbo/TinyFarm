@@ -10,9 +10,12 @@ const tiled = zhu.extend.tiled;
 const spatial = zhu.extend.spatial;
 const Allocator = std.mem.Allocator;
 const World = ecs.World;
+const Entity = ecs.Entity;
 const Position = component.Position;
 const actor = component.actor;
 const item = component.item;
+const light = component.light;
+const render = component.render;
 const motion = component.motion;
 const Id = component.map.Id;
 const Trigger = component.map.Trigger;
@@ -118,7 +121,7 @@ pub fn load(world: *World, id: Id) ?Map {
         .town => linkTrigger(.init(.xy(1, 227), .xy(7, 25)), .home_exterior, .right),
         else => null,
     };
-    if (trigger) |value| _ = factory.spawnMapTrigger(world, value);
+    if (trigger) |value| world.add(world.createEntity(), value);
     return loaded;
 }
 
@@ -190,8 +193,22 @@ fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
 
 fn loadRockTile(ctx: *const Context, gid: u32, index: usize) void {
     const rect = ctx.loaded.grid.indexToRect(index);
-    const entity = factory.spawnMapTile(ctx.world, ctx.source.*, gid, rect);
-    if (!ctx.world.has(entity, item.Product)) return;
+    const entity = createProp(ctx.world);
+    const fallback = zhu.Image{ .size = rect.size };
+    const image = propImage(ctx, entity, gid, true) orelse fallback;
+    // 瓦片层没有对象碰撞框，用瓦片底边排序。
+    const position = rect.min.addY(rect.size.y);
+    ctx.world.add(entity, position);
+    ctx.world.add(entity, render.Sprite{
+        .image = image,
+        .offset = rect.min.sub(position),
+        .size = rect.size,
+    });
+
+    const tile = ctx.source.getTile(gid) orelse return;
+    const animation = tile.getProperty("anim_id", []const u8);
+    const product = tileProduct(animation) orelse return;
+    ctx.world.add(entity, product);
 
     const start = ctx.loaded.areas.items.len;
     addSolidRect(ctx, rect);
@@ -281,7 +298,7 @@ fn loadObject(ctx: *const Context, object: tiled.Object) void {
     }
     if (object.isType("rest")) return loadRest(ctx, object);
     if (object.isType("light")) return loadLight(ctx, object);
-    if (object.gid != 0) return loadProp(ctx, object);
+    if (object.gid != 0) _ = loadProp(ctx, object);
 }
 
 fn loadActor(ctx: *const Context, object: tiled.Object) void {
@@ -305,13 +322,12 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
 }
 
 fn loadAnimal(ctx: *const Context, object: tiled.Object) void {
-    // animal 是没有 gid 的 Tiled 点对象，name 直接对应 AnimalEnum。
-    const kind = zhu.enums.fromTag(actor.AnimalEnum, object.name);
+    const kind: actor.AnimalEnum = @fromBackingInt(object.hash);
     const entity = factory.spawnAnimal(ctx.world, kind);
     placeNpc(ctx, entity, object.position);
 }
 
-fn placeNpc(ctx: *const Context, entity: ecs.Entity, position: Position) void {
+fn placeNpc(ctx: *const Context, entity: Entity, position: Position) void {
     // Tiled 点对象标记脚底位置，与玩家和 YSort 使用同一套坐标。
     // NPC 以初始脚底位置为漫游中心。
     ctx.world.add(entity, position);
@@ -333,7 +349,7 @@ fn loadTrigger(ctx: *const Context, object: tiled.Object) void {
         .targetMap = zhu.enums.fromTag(component.map.Id, target),
         .spawn = spawnPosition(rect, offset orelse .none),
     };
-    _ = factory.spawnMapTrigger(ctx.world, trigger);
+    ctx.world.add(ctx.world.createEntity(), trigger);
 }
 
 fn linkTrigger(rect: zhu.Rect, target: Id, offset: StartOffset) Trigger {
@@ -368,33 +384,87 @@ fn loadRest(ctx: *const Context, object: tiled.Object) void {
     });
 }
 
-fn loadProp(ctx: *const Context, object: tiled.Object) void {
-    const entity = factory.spawnMapObject(ctx.world, ctx.source.*, object);
-    const solid = addSolidObject(ctx, object);
-    if (ctx.world.has(entity, item.Chest)) {
-        const rect = object.rect();
-        const position = ctx.world.get(entity, Position).?;
-        ctx.world.add(entity, motion.Shape{
-            .rect = rect.offset(position.neg()),
-        });
+fn createProp(world: *World) Entity {
+    const entity = world.createEntity();
+    world.add(entity, render.Render{ .layer = .actor });
+    world.add(entity, render.YSort{});
+    return entity;
+}
 
-        const tile = ctx.loaded.getTile(rect.center()).?;
-        tile.object = .{ .kind = .chest, .entity = entity };
-    }
-    if (ctx.world.has(entity, item.Product)) {
-        if (solid.count != 0) {
-            // 树这类对象按碰撞范围登记，不按更大的显示范围登记。
-            const areas = ctx.loaded.areas.items[solid.start..][0..solid.count];
-            for (areas) |area| {
-                setProductTiles(ctx, entity, area);
-            }
-        } else {
-            setProductTiles(ctx, entity, object.rect());
+fn propImage(ctx: *const Context, entity: Entity, gid: u32, manual: bool) ?zhu.Image {
+    const map = ctx.source;
+    const base = map.getSheetAnimator(gid) orelse return map.getImage(gid);
+    // 玩法触发的动画停在首帧，交互时再播放一次。
+    const animation = base.withLoop(!manual).withPaused(manual);
+    ctx.world.add(entity, animation);
+    return animation.image();
+}
+
+fn tileProduct(animation: ?[]const u8) ?item.Product {
+    const name = animation orelse return null;
+    const tool = std.meta.stringToEnum(item.ItemEnum, name) orelse return null;
+    return factory.itemConfig(tool).hit;
+}
+
+fn loadProp(ctx: *const Context, object: tiled.Object) Entity {
+    const world = ctx.world;
+    const tile = ctx.source.getTile(object.gid).?;
+    const entity = createProp(world);
+    const animation = tile.getProperty("anim_id", []const u8);
+    const image = propImage(ctx, entity, object.gid, animation != null) orelse
+        zhu.Image.empty;
+    const hasSize = object.size.x > 0 and object.size.y > 0;
+    const size = if (hasSize) object.size else image.size;
+    const origin = object.position.addY(-size.y);
+
+    // Tiled 对象锚点在左下角，排序优先取碰撞框的最下沿。
+    const start = ctx.loaded.areas.items.len;
+    var position = object.position;
+    if (tile.objectGroup) |group| {
+        const topLeft = object.topLeft();
+        for (group.objects, 0..) |local, i| {
+            addSolidRect(ctx, .init(topLeft.add(local.position), local.size));
+            const bottom = origin.y + local.position.y + local.size.y;
+            if (i == 0 or bottom > position.y) position.y = bottom;
         }
     }
-    if (solid.count != 0) {
-        ctx.world.add(entity, solid);
+    const areas = ctx.loaded.areas.items[start..];
+    if (areas.len != 0) {
+        world.add(entity, SolidRange{ .start = start, .count = areas.len });
     }
+    world.add(entity, position);
+    world.add(entity, render.Sprite{
+        .image = image,
+        .offset = origin.sub(position),
+        .size = size,
+        .flip = object.extend.flipX,
+    });
+
+    if (tileProduct(animation)) |product| {
+        world.add(entity, product);
+        // 树按碰撞范围占格，没有碰撞框时才使用整个对象矩形。
+        if (areas.len == 0) setProductTiles(ctx, entity, object.rect());
+        for (areas) |area| setProductTiles(ctx, entity, area);
+    }
+    if (tile.getProperty("obj_type", []const u8)) |kind| {
+        if (std.mem.eql(u8, kind, "chest")) loadChest(ctx, entity, object);
+    }
+    return entity;
+}
+
+fn loadChest(ctx: *const Context, entity: Entity, object: tiled.Object) void {
+    // 教程的住宅室外种子宝箱由 Lua 发奖，地图中没有物品清单。
+    std.debug.assert(ctx.loaded.id == .home_exterior and object.id == 50);
+    const rewards = item.Counts.initDefault(0, .{
+        .potato_seed = 2,
+        .strawberry_seed = 3,
+    });
+    ctx.world.add(entity, actor.Interact{});
+    ctx.world.add(entity, item.Chest{ .items = rewards });
+    const rect = object.rect();
+    const position = ctx.world.get(entity, Position).?;
+    ctx.world.add(entity, motion.Shape{ .rect = rect.offset(position.neg()) });
+    ctx.loaded.getTile(rect.center()).?.set(.chest, entity);
 }
 
 fn addSolidRect(ctx: *const Context, rect: zhu.Rect) void {
@@ -402,41 +472,40 @@ fn addSolidRect(ctx: *const Context, rect: zhu.Rect) void {
     ctx.loaded.areas.append(ctx.gpa, rect) catch zhu.oom();
 }
 
-fn addSolidObject(ctx: *const Context, object: tiled.Object) SolidRange {
-    const start = ctx.loaded.areas.items.len;
-    const tile = ctx.source.getTile(object.gid) orelse
-        return .{ .start = start, .count = 0 };
-    const group = tile.objectGroup orelse
-        return .{ .start = start, .count = 0 };
-    const topLeft = object.topLeft();
-
-    for (group.objects) |local| {
-        addSolidRect(ctx, .init(topLeft.add(local.position), local.size));
+fn loadLight(ctx: *const Context, object: tiled.Object) void {
+    const world = ctx.world;
+    if (object.isNamed("point")) {
+        world.add(createLight(world, object), light.Point{
+            .radius = object.getProperty("radius", f32) orelse 96,
+        });
+    } else if (object.isNamed("spot")) {
+        const spot = object.getClass("spot").?;
+        std.debug.assert(spot.is("Spotlight"));
+        world.add(createLight(world, object), light.Spot{
+            .radius = spot.get("radius", f32).?,
+            .direction = .fromDegrees(spot.get("direction_deg", f32).?),
+        });
+    } else if (object.isNamed("emissive")) {
+        world.add(createLight(world, object), light.Emissive{
+            .size = object.size,
+            .intensity = object.getProperty("intensity", f32) orelse 1.0,
+        });
     }
-    return .{
-        .start = start,
-        .count = ctx.loaded.areas.items.len - start,
-    };
 }
 
-fn loadLight(ctx: *const Context, object: tiled.Object) void {
-    if (object.isNamed("point")) {
-        _ = factory.spawnPointLight(ctx.world, object);
-        return;
-    }
-
-    if (object.isNamed("spot")) {
-        _ = factory.spawnSpotLight(ctx.world, object);
-        return;
-    }
-
-    if (object.isNamed("emissive")) {
-        _ = factory.spawnEmissiveLight(ctx.world, object);
-    }
+fn createLight(world: *World, object: tiled.Object) Entity {
+    const entity = world.createEntity();
+    const day = object.getProperty("day_only", bool) orelse false;
+    const night = object.getProperty("night_only", bool) orelse !day;
+    world.add(entity, object.position);
+    world.add(entity, light.Pending{});
+    if (day) world.add(entity, light.Day{});
+    if (night) world.add(entity, light.Night{});
+    return entity;
 }
 
 // 对象层产出按碰撞范围登记；没有碰撞范围时退回到传入矩形。
-fn setProductTiles(ctx: *const Context, entity: ecs.Entity, rect: zhu.Rect) void {
+fn setProductTiles(ctx: *const Context, entity: Entity, rect: zhu.Rect) void {
     var iter = ctx.loaded.grid.indicesInRect(rect);
     while (iter.next()) |index| {
         ctx.loaded.tiles[index].set(.product, entity);
@@ -517,4 +586,133 @@ test "对象层产出对象按碰撞范围占用格子" {
     try std.testing.expectEqual(null, current.tiles[0].object);
     try std.testing.expect(current.tiles[1].get(.product) != null);
     try std.testing.expectEqual(null, current.tiles[2].object);
+}
+
+test "地图摆件按底边定位生成实体" {
+    const imageId = 1234;
+    const tileSetId = 5678;
+
+    const tiles = [_]tiled.Tile{
+        .{
+            .id = imageId,
+            .objectGroup = null,
+            .properties = &.{},
+            .animation = &.{},
+        },
+    };
+    const sets = [_]tiled.TileSet{
+        .{
+            .id = tileSetId,
+            .columns = 0,
+            .tileCount = 1,
+            .image = imageId,
+            .tileSize = .xy(16, 16),
+            .tiles = &tiles,
+        },
+    };
+    const testMap = tiled.Map{
+        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
+        .layers = &.{},
+        .tileSets = &sets,
+        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
+    };
+
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const gpa = world.allocator;
+    var current = Map.init(gpa, .home_exterior, testMap.grid);
+    defer current.deinit(gpa);
+    const ctx = Context{
+        .gpa = gpa,
+        .world = &world,
+        .source = &testMap,
+        .loaded = &current,
+    };
+    const entity = loadProp(&ctx, .{
+        .id = 1,
+        .gid = 1,
+        .name = "",
+        .type = "",
+        .position = .xy(12, 34),
+        .size = .xy(20, 30),
+        .point = false,
+        .properties = &.{},
+    });
+
+    const position = world.get(entity, component.Position).?;
+    const sprite = world.get(entity, render.Sprite).?;
+
+    try std.testing.expectEqual(12, position.x);
+    try std.testing.expectEqual(34, position.y);
+    try std.testing.expectEqual(-30, sprite.offset.y);
+    try std.testing.expectEqual(20, sprite.size.?.x);
+    try std.testing.expectEqual(30, sprite.size.?.y);
+}
+
+test "地图摆件优先用碰撞底边作为排序点" {
+    const imageId = 1234;
+    const tileSetId = 5678;
+
+    const collisions = [_]tiled.Object{.{
+        .id = 1,
+        .gid = 0,
+        .name = "",
+        .type = "",
+        .position = .xy(2, 12),
+        .size = .xy(16, 8),
+        .point = false,
+        .properties = &.{},
+    }};
+    const tiles = [_]tiled.Tile{.{
+        .id = imageId,
+        .objectGroup = .{ .visible = true, .objects = &collisions },
+        .properties = &.{},
+        .animation = &.{},
+    }};
+    const sets = [_]tiled.TileSet{.{
+        .id = tileSetId,
+        .columns = 0,
+        .tileCount = 1,
+        .image = imageId,
+        .tileSize = .xy(20, 40),
+        .tiles = &tiles,
+    }};
+    const testMap = tiled.Map{
+        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
+        .layers = &.{},
+        .tileSets = &sets,
+        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
+    };
+
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const gpa = world.allocator;
+    var current = Map.init(gpa, .home_exterior, testMap.grid);
+    defer current.deinit(gpa);
+    const ctx = Context{
+        .gpa = gpa,
+        .world = &world,
+        .source = &testMap,
+        .loaded = &current,
+    };
+    const entity = loadProp(&ctx, .{
+        .id = 1,
+        .gid = 1,
+        .name = "",
+        .type = "",
+        .position = .xy(12, 50),
+        .size = .xy(20, 40),
+        .point = false,
+        .properties = &.{},
+    });
+
+    const position = world.get(entity, component.Position).?;
+    const sprite = world.get(entity, render.Sprite).?;
+
+    try std.testing.expectEqual(12, position.x);
+    try std.testing.expectEqual(30, position.y);
+    try std.testing.expectEqual(-20, sprite.offset.y);
+    try std.testing.expectEqual(10, position.y + sprite.offset.y);
 }

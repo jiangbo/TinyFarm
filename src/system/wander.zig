@@ -106,7 +106,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
 fn chooseTarget(wander: *Wander, position: zhu.Vector2) void {
     const angle = zhu.random.float(0, std.math.pi * 2.0);
     const radius = zhu.random.float(0, wander.radius);
-    const direction = zhu.Vector2.xy(@cos(angle), @sin(angle));
+    const direction = zhu.Vector2.fromRadians(angle);
     // 目标 = 家 + 随机方向 * 随机距离
     wander.target = wander.home.add(direction.scale(radius));
     wander.moving = true;

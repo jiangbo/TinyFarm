@@ -55,7 +55,10 @@ pub const map = struct {
 };
 
 pub const actor = struct {
-    pub const AnimalEnum = enum { cow, sheep };
+    pub const AnimalEnum = enum(zhu.Hash) {
+        cow = zhu.hash("cow"),
+        sheep = zhu.hash("sheep"),
+    };
 
     pub const Action = enum {
         idle, // 待机
@@ -164,7 +167,6 @@ pub const ui = struct {
 };
 
 pub const item = struct {
-    // 枚举名与 Tiled 箱子配置的物品属性名一致。
     pub const ItemEnum = enum {
         hoe,
         water,
@@ -191,7 +193,7 @@ pub const item = struct {
     };
     pub const Counts = std.EnumArray(ItemEnum, u32);
 
-    // 宝箱：items 记录从地图对象属性读取到的奖励数量。
+    // items 记录尚未领取的物品数量。
     pub const Chest = struct {
         opened: bool = false,
         items: Counts = .initFill(0),
