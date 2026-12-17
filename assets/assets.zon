@@ -20,7 +20,7 @@
         .imagePaths = .{
             "atlas/d3b7bc131354bb93.png",
             "atlas/ebcfefed202cd9d7.png",
-            "font/8fa4d3a54e8fe99f.png",
+            "font/d8ecfdf6008a091b.png",
         },
         .size = .{ .x = 1024, .y = 1024 },
         .images = .{
@@ -647,7 +647,6 @@
         .{ .name = "harvest", .path = "audio/4e57aea7d73dc3fb.ogg" },
         .{ .name = "hoe", .path = "audio/c7d231b80e1992e3.ogg" },
         .{ .name = "hover", .path = "audio/b8ce68eff3488920.ogg" },
-        .{ .name = "inventory", .path = "audio/2919f7ebf9fadcf8.ogg" },
         .{ .name = "pickaxe", .path = "audio/dc5a2ac18b2b64bb.ogg" },
         .{ .name = "pickup", .path = "audio/aba690c6a9d04b6d.ogg" },
         .{ .name = "plant", .path = "audio/8e7c3e32411b8233.ogg" },

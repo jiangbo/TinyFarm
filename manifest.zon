@@ -20,7 +20,7 @@
     },
     .font = .{
         .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
-        .input = "src",
+        .inputs = .{ "src", "raw-assets/i18n" },
         .size = 16,
     },
     .icon = "raw-assets/custom/icon.png",
@@ -337,7 +337,6 @@
             .{ .name = "title", .path = "02_spring_fairy_tale.ogg" },
             .{ .name = "hover", .path = "Fantasy_UI (1).wav" },
             .{ .name = "click", .path = "Fantasy_UI (10).wav" },
-            .{ .name = "inventory", .path = "UI_button08.wav" },
             .{ .name = "hoe", .path = "shovel-stab.wav" },
             .{ .name = "water", .path = "water_splash.wav" },
             .{ .name = "harvest", .path = "plant_harvest.wav" },

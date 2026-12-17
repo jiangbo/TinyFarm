@@ -1,0 +1,60 @@
+{
+    "troops": [
+        {
+            "id": "troop.goblin_pair",
+            "display_name": "troop.goblin_pair.name",
+            "battle_background_id": "Grassland",
+            "members": [
+                {
+                    "enemy_id": "enemy.goblin",
+                    "x": 336.0,
+                    "y": 436.0
+                },
+                {
+                    "enemy_id": "enemy.goblin",
+                    "x": 480.0,
+                    "y": 436.0
+                }
+            ]
+        },
+        {
+            "id": "troop.gnome_pair",
+            "display_name": "troop.gnome_pair.name",
+            "battle_background_id": "Grassland",
+            "members": [
+                {
+                    "enemy_id": "enemy.gnome",
+                    "x": 337.0,
+                    "y": 436.0
+                },
+                {
+                    "enemy_id": "enemy.gnome",
+                    "x": 480.0,
+                    "y": 436.0
+                }
+            ]
+        },
+        {
+            "id": "troop.slime",
+            "display_name": "troop.slime.name",
+            "battle_background_id": "Grassland",
+            "members": [
+                {
+                    "enemy_id": "enemy.slime",
+                    "x": 264.0,
+                    "y": 436.0
+                },
+                {
+                    "enemy_id": "enemy.slime",
+                    "x": 408.0,
+                    "y": 436.0
+                },
+                {
+                    "enemy_id": "enemy.slime",
+                    "x": 552.0,
+                    "y": 436.0
+                }
+            ]
+        }
+    ]
+}

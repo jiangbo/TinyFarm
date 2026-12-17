@@ -215,6 +215,9 @@ TinyFarm 和 ZhuYu 评估所需功能。保留全部课程记录；涉及行为�
   保留 ZON 配置与每帧直接读取状态绘制，不引入 RmlUi 及对应事件/数据桥接层。
   静态文本如有性能需求，可参考 `debug.zig` 已有的顶点捕获回放缓存机制；当前
   游戏 UI 未采用该缓存，不新增缓存，暂无代码改动待办。
+  TinyFarmRPG 的 RmlUi 使用 LXGW Bright 作为回退字体。核对新版教程的
+  `zh-Hans.json` 后，现用的 VonwaonBitmap 16px 已覆盖全部文案字符，
+  未发现缺字，TinyFarm 暂不引入 LXGW Bright。
 - L04《HUD 与覆盖式 UI 场景的生命周期》已看完：课程区分常驻 HUD（随主场景创建、
   仅切显隐）与覆盖式 Scene（压栈冻结底层 `update`，并用 `uiCoverage()` 决定是否
   隐藏底层 HUD）。TinyFarm 已在 `ui.zig` 通过 `activePopup` 返回 `.block`，

@@ -71,7 +71,6 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
             },
             .bar => |bar| {
                 barTip = if (inv.bag.barStack(bar) != null) bar else null;
-                zhu.sound.play(.inventory);
             },
         },
         .right => |slot| {

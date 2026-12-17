@@ -1,0 +1,24 @@
+{
+    "states": [
+        {
+            "id": "state.stun",
+            "display_name": "state.stun.name",
+            "description": "state.stun.description",
+            "icon_key": "stun",
+            "priority": 90,
+            "min_turns": 1,
+            "max_turns": 2,
+            "traits": []
+        },
+        {
+            "id": "state.poison",
+            "display_name": "state.poison.name",
+            "description": "state.poison.description",
+            "icon_key": "poison",
+            "priority": 50,
+            "min_turns": 1,
+            "max_turns": 1,
+            "traits": []
+        }
+    ]
+}

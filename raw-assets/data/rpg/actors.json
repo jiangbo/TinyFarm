@@ -1,0 +1,80 @@
+{
+    "actors": [
+        {
+            "id": "actor.player",
+            "display_name": "actor.player.name",
+            "class_id": "class.swordsman",
+            "initial_level": 1,
+            "max_level": 99,
+            "skill_ids": [
+                "skill.attack",
+                "skill.bash"
+            ],
+            "map_actor_id": "player",
+            "battle_visual": {
+                "sprite_blueprint_id": "player",
+                "idle_animation": "idle_left",
+                "sprite_scale": 2.0
+            },
+            "portrait": {
+                "path": "assets/farm-rpg/Character and Portrait/Portrait/Premade/1.png",
+                "decorator": "portrait-player",
+                "x": 0,
+                "y": 0,
+                "width": 64,
+                "height": 64
+            }
+        },
+        {
+            "id": "actor.lyria",
+            "display_name": "actor.lyria.name",
+            "class_id": "class.mage",
+            "initial_level": 1,
+            "max_level": 99,
+            "skill_ids": [
+                "skill.attack",
+                "skill.fire_1",
+                "skill.thunder_1"
+            ],
+            "map_actor_id": "lyria",
+            "battle_visual": {
+                "sprite_blueprint_id": "lyria",
+                "idle_animation": "idle_left",
+                "sprite_scale": 2.0
+            },
+            "portrait": {
+                "path": "assets/farm-rpg/Character and Portrait/Portrait/Premade/9.png",
+                "decorator": "portrait-lyria",
+                "x": 0,
+                "y": 0,
+                "width": 64,
+                "height": 64
+            }
+        },
+        {
+            "id": "actor.tori",
+            "display_name": "actor.tori.name",
+            "class_id": "class.monk",
+            "initial_level": 1,
+            "max_level": 99,
+            "skill_ids": [
+                "skill.attack",
+                "skill.heal_1"
+            ],
+            "map_actor_id": "tori",
+            "battle_visual": {
+                "sprite_blueprint_id": "tori",
+                "idle_animation": "idle_left",
+                "sprite_scale": 2.0
+            },
+            "portrait": {
+                "path": "assets/farm-rpg/Character and Portrait/Portrait/Premade/2.png",
+                "decorator": "portrait-tori",
+                "x": 0,
+                "y": 0,
+                "width": 64,
+                "height": 64
+            }
+        }
+    ]
+}

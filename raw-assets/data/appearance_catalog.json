@@ -1,0 +1,261 @@
+{
+    "texture_root": "assets/farm-rpg/Character and Portrait/Character/PNG",
+    "portrait_texture_root": "assets/farm-rpg/Character and Portrait/Portrait/PNG",
+    "default_profile": "player_default",
+    "layer_order": [
+        "skin",
+        "eyes",
+        "clothes",
+        "hair",
+        "acc",
+        "weapon"
+    ],
+    "selection_order": [
+        "gender",
+        "skin",
+        "eyes",
+        "clothes",
+        "hair",
+        "acc"
+    ],
+    "gender_variants": [
+        "male",
+        "female"
+    ],
+    "portrait_layer_order": [
+        "skin",
+        "ears",
+        "clothes",
+        "eyes",
+        "hair",
+        "acc"
+    ],
+    "runtime_switchable_slots": [
+        "skin",
+        "eyes",
+        "clothes",
+        "hair",
+        "acc"
+    ],
+    "slot_dirs": {
+        "skin": "Skins",
+        "eyes": "Eyes",
+        "clothes": "Clothers",
+        "hair": "Hair's",
+        "acc": "Acc",
+        "weapon": "Weapons"
+    },
+    "action_dirs": {
+        "idle": "1. Idle",
+        "walk": "2. Walk",
+        "hoe": "4. Pickaxe, Hoe and Catching insects",
+        "pickaxe": "4. Pickaxe, Hoe and Catching insects",
+        "axe": "5. Axe and Sickle",
+        "sickle": "5. Axe and Sickle",
+        "watering": "7. Watering",
+        "planting": "13.4 Carrying - Throwing items"
+    },
+    "action_layouts": {
+        "idle": {
+            "frames_per_direction": 4,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "walk": {
+            "frames_per_direction": 6,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "hoe": {
+            "frames_per_direction": 6,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "pickaxe": {
+            "frames_per_direction": 6,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "axe": {
+            "frames_per_direction": 6,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "sickle": {
+            "frames_per_direction": 6,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "watering": {
+            "frames_per_direction": 8,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        },
+        "planting": {
+            "frames_per_direction": 5,
+            "direction_block_order": [
+                "down",
+                "up",
+                "right",
+                "left"
+            ],
+            "left_fallback": "none"
+        }
+    },
+    "weapon_action_variants": {
+        "hoe": "Hoe/1",
+        "pickaxe": "Pickaxe/1",
+        "axe": "Axe/1",
+        "sickle": "Sickle/1",
+        "watering": "Watering/1"
+    },
+    "variant_path_aliases": {
+        "character": {
+            "acc": {
+                "Pirate eyepatch": [
+                    "Pirate eyepatch",
+                    "pirate eye patch"
+                ],
+                "Santa Hat": [
+                    "Santa Hat",
+                    "Santa hat"
+                ]
+            }
+        },
+        "portrait": {
+            "hair": {
+                "Standard/Brown": "Standart/Brown",
+                "Standard/Black": "Standart/Black",
+                "Standard/Blonde": "Standart/Blonde",
+                "Standard/Ginger": "Standart/Ginger",
+                "Lyria/Blonde": "Lyria/blonde"
+            }
+        }
+    },
+    "profiles": {
+        "player_default": {
+            "gender": "male",
+            "slots": {
+                "skin": "1",
+                "eyes": "Blue",
+                "clothes": "Farm/Blue",
+                "hair": "Standard/Brown",
+                "acc": "none",
+                "weapon": "auto"
+            }
+        }
+    },
+    "slot_variants": {
+        "skin": [
+            "1",
+            "2",
+            "3",
+            "4"
+        ],
+        "eyes": [
+            "Blue",
+            "Brown",
+            "Green",
+            "Black"
+        ],
+        "clothes": [
+            "Farm/Blue",
+            "Farm/Green",
+            "Farm/Pink",
+            "Farm/Purple",
+            "Farm/Red"
+        ],
+        "hair": [
+            "Standard/Brown",
+            "Standard/Black",
+            "Standard/Blonde",
+            "Standard/Ginger",
+            "Fawn/Black",
+            "Fawn/Blonde",
+            "Fawn/Brown",
+            "Fawn/Ginger",
+            "Iridessa/Black",
+            "Iridessa/Blonde",
+            "Iridessa/Brown",
+            "Iridessa/Ginger",
+            "Josh/Black",
+            "Josh/Blonde",
+            "Josh/Brown",
+            "Josh/Ginger",
+            "Lyria/Black",
+            "Lyria/Blonde",
+            "Lyria/Brown",
+            "Lyria/Ginger",
+            "Sebastian/Black",
+            "Sebastian/Blonde",
+            "Sebastian/Brown",
+            "Sebastian/Ginger",
+            "Silvermist/Black",
+            "Silvermist/Blonde",
+            "Silvermist/Brown",
+            "Silvermist/Ginger"
+        ],
+        "acc": [
+            "none",
+            "Farm",
+            "Pirate",
+            "Wizard",
+            "Leprechaun",
+            "Frog",
+            "Chicken",
+            "Cook",
+            "Cow",
+            "Deer",
+            "Pirate eyepatch",
+            "Santa Hat",
+            "Beard/Black",
+            "Beard/Blonde",
+            "Beard/Brown",
+            "Beard/Ginger",
+            "Butterfly/Blue",
+            "Butterfly/Green",
+            "Butterfly/Pink",
+            "Butterfly/Purple",
+            "Butterfly/Red",
+            "Elf/1",
+            "Elf/2",
+            "Elf/3",
+            "Elf/4"
+        ]
+    }
+}

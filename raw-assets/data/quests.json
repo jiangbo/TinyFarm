@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "quests": [
+    {
+      "id": "quest.village.goblin_cleanup",
+      "title": "quest.village.goblin_cleanup.title",
+      "description": "quest.village.goblin_cleanup.description",
+      "objectives": [
+        {
+          "id": "kill_slimes",
+          "kind": "defeat_enemy_count",
+          "enemy_id": "enemy.slime",
+          "required_count": 3,
+          "marker": {
+            "map": "town",
+            "position": [
+              532,
+              296
+            ],
+            "label": "quest.village.goblin_cleanup.objective.kill_slimes.marker"
+          }
+        }
+      ],
+      "rewards": {
+        "gold": 50,
+        "items": [
+          {
+            "item_id": "potion",
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}
