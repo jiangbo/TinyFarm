@@ -17,7 +17,7 @@ const interactButton: Gamepad.Option = .initAction(.interact, "交互");
 pub const Request = enum { block, title, load };
 const Popup = enum { save, rest, pause };
 
-var pauseButton: zhu.widget.ClickButton = undefined;
+var pauseButton: zhu.extend.widget.ClickButton = undefined;
 var activePopup: ?Popup = null;
 var playPad: Gamepad = undefined;
 

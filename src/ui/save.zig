@@ -3,8 +3,9 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const save = @import("../save.zig");
+const widget = zhu.extend.widget;
 
-const menus: []const zhu.widget.Menu = @import("save.zon");
+const menus: []const widget.Menu = @import("save.zon");
 
 pub const Mode = enum { load, save };
 pub const Request = enum { close, load };
@@ -12,7 +13,7 @@ pub const Request = enum { close, load };
 var mode: Mode = .load;
 var disabledBuffer: [menus[0].buttons.items.len]usize = undefined;
 var disabled: std.ArrayList(usize) = .initBuffer(&disabledBuffer);
-var menu: zhu.widget.Menu = menus[0];
+var menu: widget.Menu = menus[0];
 
 pub fn init() void {
     menu.centerInWindow();
@@ -101,7 +102,7 @@ fn write(world: *const ecs.World, slot: u8) void {
 
 const popup = struct {
     var slot: ?u8 = null;
-    var popupMenu: zhu.widget.Menu = menus[1];
+    var popupMenu: widget.Menu = menus[1];
 
     fn update() ?u8 {
         const current = slot orelse return null;

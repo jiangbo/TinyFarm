@@ -53,7 +53,7 @@ pub fn update(world: *const ecs.World) Update {
 }
 
 fn updateInput(world: *const ecs.World, inv: *Inventory) void {
-    const skipped = zhu.window.frameCount != view.updatedFrame +% 1;
+    const skipped = zhu.frameCount() != view.updatedFrame +% 1;
     if (skipped or zhu.window.press.pressed) barTip = null;
 
     const wasOpen = view.bagVisible;

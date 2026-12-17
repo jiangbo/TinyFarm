@@ -39,7 +39,7 @@ pub fn fetch(mapId: Id) void {
     if (cache.contains(mapId)) return;
 
     if (cache.count() == 0) {
-        zhu.assets.load(zhu.path(.tileSet), 0, struct {
+        zhu.assets.loadFile(zhu.path(.tileSet), 0, struct {
             fn callback(_: u64, bytes: []const u8) void {
                 const gpa = arena.allocator();
                 tileSets = tiled.decodeTileSets(bytes, gpa) catch |err|
@@ -51,7 +51,7 @@ pub fn fetch(mapId: Id) void {
     const name: zhu.FileName = switch (mapId) {
         inline else => |tag| @field(zhu.FileName, @tagName(tag)),
     };
-    zhu.assets.load(zhu.path(name), @backingInt(mapId), struct {
+    zhu.assets.loadFile(zhu.path(name), @backingInt(mapId), struct {
         fn callback(handle: u64, bytes: []const u8) void {
             const id: Id = @fromBackingInt(@intCast(handle));
             const gpa = arena.allocator();
@@ -243,7 +243,7 @@ fn loadFlags(ctx: *const Context, index: usize, names: []const u8) void {
 }
 
 fn parseImageLayer(ctx: *const Context, layer: *const tiled.Layer) void {
-    const image = zhu.assets.getImageById(layer.image).?
+    const image = zhu.Image.fromRef(.{ .id = layer.image }).?
         .sub(.init(.zero, .xy(layer.width, layer.height)));
     addImage(ctx, layer.offset, image);
 }

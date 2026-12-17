@@ -5,6 +5,7 @@ const ecs = @import("ecs");
 const pause = @import("ui/pause.zig");
 const save = @import("ui/save.zig");
 const Settings = @import("resource/Settings.zig");
+const widget = zhu.extend.widget;
 
 pub const Request = enum { start, load };
 const Button = enum(u8) { start, load, exit };
@@ -12,14 +13,14 @@ const Popup = enum { pause, load };
 
 const logo = zhu.image(.@"textures/UI/farm-rpg-logo.png");
 
-var mainMenu: zhu.widget.Menu = @import("zon/title.zon");
-var pauseButton: zhu.widget.ClickButton = undefined;
+var mainMenu: widget.Menu = @import("zon/title.zon");
+var pauseButton: widget.ClickButton = undefined;
 var background: zhu.Image = undefined;
 var elapsed: f32 = 0;
 var popup: ?Popup = null;
 
 pub fn init() void {
-    background = zhu.assets.loadImageByName(.titleBackground, .{});
+    background = zhu.assets.loadImage(.titleBackground, .{});
     pauseButton = pause.cornerButton();
 }
 

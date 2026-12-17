@@ -7,7 +7,7 @@ const component = @import("../component.zig");
 const MenuEvent = enum(u8) { minus, plus, ok, cancel };
 
 pub var hours: u8 = 8;
-var menu: zhu.widget.Menu = @import("rest.zon");
+var menu: zhu.extend.widget.Menu = @import("rest.zon");
 
 pub fn init() void {
     menu.centerInWindow();

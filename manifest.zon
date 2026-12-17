@@ -1,5 +1,6 @@
 .{
-    .full = true,
+    .full = false,
+    .ext = true,
     .actions = .{
         .left = .{ .A, .LEFT, .PAD_LEFT },
         .right = .{ .D, .RIGHT, .PAD_RIGHT },

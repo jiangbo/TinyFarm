@@ -4,6 +4,7 @@ const component = @import("../component.zig");
 const factory = @import("../factory.zig");
 
 const ItemEnum = component.item.ItemEnum;
+const widget = zhu.extend.widget;
 
 pub const Tooltip = struct {
     image: zhu.Image.Name,
@@ -35,7 +36,7 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
     const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
     const size = textSize.add(tooltip.padding.scale(2)).max(tooltip.minSize);
 
-    const popup: zhu.widget.Popup = switch (anchor) {
+    const popup: widget.Popup = switch (anchor) {
         .mouse => .{
             .anchor = zhu.mouse.pos,
             .size = size,
@@ -59,7 +60,7 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
             };
         },
     };
-    const position = zhu.widget.popupPosition(popup);
+    const position = widget.popupPosition(popup);
 
     zhu.batch.drawNine(panel, .init(position, size), .{});
 

@@ -31,7 +31,7 @@ const Spawn = union(enum) { start, saved: save.Player, trigger: Transition };
 
 pub var world: World = undefined;
 var allocator: std.mem.Allocator = undefined;
-var fade: zhu.widget.Fade = .init(0.15);
+var fade: zhu.extend.widget.Fade = .init(0.15);
 var current: Scene = .title;
 var pending: ?union(enum) {
     start,

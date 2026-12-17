@@ -3,10 +3,11 @@ const ecs = @import("ecs");
 
 const Settings = @import("../resource/Settings.zig");
 const debug = zhu.extend.debug;
+const widget = zhu.extend.widget;
 
 const zon: struct {
-    button: zhu.widget.Button,
-    menu: zhu.widget.Menu,
+    button: widget.Button,
+    menu: widget.Menu,
 } = @import("pause.zon");
 
 const Mode = enum { title, play };
@@ -22,11 +23,11 @@ const Outside = struct {
 };
 
 var menu = zon.menu;
-var debugClick: zhu.widget.Click = .{};
+var debugClick: widget.Click = .{};
 var debugTaps: u8 = 0;
 var lastDebugTap: u64 = 0;
 
-pub fn cornerButton() zhu.widget.ClickButton {
+pub fn cornerButton() widget.ClickButton {
     var item = zon.button;
     const width = item.shape.toRect().size.x;
     const pos = zhu.Vector2.xy(zhu.camera.size().x - 10 - width, 10);

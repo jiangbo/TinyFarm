@@ -24,7 +24,7 @@ const labelImage = zhu.NineImage.init(zhu.image(.@"ui/clock/label"), .{
     .max = .xy(1, 1),
 });
 
-var click: zhu.widget.Click = .{};
+var click: zhu.extend.widget.Click = .{};
 
 pub fn update(world: *World) void {
     const area = zhu.Rect.init(
