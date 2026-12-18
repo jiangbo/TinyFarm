@@ -25,10 +25,11 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
     const item = config.item(itemType);
 
     const option = tooltip.text;
+    const nameOption = option.with(.shadow, .{ .color = .gray(255, 204) });
     const categoryColor = zhu.Color.gray(51, 255).toSrgb();
     const categoryOption = option.with(.color, categoryColor);
     const lines = [_]zhu.text.Line{
-        .{ .text = item.name, .option = option },
+        .{ .text = item.name, .option = nameOption },
         .{ .text = item.category, .option = categoryOption },
         .{ .text = item.description, .option = option },
     };

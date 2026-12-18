@@ -14,6 +14,7 @@
     .title = .{
         .position = .{ .x = 14, .y = 19 },
         .option = .{
+            .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
             .anchor = .{ .x = 0, .y = 0.5 },
             .color = .{ .r = 65, .g = 40, .b = 40 },
         },
@@ -22,6 +23,7 @@
         .text = "金币：--",
         .position = .{ .x = 566, .y = 19 },
         .option = .{
+            .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
             .anchor = .{ .x = 1, .y = 0.5 },
             .color = .{ .r = 144, .g = 73, .b = 20 },
         },
@@ -40,14 +42,14 @@
                 .event = 0,
                 .label = "购买",
                 .shape = .{ .rect = .{ .min = .{ .x = 14, .y = 48 }, .size = .{ .x = 96, .y = 20 } } },
-                .selected = .{ .text = .{ .color = .{ .r = 144, .g = 73, .b = 20 } } },
-                .pressed = .{ .text = .{ .color = .{ .r = 144, .g = 73, .b = 20 } } },
+                .selected = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
+                .pressed = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
             },
             .{
                 .event = 1,
                 .label = "出售",
                 .shape = .{ .rect = .{ .min = .{ .x = 116, .y = 48 }, .size = .{ .x = 96, .y = 20 } } },
-                .disabled = .{ .text = .{ .color = .{ .r = 153, .g = 124, .b = 112 } } },
+                .disabled = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 153, .g = 124, .b = 112 } } },
             },
         },
     },
@@ -58,14 +60,14 @@
                 .event = 0,
                 .label = "消耗品",
                 .shape = .{ .rect = .{ .min = .{ .x = 14, .y = 76 }, .size = .{ .x = 96, .y = 20 } } },
-                .selected = .{ .text = .{ .color = .{ .r = 144, .g = 73, .b = 20 } } },
-                .pressed = .{ .text = .{ .color = .{ .r = 144, .g = 73, .b = 20 } } },
+                .selected = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
+                .pressed = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
             },
             .{
                 .event = 1,
                 .label = "装备",
                 .shape = .{ .rect = .{ .min = .{ .x = 116, .y = 76 }, .size = .{ .x = 96, .y = 20 } } },
-                .disabled = .{ .text = .{ .color = .{ .r = 153, .g = 124, .b = 112 } } },
+                .disabled = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 153, .g = 124, .b = 112 } } },
             },
         },
     },
@@ -98,6 +100,7 @@
         .price = .{
             .position = .{ .x = 248, .y = 12 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
                 .color = .{ .r = 144, .g = 73, .b = 20 },
             },
@@ -107,6 +110,7 @@
             .shape = .{ .rect = .{ .min = .{ .x = 0, .y = 0 }, .size = .{ .x = 252, .y = 24 } } },
             .normal = .{
                 .text = .{
+                    .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                     .anchor = .{ .x = 0, .y = 0.5 },
                     .offset = .{ .x = -102, .y = 0 },
                     .color = .{ .r = 65, .g = 40, .b = 40 },
@@ -115,6 +119,7 @@
             .hover = .{
                 .paint = .{ .color = .{ .r = 65, .g = 72, .b = 104, .a = 80 } },
                 .text = .{
+                    .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                     .anchor = .{ .x = 0, .y = 0.5 },
                     .offset = .{ .x = -102, .y = 0 },
                     .color = .{ .r = 65, .g = 40, .b = 40 },
@@ -123,17 +128,19 @@
             .selected = .{
                 .paint = .{ .color = .{ .r = 36, .g = 40, .b = 59, .a = 220 } },
                 .text = .{
+                    .shadow = .{ .color = .{ .a = 204 } },
                     .anchor = .{ .x = 0, .y = 0.5 },
                     .offset = .{ .x = -102, .y = 0 },
                     .color = .{ .r = 252, .g = 233, .b = 127 },
                 },
             },
             .pressed = .{
-                .paint = .{ .color = .{ .r = 36, .g = 40, .b = 59 } },
+                .paint = .{ .color = .{ .r = 65, .g = 72, .b = 104, .a = 120 } },
                 .text = .{
+                    .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                     .anchor = .{ .x = 0, .y = 0.5 },
                     .offset = .{ .x = -102, .y = 0 },
-                    .color = .{ .r = 252, .g = 233, .b = 127 },
+                    .color = .{ .r = 65, .g = 40, .b = 40 },
                 },
             },
         },
@@ -144,6 +151,7 @@
         .name = .{
             .position = .{ .x = 0, .y = 10 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
                 .color = .{ .r = 65, .g = 40, .b = 40 },
             },
@@ -198,6 +206,7 @@
         .price = .{
             .position = .{ .x = 0, .y = 78 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
                 .color = .{ .r = 65, .g = 40, .b = 40 },
             },
@@ -205,6 +214,7 @@
         .owned = .{
             .position = .{ .x = 0, .y = 97 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
                 .color = .{ .r = 65, .g = 40, .b = 40 },
             },
@@ -212,6 +222,7 @@
         .total = .{
             .position = .{ .x = 0, .y = 116 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
                 .color = .{ .r = 65, .g = 40, .b = 40 },
             },
@@ -220,6 +231,7 @@
             .text = "--",
             .position = .{ .x = 0, .y = 135 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
                 .color = .{ .r = 65, .g = 40, .b = 40 },
             },
@@ -228,6 +240,7 @@
             .text = "x1",
             .position = .{ .x = -76, .y = 169 },
             .option = .{
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
                 .anchor = .{ .x = 0.5, .y = 0.5 },
                 .color = .{ .r = 111, .g = 78, .b = 75 },
             },
@@ -269,7 +282,7 @@
                         .max = .{ .x = 3, .y = 5 },
                     },
                 },
-                .text = .{ .color = .{ .r = 153, .g = 153, .b = 153 } },
+                .text = .{ .shadow = .{ .color = .{ .a = 204 } }, .color = .{ .r = 153, .g = 153, .b = 153 } },
             },
         }, .{
             .label = "离开",
@@ -279,6 +292,7 @@
                 .size = .{ .x = 100, .y = 28 },
             } },
             .normal = .{
+                .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                 .paint = .{
                     .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
@@ -296,6 +310,7 @@
                     },
                 },
                 .text = .{
+                    .shadow = .{ .color = .{ .a = 204 } },
                     .color = .{ .r = 252, .g = 232, .b = 135 },
                 },
             },
@@ -308,6 +323,7 @@
                     },
                 },
                 .text = .{
+                    .shadow = .{ .color = .{ .a = 204 } },
                     .offset = .{ .x = 0, .y = 2 },
                     .color = .{ .r = 153, .g = 153, .b = 153 },
                 },

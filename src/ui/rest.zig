@@ -33,5 +33,6 @@ pub fn draw() void {
     const position = menu.position.add(.xy(140, 82));
     zhu.text.drawFmt("{d}h", .{hours}, position, .{
         .anchor = .center,
+        .shadow = .{ .color = .{ .a = 204 } },
     });
 }

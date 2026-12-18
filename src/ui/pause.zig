@@ -97,6 +97,9 @@ pub fn draw(world: *const ecs.World) void {
         const y = 212 + @as(f32, @floatFromInt(index)) * 38;
         const rect = zhu.Rect.init(.xy(24, y), .xy(160, 32));
         const pos = rect.offset(menu.position).center();
-        zhu.text.draw(string, pos, .{ .anchor = .center });
+        zhu.text.draw(string, pos, .{
+            .anchor = .center,
+            .shadow = .{ .color = .{ .a = 204 } },
+        });
     }
 }

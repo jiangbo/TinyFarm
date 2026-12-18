@@ -37,6 +37,7 @@
                     .size = .{ .x = 160, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -54,6 +55,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 252, .g = 232, .b = 135 },
                     },
                 },
@@ -66,6 +68,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 153, .g = 153, .b = 153 },
                     },
                 },
@@ -77,6 +80,7 @@
                     .size = .{ .x = 160, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -94,6 +98,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 252, .g = 232, .b = 135 },
                     },
                 },
@@ -106,6 +111,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 153, .g = 153, .b = 153 },
                     },
                 },
@@ -118,6 +124,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 102, .g = 102, .b = 102 },
                     },
                 },
@@ -129,6 +136,7 @@
                     .size = .{ .x = 160, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -146,6 +154,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 252, .g = 232, .b = 135 },
                     },
                 },
@@ -158,6 +167,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 153, .g = 153, .b = 153 },
                     },
                 },
@@ -170,6 +180,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 102, .g = 102, .b = 102 },
                     },
                 },
@@ -181,6 +192,7 @@
                     .size = .{ .x = 160, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -198,6 +210,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 252, .g = 232, .b = 135 },
                     },
                 },
@@ -210,6 +223,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 153, .g = 153, .b = 153 },
                     },
                 },
@@ -222,6 +236,7 @@
                         },
                     },
                     .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
                         .color = .{ .r = 102, .g = 102, .b = 102 },
                     },
                 },
@@ -232,6 +247,7 @@
                     .size = .{ .x = 32, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/normal" },
                     },
@@ -253,6 +269,7 @@
                     .size = .{ .x = 32, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/normal" },
                     },
@@ -274,6 +291,7 @@
                     .size = .{ .x = 32, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
@@ -295,6 +313,7 @@
                     .size = .{ .x = 32, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },
@@ -316,6 +335,7 @@
                     .size = .{ .x = 32, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
@@ -337,6 +357,7 @@
                     .size = .{ .x = 32, .y = 32 },
                 } },
                 .normal = .{
+                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },

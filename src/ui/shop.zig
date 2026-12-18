@@ -97,14 +97,11 @@ fn updateList() void {
         .down = zhu.action.pressed(.down),
     };
 
-    const moved = scroll.update(origin);
-    // 鼠标松开也会标记为移动，不能在拖动结束时悬停选中。
-    const hovering = !scroll.drag.active() and !zhu.touch.anyReleased();
+    _ = scroll.update(origin);
     _ = list.update(scroll.contentOrigin(origin), .{
         .press = scroll.press(),
         .nav = nav,
         .clip = scroll.rect.offset(origin),
-        .selectOnHover = hovering and !moved,
     });
     if (nav.up == nav.down) return;
     const row = list.items[list.selected.?].shape.toRect();
@@ -153,14 +150,9 @@ fn drawList() void {
         zhu.batch.drawImage(icon, pos.add(view.row.icon), .{});
     }
     list.drawText(start);
-    for (current.entries, list.items, 0..) |entry, button, i| {
-        const state = list.buttonState(i);
-        var price = view.row.price;
-        if (state == .selected or state == .pressed) {
-            price.option.color = button.style(state).text.color;
-        }
+    for (current.entries, list.items) |entry, button| {
         const pos = start.add(button.shape.toRect().min);
-        price.drawFmt(pos, layout.moneyFormat, .{entry.price});
+        view.row.price.drawFmt(pos, layout.moneyFormat, .{entry.price});
     }
 }
 

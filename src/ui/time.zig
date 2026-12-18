@@ -65,6 +65,7 @@ pub fn draw(world: *const World) void {
     var buffer: [16]u8 = undefined;
     var option: zhu.text.Option = .{
         .scale = .all(1.0 / uiScale),
+        .shadow = .{ .offset = .all(1.0 / uiScale), .color = .{ .a = 136 } },
         .anchor = .center,
     };
     const dayText = zhu.format(&buffer, "Day {d}", .{clock.day});
