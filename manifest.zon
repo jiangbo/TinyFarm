@@ -1,6 +1,12 @@
 .{
     .full = false,
     .ext = true,
+    .i18n = .{
+        .items = .{
+            .{ .name = "zh", .path = "zh-Hans.json" },
+            .{ .name = "en", .path = "en-US.json" },
+        },
+    },
     .actions = .{
         .left = .{ .A, .LEFT, .PAD_LEFT },
         .right = .{ .D, .RIGHT, .PAD_RIGHT },

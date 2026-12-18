@@ -2,7 +2,19 @@ const std = @import("std");
 const zhu = @import("zhu");
 
 const Settings = @This();
-const Global = struct { music: f32 = 1, sound: f32 = 1 };
+const Language = zhu.i18n.Language;
+
+comptime {
+    for (std.enums.values(Language)) |language| {
+        std.debug.assert(@tagName(language).len == 2);
+    }
+}
+
+const Global = struct {
+    music: f32 = 1,
+    sound: f32 = 1,
+    language: [2]u8 = "zh".*,
+};
 
 music: f32 = 1,
 sound: f32 = 1,
@@ -13,9 +25,18 @@ lightOn: bool = false,
 
 pub fn load() Settings {
     const global = zhu.storage.readValue(Global, "settings.bin") catch Global{};
+    zhu.i18n.language = std.meta.stringToEnum(Language, &global.language) orelse .zh;
     zhu.music.setVolume(global.music);
     zhu.sound.setVolume(global.sound);
     return .{ .music = global.music, .sound = global.sound };
+}
+
+pub fn changeLanguage(self: *Settings, forward: bool) void {
+    const languages = std.enums.values(Language);
+    const current: usize = @backingInt(zhu.i18n.language);
+    const step = if (forward) 1 else languages.len - 1;
+    zhu.i18n.language = languages[(current + step) % languages.len];
+    self.save();
 }
 
 pub fn setMusicVolume(self: *Settings, volume: f32) void {
@@ -35,7 +56,11 @@ pub fn setSoundVolume(self: *Settings, volume: f32) void {
 }
 
 fn save(self: *const Settings) void {
-    const global: Global = .{ .music = self.music, .sound = self.sound };
+    const global: Global = .{
+        .music = self.music,
+        .sound = self.sound,
+        .language = @tagName(zhu.i18n.language)[0..2].*,
+    };
     zhu.storage.writeValue("settings.bin", global) catch |err| {
         std.log.err("save settings failed: {}", .{err});
     };

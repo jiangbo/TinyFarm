@@ -77,16 +77,15 @@ pub fn getSlots() *const [10]Slot {
     return &slots.?;
 }
 
-pub fn readToCache(slot: u8) bool {
+pub fn readToCache(slot: u8) !void {
     std.debug.assert(cached == null);
     var buffer: [32]u8 = undefined;
     const path = zhu.formatZ(&buffer, "saves/slot{d}.bin", .{slot});
     cached = zhu.storage.readArena(Record, path) catch |err| {
         std.log.err("load slot {} failed: {}", .{ slot, err });
-        return false;
+        return err;
     };
     std.log.info("game loaded: {s}", .{path});
-    return true;
 }
 
 pub fn cachedMapId() MapId {

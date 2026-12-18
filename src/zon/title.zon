@@ -3,7 +3,7 @@
         .selectSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
         .items = .{ .{
-            .label = "Start",
+            .label = .{ .name = .@"title.start" },
             .event = 0,
             .shape = .{ .rect = .{
                 .min = .{ .x = 272, .y = 198 },
@@ -39,7 +39,7 @@
                 .offset = .{ .x = 0, .y = 2 },
             } },
         }, .{
-            .label = "Load",
+            .label = .{ .name = .@"common.load" },
             .event = 1,
             .shape = .{ .rect = .{
                 .min = .{ .x = 272, .y = 246 },
@@ -75,7 +75,7 @@
                 .offset = .{ .x = 0, .y = 2 },
             } },
         }, .{
-            .label = "Exit",
+            .label = .{ .name = .@"title.exit" },
             .event = 2,
             .shape = .{ .rect = .{
                 .min = .{ .x = 272, .y = 294 },

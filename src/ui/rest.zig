@@ -31,7 +31,7 @@ pub fn draw() void {
     menu.draw();
 
     const position = menu.position.add(.xy(140, 82));
-    zhu.text.drawFmt("{d}h", .{hours}, position, .{
+    zhu.text.drawI18n(.@"rest.hours", .{ .hours = hours }, position, .{
         .anchor = .center,
         .shadow = .{ .color = .{ .a = 204 } },
     });

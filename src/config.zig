@@ -1,5 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
+const array = zhu.enums.array;
 
 pub const AnimalId = enum(zhu.Hash) {
     cow = zhu.hash("cow"),
@@ -111,13 +112,14 @@ pub const playerLight = zon.playerLight;
 pub const animals = zon.animals;
 pub const characters = zon.characters;
 
-const items: std.EnumArray(ItemId, Item) = .init(itemZon);
-const shops: std.EnumArray(ShopId, Shop) = .init(shopZon.shops);
-const sell: std.EnumArray(ItemId, ?u32) = .init(shopZon.sell);
+const items = array.fromFields(ItemId, Item, itemZon);
+const shops = array.fromFields(ShopId, Shop, shopZon.shops);
+const sell = array.fromFields(ItemId, ?u32, shopZon.sell);
 const crops = blk: {
     var table: std.EnumArray(CropId, CropStages) = .initUndefined();
     for (std.enums.values(CropId)) |kind| {
-        table.set(kind, .init(@field(zon.crops, @tagName(kind))));
+        const stages = @field(zon.crops, @tagName(kind));
+        table.set(kind, array.fromFields(Growth, CropStage, stages));
     }
     break :blk table;
 };

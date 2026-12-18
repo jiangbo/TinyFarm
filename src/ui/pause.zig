@@ -54,15 +54,16 @@ pub fn update(world: *ecs.World) ?Request {
     const settings = world.getResourcePtr(Settings).?;
     switch (event) {
         0 => return .close,
-        1 => return .save, // 选择槽位后保存
-        2 => return .load, // 选择槽位后读取
+        1 => return .save,
+        2 => return .load,
         3 => return .title,
         4 => settings.timeScale = @max(0.1, settings.timeScale - 0.1),
         5 => settings.timeScale += 0.1,
-        6 => settings.setMusicVolume(settings.music - 0.1),
-        7 => settings.setMusicVolume(settings.music + 0.1),
-        8 => settings.setSoundVolume(settings.sound - 0.1),
-        9 => settings.setSoundVolume(settings.sound + 0.1),
+        6, 7 => settings.changeLanguage(event == 7),
+        8 => settings.setMusicVolume(settings.music - 0.1),
+        9 => settings.setMusicVolume(settings.music + 0.1),
+        10 => settings.setSoundVolume(settings.sound - 0.1),
+        11 => settings.setSoundVolume(settings.sound + 0.1),
         else => unreachable,
     }
     return null;
@@ -85,21 +86,30 @@ pub fn draw(world: *const ecs.World) void {
     const settings = world.getResourcePtr(Settings).?;
     menu.draw();
 
-    for (0..3) |index| {
-        var buffer: [40]u8 = undefined;
-        const string: []const u8 = switch (index) {
-            0 => zhu.format(&buffer, "Speed {d:.2}x", .{settings.timeScale}),
-            1 => zhu.format(&buffer, "Music {d:.0}%", .{settings.music * 100}),
-            2 => zhu.format(&buffer, "SFX {d:.0}%", .{settings.sound * 100}),
-            else => unreachable,
-        };
+    var buffer: [64]u8 = undefined;
+    var number: [32]u8 = undefined;
+    const speed = zhu.format(&number, "{d:.2}", .{settings.timeScale});
+    const args = .{ .value = speed };
+    drawValue(4, zhu.i18n.format(&buffer, .@"pause.value.speed", args));
+    drawValue(6, switch (zhu.i18n.language) {
+        .zh => "简体中文",
+        .en => "English",
+    });
+    drawVolume(8, .@"pause.value.music", settings.music);
+    drawVolume(10, .@"pause.value.sound", settings.sound);
+}
 
-        const y = 212 + @as(f32, @floatFromInt(index)) * 38;
-        const rect = zhu.Rect.init(.xy(24, y), .xy(160, 32));
-        const pos = rect.offset(menu.position).center();
-        zhu.text.draw(string, pos, .{
-            .anchor = .center,
-            .shadow = .{ .color = .{ .a = 204 } },
-        });
-    }
+fn drawVolume(index: usize, name: zhu.i18n.Name, volume: f32) void {
+    var buffer: [64]u8 = undefined;
+    const percent: u8 = @intFromFloat(@round(volume * 100));
+    drawValue(index, zhu.i18n.format(&buffer, name, .{ .percent = percent }));
+}
+
+fn drawValue(index: usize, value: []const u8) void {
+    const row = menu.buttons.items[index].shape.center();
+    const center = zhu.Vector2.xy(menu.panel.size.x / 2, row.y);
+    zhu.text.draw(value, menu.position.add(center), .{
+        .anchor = .center,
+        .shadow = .{ .color = .{ .a = 204 } },
+    });
 }

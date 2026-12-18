@@ -19,6 +19,7 @@ const ShopView = struct {
     tabMark: widget.Panel,
     scroll: widget.Scroll,
     list: widget.ButtonGroup,
+    empty: widget.Label,
     row: struct {
         button: widget.Button,
         step: f32,
@@ -44,49 +45,127 @@ const ShopView = struct {
 };
 
 const maxRows = blk: {
-    var count: usize = 0;
+    var count: usize = Inventory.capacity;
     for (std.enums.values(config.ShopId)) |id| {
         count = @max(count, config.shop(id).entries.len);
     }
     break :blk count;
 };
 
+const sellHint: zhu.text.Ref = .{
+    .text = "上下选择物品，确认出售一个，取消返回。",
+};
 const layout: ShopView = @import("shop.zon");
 var view: ShopView = undefined;
 var origin: zhu.Vector2 = undefined;
 var current: config.Shop = undefined;
 var rows: [maxRows]widget.Button = undefined;
+var offers: [Inventory.capacity]config.ShopEntry = undefined;
+
+fn selling() bool {
+    return view.mode.selected == 1;
+}
+
+fn entries() []const config.ShopEntry {
+    return if (selling()) offers[0..view.list.items.len] else current.entries;
+}
 
 pub fn open(id: config.ShopId) void {
     current = config.shop(id);
     view = layout;
     origin = zhu.camera.place(view.panel.size, .center);
-    view.actions.reset();
-
-    const count = current.entries.len;
-    std.debug.assert(count > 0);
-    var y: f32 = 0;
-    for (rows[0..count], current.entries, 0..) |*button, entry, i| {
-        button.* = view.row.button;
-        button.event = @intCast(i);
-        button.label = config.item(entry.item).name;
-        button.shape.move(.xy(0, y));
-        y += view.row.step;
-    }
-    view.list.items = rows[0..count];
-    view.scroll.content = y;
+    showGoods();
 }
 
-pub fn update() bool {
+fn showGoods() void {
+    std.debug.assert(current.entries.len > 0);
+    for (current.entries, 0..) |entry, i| setRow(i, entry.item, i);
+    setList(current.entries.len);
+    view.hint = layout.hint;
+}
+
+fn showInventory(inv: *const Inventory, selected: usize) void {
+    var count: usize = 0;
+    for (&inv.bag.store.stacks, 0..) |slot, index| {
+        const stack = slot orelse continue;
+        const price = config.sellPrice(stack.item) orelse continue;
+        offers[count] = .{ .item = stack.item, .price = price };
+        // 跳过空槽和不可出售的物品后，行号与槽位不再对应。
+        setRow(count, stack.item, index);
+        count += 1;
+    }
+    setList(count);
+    if (count > 0) {
+        view.list.selected = @min(selected, count - 1);
+        revealSelection();
+    }
+    view.hint.text = sellHint;
+}
+
+fn setRow(i: usize, item: config.ItemId, index: usize) void {
+    const button = &rows[i];
+    button.* = view.row.button;
+    button.event = @intCast(index);
+    button.label = .{ .text = config.item(item).name };
+    const y = @as(f32, @floatFromInt(i)) * view.row.step;
+    button.shape.move(.xy(0, y));
+}
+
+fn setList(count: usize) void {
+    view.list.items = rows[0..count];
+    view.list.reset();
+    view.scroll = layout.scroll;
+    view.scroll.content = @as(f32, @floatFromInt(count)) * view.row.step;
+    const enabled = selling() and count != 0;
+    view.actions.disabled = if (enabled) &.{ 0, 1 } else layout.actions.disabled;
+    view.actions.reset();
+}
+
+pub fn update(world: *ecs.World) bool {
     if (zhu.action.released(.cancel)) return true;
-    _ = view.mode.update(origin, .{});
-    _ = view.category.update(origin, .{});
+    const inv = world.getResourcePtr(Inventory).?;
+    const previous = view.mode.selected;
+    _ = view.mode.update(origin, .{ .nav = .{
+        .left = zhu.action.pressed(.left),
+        .right = zhu.action.pressed(.right),
+    } });
+    if (previous != view.mode.selected) {
+        if (selling()) showInventory(inv, 0) else showGoods();
+        return false;
+    }
+    if (!selling()) _ = view.category.update(origin, .{});
     updateList();
 
-    // 交互按下推进对白，松开时不能同时确认关闭商店。
+    // 交互按下推进对白，松开时不能同时确认交易。
     const enter = zhu.key.anyPressed(&.{ .ENTER, .SPACE });
     const confirm = enter or zhu.action.pressed(.interact);
-    return view.actions.update(origin, .{ .nav = .{ .confirm = confirm } }) != null;
+    const nav: widget.ButtonGroup.Nav = .{
+        .confirm = confirm and view.list.selected != null,
+    };
+    const action = view.actions.update(origin, .{ .nav = nav }) orelse return false;
+    switch (action) {
+        0 => return true,
+        3 => sellOne(inv),
+        else => unreachable,
+    }
+    return false;
+}
+
+fn sellOne(inv: *Inventory) void {
+    const i = view.list.selected.?;
+    const slot = rows[i].event;
+    inv.sell(slot, offers[i].item) catch |err| {
+        showInventory(inv, i);
+        const message = switch (err) {
+            error.NotForSale => "此物品不可出售。",
+            error.MissingItem => "物品不足。",
+            error.GoldOverflow => "金币已达上限。",
+        };
+        view.hint.text = .{ .text = message };
+        return;
+    };
+    if (inv.bag.get(slot) == null) showInventory(inv, i);
+    view.hint.text = .{ .text = "出售成功！" };
 }
 
 fn updateList() void {
@@ -97,14 +176,21 @@ fn updateList() void {
         .down = zhu.action.pressed(.down),
     };
 
+    const previous = list.selected;
     _ = scroll.update(origin);
     _ = list.update(scroll.contentOrigin(origin), .{
         .press = scroll.press(),
         .nav = nav,
         .clip = scroll.rect.offset(origin),
     });
-    if (nav.up == nav.down) return;
-    const row = list.items[list.selected.?].shape.toRect();
+    if (selling() and previous != list.selected) view.hint.text = sellHint;
+    if (nav.up != nav.down) revealSelection();
+}
+
+fn revealSelection() void {
+    const i = view.list.selected orelse return;
+    const scroll = &view.scroll;
+    const row = rows[i].shape.toRect();
     const bottom = row.min.y + row.size.y;
     const min = bottom - scroll.rect.size.y;
     scroll.offset = std.math.clamp(scroll.offset, min, row.min.y);
@@ -114,18 +200,25 @@ pub fn draw(world: *const ecs.World) void {
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
     view.title.drawText(origin, current.title);
-    view.balance.draw(origin);
+    const inv = world.getResourcePtr(Inventory).?;
+    view.balance.drawFmt(origin, "金币：{d}", .{inv.gold});
     view.greeting.drawText(origin, current.greeting);
 
     drawTabs(&view.mode);
-    drawTabs(&view.category);
+    if (selling()) {
+        view.category.drawLabel(origin, 0, "背包");
+    } else drawTabs(&view.category);
     drawList();
     view.scroll.drawBar(origin);
 
-    const entry = current.entries[view.list.selected.?];
-    const inv = world.getResourcePtr(Inventory).?;
-    drawDetail(entry, inv.bag.count(entry.item));
+    if (view.list.selected) |i| {
+        drawDetail(inv, entries()[i], rows[i].event);
+    } else {
+        view.empty.draw(origin);
+    }
     view.actions.draw(origin);
+    const mode = view.mode.items[view.mode.selected.?];
+    view.actions.drawLabel(origin, 2, mode.label.toText());
     view.footer.draw(origin);
     view.hint.draw(origin);
 }
@@ -144,19 +237,19 @@ fn drawList() void {
     const start = view.scroll.contentOrigin(origin);
     const list = &view.list;
     list.drawImage(start);
-    for (current.entries, list.items) |entry, button| {
+    for (entries(), list.items) |entry, button| {
         const pos = button.shape.toRect().min.add(start);
         const icon = zhu.image(config.item(entry.item).icon);
         zhu.batch.drawImage(icon, pos.add(view.row.icon), .{});
     }
     list.drawText(start);
-    for (current.entries, list.items) |entry, button| {
+    for (entries(), list.items) |entry, button| {
         const pos = start.add(button.shape.toRect().min);
         view.row.price.drawFmt(pos, layout.moneyFormat, .{entry.price});
     }
 }
 
-fn drawDetail(entry: config.ShopEntry, owned: u64) void {
+fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void {
     const detail = &view.detail;
     const pos = origin.add(detail.position);
     const item = config.item(entry.item);
@@ -165,8 +258,16 @@ fn drawDetail(entry: config.ShopEntry, owned: u64) void {
     detail.divider.draw(pos);
     for (detail.captions) |caption| caption.draw(pos);
     detail.price.drawFmt(pos, layout.moneyFormat, .{entry.price});
-    detail.owned.drawFmt(pos, "{d}", .{owned});
     detail.total.drawFmt(pos, layout.moneyFormat, .{entry.price});
-    detail.balance.draw(pos);
     detail.quantity.draw(pos);
+    if (!selling()) {
+        detail.owned.drawFmt(pos, "{d}", .{inv.bag.count(entry.item)});
+        return detail.balance.draw(pos);
+    }
+
+    const stack = inv.bag.get(index).?;
+    detail.owned.drawFmt(pos, "{d}", .{stack.count});
+    const balance = inv.previewSell(index, entry.item) catch
+        return detail.balance.draw(pos);
+    detail.balance.drawFmt(pos, layout.moneyFormat, .{balance});
 }

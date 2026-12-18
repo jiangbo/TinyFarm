@@ -107,7 +107,7 @@ fn updatePopup(world: *ecs.World, active: Popup) ?Request {
             .load => return .load,
         },
         .rest => if (rest.update(world)) close(),
-        .shop => if (shop.update()) close(),
+        .shop => if (shop.update(world)) close(),
         .pause => if (pause.update(world)) |req| switch (req) {
             .close => close(),
             .save => {
