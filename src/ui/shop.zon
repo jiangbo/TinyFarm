@@ -94,7 +94,7 @@
             },
         },
     },
-    .list = .{ .selectSound = .{ .name = .hover } },
+    .list = .{ .hoverSound = .{ .name = .hover } },
     .empty = .{
         .text = .{ .text = "暂无可出售的物品。" },
         .position = .{ .x = 140, .y = 187 },

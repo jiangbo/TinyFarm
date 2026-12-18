@@ -16,7 +16,7 @@
             },
         },
         .buttons = .{
-            .selectSound = .{ .name = .hover },
+            .hoverSound = .{ .name = .hover },
             .items = .{ .{
                 .event = 0,
                 .shape = .{ .rect = .{
@@ -679,7 +679,7 @@
             .position = .{ .x = 140, .y = 32 },
         },
         .buttons = .{
-            .selectSound = .{ .name = .hover },
+            .hoverSound = .{ .name = .hover },
             .items = .{ .{
                 .label = .{ .name = .@"common.ok" },
                 .event = 0,

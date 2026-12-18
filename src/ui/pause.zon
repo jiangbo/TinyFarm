@@ -27,7 +27,7 @@
             .paint = .{ .color = .{ .r = 0, .g = 0, .b = 0, .a = 191 } },
         },
         .buttons = .{
-            .selectSound = .{ .name = .hover },
+            .hoverSound = .{ .name = .hover },
             .clickSound = .{ .name = .click },
             .items = .{ .{
                 .label = .{ .name = .@"pause.resume" },

@@ -3,8 +3,8 @@
     .ext = true,
     .i18n = .{
         .items = .{
-            .{ .name = "zh", .path = "zh-Hans.json" },
             .{ .name = "en", .path = "en-US.json" },
+            .{ .name = "zh", .path = "zh-Hans.json" },
         },
     },
     .actions = .{

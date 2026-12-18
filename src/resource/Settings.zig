@@ -13,7 +13,7 @@ comptime {
 const Global = struct {
     music: f32 = 1,
     sound: f32 = 1,
-    language: [2]u8 = "zh".*,
+    language: [2]u8 = @splat(0),
 };
 
 music: f32 = 1,
@@ -25,7 +25,9 @@ lightOn: bool = false,
 
 pub fn load() Settings {
     const global = zhu.storage.readValue(Global, "settings.bin") catch Global{};
-    zhu.i18n.language = std.meta.stringToEnum(Language, &global.language) orelse .zh;
+    if (std.meta.stringToEnum(Language, &global.language)) |saved| {
+        zhu.i18n.language = saved;
+    }
     zhu.music.setVolume(global.music);
     zhu.sound.setVolume(global.sound);
     return .{ .music = global.music, .sound = global.sound };

@@ -11,7 +11,7 @@
         .position = .{ .x = 140, .y = 34 },
     },
     .buttons = .{
-        .selectSound = .{ .name = .hover },
+        .hoverSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
         .items = .{ .{
             .event = 0,

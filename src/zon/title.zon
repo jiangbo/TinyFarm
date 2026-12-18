@@ -1,6 +1,6 @@
 .{
     .buttons = .{
-        .selectSound = .{ .name = .hover },
+        .hoverSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
         .items = .{ .{
             .label = .{ .name = .@"title.start" },
