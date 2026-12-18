@@ -2,7 +2,7 @@ const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
-const factory = @import("../factory.zig");
+const config = @import("../config.zig");
 const item = @import("item.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Notice = @import("../resource/Notice.zig");
@@ -22,7 +22,7 @@ const pageSize = zon.bag.slots.len;
 
 const Icons = struct {
     pub fn icon(_: Icons, kind: ItemEnum) zhu.Image {
-        return zhu.image(factory.itemConfig(kind).icon);
+        return zhu.image(config.item(kind).icon);
     }
 };
 
@@ -154,7 +154,7 @@ fn useSlot(inv: *const Inventory) ?usize {
     const index = view.focus orelse return null;
     if (index / pageSize != view.page) return null;
     const stack = inv.bag.get(index) orelse return null;
-    return if (factory.itemConfig(stack.item).product != null) index else null;
+    return if (config.item(stack.item).product != null) index else null;
 }
 
 fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
@@ -162,7 +162,7 @@ fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
         .none => {},
         .full => notice.show("背包已满", .{}),
         .item => |value| notice.show("获得 {s} x{d}", .{
-            factory.itemConfig(value.item).name,
+            config.item(value.item).name,
             value.count,
         }),
     }

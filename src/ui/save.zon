@@ -10,7 +10,7 @@
             .position = .{ .x = 284, .y = 22 },
         },
         .buttons = .{
-            .hoverSound = .{ .name = .hover },
+            .selectSound = .{ .name = .hover },
             .items = .{ .{
                 .event = 0,
                 .shape = .{ .rect = .{
@@ -599,7 +599,7 @@
             .position = .{ .x = 140, .y = 34 },
         },
         .buttons = .{
-            .hoverSound = .{ .name = .hover },
+            .selectSound = .{ .name = .hover },
             .items = .{ .{
                 .label = "OK",
                 .event = 0,

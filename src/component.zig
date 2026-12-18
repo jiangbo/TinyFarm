@@ -1,6 +1,7 @@
 const std = @import("std");
 const zhu = @import("zhu");
 
+const config = @import("config.zig");
 const Vector2 = zhu.Vector2;
 pub const Position = zhu.Vector2;
 
@@ -47,7 +48,11 @@ pub const map = struct {
         spawn: zhu.Vector2,
     };
 
-    pub const Transition = struct { target: Id, targetId: i32 };
+    pub const Transition = struct {
+        target: Id,
+        targetId: i32,
+        facing: actor.Facing,
+    };
 
     pub const Rest = struct {};
     pub const SolidRange = struct { start: usize, count: usize };
@@ -55,24 +60,8 @@ pub const map = struct {
 };
 
 pub const actor = struct {
-    pub const AnimalEnum = enum(zhu.Hash) {
-        cow = zhu.hash("cow"),
-        sheep = zhu.hash("sheep"),
-    };
-
-    pub const Action = enum {
-        idle, // 待机
-        walk, // 行走
-        sleep, // 睡眠
-        eat, // 进食
-        hoe, // 锄地
-        watering, // 浇水
-        planting, // 播种
-        sickle, // 镰刀
-        axe, // 斧头
-        pickaxe, // 镐头
-    };
-
+    pub const AnimalEnum = config.AnimalId;
+    pub const Action = config.Action;
     pub const Animations = std.EnumMap(Action, zhu.Animation);
     pub const Pose = struct { action: Action = .idle, row: u8 = 0 };
 
@@ -82,6 +71,8 @@ pub const actor = struct {
         pub const Cooldown = struct { timer: zhu.Timer };
     };
     pub const Animal = AnimalEnum;
+    pub const Character = config.CharacterId;
+    pub const Shop = config.ShopId;
     pub const Facing = enum { down, up, left, right };
     pub const Actor = struct {
         action: Action = .idle,
@@ -147,14 +138,24 @@ pub const actor = struct {
 
 pub const farm = struct {
     pub const Ground = enum { dry, wet };
-    pub const GrowthEnum = enum { seed, sprout, growing, mature };
-    pub const CropEnum = enum { strawberry, potato };
+    pub const GrowthEnum = config.Growth;
+    pub const CropEnum = config.CropId;
 
     pub const Crop = struct {
         stage: GrowthEnum = .seed,
         kind: CropEnum = .strawberry,
         next: f32 = 0,
         watered: bool = false,
+
+        pub fn advanceOneDay(self: *Crop, wateredToday: bool) bool {
+            if (self.stage == .mature) return false;
+            self.next -= if (wateredToday) 2 else 1;
+            if (self.next > 0) return false;
+
+            self.stage = zhu.enums.next(self.stage);
+            self.next = config.cropStage(self.kind, self.stage).duration;
+            return true;
+        }
     };
 };
 
@@ -167,22 +168,9 @@ pub const ui = struct {
 };
 
 pub const item = struct {
-    pub const ItemEnum = enum {
-        hoe,
-        water,
-        pickaxe,
-        axe,
-        sickle,
-        strawberry_seed,
-        potato_seed,
-        strawberry,
-        potato,
-        timber,
-        stone,
-    };
-
-    pub const Stack = zhu.extend.slot.StackT(ItemEnum);
-    pub const Product = struct { drop: Stack, health: u8 };
+    pub const ItemEnum = config.ItemId;
+    pub const Stack = config.Stack;
+    pub const Product = config.Product;
 
     pub const Pickup = struct { item: ItemEnum, count: u32 = 1 };
 
@@ -205,12 +193,7 @@ pub const time = struct {
 };
 
 pub const light = struct {
-    pub const Point = struct {
-        radius: f32 = 96,
-        offset: zhu.Vector2 = .zero,
-        color: zhu.Color = .rgba(255, 184, 87, 255),
-        intensity: f32 = 1.0,
-    };
+    pub const Point = config.PointLight;
 
     pub const Spot = struct {
         radius: f32 = 128,

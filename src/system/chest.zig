@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const factory = @import("../factory.zig");
+const config = @import("../config.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Notice = @import("../resource/Notice.zig");
 
@@ -58,7 +58,7 @@ fn showNotice(chest: *const Chest, full: bool, notice: *Notice) void {
 
         const line = zhu.format(buffer[len..], "{s}获得 {s} x{d}", .{
             if (len == 0) "" else "\n",
-            factory.itemConfig(itemType).name,
+            config.item(itemType).name,
             count,
         });
         len += line.len;

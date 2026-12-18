@@ -10,7 +10,7 @@
         .position = .{ .x = 140, .y = 34 },
     },
     .buttons = .{
-        .hoverSound = .{ .name = .hover },
+        .selectSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
         .items = .{ .{
             .label = "-",

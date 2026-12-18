@@ -2,7 +2,7 @@ const std = @import("std");
 const zhu = @import("zhu");
 
 const component = @import("../component.zig");
-const factory = @import("../factory.zig");
+const config = @import("../config.zig");
 
 const ItemEnum = component.item.ItemEnum;
 pub const Bag = zhu.extend.slot.BagT(ItemEnum, 40, stackLimit, .{
@@ -18,7 +18,7 @@ bag: Bag = .{},
 
 fn stackLimit(itemType: ItemEnum) u32 {
     // 叠加上限由物品配置决定，库存逻辑只执行规则。
-    return factory.itemConfig(itemType).limit;
+    return config.item(itemType).limit;
 }
 
 pub fn reset(self: *Self) void {
@@ -40,7 +40,7 @@ pub fn use(self: *Self, itemType: ItemEnum, count: u32) bool {
 
 pub fn useAt(self: *Self, index: usize) Use {
     const slot = self.bag.get(index) orelse return .none;
-    const product = factory.itemConfig(slot.item).product orelse return .none;
+    const product = config.item(slot.item).product orelse return .none;
     if (!self.bag.useAt(index, product)) return .full;
     return .{ .item = product };
 }

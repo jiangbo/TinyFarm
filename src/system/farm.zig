@@ -3,7 +3,8 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const factory = @import("../factory.zig");
+const config = @import("../config.zig");
+const spawn = @import("../spawn.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Map = @import("../resource/Map.zig");
 
@@ -32,8 +33,11 @@ pub fn update(world: *World) void {
 
             const entity = tile.get(.crop) orelse continue;
             const crop = world.getPtr(entity, Crop).?;
-            if (factory.advanceCropOneDay(crop, watered)) {
-                factory.refreshCropSprite(world, entity, crop.*);
+            if (crop.advanceOneDay(watered)) {
+                const render = component.render;
+                const sprite, const layer = spawn.cropSprite(crop.*);
+                world.getPtr(entity, render.Sprite).?.* = sprite;
+                world.getPtr(entity, render.Render).?.layer = layer;
             }
             crop.watered = false;
         }
@@ -63,7 +67,7 @@ fn useItem(world: *World, want: WantUse) void {
         .strawberry_seed => useSeed(world, current, want, .strawberry),
         .potato_seed => useSeed(world, current, want, .potato),
         .pickaxe, .axe => hitProduct(world, current, want),
-        .strawberry, .potato, .timber, .stone => unreachable,
+        else => unreachable,
     }
 }
 
@@ -88,10 +92,10 @@ fn harvest(world: *World, current: *Map, position: zhu.Vector2) void {
     if (crop.stage != .mature) return;
 
     // 成熟作物先从地块移除，再生成一个可拾取产物。
-    const item = factory.harvestItem(crop.kind);
+    const item = config.harvestItem(crop.kind);
     world.destroyEntity(entity);
     tile.object = null;
-    factory.spawnPickup(world, .{
+    spawn.pickup(world, .{
         .item = item,
         .origin = position.add(current.grid.halfCell()),
     });
@@ -105,8 +109,8 @@ fn useSeed(world: *World, current: *Map, want: WantUse, kind: CropEnum) void {
     const inv = world.getResourcePtr(Inventory).?;
     if (!inv.use(want.item, 1)) return;
 
-    const stage = factory.cropStage(kind, .seed);
-    const crop = factory.spawnCrop(world, want.target, .{
+    const stage = config.cropStage(kind, .seed);
+    const crop = spawn.crop(world, want.target, .{
         .kind = kind,
         .next = stage.duration,
     });
@@ -127,7 +131,7 @@ fn water(world: *World, current: *Map, position: zhu.Vector2) void {
 }
 
 fn hitProduct(world: *World, current: *Map, want: WantUse) void {
-    const hit = factory.itemConfig(want.item).hit.?;
+    const hit = config.item(want.item).hit.?;
     const index = current.grid.worldToIndex(want.target) orelse return;
     const entity = current.tiles[index].get(.product) orelse return;
     const product = world.getPtr(entity, Product).?;
@@ -146,7 +150,7 @@ fn hitProduct(world: *World, current: *Map, want: WantUse) void {
     std.debug.assert(product.drop.count > 0);
     const dropCount = zhu.random.intMost(u32, 1, product.drop.count);
     const origin = want.target.add(current.grid.halfCell());
-    factory.spawnPickup(world, .{
+    spawn.pickup(world, .{
         .item = product.drop.item,
         .count = dropCount,
         .origin = origin,

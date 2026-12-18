@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("component.zig");
-const factory = @import("factory.zig");
+const spawn = @import("spawn.zig");
 const loader = @import("loader.zig");
 const render = @import("render.zig");
 const save = @import("save.zig");
@@ -27,7 +27,7 @@ const Trigger = component.map.Trigger;
 const defaultZoom: f32 = 2;
 
 const Scene = enum { title, play };
-const Spawn = union(enum) { start, saved: save.Player, trigger: Transition };
+const Entry = union(enum) { start, saved: save.Player, trigger: Transition };
 
 pub var world: World = undefined;
 var allocator: std.mem.Allocator = undefined;
@@ -200,18 +200,17 @@ fn restorePlay() void {
     ui.close();
 }
 
-fn enterMap(spawn: Spawn) void {
+fn enterMap(entry: Entry) void {
     const loaded = world.getResourcePtr(resource.Map).?;
     save.applyMap(allocator, &world, loaded);
     zhu.camera.bound = loaded.grid.size();
 
-    const position = switch (spawn) {
-        .start => loaded.props.playerSpawn.?,
-        .saved => |player| player.position,
-        .trigger => |request| triggerPosition(request.targetId),
+    const position, const facing = switch (entry) {
+        .start => .{ loaded.props.playerSpawn.?, actor.Facing.down },
+        .saved => |player| .{ player.position, player.facing },
+        .trigger => |req| .{ triggerPosition(req.targetId), req.facing },
     };
-    const facing = if (spawn == .saved) spawn.saved.facing else .down;
-    factory.spawnPlayer(&world, position, facing);
+    spawn.player(&world, position, facing);
     zhu.camera.directFollow(position);
     system.light.update(&world);
     system.sort.update(&world);

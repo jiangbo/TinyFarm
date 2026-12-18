@@ -1,7 +1,7 @@
 const zhu = @import("zhu");
 
 const component = @import("../component.zig");
-const factory = @import("../factory.zig");
+const config = @import("../config.zig");
 
 const ItemEnum = component.item.ItemEnum;
 const widget = zhu.extend.widget;
@@ -22,7 +22,7 @@ const panel = zhu.NineImage.init(zhu.image(tooltip.image), tooltip.patch);
 pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.Rect };
 
 pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
-    const item = factory.itemConfig(itemType);
+    const item = config.item(itemType);
 
     const option = tooltip.text;
     const categoryColor = zhu.Color.gray(51, 255).toSrgb();

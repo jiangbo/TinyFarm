@@ -3,7 +3,8 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("component.zig");
-const factory = @import("factory.zig");
+const config = @import("config.zig");
+const spawn = @import("spawn.zig");
 const Map = @import("resource/Map.zig");
 
 const tiled = zhu.extend.tiled;
@@ -287,6 +288,7 @@ fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
 }
 
 fn loadObject(ctx: *const Context, object: tiled.Object) void {
+    // 角色和动物的 Tiled 点位与玩家、YSort 使用同一套脚底坐标。
     if (object.point and object.isType("actor")) {
         return loadActor(ctx, object);
     }
@@ -316,22 +318,16 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         std.mem.cutPrefix(u8, id, "npc.").?
     else
         object.name;
-    const id = zhu.enums.fromTag(factory.CharacterId, key);
-    const entity = factory.spawnCharacter(ctx.world, id);
-    placeNpc(ctx, entity, object.position);
+    const id = zhu.enums.fromTag(actor.Character, key);
+    const entity = spawn.character(ctx.world, id, object.position);
+    if (object.getProperty("shop_id", []const u8)) |shop| {
+        ctx.world.add(entity, zhu.enums.fromTag(actor.Shop, shop));
+    }
 }
 
 fn loadAnimal(ctx: *const Context, object: tiled.Object) void {
     const kind: actor.AnimalEnum = @fromBackingInt(object.hash);
-    const entity = factory.spawnAnimal(ctx.world, kind);
-    placeNpc(ctx, entity, object.position);
-}
-
-fn placeNpc(ctx: *const Context, entity: Entity, position: Position) void {
-    // Tiled 点对象标记脚底位置，与玩家和 YSort 使用同一套坐标。
-    // NPC 以初始脚底位置为漫游中心。
-    ctx.world.add(entity, position);
-    ctx.world.getPtr(entity, actor.Wander).?.home = position;
+    _ = spawn.animal(ctx.world, kind, object.position);
 }
 
 fn loadTrigger(ctx: *const Context, object: tiled.Object) void {
@@ -403,7 +399,7 @@ fn propImage(ctx: *const Context, entity: Entity, gid: u32, manual: bool) ?zhu.I
 fn tileProduct(animation: ?[]const u8) ?item.Product {
     const name = animation orelse return null;
     const tool = std.meta.stringToEnum(item.ItemEnum, name) orelse return null;
-    return factory.itemConfig(tool).hit;
+    return config.item(tool).hit;
 }
 
 fn loadProp(ctx: *const Context, object: tiled.Object) Entity {

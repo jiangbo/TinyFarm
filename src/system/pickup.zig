@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const factory = @import("../factory.zig");
+const config = @import("../config.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Notice = @import("../resource/Notice.zig");
 
@@ -38,7 +38,7 @@ pub fn update(world: *World, delta: f32) void {
         var buffer: [96]u8, var len: usize = .{ undefined, 0 };
         if (taken > 0) {
             const line = zhu.format(buffer[len..], "获得 {s} x{d}", .{
-                factory.itemConfig(pickup.item).name,
+                config.item(pickup.item).name,
                 taken,
             });
             len += line.len;
@@ -175,7 +175,7 @@ test "背包只有部分空间时 pickup 只减少已拾取数量" {
     for (&inv.bag.store.stacks) |*stack| {
         stack.* = .{ .item = .hoe, .count = 1 };
     }
-    const limit = factory.itemConfig(.potato).limit;
+    const limit = config.item(.potato).limit;
     inv.bag.store.stacks[0] = .{ .item = .potato, .count = limit - 1 };
 
     const pickup = world.createEntity();

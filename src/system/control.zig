@@ -53,7 +53,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
 
     const inv = world.getResourcePtr(Inventory).?;
     const item = inv.active() orelse return;
-    if (!isTargetItem(item)) return;
+    const action = actionFromItem(item) orelse return;
 
     const tool = zhu.action.pressed(.tool);
     const click = zhu.key.pressed(.MOUSE_LEFT);
@@ -104,21 +104,13 @@ fn updateTargetAction(world: *World, player: Entity) void {
         }
     }
 
-    actor.action = actionFromItem(item);
+    actor.action = action;
     world.getPtr(player, Velocity).?.value = .zero;
     world.add(player, WantUse{ .item = item, .target = position });
     world.add(player, Busy{});
 }
 
-fn isTargetItem(item: ItemEnum) bool {
-    return switch (item) {
-        .hoe, .water, .pickaxe, .axe, .sickle => true,
-        .strawberry_seed, .potato_seed => true,
-        .strawberry, .potato, .timber, .stone => false,
-    };
-}
-
-fn actionFromItem(item: ItemEnum) Action {
+fn actionFromItem(item: ItemEnum) ?Action {
     return switch (item) {
         .hoe => .hoe,
         .water => .watering,
@@ -126,7 +118,7 @@ fn actionFromItem(item: ItemEnum) Action {
         .axe => .axe,
         .sickle => .sickle,
         .strawberry_seed, .potato_seed => .planting,
-        .strawberry, .potato, .timber, .stone => unreachable,
+        else => null,
     };
 }
 

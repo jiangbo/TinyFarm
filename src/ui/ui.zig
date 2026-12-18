@@ -6,16 +6,18 @@ const component = @import("../component.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
 const rest = @import("rest.zig");
+const shop = @import("shop.zig");
 const time = @import("time.zig");
 const pause = @import("pause.zig");
 const save = @import("save.zig");
 
+const Shop = component.actor.Shop;
 const Gamepad = zhu.touch.Gamepad;
 const toolButton: Gamepad.Option = .initAction(.tool, "工具");
 const interactButton: Gamepad.Option = .initAction(.interact, "交互");
 
 pub const Request = enum { block, title, load };
-const Popup = enum { save, rest, pause };
+const Popup = enum { save, rest, pause, shop };
 
 var pauseButton: zhu.extend.widget.ClickButton = undefined;
 var activePopup: ?Popup = null;
@@ -60,13 +62,19 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         return .block;
     }
 
+    if (world.takeIdentity(Shop)) |merchant| {
+        shop.open(world.get(merchant, Shop).?);
+        activePopup = .shop;
+        return .block;
+    }
+
     if (world.has(component.actor.Interact, component.map.Rest)) {
         world.removeIdentity(component.actor.Interact);
         open(.rest);
         return .block;
     }
 
-    if (pauseButton.update() or zhu.action.released(.pause)) {
+    if (pauseButton.update(.zero) or zhu.action.released(.pause)) {
         open(.pause);
         return .block;
     }
@@ -99,6 +107,7 @@ fn updatePopup(world: *ecs.World, active: Popup) ?Request {
             .load => return .load,
         },
         .rest => if (rest.update(world)) close(),
+        .shop => if (shop.update()) close(),
         .pause => if (pause.update(world)) |req| switch (req) {
             .close => close(),
             .save => {
@@ -122,12 +131,13 @@ pub fn close() void {
 pub fn draw(world: *const ecs.World) void {
     time.draw(world);
     inventory.draw(world);
-    pauseButton.draw();
+    pauseButton.draw(.zero);
 
     if (activePopup) |active| {
         switch (active) {
             .save => save.draw(),
             .rest => rest.draw(),
+            .shop => shop.draw(world),
             .pause => pause.draw(world),
         }
     }

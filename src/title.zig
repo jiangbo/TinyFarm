@@ -40,7 +40,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     elapsed += delta;
     if (popup) |active| return updatePopup(world, active);
 
-    if (pauseButton.update() or zhu.action.released(.pause)) {
+    if (pauseButton.update(.zero) or zhu.action.released(.pause)) {
         pause.open(.title);
         popup = .pause;
         return null;
@@ -89,7 +89,7 @@ pub fn draw(world: *const ecs.World) void {
     });
 
     mainMenu.draw();
-    pauseButton.draw();
+    pauseButton.draw(.zero);
     switch (popup orelse return) {
         .pause => pause.draw(world),
         .load => save.draw(),

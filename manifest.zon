@@ -181,6 +181,73 @@
                     },
                 },
             },
+            .{
+                .path = "farm-rpg/Icons/Weapons/Books and Potions/Potions.png",
+                .regions = .{
+                    .{
+                        .name = "item/potion",
+                        .rect = .{ .x = 32, .y = 96, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/Icons/Weapons/RPG/1.png",
+                .regions = .{
+                    .{
+                        .name = "item/equip_wooden_sword",
+                        .rect = .{ .x = 192, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_wooden_staff",
+                        .rect = .{ .x = 176, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_wooden_helmet",
+                        .rect = .{ .x = 160, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_wooden_armor",
+                        .rect = .{ .x = 176, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_wooden_boots",
+                        .rect = .{ .x = 208, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_wooden_accessory",
+                        .rect = .{ .x = 288, .y = 32, .w = 16, .h = 16 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/Icons/Weapons/RPG/3.png",
+                .regions = .{
+                    .{
+                        .name = "item/equip_iron_sword",
+                        .rect = .{ .x = 176, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_iron_staff",
+                        .rect = .{ .x = 160, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_iron_helmet",
+                        .rect = .{ .x = 144, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_iron_armor",
+                        .rect = .{ .x = 160, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_iron_boots",
+                        .rect = .{ .x = 192, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "item/equip_iron_accessory",
+                        .rect = .{ .x = 224, .y = 32, .w = 16, .h = 16 },
+                    },
+                },
+            },
             .{ .path = "farm-rpg/UI/Clock/Clock.png" },
             .{
                 .path = "farm-rpg/UI/Clock/Extras.png",

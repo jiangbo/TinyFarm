@@ -10,6 +10,7 @@ const Position = component.Position;
 const Player = component.actor.Player;
 const Actor = component.actor.Actor;
 const Dialog = component.actor.Dialog;
+const Shop = component.actor.Shop;
 const Interact = component.actor.Interact;
 const Velocity = component.motion.Velocity;
 
@@ -69,7 +70,9 @@ fn advanceDialog(world: *World, target: Entity) void {
     const dialog = world.getPtr(target, Dialog).?;
 
     dialog.index += 1;
-    if (dialog.index >= dialog.lines.len) close(world, target);
+    if (dialog.index < dialog.lines.len) return;
+    close(world, target);
+    if (world.has(target, Shop)) world.setIdentity(target, Shop);
 }
 
 fn close(world: *World, target: Entity) void {

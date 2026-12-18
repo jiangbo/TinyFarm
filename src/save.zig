@@ -7,7 +7,8 @@ const Clock = @import("resource/Clock.zig");
 const Inventory = @import("resource/Inventory.zig");
 const MapResource = @import("resource/Map.zig");
 const Settings = @import("resource/Settings.zig");
-const factory = @import("factory.zig");
+const config = @import("config.zig");
+const spawn = @import("spawn.zig");
 
 const World = ecs.World;
 const MapId = component.map.Id;
@@ -257,16 +258,10 @@ fn advanceStateOneDay(state: *Map) void {
     for (state.tiles) |*tile| {
         const watered = tile.ground == .wet;
         // 浇水只影响当天，跨天后湿地统一变回干地。
-        if (tile.ground == .wet) tile.ground = .dry;
+        if (watered) tile.ground = .dry;
 
-        const object = tile.object orelse continue;
-        switch (object) {
-            .crop => |cropState| {
-                var crop = cropState;
-                _ = factory.advanceCropOneDay(&crop, watered);
-                tile.object = .{ .crop = crop };
-            },
-            .gone, .chest, .product => {},
+        if (tile.object) |*object| {
+            if (object.* == .crop) _ = object.crop.advanceOneDay(watered);
         }
     }
 }
@@ -298,7 +293,7 @@ fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) v
         },
         .crop => |crop| {
             const position = map.grid.indexToWorld(index);
-            const entity = factory.spawnCrop(world, position, crop);
+            const entity = spawn.crop(world, position, crop);
             map.tiles[index].set(.crop, entity);
         },
         .chest => |saved| {
@@ -343,15 +338,10 @@ test "地图状态作物会按离线天数推进" {
         .crop => |crop| crop,
         else => unreachable,
     };
+    const sproutDuration = config.cropStage(.strawberry, .sprout).duration;
     try std.testing.expectEqual(farm.GrowthEnum.sprout, crop.stage);
-    try std.testing.expectEqual(
-        factory.cropStage(.strawberry, .sprout).duration,
-        crop.next,
-    );
-    try std.testing.expectEqual(
-        component.farm.Ground.dry,
-        state.tiles[0].ground,
-    );
+    try std.testing.expectEqual(sproutDuration, crop.next);
+    try std.testing.expectEqual(farm.Ground.dry, state.tiles[0].ground);
     try std.testing.expectEqual(@as(u32, 2), state.day);
 }
 
