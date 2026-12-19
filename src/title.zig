@@ -9,19 +9,16 @@ const widget = zhu.extend.widget;
 
 pub const Request = enum { start, load };
 const Button = enum(u8) { start, load, exit };
-const Popup = enum { pause, load };
 
 const logo = zhu.image(.@"textures/UI/farm-rpg-logo.png");
 
 var mainMenu: widget.Menu = @import("zon/title.zon");
-var pauseButton: widget.ClickButton = undefined;
 var background: zhu.Image = undefined;
 var elapsed: f32 = 0;
-var popup: ?Popup = null;
+var loadOpen = false;
 
 pub fn init() void {
     background = zhu.assets.loadImage(.titleBackground, .{});
-    pauseButton = pause.cornerButton();
 }
 
 pub fn enter(world: *ecs.World) void {
@@ -29,7 +26,7 @@ pub fn enter(world: *ecs.World) void {
     zhu.camera.main.reset();
     zhu.music.play(.title, .{ .fadeIn = 0.2 });
     elapsed = 0;
-    popup = null;
+    loadOpen = false;
 }
 
 pub fn exit() void {
@@ -38,42 +35,24 @@ pub fn exit() void {
 
 pub fn update(world: *ecs.World, delta: f32) ?Request {
     elapsed += delta;
-    if (popup) |active| return updatePopup(world, active);
-
-    if (pauseButton.update(.zero) or zhu.action.released(.pause)) {
-        pause.open(.title);
-        popup = .pause;
+    if (loadOpen) {
+        if (save.update(world)) |req| switch (req) {
+            .close => loadOpen = false,
+            .load => return .load,
+        };
         return null;
     }
+    if (pause.update(world, .title) != null) return null;
 
     if (mainMenu.update(.{})) |value| {
         switch (@as(Button, @fromBackingInt(@intCast(value)))) {
             .start => return .start,
             .load => {
                 save.open(.load);
-                popup = .load;
+                loadOpen = true;
             },
             .exit => zhu.window.exit(),
         }
-    }
-    return null;
-}
-
-fn updatePopup(world: *ecs.World, active: Popup) ?Request {
-    switch (active) {
-        .pause => {
-            if (pause.update(world)) |req| switch (req) {
-                .close => popup = null,
-                .save, .load => unreachable,
-                .title => unreachable,
-            };
-        },
-        .load => {
-            if (save.update(world)) |req| switch (req) {
-                .close => popup = null,
-                .load => return .load,
-            };
-        },
     }
     return null;
 }
@@ -89,9 +68,6 @@ pub fn draw(world: *const ecs.World) void {
     });
 
     mainMenu.draw();
-    pauseButton.draw(.zero);
-    switch (popup orelse return) {
-        .pause => pause.draw(world),
-        .load => save.draw(),
-    }
+    pause.draw(world);
+    if (loadOpen) save.draw();
 }

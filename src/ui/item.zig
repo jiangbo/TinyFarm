@@ -29,9 +29,9 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
     const categoryColor = zhu.Color.gray(51, 255).toSrgb();
     const categoryOption = option.with(.color, categoryColor);
     const lines = [_]zhu.text.Line{
-        .{ .text = item.name, .option = nameOption },
-        .{ .text = item.category, .option = categoryOption },
-        .{ .text = item.description, .option = option },
+        .{ .text = zhu.i18n.get(item.name), .option = nameOption },
+        .{ .text = zhu.i18n.get(item.category), .option = categoryOption },
+        .{ .text = zhu.i18n.get(item.description), .option = option },
     };
 
     const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
@@ -42,7 +42,7 @@ pub fn drawTooltip(itemType: ItemEnum, anchor: TooltipAnchor) void {
             .anchor = zhu.mouse.pos,
             .size = size,
             // 鼠标定位按最大宽度判方向，避免详情框左右跳。
-            .maxSize = .{ .x = 200, .y = size.y },
+            .maxSize = .xy(option.max + tooltip.padding.x * 2, size.y),
             .offset = tooltip.offset,
         },
         .above => |point| .{

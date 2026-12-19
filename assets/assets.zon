@@ -17,6 +17,10 @@
         .hotbars = .{ ._1, ._2, ._3, ._4, ._5, ._6, ._7, ._8, ._9, ._0 },
     },
     .i18n = .{ .names = .{
+        "action.backpack",
+        "action.hide_hotbar",
+        "action.interact",
+        "action.show_hotbar",
         "actor.lyria.name",
         "actor.player.name",
         "actor.tori.name",
@@ -423,6 +427,10 @@
         "troop.goblin_pair.name",
         "troop.slime.name",
     }, .languages = .{ .{ .name = "en", .texts = .{
+        "Bag",
+        "Hide",
+        "Act",
+        "Show",
         "Lyria",
         "Alex",
         "Tori",
@@ -829,6 +837,10 @@
         "Goblin x2",
         "Slime",
     } }, .{ .name = "zh", .texts = .{
+        "背包",
+        "隐藏栏",
+        "交互",
+        "显示栏",
         "莉莉娅",
         "亚历克斯",
         "托莉",
@@ -1239,7 +1251,7 @@
         .imagePaths = .{
             "atlas/ed14e688335653b1.png",
             "atlas/40fe8412aad1283a.png",
-            "font/d8ecfdf6008a091b.png",
+            "font/81d02d84f098a323.png",
         },
         .size = .{ .x = 1024, .y = 1024 },
         .images = .{

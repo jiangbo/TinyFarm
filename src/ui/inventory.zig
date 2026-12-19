@@ -160,11 +160,12 @@ fn useSlot(inv: *const Inventory) ?usize {
 fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
     switch (inv.useAt(index)) {
         .none => {},
-        .full => notice.show("背包已满", .{}),
-        .item => |value| notice.show("获得 {s} x{d}", .{
-            config.item(value.item).name,
-            value.count,
-        }),
+        .full => notice.show(zhu.i18n.get(.@"inventory.full")),
+        .item => |value| {
+            const name = zhu.i18n.get(config.item(value.item).name);
+            const args = .{ .item = name, .count = value.count };
+            notice.showI18n(.@"reward.item_gained", args);
+        },
     }
 }
 

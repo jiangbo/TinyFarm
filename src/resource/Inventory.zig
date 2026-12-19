@@ -40,6 +40,14 @@ pub fn use(self: *Self, itemType: ItemEnum, count: u32) bool {
     return self.bag.subAll(itemType, count);
 }
 
+pub const BuyError = error{ NotEnoughGold, BagFull };
+
+pub fn buy(self: *Self, entry: config.ShopEntry) BuyError!void {
+    if (self.gold < entry.price) return error.NotEnoughGold;
+    if (!self.bag.addAll(entry.item, 1)) return error.BagFull;
+    self.gold -= entry.price;
+}
+
 pub const SellError = error{ NotForSale, MissingItem, GoldOverflow };
 
 /// 返回按全局回收价出售该槽位一件物品后的余额。
@@ -52,7 +60,7 @@ pub fn previewSell(self: *const Self, index: usize, item: ItemEnum) SellError!u3
 
 pub fn sell(self: *Self, index: usize, item: ItemEnum) SellError!void {
     const balance = try self.previewSell(index, item);
-    if (!self.bag.subAt(index, 1)) return error.MissingItem;
+    std.debug.assert(self.bag.subAt(index, 1));
     self.gold = balance;
 }
 

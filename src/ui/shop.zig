@@ -106,7 +106,7 @@ fn setRow(i: usize, item: config.ItemId, index: usize) void {
     const button = &rows[i];
     button.* = view.row.button;
     button.event = @intCast(index);
-    button.label = .{ .text = config.item(item).name };
+    button.label = .{ .name = config.item(item).name };
     const y = @as(f32, @floatFromInt(i)) * view.row.step;
     button.shape.move(.xy(0, y));
 }
@@ -116,8 +116,7 @@ fn setList(count: usize) void {
     view.list.reset();
     view.scroll = layout.scroll;
     view.scroll.content = @as(f32, @floatFromInt(count)) * view.row.step;
-    const enabled = selling() and count != 0;
-    view.actions.disabled = if (enabled) &.{ 0, 1 } else layout.actions.disabled;
+    view.actions.disabled = if (count == 0) &.{ 0, 1, 2 } else layout.actions.disabled;
     view.actions.reset();
 }
 
@@ -145,10 +144,23 @@ pub fn update(world: *ecs.World) bool {
     const action = view.actions.update(origin, .{ .nav = nav }) orelse return false;
     switch (action) {
         0 => return true,
-        3 => sellOne(inv),
+        3 => if (selling()) sellOne(inv) else buyOne(inv),
         else => unreachable,
     }
     return false;
+}
+
+fn buyOne(inv: *Inventory) void {
+    const entry = current.entries[view.list.selected.?];
+    inv.buy(entry) catch |err| {
+        const message = switch (err) {
+            error.NotEnoughGold => "金币不足。",
+            error.BagFull => "背包已满。",
+        };
+        view.hint.text = .{ .text = message };
+        return;
+    };
+    view.hint.text = .{ .text = "购买成功！" };
 }
 
 fn sellOne(inv: *Inventory) void {
@@ -183,7 +195,9 @@ fn updateList() void {
         .nav = nav,
         .clip = scroll.rect.offset(origin),
     });
-    if (selling() and previous != list.selected) view.hint.text = sellHint;
+    if (previous != list.selected) {
+        view.hint.text = if (selling()) sellHint else layout.hint.text;
+    }
     if (nav.up != nav.down) revealSelection();
 }
 
@@ -199,14 +213,15 @@ fn revealSelection() void {
 pub fn draw(world: *const ecs.World) void {
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
-    view.title.drawText(origin, current.title);
+    view.title.drawText(current.title, origin);
     const inv = world.getResourcePtr(Inventory).?;
-    view.balance.drawFmt(origin, "金币：{d}", .{inv.gold});
-    view.greeting.drawText(origin, current.greeting);
+    view.balance.drawFmt("金币：{d}", .{inv.gold}, origin);
+    view.greeting.drawText(current.greeting, origin);
 
     drawTabs(&view.mode);
     if (selling()) {
-        view.category.drawLabel(origin, 0, "背包");
+        const backpack = zhu.i18n.get(.@"inventory.menu.backpack");
+        view.category.drawLabel(origin, 0, backpack);
     } else drawTabs(&view.category);
     drawList();
     view.scroll.drawBar(origin);
@@ -245,29 +260,33 @@ fn drawList() void {
     list.drawText(start);
     for (entries(), list.items) |entry, button| {
         const pos = start.add(button.shape.toRect().min);
-        view.row.price.drawFmt(pos, layout.moneyFormat, .{entry.price});
+        view.row.price.drawFmt(layout.moneyFormat, .{entry.price}, pos);
     }
 }
 
 fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void {
     const detail = &view.detail;
     const pos = origin.add(detail.position);
-    const item = config.item(entry.item);
-    detail.name.drawText(pos, item.name);
-    detail.description.drawText(pos, item.description);
+    const id = entry.item;
+    const item = config.item(id);
+    detail.name.drawI18n(item.name, pos);
+    detail.description.drawI18n(item.description, pos);
     detail.divider.draw(pos);
     for (detail.captions) |caption| caption.draw(pos);
-    detail.price.drawFmt(pos, layout.moneyFormat, .{entry.price});
-    detail.total.drawFmt(pos, layout.moneyFormat, .{entry.price});
+    detail.price.drawFmt(layout.moneyFormat, .{entry.price}, pos);
+    detail.total.drawFmt(layout.moneyFormat, .{entry.price}, pos);
     detail.quantity.draw(pos);
-    if (!selling()) {
-        detail.owned.drawFmt(pos, "{d}", .{inv.bag.count(entry.item)});
-        return detail.balance.draw(pos);
-    }
 
-    const stack = inv.bag.get(index).?;
-    detail.owned.drawFmt(pos, "{d}", .{stack.count});
-    const balance = inv.previewSell(index, entry.item) catch
-        return detail.balance.draw(pos);
-    detail.balance.drawFmt(pos, layout.moneyFormat, .{balance});
+    const bag = &inv.bag;
+    const owned = if (selling()) bag.get(index).?.count else bag.count(id);
+    detail.owned.drawFmt("{d}", .{owned}, pos);
+
+    var balance = inv.gold;
+    if (selling()) {
+        balance = inv.previewSell(index, id) catch return detail.balance.draw(pos);
+    } else {
+        if (balance < entry.price) return detail.balance.draw(pos);
+        balance -= entry.price;
+    }
+    detail.balance.drawFmt(layout.moneyFormat, .{balance}, pos);
 }

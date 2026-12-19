@@ -60,9 +60,9 @@ pub const Npc = struct {
 };
 
 pub const Item = struct {
-    name: []const u8,
-    category: []const u8,
-    description: []const u8,
+    name: zhu.i18n.Name,
+    category: zhu.i18n.Name,
+    description: zhu.i18n.Name,
     limit: u32,
     icon: zhu.Image.Name,
     product: ?Stack = null,

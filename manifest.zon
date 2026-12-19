@@ -2,9 +2,16 @@
     .full = false,
     .ext = true,
     .i18n = .{
+        .input = "raw-assets",
         .items = .{
-            .{ .name = "en", .path = "en-US.json" },
-            .{ .name = "zh", .path = "zh-Hans.json" },
+            .{
+                .name = "en",
+                .paths = .{ "i18n/en-US.json", "custom/i18n/en.zon" },
+            },
+            .{
+                .name = "zh",
+                .paths = .{ "i18n/zh-Hans.json", "custom/i18n/zh.zon" },
+            },
         },
     },
     .actions = .{
@@ -26,7 +33,7 @@
     },
     .font = .{
         .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
-        .inputs = .{ "src", "raw-assets/i18n" },
+        .inputs = .{ "src", "raw-assets/i18n", "raw-assets/custom/i18n" },
         .size = 16,
     },
     .icon = "raw-assets/custom/icon.png",

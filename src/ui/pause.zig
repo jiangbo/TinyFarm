@@ -2,16 +2,17 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const Settings = @import("../resource/Settings.zig");
+const save = @import("save.zig");
 const debug = zhu.extend.debug;
 const widget = zhu.extend.widget;
 
 const zon: struct {
-    button: widget.Button,
+    button: widget.ClickButton,
     menu: widget.Menu,
 } = @import("pause.zon");
 
 const Mode = enum { title, play };
-pub const Request = enum { close, save, load, title };
+pub const Request = enum { block, title, load };
 
 const Outside = struct {
     panel: zhu.Rect,
@@ -22,20 +23,46 @@ const Outside = struct {
     }
 };
 
+var corner = zon.button;
 var menu = zon.menu;
+var page: enum { button, menu, save } = .button;
 var debugClick: widget.Click = .{};
 var debugTaps: u8 = 0;
 var lastDebugTap: u64 = 0;
 
-pub fn cornerButton() widget.ClickButton {
-    var item = zon.button;
-    const width = item.shape.toRect().size.x;
-    const pos = zhu.Vector2.xy(zhu.camera.size().x - 10 - width, 10);
-    item.shape.move(pos);
-    return .{ .button = item };
+fn buttonOrigin() zhu.Vector2 {
+    const width = corner.button.shape.toRect().size.x;
+    return .xy(zhu.camera.size().x - 10 - width, 10);
 }
 
-pub fn open(mode: Mode) void {
+pub fn close() void {
+    page = .button;
+}
+
+pub fn update(world: *ecs.World, mode: Mode) ?Request {
+    switch (page) {
+        .button => return updateButton(mode),
+        .menu => return updateMenu(world),
+        .save => if (save.update(world)) |result| switch (result) {
+            .close => page = .menu,
+            .load => return .load,
+        },
+    }
+    return .block;
+}
+
+fn updateButton(mode: Mode) ?Request {
+    const clicked = corner.update(buttonOrigin());
+    if (!clicked and (corner.disabled or !zhu.action.released(.pause))) {
+        const active = corner.hovered() or corner.click.pressed();
+        if (active) zhu.mouse.block();
+        return null;
+    }
+    if (!clicked) {
+        if (corner.clickSound) |sound| zhu.sound.playPath(sound.toPath());
+    }
+
+    page = .menu;
     menu.buttons.disabled = switch (mode) {
         .title => &.{ 1, 2, 3 },
         .play => &.{},
@@ -44,18 +71,24 @@ pub fn open(mode: Mode) void {
     menu.reset();
     debugClick = .{};
     debugTaps = 0;
+    return .block;
 }
 
-pub fn update(world: *ecs.World) ?Request {
-    const event = menu.update(.{}) orelse return updateDebug();
+fn updateMenu(world: *ecs.World) Request {
+    const event = menu.update(.{}) orelse {
+        updateDebug();
+        return .block;
+    };
     debugClick = .{};
     debugTaps = 0;
 
     const settings = world.getResourcePtr(Settings).?;
     switch (event) {
-        0 => return .close,
-        1 => return .save,
-        2 => return .load,
+        0 => close(),
+        1, 2 => {
+            save.open(if (event == 1) .save else .load);
+            page = .save;
+        },
         3 => return .title,
         4 => settings.timeScale = @max(0.1, settings.timeScale - 0.1),
         5 => settings.timeScale += 0.1,
@@ -66,12 +99,12 @@ pub fn update(world: *ecs.World) ?Request {
         11 => settings.setSoundVolume(settings.sound + 0.1),
         else => unreachable,
     }
-    return null;
+    return .block;
 }
 
-fn updateDebug() ?Request {
+fn updateDebug() void {
     const area: Outside = .{ .panel = .init(menu.position, menu.panel.size) };
-    if (!debugClick.update(area, .release)) return null;
+    if (!debugClick.update(area, .release)) return;
     const elapsed = zhu.sokol.time.laptime(&lastDebugTap);
     if (zhu.sokol.time.ms(elapsed) > 500) debugTaps = 0;
     debugTaps += 1;
@@ -79,10 +112,15 @@ fn updateDebug() ?Request {
         debug.enabled = !debug.enabled;
         debugTaps = 0;
     }
-    return null;
 }
 
 pub fn draw(world: *const ecs.World) void {
+    corner.draw(buttonOrigin());
+    switch (page) {
+        .button => return,
+        .save => return save.draw(),
+        .menu => {},
+    }
     const settings = world.getResourcePtr(Settings).?;
     menu.draw();
 

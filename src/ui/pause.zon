@@ -1,23 +1,27 @@
 .{
     .button = .{
-        .event = 0,
-        .shape = .{ .rect = .{
-            .min = .{ .x = 0, .y = 0 },
-            .size = .{ .x = 32, .y = 32 },
-        } },
-        .normal = .{
-            .paint = .{
-                .image = .{ .name = .@"ui/button/menu/normal" },
+        .hoverSound = .{ .name = .hover },
+        .clickSound = .{ .name = .click },
+        .button = .{
+            .event = 0,
+            .shape = .{ .rect = .{
+                .min = .{ .x = 0, .y = 0 },
+                .size = .{ .x = 32, .y = 32 },
+            } },
+            .normal = .{
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/menu/normal" },
+                },
             },
-        },
-        .hover = .{
-            .paint = .{
-                .image = .{ .name = .@"ui/button/menu/normal" },
+            .hover = .{
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/menu/normal" },
+                },
             },
+            .pressed = .{ .paint = .{
+                .image = .{ .name = .@"ui/button/menu/pressed" },
+            } },
         },
-        .pressed = .{ .paint = .{
-            .image = .{ .name = .@"ui/button/menu/pressed" },
-        } },
     },
     .menu = .{
         .cancelEvent = 0,

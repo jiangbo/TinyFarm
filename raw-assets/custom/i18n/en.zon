@@ -1,0 +1,6 @@
+.{
+    .{ .key = "action.backpack", .value = "Bag" },
+    .{ .key = "action.hide_hotbar", .value = "Hide" },
+    .{ .key = "action.interact", .value = "Act" },
+    .{ .key = "action.show_hotbar", .value = "Show" },
+}

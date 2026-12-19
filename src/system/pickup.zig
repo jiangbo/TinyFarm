@@ -35,22 +35,16 @@ pub fn update(world: *World, delta: f32) void {
         const taken = pickup.count - remaining;
         pickup.count = remaining;
 
-        var buffer: [96]u8, var len: usize = .{ undefined, 0 };
+        notice.reset();
         if (taken > 0) {
-            const line = zhu.format(buffer[len..], "获得 {s} x{d}", .{
-                config.item(pickup.item).name,
-                taken,
-            });
-            len += line.len;
+            const name = zhu.i18n.get(config.item(pickup.item).name);
+            const args = .{ .item = name, .count = taken };
+            notice.addLineI18n(.@"reward.item_gained", args);
         }
         if (remaining > 0) {
-            const line = zhu.format(buffer[len..], "{s}背包已满", .{
-                if (len == 0) "" else "\n",
-            });
-            len += line.len;
+            notice.addLine(zhu.i18n.get(.@"inventory.full"));
+            continue;
         }
-        if (len > 0) notice.show("{s}", .{buffer[0..len]});
-        if (remaining > 0) continue;
 
         world.destroyEntity(row.entity);
         world.addEvent(event.SoundPlay{ .id = .pickup });
@@ -84,6 +78,7 @@ fn worldShape(world: *const World, entity: ecs.Entity) ?Shape {
 }
 
 fn addTestInventory(world: *World) *Inventory {
+    zhu.i18n.language = .en;
     world.addResource(Inventory{});
     world.addResource(Notice{});
     return world.getResourcePtr(Inventory).?;

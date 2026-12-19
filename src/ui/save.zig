@@ -81,9 +81,8 @@ pub fn draw() void {
     }
     if (loadError) |err| {
         const key = Name.@"pause.message.load_failed_detail";
-        const pos = menu.position.add(menu.title.position);
         const args = .{ .@"error" = @errorName(err) };
-        zhu.text.drawI18n(key, args, pos, menu.title.option);
+        menu.title.drawI18nFmt(key, args, menu.position);
     }
     popup.draw();
 }
@@ -138,8 +137,7 @@ const popup = struct {
 
         popupMenu.draw();
         const key = Name.@"save_slot.confirm.overwrite";
-        const pos = popupMenu.position.add(popupMenu.title.position);
         const args = .{ .slot = current + 1 };
-        zhu.text.drawI18n(key, args, pos, popupMenu.title.option);
+        popupMenu.title.drawI18nFmt(key, args, popupMenu.position);
     }
 };

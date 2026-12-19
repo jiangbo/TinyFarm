@@ -13,26 +13,37 @@ const save = @import("save.zig");
 
 const Shop = component.actor.Shop;
 const Gamepad = zhu.touch.Gamepad;
-const toolButton: Gamepad.Option = .initAction(.tool, "工具");
-const interactButton: Gamepad.Option = .initAction(.interact, "交互");
+const toolButton: Gamepad.Option = .{
+    .binding = .{ .action = .tool },
+    .label = .{ .name = .@"item.category.tool" },
+};
+const interactButton: Gamepad.Option = .{
+    .binding = .{ .action = .interact },
+    .label = .{ .name = .@"action.interact" },
+};
+const useButton: Gamepad.Option = .{
+    .binding = .{ .action = .use_item },
+    .label = .{ .name = .@"inventory.action.use" },
+};
 
-pub const Request = enum { block, title, load };
-const Popup = enum { save, rest, pause, shop };
+pub const Request = pause.Request;
+const Popup = enum { rest, shop };
 
-var pauseButton: zhu.extend.widget.ClickButton = undefined;
 var activePopup: ?Popup = null;
 var playPad: Gamepad = undefined;
 
 pub fn init() void {
     playPad = .init(.stick);
     playPad.buttons.set(.enter, toolButton);
-    playPad.buttons.set(.menu, .initAction(.inventory, "背包"));
+    playPad.buttons.set(.menu, .{
+        .binding = .{ .action = .inventory },
+        .label = .{ .name = .@"action.backpack" },
+    });
     playPad.buttons.set(.action, interactButton);
 
     inventory.init();
     save.init();
     rest.init();
-    pauseButton = pause.cornerButton();
 }
 
 pub fn deinit() void {}
@@ -41,24 +52,20 @@ pub fn resetInventory() void {
     inventory.reset();
 }
 
-fn open(next: enum { pause, rest }) void {
-    switch (next) {
-        .pause => {
-            pause.open(.play);
-            activePopup = .pause;
-        },
-        .rest => {
-            rest.hours = 8;
-            activePopup = .rest;
-        },
-    }
+fn hotbarLabel(visible: bool) zhu.text.Ref {
+    if (visible) return .{ .name = .@"action.hide_hotbar" };
+    return .{ .name = .@"action.show_hotbar" };
 }
 
 pub fn update(world: *ecs.World, delta: f32) ?Request {
     notice.update(world, delta);
 
     if (activePopup) |active| {
-        if (updatePopup(world, active)) |req| return req;
+        const closed = switch (active) {
+            .rest => rest.update(world),
+            .shop => shop.update(world),
+        };
+        if (closed) activePopup = null;
         return .block;
     }
 
@@ -70,24 +77,20 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 
     if (world.has(component.actor.Interact, component.map.Rest)) {
         world.removeIdentity(component.actor.Interact);
-        open(.rest);
+        rest.hours = 8;
+        activePopup = .rest;
         return .block;
     }
 
-    if (pauseButton.update(.zero) or zhu.action.released(.pause)) {
-        open(.pause);
-        return .block;
-    }
-    const active = pauseButton.hovered() or pauseButton.click.pressed();
-    if (active) zhu.mouse.block();
+    if (pause.update(world, .play)) |req| return req;
 
     playPad.updateButtons();
     const options: [2]Gamepad.Option = switch (inventory.update(world)) {
         .closed => .{ toolButton, interactButton },
-        .open => |bag| .{
-            if (bag.canUse) .initAction(.use_item, "使用") else .hidden,
-            .initAction(.hotbar, if (bag.barVisible) "隐藏栏" else "显示栏"),
-        },
+        .open => |bag| .{ if (bag.canUse) useButton else .hidden, .{
+            .binding = .{ .action = .hotbar },
+            .label = hotbarLabel(bag.barVisible),
+        } },
     };
     const enter, const action = options;
     const changed = playPad.bindingChanged(.enter, enter.binding) or
@@ -100,45 +103,20 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     return null;
 }
 
-fn updatePopup(world: *ecs.World, active: Popup) ?Request {
-    switch (active) {
-        .save => if (save.update(world)) |result| switch (result) {
-            .close => activePopup = .pause,
-            .load => return .load,
-        },
-        .rest => if (rest.update(world)) close(),
-        .shop => if (shop.update(world)) close(),
-        .pause => if (pause.update(world)) |req| switch (req) {
-            .close => close(),
-            .save => {
-                save.open(.save);
-                activePopup = .save;
-            },
-            .load => {
-                save.open(.load);
-                activePopup = .save;
-            },
-            .title => return .title,
-        },
-    }
-    return null;
-}
-
 pub fn close() void {
+    pause.close();
     activePopup = null;
 }
 
 pub fn draw(world: *const ecs.World) void {
     time.draw(world);
     inventory.draw(world);
-    pauseButton.draw(.zero);
+    pause.draw(world);
 
     if (activePopup) |active| {
         switch (active) {
-            .save => save.draw(),
             .rest => rest.draw(),
             .shop => shop.draw(world),
-            .pause => pause.draw(world),
         }
     }
 

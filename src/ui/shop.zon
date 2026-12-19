@@ -257,7 +257,7 @@
     },
     .actions = .{
         .clickSound = .{ .name = .click },
-        .disabled = .{ 0, 1, 2 },
+        .disabled = .{ 0, 1 },
         .items = .{ .{
             .event = 1,
             .shape = .{ .rect = .{
@@ -381,7 +381,7 @@
         .paint = .{ .color = .{ .r = 217, .g = 168, .b = 138 } },
     },
     .hint = .{
-        .text = .{ .text = "左右切换购买和出售，上下选择商品，确认离开。" },
+        .text = .{ .text = "上下选择商品，确认购买一个，取消返回。" },
         .position = .{ .x = 14, .y = 291 },
         .option = .{
             .anchor = .{ .x = 0, .y = 0.5 },

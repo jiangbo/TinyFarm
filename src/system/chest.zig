@@ -21,58 +21,34 @@ pub fn update(world: *World) void {
     const notice = world.getResourcePtr(Notice).?;
 
     // 宝箱奖励允许部分领取，背包满时剩余数量留在宝箱里。
-    var taken = Chest{ .items = .initFill(0) };
+    const inv = world.getResourcePtr(Inventory).?;
+    notice.reset();
+    var full = false;
     for (std.enums.values(ItemEnum)) |itemType| {
         const count = chest.items.get(itemType);
         if (count == 0) continue;
 
-        const inv = world.getResourcePtr(Inventory).?;
         const remaining = inv.add(itemType, count);
         chest.items.set(itemType, remaining);
-        taken.items.set(itemType, count - remaining);
+        const taken = count - remaining;
+        if (taken > 0) {
+            const name = zhu.i18n.get(config.item(itemType).name);
+            const args = .{ .item = name, .count = taken };
+            notice.addLineI18n(.@"reward.item_gained", args);
+        }
+        if (remaining > 0) full = true;
     }
 
-    const full = hasItems(chest);
-    showNotice(&taken, full, notice);
-    if (full) return;
+    if (full) {
+        notice.addLine(zhu.i18n.get(.@"inventory.full"));
+        return;
+    }
 
     chest.opened = true;
 
     // anim_id 地图摆件已经是非循环动画，交互只负责重新播放。
     world.getPtr(target, zhu.SheetAnimator).?.reset();
     world.remove(target, Shape);
-}
-
-fn hasItems(chest: *const Chest) bool {
-    for (std.enums.values(ItemEnum)) |itemType| {
-        if (chest.items.get(itemType) > 0) return true;
-    }
-    return false;
-}
-
-fn showNotice(chest: *const Chest, full: bool, notice: *Notice) void {
-    var buffer: [160]u8, var len: usize = .{ undefined, 0 };
-    for (std.enums.values(ItemEnum)) |itemType| {
-        const count = chest.items.get(itemType);
-        if (count == 0) continue;
-
-        const line = zhu.format(buffer[len..], "{s}获得 {s} x{d}", .{
-            if (len == 0) "" else "\n",
-            config.item(itemType).name,
-            count,
-        });
-        len += line.len;
-    }
-
-    if (full) {
-        const line = zhu.format(buffer[len..], "{s}背包已满", .{
-            if (len == 0) "" else "\n",
-        });
-        len += line.len;
-    }
-
-    if (len == 0) return;
-    notice.show("{s}", .{buffer[0..len]});
 }
 
 fn addTestChest(world: *World, itemType: ItemEnum, count: u32) ecs.Entity {
@@ -95,6 +71,7 @@ fn addTestChest(world: *World, itemType: ItemEnum, count: u32) ecs.Entity {
 }
 
 fn addTestInventory(world: *World) *Inventory {
+    zhu.i18n.language = .en;
     world.addResource(Inventory{});
     world.addResource(Notice{});
     return world.getResourcePtr(Inventory).?;
