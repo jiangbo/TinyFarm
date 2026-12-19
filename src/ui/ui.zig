@@ -153,7 +153,10 @@ fn drawBubble(head: zhu.Vector2, text: []const u8, tint: zhu.Color) void {
     const size = textSize.add(.xy(16, 16)).max(.xy(160, 48));
 
     // 对话气泡在窗口坐标取整，避免位图文字亚像素闪烁。
-    const bubblePos = head.addXY(-size.x / 2, -4 - size.y).round();
+    const preferred = head.addXY(-size.x / 2, -4 - size.y);
+    const bounds = zhu.camera.windowRect();
+    const limit = bounds.max().sub(size).max(bounds.min);
+    const bubblePos = preferred.clamp(bounds.min, limit).round();
     const bubbleRect: zhu.Rect = .init(bubblePos, size);
     zhu.batch.drawNine(dialogPanel, bubbleRect, .{ .color = tint });
     zhu.text.draw(text, bubbleRect.min.add(.xy(8, 8)), option);
