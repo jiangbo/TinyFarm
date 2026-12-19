@@ -82,7 +82,7 @@ fn updateMenu(world: *ecs.World) Request {
     debugClick = .{};
     debugTaps = 0;
 
-    const settings = world.getResourcePtr(Settings).?;
+    const settings = world.getResource(Settings);
     switch (event) {
         0 => close(),
         1, 2 => {
@@ -121,7 +121,7 @@ pub fn draw(world: *const ecs.World) void {
         .save => return save.draw(),
         .menu => {},
     }
-    const settings = world.getResourcePtr(Settings).?;
+    const settings = world.getResource(Settings);
     menu.draw();
 
     var buffer: [64]u8 = undefined;

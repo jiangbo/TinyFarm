@@ -37,13 +37,13 @@ pub fn update(world: *World) void {
     if (overClock) zhu.mouse.block();
 
     if (clicked or zhu.action.pressed(.light)) {
-        const settings = world.getResourcePtr(Settings).?;
+        const settings = world.getResource(Settings);
         settings.lightOn = !settings.lightOn;
     }
 }
 
 pub fn draw(world: *const World) void {
-    const clock = world.getResourcePtr(Clock).?;
+    const clock = world.getResource(Clock);
 
     const previous = zhu.batch.swapLocal(clockCamera);
     defer _ = zhu.batch.swapLocal(previous);

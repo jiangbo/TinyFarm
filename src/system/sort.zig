@@ -41,6 +41,6 @@ test "YSort 会把位置 y 写入渲染深度" {
 
     update(&world);
 
-    const render = world.get(entity, Render).?;
+    const render = world.get(entity, Render);
     try std.testing.expectEqual(42, render.depth);
 }

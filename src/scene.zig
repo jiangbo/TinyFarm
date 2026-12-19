@@ -90,7 +90,7 @@ pub fn update(delta: f32) void {
             updateZoom();
             system.update(&world, delta);
             render.update(&world, allocator);
-            const trigger = world.get(actor.Player, Transition);
+            const trigger = world.get(actor.Player, ?Transition);
             pending = .{ .trigger = trigger orelse return };
         },
     }
@@ -159,13 +159,13 @@ fn enterTitle() void {
 
 fn startPlay() void {
     // 新游戏从固定初始地图和基础工具开始。
-    world.getResourcePtr(resource.Clock).?.reset();
-    world.getResourcePtr(resource.Notice).?.reset();
-    world.getResourcePtr(resource.Settings).?.lightOn = false;
+    world.getResource(resource.Clock).reset();
+    world.getResource(resource.Notice).reset();
+    world.getResource(resource.Settings).lightOn = false;
     save.resetMaps(allocator);
 
     enterMap(.start);
-    const inv = world.getResourcePtr(resource.Inventory).?;
+    const inv = world.getResource(resource.Inventory);
     inv.reset();
     ui.resetInventory();
     _ = inv.add(.hoe, 1);
@@ -192,8 +192,8 @@ fn updateZoom() void {
 
 fn restorePlay() void {
     const player = save.restoreCached(allocator, &world);
-    world.getResourcePtr(resource.Notice).?.reset();
-    world.getResourcePtr(resource.Settings).?.lightOn = false;
+    world.getResource(resource.Notice).reset();
+    world.getResource(resource.Settings).lightOn = false;
 
     enterMap(.{ .saved = player });
     ui.resetInventory();
@@ -201,7 +201,7 @@ fn restorePlay() void {
 }
 
 fn enterMap(entry: Entry) void {
-    const loaded = world.getResourcePtr(resource.Map).?;
+    const loaded = world.getResource(resource.Map);
     save.applyMap(allocator, &world, loaded);
     zhu.camera.bound = loaded.grid.size();
 

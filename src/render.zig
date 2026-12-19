@@ -41,13 +41,13 @@ pub fn deinit() void {
 }
 
 pub fn update(world: *World, gpa: std.mem.Allocator) void {
-    const current = world.getResourcePtr(Map).?;
+    const current = world.getResource(Map);
     current.updateGround(gpa);
 }
 
 pub fn draw(world: *const World) void {
-    const clock = world.getResourcePtr(Clock).?;
-    const current = world.getResourcePtr(Map).?;
+    const clock = world.getResource(Clock);
+    const current = world.getResource(Map);
     const hour = clock.hourOfDay();
     const ambient = current.props.ambient;
     const morning = hour < 12;
@@ -104,8 +104,7 @@ fn drawSprites(world: *const World) void {
 }
 
 fn drawTarget(world: *const World, cellSize: zhu.Vector2) void {
-    const player = world.getIdentity(Player).?;
-    const target = world.get(player, Target).?;
+    const target = world.get(Player, Target);
     if (!target.active) return;
 
     const rect = zhu.Rect.init(target.position, cellSize);

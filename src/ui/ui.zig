@@ -1,4 +1,3 @@
-const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -75,17 +74,14 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         return .block;
     }
 
-    const requests = world.getEvent(OpenShop);
-    if (requests.len != 0) {
-        std.debug.assert(requests.len == 1);
-        shop.open(requests[0].id);
-        world.clearEvent(OpenShop);
+    if (world.takeEvent(OpenShop)) |request| {
+        shop.open(request.id);
         activePopup = .shop;
         return .block;
     }
 
     if (world.has(component.actor.Interact, component.map.Rest)) {
-        world.removeIdentity(component.actor.Interact);
+        world.clearCurrent(component.actor.Interact);
         rest.hours = 8;
         activePopup = .rest;
         return .block;
@@ -135,13 +131,13 @@ pub fn draw(world: *const ecs.World) void {
 }
 
 fn drawDialog(world: *const ecs.World) void {
-    const entity = world.getIdentity(Dialog) orelse return;
-    const dialog = world.get(entity, Dialog).?;
+    const entity = world.current(Dialog) orelse return;
+    const dialog = world.get(entity, Dialog);
     if (dialog.index >= dialog.lines.len) return;
 
-    const position = world.get(entity, component.Position).?;
+    const position = world.get(entity, component.Position);
     const head = zhu.camera.main.toWindow(position.addY(-24));
-    const ambient = world.getResourcePtr(Map).?.props.ambient;
+    const ambient = world.getResource(Map).props.ambient;
     const text = zhu.i18n.get(dialog.lines[dialog.index]);
     drawBubble(head, text, ambient.mix(.white, 0.5));
 }

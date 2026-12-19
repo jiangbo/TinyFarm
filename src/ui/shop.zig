@@ -150,7 +150,7 @@ fn setQuantity(requested: u32, limit: u32) void {
 
 pub fn update(world: *ecs.World) bool {
     if (zhu.action.released(.cancel)) return true;
-    const inv = world.getResourcePtr(Inventory).?;
+    const inv = world.getResource(Inventory);
     const previous = view.mode.selected;
     _ = view.mode.update(origin, .{ .nav = .{
         .left = zhu.action.pressed(.left),
@@ -264,7 +264,7 @@ pub fn draw(world: *const ecs.World) void {
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
     view.title.drawI18n(current.title, origin);
-    const inv = world.getResourcePtr(Inventory).?;
+    const inv = world.getResource(Inventory);
     view.balance.drawI18nFmt(.@"shop.gold_label", .{ .amount = inv.gold }, origin);
     view.greeting.drawI18n(current.greeting, origin);
 

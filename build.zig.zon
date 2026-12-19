@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .migu = .{
-            .url = "https://github.com/jiangbo/MiGu/archive/refs/tags/v0.5.0.tar.gz",
-            .hash = "migu-0.5.0-1dj5JlI-AQA2tymUbmYzMVmZRGFGWjs6ySSBEJ9CLeYJ",
+            .url = "git+https://github.com/jiangbo/MiGu#45515ee9e067ee66f908b3f63aabc7d5cb94f5da",
+            .hash = "migu-0.5.0-1dj5JoZjAQDBP40bBuKClIB6xte1V_RcvjQO0b2xUIWp",
         },
         .zhuyu = .{
             .url = "git+https://github.com/jiangbo/ZhuYu#5f6a7f2d0ec63fa0730380b94ee300b4b370322e",

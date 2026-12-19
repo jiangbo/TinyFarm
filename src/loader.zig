@@ -67,7 +67,7 @@ pub fn fetch(mapId: Id) void {
 }
 
 pub fn unload(world: *World) void {
-    const map = world.getResourcePtr(Map) orelse return;
+    const map = world.getResource(?Map) orelse return;
     map.deinit(world.allocator);
     world.removeResource(Map);
     world.resetKeepResources();
@@ -82,7 +82,7 @@ const Context = struct {
 
 /// 预取完成后创建实体并返回地图资源，等待期间返回 null。
 pub fn load(world: *World, id: Id) ?Map {
-    std.debug.assert(world.getResourcePtr(Map) == null);
+    std.debug.assert(world.getResource(?Map) == null);
     var map = cache.getAssertContains(id) orelse return null;
     map.tileSets = tileSets orelse return null;
 
@@ -458,7 +458,7 @@ fn loadChest(ctx: *const Context, entity: Entity, object: tiled.Object) void {
     ctx.world.add(entity, actor.Interact{});
     ctx.world.add(entity, item.Chest{ .items = rewards });
     const rect = object.rect();
-    const position = ctx.world.get(entity, Position).?;
+    const position = ctx.world.get(entity, Position);
     ctx.world.add(entity, motion.Shape{ .rect = rect.offset(position.neg()) });
     ctx.loaded.getTile(rect.center()).?.set(.chest, entity);
 }
@@ -636,8 +636,8 @@ test "地图摆件按底边定位生成实体" {
         .properties = &.{},
     });
 
-    const position = world.get(entity, component.Position).?;
-    const sprite = world.get(entity, render.Sprite).?;
+    const position = world.get(entity, component.Position);
+    const sprite = world.get(entity, render.Sprite);
 
     try std.testing.expectEqual(12, position.x);
     try std.testing.expectEqual(34, position.y);
@@ -704,8 +704,8 @@ test "地图摆件优先用碰撞底边作为排序点" {
         .properties = &.{},
     });
 
-    const position = world.get(entity, component.Position).?;
-    const sprite = world.get(entity, render.Sprite).?;
+    const position = world.get(entity, component.Position);
+    const sprite = world.get(entity, render.Sprite);
 
     try std.testing.expectEqual(12, position.x);
     try std.testing.expectEqual(30, position.y);

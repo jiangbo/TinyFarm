@@ -15,7 +15,7 @@ const World = ecs.World;
 const Entity = ecs.Entity;
 
 pub fn update(world: *const World, delta: f32) void {
-    const collision = &world.getResourcePtr(Map).?.collision;
+    const collision = &world.getResource(Map).collision;
     var query = world.query(.{ Position, Velocity });
     while (query.next()) |row| {
         const velocity = row.get(Velocity);
@@ -36,8 +36,8 @@ fn slide(
     entity: Entity,
     delta: zhu.Vector2,
 ) zhu.Vector2 {
-    const position = world.get(entity, Position).?;
-    const body = world.get(entity, Shape).?.offset(position);
+    const position = world.get(entity, Position);
+    const body = world.get(entity, Shape).offset(position);
     var s = spatial.Slide.init(body, delta);
     while (s.next()) |step| {
         var best = collision.sweep(step.body, step.move);
@@ -56,8 +56,8 @@ fn slide(
 }
 
 fn followPlayer(world: *const World, delta: f32) void {
-    const entity = world.getIdentity(Player) orelse return;
-    const position = world.get(entity, Position).?;
+    const entity = world.current(Player) orelse return;
+    const position = world.get(entity, Position);
 
     const speed: f32 = 9;
     zhu.camera.snappyFollow(position, speed, delta);
@@ -80,10 +80,10 @@ test "有碰撞形状的实体只有带 Blocking 才阻挡移动" {
     world.add(obstacle, shape);
 
     update(&world, 0.5);
-    try std.testing.expectEqual(Position.xy(10, 5), world.get(mover, Position).?);
+    try std.testing.expectEqual(Position.xy(10, 5), world.get(mover, Position));
 
-    world.getPtr(mover, Position).?.* = .zero;
+    world.getPtr(mover, Position).* = .zero;
     world.add(obstacle, Blocking{});
     update(&world, 0.5);
-    try std.testing.expectEqual(Position.xy(0, 5), world.get(mover, Position).?);
+    try std.testing.expectEqual(Position.xy(0, 5), world.get(mover, Position));
 }

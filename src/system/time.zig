@@ -9,17 +9,16 @@ const Settings = @import("../resource/Settings.zig");
 const event = component.event;
 
 pub fn update(world: *ecs.World, delta: f32) void {
-    const clock = world.getResourcePtr(Clock).?;
-    const timeScale = world.getResourcePtr(Settings).?.timeScale;
+    const clock = world.getResource(Clock);
+    const timeScale = world.getResource(Settings).timeScale;
 
     world.clearEvent(event.DayNightChanged);
     world.clearEvent(event.DayChanged);
     world.clearEvent(event.PeriodChanged);
 
-    for (world.getEvent(event.Rest)) |rest| {
+    if (world.takeEvent(event.Rest)) |rest| {
         for (0..rest.hours) |_| advanceOneHour(world, clock);
     }
-    world.clearEvent(event.Rest);
 
     clock.minute += delta * timeScale * 10.0;
     while (clock.minute >= 60.0) {
@@ -69,7 +68,7 @@ test "按存档倍率推进时间并处理分钟进位" {
     defer world.deinit();
     world.addResource(Clock{ .hour = 6, .minute = 59.0 });
     world.addResource(Settings{ .timeScale = 2 });
-    const clock = world.getResourcePtr(Clock).?;
+    const clock = world.getResource(Clock);
     update(&world, 0.1);
 
     try std.testing.expectEqual(7, clock.hour);
@@ -87,7 +86,7 @@ test "时间推进跨天会发出新一天事件" {
         .period = .deepNight,
     });
     world.addResource(Settings{});
-    const clock = world.getResourcePtr(Clock).?;
+    const clock = world.getResource(Clock);
     update(&world, 0.2);
 
     try std.testing.expectEqual(2, clock.day);
@@ -108,7 +107,7 @@ test "休息跨天时保留分钟" {
         .period = .deepNight,
     });
     world.addResource(Settings{});
-    const clock = world.getResourcePtr(Clock).?;
+    const clock = world.getResource(Clock);
     world.addEvent(event.Rest{ .hours = 3 });
     update(&world, 0);
 
@@ -130,7 +129,7 @@ test "时段跨过边界会发出时段事件" {
         .period = .dawn,
     });
     world.addResource(Settings{});
-    const clock = world.getResourcePtr(Clock).?;
+    const clock = world.getResource(Clock);
     update(&world, 0.2);
 
     try std.testing.expectEqual(currentPeriod(8), clock.period);
@@ -147,7 +146,7 @@ test "明暗变化事件覆盖自然推进和跨多个边界的休息" {
     world.addResource(Settings{});
 
     update(&world, 0.1);
-    try std.testing.expectEqual(18, world.getResourcePtr(Clock).?.hour);
+    try std.testing.expectEqual(18, world.getResource(Clock).hour);
     try std.testing.expectEqual(1, world.getEvent(event.DayNightChanged).len);
 
     update(&world, 0);
@@ -155,11 +154,11 @@ test "明暗变化事件覆盖自然推进和跨多个边界的休息" {
 
     world.addEvent(event.Rest{ .hours = 12 });
     update(&world, 0);
-    try std.testing.expectEqual(6, world.getResourcePtr(Clock).?.hour);
+    try std.testing.expectEqual(6, world.getResource(Clock).hour);
     try std.testing.expectEqual(1, world.getEvent(event.DayNightChanged).len);
 
     world.addEvent(event.Rest{ .hours = 24 });
     update(&world, 0);
-    try std.testing.expectEqual(6, world.getResourcePtr(Clock).?.hour);
+    try std.testing.expectEqual(6, world.getResource(Clock).hour);
     try std.testing.expectEqual(2, world.getEvent(event.DayNightChanged).len);
 }

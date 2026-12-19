@@ -11,7 +11,7 @@ const Velocity = component.motion.Velocity;
 const Wander = component.actor.Wander;
 
 pub fn update(world: *const ecs.World, delta: f32) void {
-    const clock = world.getResourcePtr(Clock).?.*;
+    const clock = world.getResource(Clock).*;
     if (clock.period == .deepNight) {
         return updateSleep(world);
     }
@@ -111,10 +111,10 @@ test "深夜有生活状态的角色会睡觉并停止移动" {
 
     update(&world, 0.1);
 
-    const actor = world.get(entity, Actor).?;
-    const life = world.get(entity, Life).?;
-    const velocity = world.get(entity, Velocity).?;
-    const wander = world.get(entity, Wander).?;
+    const actor = world.get(entity, Actor);
+    const life = world.get(entity, Life);
+    const velocity = world.get(entity, Velocity);
+    const wander = world.get(entity, Wander);
     try std.testing.expectEqual(.sleep, life.state);
     try std.testing.expectEqual(.sleep, actor.action);
     try std.testing.expect(velocity.value.approxEqual(.zero));
@@ -137,8 +137,8 @@ test "天亮后退出睡眠并重置进食计时" {
 
     update(&world, 0.1);
 
-    const actor = world.get(entity, Actor).?;
-    const life = world.get(entity, Life).?;
+    const actor = world.get(entity, Actor);
+    const life = world.get(entity, Life);
     try std.testing.expectEqual(.normal, life.state);
     try std.testing.expectEqual(.idle, actor.action);
     try std.testing.expect(life.timer >= 4);
@@ -162,9 +162,9 @@ test "进食冷却结束后进入进食状态" {
 
     update(&world, 0.1);
 
-    const actor = world.get(entity, Actor).?;
-    const life = world.get(entity, Life).?;
-    const velocity = world.get(entity, Velocity).?;
+    const actor = world.get(entity, Actor);
+    const life = world.get(entity, Life);
+    const velocity = world.get(entity, Velocity);
     try std.testing.expectEqual(.eat, life.state);
     try std.testing.expectEqual(.eat, actor.action);
     try std.testing.expect(life.timer >= 1);
@@ -188,8 +188,8 @@ test "进食结束后回到普通状态" {
 
     update(&world, 0.1);
 
-    const actor = world.get(entity, Actor).?;
-    const life = world.get(entity, Life).?;
+    const actor = world.get(entity, Actor);
+    const life = world.get(entity, Life);
     try std.testing.expectEqual(.normal, life.state);
     try std.testing.expectEqual(.idle, actor.action);
     try std.testing.expect(life.timer >= 4);
@@ -210,8 +210,8 @@ test "睡觉优先于进食" {
 
     update(&world, 0.1);
 
-    const actor = world.get(entity, Actor).?;
-    const life = world.get(entity, Life).?;
+    const actor = world.get(entity, Actor);
+    const life = world.get(entity, Life);
     try std.testing.expectEqual(.sleep, life.state);
     try std.testing.expectEqual(.sleep, actor.action);
 }
@@ -227,15 +227,15 @@ test "睡觉和进食没有背面帧时改用正面方向" {
 
     update(&world, 0.1);
 
-    try std.testing.expectEqual(.down, world.get(sleepEntity, Actor).?.facing);
+    try std.testing.expectEqual(.down, world.get(sleepEntity, Actor).facing);
 
     zhu.random.init(1);
     const eatEntity = world.createEntity();
     world.add(eatEntity, Actor{ .facing = .up });
     world.add(eatEntity, Life{ .timer = 0 });
 
-    world.getResourcePtr(Clock).?.period = .day;
+    world.getResource(Clock).period = .day;
     update(&world, 0.1);
 
-    try std.testing.expectEqual(.down, world.get(eatEntity, Actor).?.facing);
+    try std.testing.expectEqual(.down, world.get(eatEntity, Actor).facing);
 }

@@ -20,7 +20,7 @@ const arcHeight: f32 = 6;
 pub fn update(world: *World, delta: f32) void {
     updateMotion(world, delta);
 
-    const player = world.getIdentity(Player).?;
+    const player = world.current(Player).?;
     const playerShape = worldShape(world, player) orelse return;
     var gained: component.item.Counts = .initFill(0);
     var hasGains, var full = .{ false, false };
@@ -31,7 +31,7 @@ pub fn update(world: *World, delta: f32) void {
         const pickupShape = row.get(Shape).offset(row.get(Position));
         if (!playerShape.intersect(pickupShape)) continue;
 
-        const inv = world.getResourcePtr(Inventory).?;
+        const inv = world.getResource(Inventory);
         const remaining = inv.add(pickup.item, pickup.count);
         const taken = pickup.count - remaining;
         pickup.count = remaining;
@@ -50,7 +50,7 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     if (!hasGains and !full) return;
-    const notice = world.getResourcePtr(Notice).?;
+    const notice = world.getResource(Notice);
     if (!hasGains) {
         // 满包时每帧都会重试，不覆盖仍在显示的提示。
         if (notice.timer <= 0) notice.show(zhu.i18n.get(.@"inventory.full"));
@@ -88,8 +88,8 @@ fn updateMotion(world: *World, delta: f32) void {
 }
 
 fn worldShape(world: *const World, entity: ecs.Entity) ?Shape {
-    const position = world.get(entity, Position) orelse return null;
-    const shape = world.get(entity, Shape) orelse return null;
+    const position = world.get(entity, ?Position) orelse return null;
+    const shape = world.get(entity, ?Shape) orelse return null;
     return shape.offset(position);
 }
 
@@ -97,7 +97,7 @@ fn addTestInventory(world: *World) *Inventory {
     zhu.i18n.language = .en;
     world.addResource(Inventory{});
     world.addResource(Notice{});
-    return world.getResourcePtr(Inventory).?;
+    return world.getResource(Inventory);
 }
 
 test "pickup 飞散期间不会被拾取" {
@@ -105,7 +105,7 @@ test "pickup 飞散期间不会被拾取" {
     defer world.deinit();
     _ = addTestInventory(&world);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, Position.xy(0, 0));
     world.add(player, Shape{ .circle = .init(.zero, 6) });
 
@@ -121,7 +121,7 @@ test "pickup 飞散期间不会被拾取" {
 
     update(&world, 0.05);
 
-    try std.testing.expect(world.get(pickup, Pickup) != null);
+    try std.testing.expect(world.get(pickup, ?Pickup) != null);
     try std.testing.expectEqual(0, world.getEvent(event.SoundPlay).len);
 }
 
@@ -130,7 +130,7 @@ test "pickup 碰撞后会被销毁并播放音效" {
     defer world.deinit();
     const inv = addTestInventory(&world);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, Position.xy(0, 0));
     world.add(player, Shape{ .circle = .init(.zero, 6) });
 
@@ -141,7 +141,7 @@ test "pickup 碰撞后会被销毁并播放音效" {
 
     update(&world, 0.016);
 
-    try std.testing.expectEqual(null, world.get(pickup, Pickup));
+    try std.testing.expectEqual(null, world.get(pickup, ?Pickup));
     try std.testing.expectEqual(.potato, inv.bag.get(0).?.item);
     try std.testing.expectEqual(2, inv.bag.get(0).?.count);
 
@@ -155,7 +155,7 @@ test "背包满时 pickup 不会消失" {
     defer world.deinit();
     const inv = addTestInventory(&world);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, Position.xy(0, 0));
     world.add(player, Shape{ .circle = .init(.zero, 6) });
 
@@ -170,7 +170,7 @@ test "背包满时 pickup 不会消失" {
 
     update(&world, 0.016);
 
-    try std.testing.expectEqual(@as(u32, 2), world.get(pickup, Pickup).?.count);
+    try std.testing.expectEqual(@as(u32, 2), world.get(pickup, Pickup).count);
     try std.testing.expectEqual(0, world.getEvent(event.SoundPlay).len);
 }
 
@@ -179,7 +179,7 @@ test "背包只有部分空间时 pickup 只减少已拾取数量" {
     defer world.deinit();
     const inv = addTestInventory(&world);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, Position.xy(0, 0));
     world.add(player, Shape{ .circle = .init(.zero, 6) });
 
@@ -197,6 +197,6 @@ test "背包只有部分空间时 pickup 只减少已拾取数量" {
     update(&world, 0.016);
 
     try std.testing.expectEqual(limit, inv.bag.get(0).?.count);
-    try std.testing.expectEqual(@as(u32, 2), world.get(pickup, Pickup).?.count);
+    try std.testing.expectEqual(@as(u32, 2), world.get(pickup, Pickup).count);
     try std.testing.expectEqual(0, world.getEvent(event.SoundPlay).len);
 }

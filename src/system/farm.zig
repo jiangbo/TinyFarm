@@ -24,7 +24,7 @@ pub fn update(world: *World) void {
     const days = world.getEvent(event.DayChanged);
     if (days.len == 0) return;
 
-    const current = world.getResourcePtr(Map).?;
+    const current = world.getResource(Map);
     for (days) |_| {
         for (current.tiles, 0..) |*tile, index| {
             // 浇水只影响当天，跨天后湿地变干。
@@ -32,12 +32,12 @@ pub fn update(world: *World) void {
             if (watered) current.setGround(index, .dry);
 
             const entity = tile.get(.crop) orelse continue;
-            const crop = world.getPtr(entity, Crop).?;
+            const crop = world.getPtr(entity, Crop);
             if (crop.advanceOneDay(watered)) {
                 const render = component.render;
                 const sprite, const layer = spawn.cropSprite(crop.*);
-                world.getPtr(entity, render.Sprite).?.* = sprite;
-                world.getPtr(entity, render.Render).?.layer = layer;
+                world.getPtr(entity, render.Sprite).* = sprite;
+                world.getPtr(entity, render.Render).layer = layer;
             }
             crop.watered = false;
         }
@@ -45,10 +45,10 @@ pub fn update(world: *World) void {
 }
 
 fn updateTool(world: *World) void {
-    const player = world.getIdentity(Player) orelse return;
+    const player = world.current(Player) orelse return;
     if (!world.has(player, UseFrame)) return;
 
-    useItem(world, world.get(player, WantUse).?);
+    useItem(world, world.get(player, WantUse));
 
     // 一次动作只结算一次，结算后清理关键帧标记和意图。
     world.remove(player, UseFrame);
@@ -56,7 +56,7 @@ fn updateTool(world: *World) void {
 }
 
 fn useItem(world: *World, want: WantUse) void {
-    const current = world.getResourcePtr(Map).?;
+    const current = world.getResource(Map);
     // WantUse.item 是点击瞬间锁定的物品，不读取当前快捷栏状态。
     switch (want.item) {
         .hoe => if (hoe(current, want.target)) {
@@ -88,7 +88,7 @@ fn hoe(current: *Map, position: zhu.Vector2) bool {
 fn harvest(world: *World, current: *Map, position: zhu.Vector2) void {
     const tile = current.getTile(position) orelse return;
     const entity = tile.get(.crop) orelse return;
-    const crop = world.get(entity, Crop).?;
+    const crop = world.get(entity, Crop);
     if (crop.stage != .mature) return;
 
     // 成熟作物先从地块移除，再生成一个可拾取产物。
@@ -106,7 +106,7 @@ fn useSeed(world: *World, current: *Map, want: WantUse, kind: CropEnum) void {
     const tile = current.getTile(want.target) orelse return;
     if (tile.ground == null or tile.object != null) return;
 
-    const inv = world.getResourcePtr(Inventory).?;
+    const inv = world.getResource(Inventory);
     if (!inv.use(want.item, 1)) return;
 
     const stage = config.cropStage(kind, .seed);
@@ -125,7 +125,7 @@ fn water(world: *World, current: *Map, position: zhu.Vector2) void {
     current.setGround(index, .wet);
 
     if (tile.get(.crop)) |entity| {
-        world.getPtr(entity, Crop).?.watered = true;
+        world.getPtr(entity, Crop).watered = true;
     }
     world.addEvent(event.SoundPlay{ .id = .water });
 }
@@ -134,13 +134,13 @@ fn hitProduct(world: *World, current: *Map, want: WantUse) void {
     const hit = config.Item.get(want.item).hit.?;
     const index = current.grid.worldToIndex(want.target) orelse return;
     const entity = current.tiles[index].get(.product) orelse return;
-    const product = world.getPtr(entity, Product).?;
+    const product = world.getPtr(entity, Product);
     if (product.drop.item != hit.drop.item) return;
 
     std.debug.assert(product.health > 0);
     product.health -= 1;
     // reset 后动画系统会在下一次 update 立即处理第一帧。
-    if (world.getPtr(entity, zhu.SheetAnimator)) |animator| animator.reset();
+    if (world.getPtr(entity, ?zhu.SheetAnimator)) |animator| animator.reset();
 
     world.addEvent(event.SoundPlay{ .id = toolSound(want.item) });
     if (product.health != 0) return;
@@ -155,7 +155,7 @@ fn hitProduct(world: *World, current: *Map, want: WantUse) void {
         .count = dropCount,
         .origin = origin,
     });
-    const solid = world.get(entity, component.map.SolidRange);
+    const solid = world.get(entity, ?component.map.SolidRange);
     current.clearProduct(index, solid);
     world.destroyEntity(entity);
 }
@@ -176,15 +176,15 @@ fn addTestMap(world: *World) *Map {
         .height = 1,
         .cellSide = 16,
     }));
-    const current = world.getResourcePtr(Map).?;
+    const current = world.getResource(Map);
     current.tiles[0].marks.insert(.arable);
     return current;
 }
 
 fn testInventory(world: *World) *Inventory {
-    if (world.getResourcePtr(Inventory)) |inv| return inv;
+    if (world.getResource(?Inventory)) |inv| return inv;
     world.addResource(Inventory{});
-    return world.getResourcePtr(Inventory).?;
+    return world.getResource(Inventory);
 }
 
 fn setActiveItem(world: *World, item: ItemId, count: u32) void {
@@ -196,7 +196,7 @@ fn setActiveItem(world: *World, item: ItemId, count: u32) void {
 fn addTestProduct(world: *World, product: Product) ecs.Entity {
     const entity = world.createEntity();
     world.add(entity, product);
-    world.getResourcePtr(Map).?.getTile(testTarget).?.set(.product, entity);
+    world.getResource(Map).getTile(testTarget).?.set(.product, entity);
     return entity;
 }
 
@@ -240,7 +240,7 @@ test "锄地在工具动作的生效帧结算" {
     const current = addTestMap(&world);
     defer current.deinit(std.testing.allocator);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .hoe, .target = testTarget });
     update(&world);
     try std.testing.expectEqual(null, current.getTile(testTarget).?.ground);
@@ -260,7 +260,7 @@ test "seedPlant 会种植并扣种子" {
     setActiveItem(&world, .strawberry_seed, 2);
     current.getTile(testTarget).?.ground = .dry;
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{
         .item = .strawberry_seed,
         .target = testTarget,
@@ -272,7 +272,7 @@ test "seedPlant 会种植并扣种子" {
     try std.testing.expectEqual(1, inv.bag.count(.strawberry_seed));
 
     const cropEntity = current.getTile(testTarget).?.get(.crop).?;
-    const crop = world.get(cropEntity, Crop).?;
+    const crop = world.get(cropEntity, Crop);
     try std.testing.expectEqual(.strawberry, crop.kind);
     try std.testing.expectEqual(.seed, crop.stage);
 }
@@ -286,7 +286,7 @@ test "seedPlant 没有种子时不会种植" {
     _ = testInventory(&world);
     current.getTile(testTarget).?.ground = .dry;
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{
         .item = .strawberry_seed,
         .target = testTarget,
@@ -307,7 +307,7 @@ test "seedPlant 无耕地时不扣种子" {
     const inv = testInventory(&world);
     setActiveItem(&world, .strawberry_seed, 2);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{
         .item = .strawberry_seed,
         .target = testTarget,
@@ -333,7 +333,7 @@ test "seedPlant 已有作物时不扣种子" {
     world.add(oldCrop, Crop{ .kind = .potato });
     current.getTile(testTarget).?.set(.crop, oldCrop);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{
         .item = .strawberry_seed,
         .target = testTarget,
@@ -353,7 +353,7 @@ test "浇水只作用于耕地" {
     defer current.deinit(std.testing.allocator);
 
     const tile = current.getTile(testTarget).?;
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .water, .target = testTarget });
     world.add(player, UseFrame{});
     update(&world);
@@ -382,14 +382,14 @@ test "同一帧先浇水，再结算跨天生长" {
     const tile = current.getTile(testTarget).?;
     tile.ground = .dry;
     tile.set(.crop, crop);
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .water, .target = testTarget });
     world.add(player, UseFrame{});
     world.addEvent(event.DayChanged{ .day = 2 });
 
     update(&world);
 
-    const result = world.get(crop, Crop).?;
+    const result = world.get(crop, Crop);
     try std.testing.expectEqual(@as(f32, 2), result.next);
     try std.testing.expectEqual(component.farm.Ground.dry, tile.ground);
 }
@@ -401,14 +401,14 @@ test "斧头命中木材产出对象会减少生命" {
     defer current.deinit(std.testing.allocator);
 
     const entity = addTestProduct(&world, .{ .drop = .one(.timber), .health = 2 });
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .axe, .target = testTarget });
     world.add(player, UseFrame{});
 
     update(&world);
 
     try std.testing.expectEqual(entity, current.getTile(testTarget).?.get(.product).?);
-    try std.testing.expectEqual(1, world.get(entity, Product).?.health);
+    try std.testing.expectEqual(1, world.get(entity, Product).health);
     try std.testing.expectEqual(0, world.count(Pickup));
 }
 
@@ -419,14 +419,14 @@ test "错误工具不会命中产出对象" {
     defer current.deinit(std.testing.allocator);
 
     const entity = addTestProduct(&world, .{ .drop = .one(.stone), .health = 2 });
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .axe, .target = testTarget });
     world.add(player, UseFrame{});
 
     update(&world);
 
     try std.testing.expectEqual(entity, current.getTile(testTarget).?.get(.product).?);
-    try std.testing.expectEqual(2, world.get(entity, Product).?.health);
+    try std.testing.expectEqual(2, world.get(entity, Product).health);
     try std.testing.expectEqual(0, world.count(Pickup));
 }
 
@@ -441,7 +441,7 @@ test "镐子击碎石头会生成掉落" {
         .drop = .{ .item = .stone, .count = 2 },
         .health = 1,
     });
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .pickaxe, .target = testTarget });
     world.add(player, UseFrame{});
 
@@ -468,14 +468,14 @@ test "sickle 会收获成熟作物并生成掉落物" {
     world.add(crop, Crop{ .stage = .mature, .kind = .potato });
     current.getTile(testTarget).?.set(.crop, crop);
 
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, WantUse{ .item = .sickle, .target = testTarget });
     world.add(player, UseFrame{});
 
     update(&world);
 
     try std.testing.expectEqual(null, current.getTile(testTarget).?.get(.crop));
-    try std.testing.expectEqual(null, world.get(crop, Crop));
+    try std.testing.expectEqual(null, world.get(crop, ?Crop));
 
     _, const pickups = world.slice(Pickup);
     try std.testing.expectEqual(1, pickups.len);

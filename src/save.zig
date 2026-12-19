@@ -126,20 +126,20 @@ pub fn deinit(gpa: std.mem.Allocator) void {
 }
 
 fn capture(gpa: std.mem.Allocator, world: *const World) Record {
-    const player = world.getIdentity(actor.Player).?;
-    const character = world.get(player, actor.Actor) orelse actor.Actor{};
+    const player = world.current(actor.Player).?;
+    const character = world.get(player, ?actor.Actor) orelse actor.Actor{};
 
     return .{
         .timestamp = zhu.timestamp().toSeconds(),
-        .clock = world.getResourcePtr(Clock).?.*,
+        .clock = world.getResource(Clock).*,
         .player = .{
-            .map = world.getResourcePtr(MapResource).?.id,
-            .position = world.get(player, component.Position).?,
+            .map = world.getResource(MapResource).id,
+            .position = world.get(player, component.Position),
             .facing = character.facing,
         },
-        .inventory = world.getResourcePtr(Inventory).?.*,
+        .inventory = world.getResource(Inventory).*,
         .maps = captureMaps(gpa, world),
-        .timeScale = world.getResourcePtr(Settings).?.timeScale,
+        .timeScale = world.getResource(Settings).timeScale,
     };
 }
 
@@ -149,10 +149,10 @@ pub fn restoreCached(gpa: std.mem.Allocator, world: *World) Player {
     defer loaded.deinit();
 
     const record = &loaded.value;
-    world.getResourcePtr(Clock).?.* = record.clock;
-    world.getResourcePtr(Settings).?.timeScale = record.timeScale;
+    world.getResource(Clock).* = record.clock;
+    world.getResource(Settings).timeScale = record.timeScale;
     restoreMaps(gpa, record.maps);
-    world.getResourcePtr(Inventory).?.* = record.inventory;
+    world.getResource(Inventory).* = record.inventory;
     return record.player;
 }
 
@@ -162,8 +162,8 @@ pub fn resetMaps(gpa: std.mem.Allocator) void {
 }
 
 pub fn captureMap(gpa: std.mem.Allocator, world: *const World) void {
-    const current = world.getResourcePtr(MapResource).?;
-    const day = world.getResourcePtr(Clock).?.day;
+    const current = world.getResource(MapResource);
+    const day = world.getResource(Clock).day;
     const state = ensure(gpa, current.id, current.tiles.len, day);
     for (current.tiles, state.tiles) |tile, *saved| {
         saved.ground = tile.ground;
@@ -179,7 +179,7 @@ pub fn captureMap(gpa: std.mem.Allocator, world: *const World) void {
 }
 
 pub fn applyMap(gpa: std.mem.Allocator, world: *World, current: *MapResource) void {
-    const day = world.getResourcePtr(Clock).?.day;
+    const day = world.getResource(Clock).day;
     const state = ensure(gpa, current.id, current.tiles.len, day);
     advanceState(state, day);
     applyTiles(current, world, state.tiles);
@@ -276,9 +276,9 @@ fn applyTiles(current: *MapResource, world: *World, tiles: []const Tile) void {
 fn objectAt(world: *const World, tile: MapResource.Tile) ?Object {
     const object = tile.object orelse return null;
     return switch (object.kind) {
-        .crop => .{ .crop = world.get(object.entity, farm.Crop).? },
-        .chest => .{ .chest = world.get(object.entity, item.Chest).? },
-        .product => .{ .product = world.get(object.entity, item.Product).?.health },
+        .crop => .{ .crop = world.get(object.entity, farm.Crop) },
+        .chest => .{ .chest = world.get(object.entity, item.Chest) },
+        .product => .{ .product = world.get(object.entity, item.Product).health },
     };
 }
 
@@ -286,7 +286,7 @@ fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) v
     switch (data) {
         .gone => {
             const entity = map.tiles[index].get(.product).?;
-            const solid = world.get(entity, component.map.SolidRange);
+            const solid = world.get(entity, ?component.map.SolidRange);
             map.clearProduct(index, solid);
             world.destroyEntity(entity);
         },
@@ -298,13 +298,13 @@ fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) v
         .chest => |saved| {
             const object = map.tiles[index].object.?;
             std.debug.assert(object.kind == .chest);
-            const chest = world.getPtr(object.entity, item.Chest).?;
+            const chest = world.getPtr(object.entity, item.Chest);
             chest.* = saved;
             if (!saved.opened) return;
 
             const entity = object.entity;
-            const animator = world.getPtr(entity, zhu.SheetAnimator).?;
-            const sprite = world.getPtr(entity, render.Sprite).?;
+            const animator = world.getPtr(entity, zhu.SheetAnimator);
+            const sprite = world.getPtr(entity, render.Sprite);
             // 已打开的宝箱固定显示最后一帧。
             sprite.image = animator.withFinished().image();
             world.remove(entity, zhu.SheetAnimator);
@@ -313,7 +313,7 @@ fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) v
         .product => |saved| {
             const object = map.tiles[index].object.?;
             std.debug.assert(object.kind == .product);
-            world.getPtr(object.entity, item.Product).?.health = saved;
+            world.getPtr(object.entity, item.Product).health = saved;
         },
     }
 }
@@ -381,7 +381,7 @@ test "当前地图和离线地图跨天推进规则一致" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     world.addResource(initTestMap());
-    const current = world.getResourcePtr(MapResource).?;
+    const current = world.getResource(MapResource);
     defer current.deinit(std.testing.allocator);
 
     const target = zhu.Vector2.xy(32, 48);
@@ -413,7 +413,7 @@ test "当前地图和离线地图跨天推进规则一致" {
     @import("system/farm.zig").update(&world);
     advanceState(&state, 2);
 
-    const currentCrop = world.get(cropEntity, farm.Crop).?;
+    const currentCrop = world.get(cropEntity, farm.Crop);
     const offlineCrop = switch (state.tiles[0].object.?) {
         .crop => |crop| crop,
         else => unreachable,
@@ -447,11 +447,11 @@ test "恢复已打开宝箱会移除动画组件" {
 
     applyTiles(&current, &world, &.{.{ .object = .{ .chest = .{ .opened = true } } }});
 
-    try std.testing.expect(world.get(chest, item.Chest).?.opened);
+    try std.testing.expect(world.get(chest, item.Chest).opened);
     try std.testing.expect(!world.has(chest, zhu.SheetAnimator));
     try std.testing.expectEqual(
         16,
-        world.get(chest, render.Sprite).?.image.offset.x,
+        world.get(chest, render.Sprite).image.offset.x,
     );
 }
 
@@ -468,7 +468,7 @@ test "恢复地图产出对象只写回生命" {
 
     applyTiles(&current, &world, &.{.{ .object = .{ .product = 4 } }});
 
-    const product = world.get(entity, item.Product).?;
+    const product = world.get(entity, item.Product);
     try std.testing.expectEqual(.stone, product.drop.item);
     try std.testing.expectEqual(1, product.drop.count);
     try std.testing.expectEqual(4, product.health);

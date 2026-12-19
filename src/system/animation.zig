@@ -50,7 +50,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
         };
         sprite.image = animator.imageRow(pose.row);
     }
-    if (world.getResourcePtr(Map)) |current| current.advanceAnimations(delta);
+    if (world.getResource(?Map)) |current| current.advanceAnimations(delta);
 }
 
 fn play(actor: Actor, pose: *Pose, animator: *zhu.SheetAnimator) void {
@@ -93,7 +93,7 @@ test "动画系统会按角色方向行更新精灵" {
 
     update(&world, 0);
 
-    const sprite = world.get(entity, Sprite).?;
+    const sprite = world.get(entity, Sprite);
     try std.testing.expect(sprite.flip);
     try std.testing.expectEqual(image.offset.y + 64, sprite.image.offset.y);
 }
@@ -118,7 +118,7 @@ test "负数行号表示翻转" {
 
     update(&world, 0);
 
-    const sprite = world.get(entity, Sprite).?;
+    const sprite = world.get(entity, Sprite);
     try std.testing.expect(sprite.flip);
     try std.testing.expectEqual(image.offset.y, sprite.image.offset.y);
 }
@@ -153,7 +153,7 @@ test "工具动画结束后解除忙碌状态" {
     update(&world, 0.2);
 
     try std.testing.expect(!world.has(entity, Busy));
-    try std.testing.expectEqual(Action.idle, world.get(entity, Actor).?.action);
+    try std.testing.expectEqual(Action.idle, world.get(entity, Actor).action);
 }
 
 test "动画进入关键帧时挂上生效标记" {

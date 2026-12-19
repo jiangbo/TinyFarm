@@ -42,7 +42,7 @@ pub fn reset() void {
 }
 
 pub fn update(world: *const ecs.World) Update {
-    const inv = world.getResourcePtr(Inventory).?;
+    const inv = world.getResource(Inventory);
     updateInput(world, inv);
     if (!view.bagVisible) return .closed;
     zhu.key.block(&dpad);
@@ -75,7 +75,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
         },
         .right => |slot| {
             const index = slotToBagIndex(inv, slot) orelse return;
-            useItem(inv, world.getResourcePtr(Notice).?, index);
+            useItem(inv, world.getResource(Notice), index);
         },
         .button => |id| switch (@as(Button, @fromBackingInt(@intCast(id)))) {
             .prev => view.turnPage(false, false),
@@ -90,7 +90,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
     }
 
     if (use) {
-        const notice = world.getResourcePtr(Notice).?;
+        const notice = world.getResource(Notice);
         if (useSlot(inv)) |index| useItem(inv, notice, index);
     }
 }
@@ -170,7 +170,7 @@ fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
 }
 
 pub fn draw(world: *const ecs.World) void {
-    const inv = world.getResourcePtr(Inventory).?;
+    const inv = world.getResource(Inventory);
     view.draw(&inv.bag, Icons{});
     if (!view.idle()) return;
 

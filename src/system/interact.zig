@@ -23,16 +23,16 @@ pub fn update(world: *World, delta: f32) void {
         world.remove(row.entity, Cooldown);
     }
 
-    world.removeIdentity(Interact);
+    world.clearCurrent(Interact);
 
     // 对话中按键由 dialog 系统消费，不再重新寻找目标。
-    if (world.getIdentity(Dialog) != null) return;
+    if (world.current(Dialog) != null) return;
     if (!zhu.action.pressed(.interact)) return;
 
-    const player = world.getIdentity(Player).?;
+    const player = world.current(Player).?;
     const playerPos = targetCenter(world, player);
 
-    markFacingHits(world);
+    markFacingHits(world, player);
     defer world.clear(Hit);
 
     var bestEntity: ?Entity = null;
@@ -49,16 +49,15 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     const target = bestEntity orelse return;
-    world.setIdentity(target, Interact);
+    world.setCurrent(target, Interact);
 }
 
 /// 标记玩家正前方探测框范围内所有实体的 Hit 组件。
-fn markFacingHits(world: *World) void {
-    const player = world.getIdentity(Player).?;
-    const pos = world.get(player, Position).?;
-    const facing = world.get(player, component.actor.Actor).?.facing;
+fn markFacingHits(world: *World, player: Entity) void {
+    const pos = world.get(player, Position);
+    const facing = world.get(player, component.actor.Actor).facing;
 
-    const ts = world.getResourcePtr(Map).?.grid.cellSize().x;
+    const ts = world.getResource(Map).grid.cellSize().x;
     const probeSize = ts + 4 * 2;
     const half = probeSize / 2;
     const origin = pos.add(switch (facing) {
@@ -80,8 +79,8 @@ fn markFacingHits(world: *World) void {
 }
 
 fn targetCenter(world: *const World, entity: Entity) Position {
-    const position = world.get(entity, Position).?;
-    const shape = world.get(entity, Shape).?;
+    const position = world.get(entity, Position);
+    const shape = world.get(entity, Shape);
     return shape.offset(position).toRect().center();
 }
 
@@ -91,7 +90,7 @@ const testMap: Map = .{
 };
 
 fn addTestPlayer(world: *World, position: Position) Entity {
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, position);
     world.add(player, component.actor.Actor{ .facing = .down });
     world.add(player, Shape{ .circle = .init(.xy(0, -5), 5) });
@@ -122,8 +121,8 @@ test "interact 触发交互会给最近目标挂交互标记" {
     zhu.window.testing.setAction(.interact, true);
     update(&world, 0);
 
-    try std.testing.expectEqual(near, world.getIdentity(Interact).?);
-    try std.testing.expect(world.getIdentity(Interact) != far);
+    try std.testing.expectEqual(near, world.current(Interact).?);
+    try std.testing.expect(world.current(Interact) != far);
     try std.testing.expectEqual(0, world.count(Hit));
 }
 
@@ -147,12 +146,12 @@ test "interact 冷却中的 NPC 让位给宝箱，到期后恢复优先选择" {
 
     zhu.window.testing.setAction(.interact, true);
     update(&world, 0.25);
-    try std.testing.expectEqual(chest, world.getIdentity(Interact).?);
+    try std.testing.expectEqual(chest, world.current(Interact).?);
 
     zhu.window.resetInput();
     zhu.window.testing.setAction(.interact, true);
     update(&world, 0.10);
-    try std.testing.expectEqual(npc, world.getIdentity(Interact).?);
+    try std.testing.expectEqual(npc, world.current(Interact).?);
 }
 
 test "interact 对话中不会重新寻找目标" {
@@ -166,13 +165,13 @@ test "interact 对话中不会重新寻找目标" {
     _ = addTestPlayer(&world, .xy(0, 0));
     const talking = addTestNpc(&world, .xy(0, 10));
     const target = addTestNpc(&world, .xy(0, 10));
-    world.setIdentity(talking, Dialog);
+    world.setCurrent(talking, Dialog);
 
     zhu.window.testing.setAction(.interact, true);
     update(&world, 0);
 
-    try std.testing.expectEqual(talking, world.getIdentity(Dialog).?);
-    try std.testing.expectEqual(null, world.getIdentity(Interact));
+    try std.testing.expectEqual(talking, world.current(Dialog).?);
+    try std.testing.expectEqual(null, world.current(Interact));
     try std.testing.expect(world.has(target, Interact));
 }
 
@@ -184,11 +183,11 @@ test "interact 下一帧会清理上一次交互目标" {
     defer world.deinit();
 
     const target = world.createEntity();
-    world.setIdentity(target, Interact);
+    world.setCurrent(target, Interact);
 
     update(&world, 0);
 
-    try std.testing.expectEqual(null, world.getIdentity(Interact));
+    try std.testing.expectEqual(null, world.current(Interact));
 }
 
 test "interact 玩家紧贴 NPC 上方朝下时探测框能命中" {
@@ -197,10 +196,10 @@ test "interact 玩家紧贴 NPC 上方朝下时探测框能命中" {
     world.addResource(testMap);
 
     // 玩家朝下站在 NPC 正上方，两圆相切：NPC 脚底恰在 pos.y+10。
-    _ = addTestPlayer(&world, .xy(0, 0));
+    const player = addTestPlayer(&world, .xy(0, 0));
     const npc = addTestNpc(&world, .xy(0, 10));
 
-    markFacingHits(&world);
+    markFacingHits(&world, player);
     defer world.clear(Hit);
 
     // 修复前 down 探测框近边在 pos.y+12，会漏掉相切的 NPC。

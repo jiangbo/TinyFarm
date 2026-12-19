@@ -10,8 +10,8 @@ const Trigger = component.map.Trigger;
 const Transition = component.map.Transition;
 
 pub fn update(world: *ecs.World) void {
-    const player = world.getIdentity(Player).?;
-    const position = world.get(player, Position).?;
+    const player = world.current(Player).?;
+    const position = world.get(player, Position);
 
     var query = world.query(.{Trigger});
     while (query.next()) |row| {
@@ -20,7 +20,7 @@ pub fn update(world: *ecs.World) void {
             world.add(player, Transition{
                 .target = trigger.targetMap,
                 .targetId = trigger.targetId,
-                .facing = world.get(player, Actor).?.facing,
+                .facing = world.get(player, Actor).facing,
             });
             return;
         }

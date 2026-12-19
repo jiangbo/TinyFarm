@@ -19,7 +19,7 @@ const Voice = component.sound.Voice;
 const arriveDistance2: f32 = 4.0;
 
 pub fn update(world: *ecs.World, delta: f32) void {
-    const talking = world.getIdentity(Dialog);
+    const talking = world.current(Dialog);
     var query = world.query(.{ Position, Velocity, Actor, Wander, ?Voice, ?Life });
     while (query.next()) |row| {
         const position = row.get(Position);
@@ -156,9 +156,9 @@ test "wander 会选择目标并写入速度" {
 
     update(&world, 0.1);
 
-    const velocity = world.get(entity, Velocity).?;
-    const actor = world.get(entity, Actor).?;
-    const wander = world.get(entity, Wander).?;
+    const velocity = world.get(entity, Velocity);
+    const actor = world.get(entity, Actor);
+    const wander = world.get(entity, Wander);
 
     try std.testing.expect(wander.moving);
     try std.testing.expect(velocity.value.length2() > 0);
@@ -185,9 +185,9 @@ test "wander 到达目标后进入等待" {
 
     update(&world, 0.1);
 
-    const velocity = world.get(entity, Velocity).?;
-    const actor = world.get(entity, Actor).?;
-    const wander = world.get(entity, Wander).?;
+    const velocity = world.get(entity, Velocity);
+    const actor = world.get(entity, Actor);
+    const wander = world.get(entity, Wander);
 
     try std.testing.expect(!wander.moving);
     try std.testing.expect(wander.waitTimer > 0);
@@ -217,7 +217,7 @@ test "wander 到达目标时挂发声标记" {
     update(&world, 0.1);
 
     try std.testing.expect(world.has(entity, Emit));
-    try std.testing.expectEqual(6, world.get(entity, Voice).?.remaining);
+    try std.testing.expectEqual(6, world.get(entity, Voice).remaining);
 }
 
 test "wander 到达目标时遵守发声冷却" {
@@ -248,7 +248,7 @@ test "wander 到达目标时遵守发声冷却" {
     try std.testing.expect(!world.has(entity, Emit));
     try std.testing.expectApproxEqAbs(
         @as(f32, 0.9),
-        world.get(entity, Voice).?.remaining,
+        world.get(entity, Voice).remaining,
         0.001,
     );
 }
@@ -268,7 +268,7 @@ test "对话中的 NPC 会停止漫游且不影响其它 NPC" {
         .target = .xy(30, 20),
         .moving = true,
     });
-    world.setIdentity(talking, Dialog);
+    world.setCurrent(talking, Dialog);
 
     const other = world.createEntity();
     world.add(other, Position.xy(0, 0));
@@ -284,10 +284,10 @@ test "对话中的 NPC 会停止漫游且不影响其它 NPC" {
 
     update(&world, 0.1);
 
-    const talkingVelocity = world.get(talking, Velocity).?;
-    const talkingActor = world.get(talking, Actor).?;
-    const talkingWander = world.get(talking, Wander).?;
-    const otherVelocity = world.get(other, Velocity).?;
+    const talkingVelocity = world.get(talking, Velocity);
+    const talkingActor = world.get(talking, Actor);
+    const talkingWander = world.get(talking, Wander);
+    const otherVelocity = world.get(other, Velocity);
     try std.testing.expect(talkingVelocity.value.approxEqual(.zero));
     try std.testing.expectEqual(Action.idle, talkingActor.action);
     try std.testing.expect(!talkingWander.moving);
@@ -310,7 +310,7 @@ test "wander 对话停止不会挂发声标记" {
         .moving = true,
     });
     world.add(entity, Voice{ .probability = 1, .coolDown = 6 });
-    world.setIdentity(entity, Dialog);
+    world.setCurrent(entity, Dialog);
 
     update(&world, 0.1);
 

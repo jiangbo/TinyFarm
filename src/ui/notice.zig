@@ -11,14 +11,14 @@ const panel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
 });
 
 pub fn update(world: *const World, delta: f32) void {
-    const data = world.getResourcePtr(Notice).?;
+    const data = world.getResource(Notice);
     if (data.timer <= 0) return;
     data.timer -= delta;
     if (data.timer <= 0) data.reset();
 }
 
 pub fn draw(world: *const World) void {
-    const data = world.getResourcePtr(Notice).?;
+    const data = world.getResource(Notice);
     if (data.timer <= 0) return;
 
     const text = data.text();

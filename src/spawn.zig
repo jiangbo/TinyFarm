@@ -19,14 +19,14 @@ const Position = component.Position;
 const Actor = actor.Actor;
 
 pub fn player(world: *World, position: Position, facing: actor.Facing) void {
-    if (world.getIdentity(actor.Player)) |old| world.destroyEntity(old);
+    if (world.current(actor.Player)) |old| world.destroyEntity(old);
 
     const entity = createActor(world, position, .{
         .facing = facing,
         .rows = config.player.rows,
         .animations = comptime &actor.Animations.init(config.player.animations),
     }, config.player.offset);
-    world.setIdentity(entity, actor.Player);
+    world.setCurrent(entity, actor.Player);
     world.add(entity, ui.Target{});
     world.add(entity, config.playerLight);
 }
@@ -158,8 +158,8 @@ test "player 会创建玩家实体" {
 
     player(&world, .xy(160, 96), .down);
 
-    const entity = world.getIdentity(actor.Player).?;
-    try expectEqual(160, world.get(entity, component.Position).?.x);
+    const entity = world.current(actor.Player).?;
+    try expectEqual(160, world.get(entity, component.Position).x);
     try expectEqual(1, world.count(motion.Velocity));
     try expectEqual(1, world.count(actor.Actor));
     try expectEqual(1, world.count(render.Sprite));
@@ -174,8 +174,8 @@ test "player 重复调用只保留一个玩家" {
     player(&world, .xy(160, 96), .down);
     player(&world, .xy(200, 128), .down);
 
-    const entity = world.getIdentity(actor.Player).?;
-    try expectEqual(200, world.get(entity, component.Position).?.x);
+    const entity = world.current(actor.Player).?;
+    try expectEqual(200, world.get(entity, component.Position).x);
     try expectEqual(1, world.count(component.Position));
     try expectEqual(1, world.count(motion.Velocity));
     try expectEqual(1, world.count(actor.Actor));
@@ -187,13 +187,13 @@ test "animal 会创建可漫游动物实体" {
 
     const entity = animal(&world, .cow, .zero);
 
-    try expectEqual(actor.AnimalEnum.cow, world.get(entity, actor.Animal).?);
+    try expectEqual(actor.AnimalEnum.cow, world.get(entity, actor.Animal));
     try std.testing.expect(world.has(entity, actor.Npc));
     try std.testing.expect(world.has(entity, actor.Wander));
     try std.testing.expect(world.has(entity, actor.Life));
-    try expectEqual(sound.Id.cow, world.get(entity, sound.Id).?);
-    try expectEqual(0.4, world.get(entity, sound.Voice).?.probability);
-    const life = world.get(entity, actor.Life).?;
+    try expectEqual(sound.Id.cow, world.get(entity, sound.Id));
+    try expectEqual(0.4, world.get(entity, sound.Voice).probability);
+    const life = world.get(entity, actor.Life);
     try std.testing.expectEqual(.normal, life.state);
     try std.testing.expect(life.timer >= 4);
     try std.testing.expect(life.timer <= 8);
@@ -209,5 +209,5 @@ test "character 会创建可对话 NPC 实体" {
     try std.testing.expect(world.has(entity, actor.Npc));
     try std.testing.expect(world.has(entity, actor.Wander));
     try std.testing.expect(world.has(entity, actor.Interact));
-    try std.testing.expect(world.get(entity, actor.Npc).?.dialog.len != 0);
+    try std.testing.expect(world.get(entity, actor.Npc).dialog.len != 0);
 }

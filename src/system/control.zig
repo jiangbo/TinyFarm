@@ -23,7 +23,7 @@ const playerSpeed: f32 = 60;
 const tileRange: i32 = 1;
 
 pub fn update(world: *World) void {
-    const player = world.getIdentity(Player).?;
+    const player = world.current(Player).?;
 
     // 工具动作播放期间不接收新的移动和工具输入。
     if (world.has(player, Busy)) return;
@@ -35,8 +35,8 @@ pub fn update(world: *World) void {
 fn updateMovement(world: *const World, player: Entity) void {
     if (world.has(player, Busy)) return;
 
-    const velocity = world.getPtr(player, Velocity).?;
-    const actor = world.getPtr(player, Actor).?;
+    const velocity = world.getPtr(player, Velocity);
+    const actor = world.getPtr(player, Actor);
     if (zhu.action.direction()) |dir| {
         velocity.value = dir.toVector().scale(playerSpeed);
         actor.action = .walk;
@@ -48,10 +48,10 @@ fn updateMovement(world: *const World, player: Entity) void {
 }
 
 fn updateTargetAction(world: *World, player: Entity) void {
-    const target = world.getPtr(player, Target).?;
+    const target = world.getPtr(player, Target);
     target.active = false;
 
-    const inv = world.getResourcePtr(Inventory).?;
+    const inv = world.getResource(Inventory);
     const item = inv.active() orelse return;
     const action = actionFromItem(item) orelse return;
 
@@ -59,9 +59,9 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const click = zhu.key.pressed(.MOUSE_LEFT);
     const pointer = !tool and (click or zhu.window.lastDevice == .mouse);
 
-    const grid = world.getResourcePtr(Map).?.grid;
-    const pos = world.get(player, Position).?;
-    const actor = world.getPtr(player, Actor).?;
+    const grid = world.getResource(Map).grid;
+    const pos = world.get(player, Position);
+    const actor = world.getPtr(player, Actor);
     var cell: zhu.extend.spatial.Cell = undefined;
 
     if (pointer) {
@@ -75,7 +75,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     } else {
         var probe = pos;
         if (item == .axe or item == .pickaxe) {
-            const shape = world.get(player, component.motion.Shape).?;
+            const shape = world.get(player, component.motion.Shape);
             probe = shape.offset(pos).toRect().center();
         }
 
@@ -105,7 +105,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     }
 
     actor.action = action;
-    world.getPtr(player, Velocity).?.value = .zero;
+    world.getPtr(player, Velocity).value = .zero;
     world.add(player, WantUse{ .item = item, .target = position });
     world.add(player, Busy{});
 }
@@ -123,9 +123,9 @@ fn actionFromItem(item: ItemId) ?Action {
 }
 
 fn testInventory(world: *World) *Inventory {
-    if (world.getResourcePtr(Inventory)) |inv| return inv;
+    if (world.getResource(?Inventory)) |inv| return inv;
     world.addResource(Inventory{});
-    return world.getResourcePtr(Inventory).?;
+    return world.getResource(Inventory);
 }
 
 fn setActiveItem(world: *World, item: ItemId, count: u32) void {
@@ -139,7 +139,7 @@ fn addTestPlayer(world: *World, position: zhu.Vector2) Entity {
         .id = .school,
         .grid = .{ .width = 4, .height = 5, .cellSide = 16 },
     });
-    const player = world.createIdentity(Player);
+    const player = world.createCurrentEntity(Player);
     world.add(player, position);
     world.add(player, Velocity{});
     world.add(player, Actor{});
@@ -165,11 +165,11 @@ test "玩家同时输入两个方向时沿横轴移动" {
 
     update(&world);
 
-    const velocity = world.get(player, Velocity).?;
+    const velocity = world.get(player, Velocity);
     try std.testing.expectApproxEqAbs(playerSpeed, velocity.value.x, 0.01);
     try std.testing.expectEqual(@as(f32, 0), velocity.value.y);
 
-    const actor = world.get(player, Actor).?;
+    const actor = world.get(player, Actor);
     try std.testing.expectEqual(Action.walk, actor.action);
     try std.testing.expectEqual(Facing.right, actor.facing);
 }
@@ -185,14 +185,14 @@ test "忙碌状态会跳过输入并保持动作" {
     _ = testInventory(&world);
 
     const player = addTestPlayer(&world, .xy(24, 40));
-    world.getPtr(player, Actor).?.action = .hoe;
+    world.getPtr(player, Actor).action = .hoe;
     world.add(player, Busy{});
 
     update(&world);
 
-    const velocity = world.get(player, Velocity).?;
+    const velocity = world.get(player, Velocity);
     try std.testing.expect(velocity.value.approxEqual(.zero));
-    const actor = world.get(player, Actor).?;
+    const actor = world.get(player, Actor);
     try std.testing.expectEqual(Action.hoe, actor.action);
 }
 
@@ -213,15 +213,15 @@ test "目标框只在工具或种子选中时显示" {
     setActiveItem(&world, .strawberry, 1);
 
     update(&world);
-    try std.testing.expect(!world.get(player, Target).?.active);
+    try std.testing.expect(!world.get(player, Target).active);
 
     setActiveItem(&world, .hoe, 1);
     update(&world);
-    try std.testing.expect(world.get(player, Target).?.active);
+    try std.testing.expect(world.get(player, Target).active);
 
     zhu.mouse.pos = zhu.Vector2.inf.neg();
     update(&world);
-    try std.testing.expect(!world.get(player, Target).?.active);
+    try std.testing.expect(!world.get(player, Target).active);
 }
 
 test "点击目标只写入使用意图" {
@@ -240,12 +240,12 @@ test "点击目标只写入使用意图" {
     update(&world);
 
     try std.testing.expect(world.has(player, Busy));
-    const actor = world.get(player, Actor).?;
+    const actor = world.get(player, Actor);
     try std.testing.expectEqual(Action.hoe, actor.action);
-    try std.testing.expect(world.get(player, Target).?.active);
-    const want = world.get(player, WantUse).?;
+    try std.testing.expect(world.get(player, Target).active);
+    const want = world.get(player, WantUse);
     try std.testing.expectEqual(ItemId.hoe, want.item);
     try std.testing.expect(want.target.approxEqual(testTarget));
-    const velocity = world.get(player, Velocity).?;
+    const velocity = world.get(player, Velocity);
     try std.testing.expect(velocity.value.approxEqual(.zero));
 }
