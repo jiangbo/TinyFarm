@@ -33,7 +33,8 @@
     },
     .font = .{
         .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
-        .inputs = .{ "src", "raw-assets/i18n", "raw-assets/custom/i18n" },
+        .inputs = .{ "raw-assets/i18n", "raw-assets/custom/i18n" },
+        .extra = "世界实体组件简体中文",
         .size = 16,
     },
     .icon = "raw-assets/custom/icon.png",
@@ -53,6 +54,8 @@
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png" },
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png" },
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png" },
+            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Walk.png" },
             .{ .path = "farm-rpg/Exterior/Fence and Bridge/Fence Wood.png" },
             .{ .path = "farm-rpg/Exterior/Houses/3.png" },
             .{ .path = "farm-rpg/Exterior/Houses/6.png" },

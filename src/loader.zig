@@ -310,10 +310,10 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         return;
     }
 
-    // TODO 接入委托人 Manu 和 Tori。
-    if (object.isNamed("quest") or object.isNamed("tori")) return;
+    // TODO 接入 Tori。
+    if (object.isNamed("tori")) return;
 
-    // 商人用 actor_id（npc.josh），Lyria 直接用对象名。
+    // Josh 和 Manu 用 actor_id，Lyria 直接用对象名。
     const key = if (object.getProperty("actor_id", []const u8)) |id|
         std.mem.cutPrefix(u8, id, "npc.").?
     else

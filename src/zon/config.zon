@@ -284,6 +284,40 @@
                 },
             },
         },
+        .manu = .{
+            .speed = 20,
+            .wanderRadius = 48,
+            .dialog = .{
+                .@"dialogue.quest.goblin_cleanup.offer.1",
+                .@"dialogue.quest.goblin_cleanup.offer.2",
+            },
+            .offset = .{ .x = -16, .y = -24 },
+            .rows = .{ 1, 2, -3, 3 },
+            .animations = .{
+                .idle = .{
+                    .size = .{ .x = 32, .y = 32 },
+                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png" },
+                    .frames = .{
+                        .{ .index = 0, .duration = 0.2 },
+                        .{ .index = 1, .duration = 0.2 },
+                        .{ .index = 2, .duration = 0.2 },
+                        .{ .index = 3, .duration = 0.2 },
+                    },
+                },
+                .walk = .{
+                    .size = .{ .x = 32, .y = 32 },
+                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Manu/Walk.png" },
+                    .frames = .{
+                        .{ .index = 0 },
+                        .{ .index = 1 },
+                        .{ .index = 2 },
+                        .{ .index = 3 },
+                        .{ .index = 4 },
+                        .{ .index = 5 },
+                    },
+                },
+            },
+        },
     },
     .crops = .{
         .strawberry = .{
