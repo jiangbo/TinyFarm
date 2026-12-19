@@ -103,7 +103,7 @@ fn addTestNpc(world: *World, position: Position) Entity {
     world.add(npc, position);
     world.add(npc, Shape{ .circle = .init(.xy(0, -5), 5) });
     world.add(npc, Interact{});
-    world.add(npc, Dialog{ .lines = &.{.@"dialogue.greeter.hi"} });
+    world.add(npc, component.actor.Npc{ .dialog = &.{.@"dialogue.greeter.hi"} });
     return npc;
 }
 

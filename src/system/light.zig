@@ -28,13 +28,13 @@ pub fn update(world: *ecs.World) void {
     const current = world.getResourcePtr(Map).?;
     if (current.props.outdoor) current.props.ambient = ambientAt(clock.hourOfDay());
 
-    const dark = clock.isDark();
-    updatePending(world, dark);
-    updateDarkChanged(world, dark);
+    const night = clock.isNight();
+    updatePending(world, night);
+    updateDayNightChanged(world, night);
 
     const player = world.getIdentity(component.actor.Player) orelse return;
     const settings = world.getResourcePtr(Settings).?;
-    const allowed = !current.props.outdoor or dark;
+    const allowed = !current.props.outdoor or night;
     if (settings.lightOn and allowed) {
         world.add(player, Enabled{});
     } else {
@@ -55,12 +55,12 @@ fn ambientAt(hour: f32) zhu.Color {
     return left.color;
 }
 
-fn updateDarkChanged(world: *ecs.World, dark: bool) void {
-    // 时间系统已经维护当前昼夜状态，这里只消费明暗变化事件。
-    if (world.getEvent(event.DarkChanged).len == 0) return;
+fn updateDayNightChanged(world: *ecs.World, night: bool) void {
+    // 时间系统已经维护当前昼夜状态，这里只消费昼夜切换事件。
+    if (world.getEvent(event.DayNightChanged).len == 0) return;
 
     world.clear(Enabled);
-    if (dark) {
+    if (night) {
         var query = world.query(.{Night});
         while (query.next()) |row| row.add(world, Enabled{});
     } else {
@@ -69,11 +69,11 @@ fn updateDarkChanged(world: *ecs.World, dark: bool) void {
     }
 }
 
-fn updatePending(world: *ecs.World, dark: bool) void {
+fn updatePending(world: *ecs.World, night: bool) void {
     // 新生成的灯光只同步一次初始昼夜状态。
     var query = world.query(.{Pending});
     while (query.next()) |row| {
-        const enabled = if (dark) world.has(row.entity, Night) //
+        const enabled = if (night) world.has(row.entity, Night) //
             else world.has(row.entity, Day);
         if (enabled) world.add(row.entity, Enabled{});
     }
@@ -97,7 +97,7 @@ test "地图灯初次同步和明暗切换" {
     try std.testing.expectEqual(0, world.count(Pending));
 
     world.getResourcePtr(Clock).?.hour = 6;
-    world.addEvent(event.DarkChanged{});
+    world.addEvent(event.DayNightChanged{});
     update(&world);
     try std.testing.expect(!world.has(night, Enabled));
     try std.testing.expect(world.has(day, Enabled));

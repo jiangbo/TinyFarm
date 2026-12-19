@@ -81,7 +81,7 @@ fn npc(world: *World, position: Position, comptime data: config.Npc) Entity {
         .rows = data.rows,
         .animations = comptime &actor.Animations.init(data.animations),
     }, data.offset);
-    world.add(entity, actor.Npc{});
+    world.add(entity, actor.Npc{ .dialog = data.dialog });
     world.add(entity, actor.Wander{
         .home = position,
         .radius = data.wanderRadius,
@@ -92,10 +92,7 @@ fn npc(world: *World, position: Position, comptime data: config.Npc) Entity {
         .probability = voice.probability,
         .coolDown = voice.coolDown,
     });
-    if (data.dialog.len != 0) {
-        world.add(entity, actor.Interact{});
-        world.add(entity, actor.Dialog{ .lines = data.dialog });
-    }
+    if (data.dialog.len != 0) world.add(entity, actor.Interact{});
 
     return entity;
 }
@@ -200,7 +197,7 @@ test "animal 会创建可漫游动物实体" {
     try std.testing.expectEqual(.normal, life.state);
     try std.testing.expect(life.timer >= 4);
     try std.testing.expect(life.timer <= 8);
-    try expectEqual(null, world.get(entity, actor.Dialog));
+    try std.testing.expect(!world.has(entity, actor.Interact));
 }
 
 test "character 会创建可对话 NPC 实体" {
@@ -212,6 +209,5 @@ test "character 会创建可对话 NPC 实体" {
     try std.testing.expect(world.has(entity, actor.Npc));
     try std.testing.expect(world.has(entity, actor.Wander));
     try std.testing.expect(world.has(entity, actor.Interact));
-    const dialog = world.get(entity, actor.Dialog).?;
-    try std.testing.expect(dialog.lines.len != 0);
+    try std.testing.expect(world.get(entity, actor.Npc).?.dialog.len != 0);
 }

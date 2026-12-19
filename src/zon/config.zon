@@ -256,8 +256,7 @@
         .josh = .{
             .speed = 20,
             .wanderRadius = 48,
-            // TODO 第 07 步按昼夜选择商人对白，避免与进店欢迎语重复。
-            .dialog = .{.@"shop.village.general.greeting"},
+            .dialog = .{.@"dialogue.merchant.day"},
             .offset = .{ .x = -16, .y = -24 },
             .rows = .{ 1, 2, -3, 3 },
             .animations = .{

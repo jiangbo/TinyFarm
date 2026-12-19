@@ -13,7 +13,7 @@ const pause = @import("pause.zig");
 const save = @import("save.zig");
 
 const Dialog = component.actor.Dialog;
-const Shop = component.actor.Shop;
+const OpenShop = component.event.OpenShop;
 const Gamepad = zhu.touch.Gamepad;
 const dialogPanel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
     .min = .xy(3, 4),
@@ -75,8 +75,11 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         return .block;
     }
 
-    if (world.takeIdentity(Shop)) |merchant| {
-        shop.open(world.get(merchant, Shop).?);
+    const requests = world.getEvent(OpenShop);
+    if (requests.len != 0) {
+        std.debug.assert(requests.len == 1);
+        shop.open(requests[0].id);
+        world.clearEvent(OpenShop);
         activePopup = .shop;
         return .block;
     }

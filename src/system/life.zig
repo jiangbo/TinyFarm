@@ -12,7 +12,7 @@ const Wander = component.actor.Wander;
 
 pub fn update(world: *const ecs.World, delta: f32) void {
     const clock = world.getResourcePtr(Clock).?.*;
-    if (clock.period == .night) {
+    if (clock.period == .deepNight) {
         return updateSleep(world);
     }
 
@@ -25,7 +25,7 @@ fn updateSleep(world: *const ecs.World) void {
         const actor = row.getPtr(Actor);
         const life = row.getPtr(Life);
 
-        // 夜晚睡觉优先于进食，直接停住并跳过后续生活逻辑。
+        // 深夜睡觉优先于进食，直接停住并跳过后续生活逻辑。
         life.state = .sleep;
         life.timer = 0;
         faceFront(actor);
@@ -40,7 +40,7 @@ fn updateDay(world: *const ecs.World, delta: f32) void {
         const actor = row.getPtr(Actor);
         const life = row.getPtr(Life);
 
-        // 离开夜晚后恢复普通状态，并重新安排下一次进食。
+        // 离开深夜后恢复普通状态，并重新安排下一次进食。
         if (life.state == .sleep) {
             enterNormal(life);
             actor.action = .idle;
@@ -98,10 +98,10 @@ fn stopMoving(velocity: ?*Velocity, wander: ?*Wander) void {
     }
 }
 
-test "夜晚有生活状态的角色会睡觉并停止移动" {
+test "深夜有生活状态的角色会睡觉并停止移动" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
-    world.addResource(Clock{ .period = .night });
+    world.addResource(Clock{ .period = .deepNight });
 
     const entity = world.createEntity();
     world.add(entity, Actor{ .action = .walk });
@@ -199,7 +199,7 @@ test "进食结束后回到普通状态" {
 test "睡觉优先于进食" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
-    world.addResource(Clock{ .period = .night });
+    world.addResource(Clock{ .period = .deepNight });
 
     const entity = world.createEntity();
     world.add(entity, Actor{ .action = .eat });
@@ -219,7 +219,7 @@ test "睡觉优先于进食" {
 test "睡觉和进食没有背面帧时改用正面方向" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
-    world.addResource(Clock{ .period = .night });
+    world.addResource(Clock{ .period = .deepNight });
 
     const sleepEntity = world.createEntity();
     world.add(sleepEntity, Actor{ .facing = .up });

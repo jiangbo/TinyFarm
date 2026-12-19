@@ -15,6 +15,7 @@ pub fn hourOfDay(self: *const @This()) f32 {
     return @as(f32, @floatFromInt(self.hour)) + self.minute / 60;
 }
 
-pub fn isDark(self: *const @This()) bool {
+/// 昼夜二分，18:00 至次日 06:00 为夜间。
+pub fn isNight(self: *const @This()) bool {
     return self.hour >= 18 or self.hour < 6;
 }

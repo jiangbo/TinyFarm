@@ -66,7 +66,9 @@ pub const actor = struct {
     pub const Pose = struct { action: Action = .idle, row: u8 = 0 };
 
     pub const Player = struct {};
-    pub const Npc = struct {};
+    pub const Npc = struct {
+        dialog: []const zhu.i18n.Name = &.{},
+    };
     pub const Interact = struct {
         pub const Cooldown = struct { timer: zhu.Timer };
     };
@@ -125,10 +127,10 @@ pub const actor = struct {
         timer: f32 = 0,
     };
 
-    // 对话组件：挂载到可交互的 NPC 上
-    // 同时用作 Identity 标记当前正在对话的实体
+    // 仅在交谈期间挂载，跨时段时保持本次对白和货架不变。
     pub const Dialog = struct {
-        lines: []const zhu.i18n.Name = &.{}, // 当前角色的对话内容
+        lines: []const zhu.i18n.Name,
+        shop: ?Shop,
         index: usize = 0, // 当前显示到第几行
 
         pub const interactDist: f32 = 64.0; // 触发对话的最大距离
@@ -189,7 +191,8 @@ pub const item = struct {
 };
 
 pub const time = struct {
-    pub const Period = enum { dawn, day, dusk, night };
+    // 四个时段中，深夜为 20:00 至次日 04:00。
+    pub const Period = enum { dawn, day, dusk, deepNight };
 };
 
 pub const light = struct {
@@ -229,8 +232,9 @@ pub const sound = struct {
 
 // 事件类型：系统间通信的一次性消息
 pub const event = struct {
+    pub const OpenShop = struct { id: actor.Shop };
     pub const Rest = struct { hours: u8 };
-    pub const DarkChanged = struct {};
+    pub const DayNightChanged = struct {};
     pub const DayChanged = struct { day: u32 };
     pub const PeriodChanged = struct {
         day: u32,

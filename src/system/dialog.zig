@@ -3,6 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
+const npc = @import("../npc.zig");
 
 const World = ecs.World;
 const Entity = ecs.Entity;
@@ -10,7 +11,7 @@ const Position = component.Position;
 const Player = component.actor.Player;
 const Actor = component.actor.Actor;
 const Dialog = component.actor.Dialog;
-const Shop = component.actor.Shop;
+const OpenShop = component.event.OpenShop;
 const Interact = component.actor.Interact;
 const Velocity = component.motion.Velocity;
 
@@ -33,10 +34,13 @@ fn inRange(world: *World, target: Entity) bool {
 }
 
 fn startDialog(world: *World, target: Entity) void {
-    const dialog = world.getPtr(target, Dialog) orelse return;
-    if (dialog.lines.len == 0) return;
+    const lines = npc.dialog(world, target);
+    if (lines.len == 0) return;
 
-    dialog.index = 0;
+    world.add(target, Dialog{
+        .lines = lines,
+        .shop = npc.shop(world, target),
+    });
     facePlayer(world, target);
     world.setIdentity(target, Dialog);
 }
@@ -71,12 +75,12 @@ fn advanceDialog(world: *World, target: Entity) void {
 
     dialog.index += 1;
     if (dialog.index < dialog.lines.len) return;
+    if (dialog.shop) |id| world.addEvent(OpenShop{ .id = id });
     close(world, target);
-    if (world.has(target, Shop)) world.setIdentity(target, Shop);
 }
 
 fn close(world: *World, target: Entity) void {
-    world.getPtr(target, Dialog).?.index = 0;
+    world.remove(target, Dialog);
     world.add(target, Interact.Cooldown{ .timer = .init(0.35) });
     world.removeIdentity(Dialog);
 }
@@ -88,13 +92,13 @@ fn addTestPlayer(world: *World, position: Position) Entity {
 }
 
 fn addTestNpc(world: *World, position: Position) Entity {
-    const npc = world.createEntity();
-    world.add(npc, position);
-    world.add(npc, Actor{});
-    world.add(npc, Velocity{ .value = .xy(1, 0) });
+    const target = world.createEntity();
+    world.add(target, position);
+    world.add(target, Actor{});
+    world.add(target, Velocity{ .value = .xy(1, 0) });
     const lines = &.{ .@"dialogue.greeter.hi", .@"dialogue.greeter.bye" };
-    world.add(npc, Dialog{ .lines = lines });
-    return npc;
+    world.add(target, component.actor.Npc{ .dialog = lines });
+    return target;
 }
 
 test "dialog 消费交互标记并开始对话" {
@@ -102,15 +106,15 @@ test "dialog 消费交互标记并开始对话" {
     defer world.deinit();
 
     _ = addTestPlayer(&world, .xy(0, 0));
-    const npc = addTestNpc(&world, .xy(0, 10));
-    world.setIdentity(npc, Interact);
+    const target = addTestNpc(&world, .xy(0, 10));
+    world.setIdentity(target, Interact);
 
     update(&world);
 
-    try std.testing.expectEqual(npc, world.getIdentity(Dialog).?);
-    try std.testing.expectEqual(npc, world.getIdentity(Interact).?);
-    try std.testing.expect(world.get(npc, Velocity).?.value.approxEqual(.zero));
-    try std.testing.expectEqual(.up, world.get(npc, Actor).?.facing);
+    try std.testing.expectEqual(target, world.getIdentity(Dialog).?);
+    try std.testing.expectEqual(target, world.getIdentity(Interact).?);
+    try std.testing.expect(world.get(target, Velocity).?.value.approxEqual(.zero));
+    try std.testing.expectEqual(.up, world.get(target, Actor).?.facing);
 }
 
 test "dialog 连续交互可以读完对话，结束后才进入冷却" {
@@ -121,23 +125,23 @@ test "dialog 连续交互可以读完对话，结束后才进入冷却" {
     defer world.deinit();
 
     _ = addTestPlayer(&world, .xy(0, 0));
-    const npc = addTestNpc(&world, .xy(0, 10));
-    world.setIdentity(npc, Interact);
+    const target = addTestNpc(&world, .xy(0, 10));
+    world.setIdentity(target, Interact);
     update(&world);
     world.removeIdentity(Interact);
 
     zhu.window.testing.setAction(.interact, true);
     update(&world);
-    try std.testing.expectEqual(@as(usize, 1), world.get(npc, Dialog).?.index);
-    try std.testing.expect(!world.has(npc, Interact.Cooldown));
+    try std.testing.expectEqual(@as(usize, 1), world.get(target, Dialog).?.index);
+    try std.testing.expect(!world.has(target, Interact.Cooldown));
 
     zhu.window.testing.setAction(.interact, false);
     zhu.window.testing.setAction(.interact, true);
     update(&world);
 
     try std.testing.expectEqual(null, world.getIdentity(Dialog));
-    try std.testing.expectEqual(@as(usize, 0), world.get(npc, Dialog).?.index);
-    try std.testing.expect(world.has(npc, Interact.Cooldown));
+    try std.testing.expect(!world.has(target, Dialog));
+    try std.testing.expect(world.has(target, Interact.Cooldown));
 }
 
 test "dialog 走远会关闭对话并开始冷却" {
@@ -145,11 +149,11 @@ test "dialog 走远会关闭对话并开始冷却" {
     defer world.deinit();
 
     _ = addTestPlayer(&world, .xy(0, 0));
-    const npc = addTestNpc(&world, .xy(0, 128));
-    world.setIdentity(npc, Dialog);
+    const target = addTestNpc(&world, .xy(0, 128));
+    startDialog(&world, target);
 
     update(&world);
 
     try std.testing.expectEqual(null, world.getIdentity(Dialog));
-    try std.testing.expect(world.has(npc, Interact.Cooldown));
+    try std.testing.expect(world.has(target, Interact.Cooldown));
 }
