@@ -9,7 +9,7 @@ const Notice = @import("../resource/Notice.zig");
 
 const World = ecs.World;
 const Interact = component.actor.Interact;
-const ItemId = component.item.ItemId;
+const ItemId = component.item.Id;
 const Chest = component.item.Chest;
 const Shape = component.motion.Shape;
 
@@ -32,7 +32,7 @@ pub fn update(world: *World) void {
         chest.items.set(itemId, remaining);
         const taken = count - remaining;
         if (taken > 0) {
-            const name = zhu.i18n.get(config.item(itemId).name);
+            const name = zhu.i18n.get(config.Item.get(itemId).name);
             const args = .{ .item = name, .count = taken };
             notice.addLineI18n(.@"reward.item_gained", args);
         }

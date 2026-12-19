@@ -45,8 +45,8 @@ const ShopView = struct {
 
 const maxRows = blk: {
     var count: usize = Inventory.capacity;
-    for (std.enums.values(config.ShopId)) |id| {
-        count = @max(count, config.shop(id).entries.len);
+    for (std.enums.values(config.Shop.Id)) |id| {
+        count = @max(count, config.Shop.get(id).entries.len);
     }
     break :blk count;
 };
@@ -59,18 +59,18 @@ var hintBuffer: [128]u8 = undefined;
 var origin: zhu.Vector2 = undefined;
 var current: config.Shop = undefined;
 var rows: [maxRows]widget.Button = undefined;
-var offers: [Inventory.capacity]config.ShopEntry = undefined;
+var offers: [Inventory.capacity]config.Shop.Entry = undefined;
 
 fn selling() bool {
     return view.mode.selected == 1;
 }
 
-fn entries() []const config.ShopEntry {
+fn entries() []const config.Shop.Entry {
     return if (selling()) offers[0..view.list.items.len] else current.entries;
 }
 
-pub fn open(id: config.ShopId) void {
-    current = config.shop(id);
+pub fn open(id: config.Shop.Id) void {
+    current = config.Shop.get(id);
     view = layout;
     origin = zhu.camera.place(view.panel.size, .center);
     showGoods();
@@ -87,7 +87,7 @@ fn showInventory(inv: *const Inventory, selected: usize) void {
     var count: usize = 0;
     for (&inv.bag.store.stacks, 0..) |slot, index| {
         const stack = slot orelse continue;
-        const price = config.sellPrice(stack.item) orelse continue;
+        const price = config.Shop.sellPrice(stack.item) orelse continue;
         offers[count] = .{ .item = stack.item, .price = price };
         // 跳过空槽和不可出售的物品后，行号与槽位不再对应。
         setRow(count, stack.item, index);
@@ -103,11 +103,11 @@ fn showInventory(inv: *const Inventory, selected: usize) void {
     revealSelection();
 }
 
-fn setRow(i: usize, item: config.ItemId, index: usize) void {
+fn setRow(i: usize, item: config.Item.Id, index: usize) void {
     const button = &rows[i];
     button.* = view.row.button;
     button.event = @intCast(index);
-    button.label = .{ .name = config.item(item).name };
+    button.label = .{ .name = config.Item.get(item).name };
     const y = @as(f32, @floatFromInt(i)) * view.row.step;
     button.shape.move(.xy(0, y));
 }
@@ -123,7 +123,7 @@ fn setList(count: usize) void {
 
 fn buyLimit() u32 {
     const entry = current.entries[view.list.selected.?];
-    return @min(config.item(entry.item).limit, 99);
+    return @min(config.Item.get(entry.item).limit, 99);
 }
 
 fn quantityLimit(inv: *const Inventory) u32 {
@@ -226,8 +226,9 @@ fn sell(inv: *Inventory) void {
     showSuccess(.@"shop.success.sell_stack", item, count);
 }
 
-fn showSuccess(name: zhu.i18n.Name, item: config.ItemId, count: u32) void {
-    const args = .{ .item = zhu.i18n.get(config.item(item).name), .quantity = count };
+fn showSuccess(name: zhu.i18n.Name, item: config.Item.Id, count: u32) void {
+    const itemName = zhu.i18n.get(config.Item.get(item).name);
+    const args = .{ .item = itemName, .quantity = count };
     view.hint.text = .{ .text = zhu.i18n.format(&hintBuffer, name, args) };
 }
 
@@ -303,7 +304,7 @@ fn drawList() void {
     list.drawImage(start);
     for (entries(), list.items) |entry, button| {
         const pos = button.shape.toRect().min.add(start);
-        const icon = zhu.image(config.item(entry.item).icon);
+        const icon = zhu.image(config.Item.get(entry.item).icon);
         zhu.batch.drawImage(icon, pos.add(view.row.icon), .{});
     }
     list.drawText(start);
@@ -314,11 +315,11 @@ fn drawList() void {
     }
 }
 
-fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void {
+fn drawDetail(inv: *const Inventory, entry: config.Shop.Entry, index: usize) void {
     const detail = &view.detail;
     const pos = origin.add(detail.position);
     const id = entry.item;
-    const item = config.item(id);
+    const item = config.Item.get(id);
     detail.name.drawI18n(item.name, pos);
     detail.description.drawI18n(item.description, pos);
     detail.divider.draw(pos);

@@ -398,8 +398,8 @@ fn propImage(ctx: *const Context, entity: Entity, gid: u32, manual: bool) ?zhu.I
 
 fn tileProduct(animation: ?[]const u8) ?item.Product {
     const name = animation orelse return null;
-    const tool = std.meta.stringToEnum(item.ItemId, name) orelse return null;
-    return config.item(tool).hit;
+    const tool = std.meta.stringToEnum(item.Id, name) orelse return null;
+    return config.Item.get(tool).hit;
 }
 
 fn loadProp(ctx: *const Context, object: tiled.Object) Entity {

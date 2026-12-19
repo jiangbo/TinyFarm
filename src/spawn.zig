@@ -117,11 +117,11 @@ pub fn cropSprite(state: farm.Crop) struct { render.Sprite, render.Layer } {
 }
 
 pub fn pickup(world: *World, args: struct {
-    item: item.ItemId,
+    item: item.Id,
     count: u32 = 1,
     origin: zhu.Vector2,
 }) void {
-    const image = zhu.image(config.item(args.item).icon);
+    const image = zhu.image(config.Item.get(args.item).icon);
     // 掉落物使用原始像素尺寸，背包图标尺寸由界面布局决定。
     const size = image.size;
     const offset = size.scale(-0.5);

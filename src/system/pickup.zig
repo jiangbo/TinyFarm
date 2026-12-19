@@ -58,10 +58,10 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     notice.reset();
-    for (std.enums.values(config.ItemId)) |item| {
+    for (std.enums.values(config.Item.Id)) |item| {
         const count = gained.get(item);
         if (count == 0) continue;
-        const name = zhu.i18n.get(config.item(item).name);
+        const name = zhu.i18n.get(config.Item.get(item).name);
         notice.addLineI18n(.@"reward.item_gained", .{ .item = name, .count = count });
     }
     if (full) notice.addLine(zhu.i18n.get(.@"inventory.full"));
@@ -186,7 +186,7 @@ test "背包只有部分空间时 pickup 只减少已拾取数量" {
     for (&inv.bag.store.stacks) |*stack| {
         stack.* = .{ .item = .hoe, .count = 1 };
     }
-    const limit = config.item(.potato).limit;
+    const limit = config.Item.get(.potato).limit;
     inv.bag.store.stacks[0] = .{ .item = .potato, .count = limit - 1 };
 
     const pickup = world.createEntity();

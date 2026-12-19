@@ -24,12 +24,6 @@ pub const Growth = enum { seed, sprout, growing, mature };
 
 pub const CropId = enum { strawberry, potato };
 
-pub const ItemId = std.meta.FieldEnum(@TypeOf(@import("zon/item.zon")));
-
-pub const Stack = zhu.extend.slot.StackT(ItemId);
-
-pub const Product = struct { drop: Stack, health: u8 };
-
 pub const PointLight = struct {
     radius: f32 = 96,
     offset: zhu.Vector2 = .zero,
@@ -60,6 +54,9 @@ pub const Npc = struct {
 };
 
 pub const Item = struct {
+    pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/item.zon")));
+    const data = array.fromFields(Id, Item, @import("zon/item.zon"));
+
     name: zhu.i18n.Name,
     category: zhu.i18n.Name,
     description: zhu.i18n.Name,
@@ -68,6 +65,58 @@ pub const Item = struct {
     product: ?Stack = null,
     hit: ?Product = null,
     battleUse: ?struct { recoverHp: u32 } = null,
+
+    pub const Stack = zhu.extend.slot.StackT(Id);
+    pub const Product = struct { drop: Stack, health: u8 };
+
+    pub fn get(id: Id) Item {
+        return data.get(id);
+    }
+};
+
+pub const Stats = struct {
+    maxHp: i32,
+    maxMp: i32,
+    attack: i32,
+    defense: i32,
+    magicAttack: i32,
+    magicDefense: i32,
+    agility: i32,
+    luck: i32,
+};
+
+pub const Enemy = struct {
+    pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/enemy.zon")));
+    const data = array.fromFields(Id, Enemy, @import("zon/enemy.zon"));
+
+    name: zhu.i18n.Name,
+    stats: Stats,
+    exp: u32,
+    gold: u32,
+    drops: []const Drop = &.{},
+    actions: []const Enemy.Action,
+    visual: Visual,
+
+    pub const Drop = struct {
+        item: Item.Id,
+        chance: f32,
+    };
+
+    pub const Action = struct {
+        skill: []const u8,
+        rating: i32,
+    };
+
+    pub const Visual = struct {
+        sprite: []const u8,
+        idle: []const u8,
+        scale: f32 = 1,
+        shadowOffset: zhu.Vector2 = .zero,
+    };
+
+    pub fn get(id: Id) Enemy {
+        return data.get(id);
+    }
 };
 
 pub const CropStage = struct {
@@ -76,17 +125,31 @@ pub const CropStage = struct {
     duration: f32,
 };
 
-pub const ShopId = std.meta.FieldEnum(@TypeOf(@import("zon/shop.zon").shops));
-
-pub const ShopEntry = struct {
-    item: ItemId,
-    price: u32,
-};
-
 pub const Shop = struct {
+    pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/shop.zon").shops));
+    const source: struct {
+        shops: zhu.enums.FieldStruct(Id, Shop),
+        sell: zhu.enums.FieldStruct(Item.Id, ?u32),
+    } = @import("zon/shop.zon");
+    const data = array.fromFields(Id, Shop, source.shops);
+    const sell = array.fromFields(Item.Id, ?u32, source.sell);
+
     title: zhu.i18n.Name,
     greeting: zhu.i18n.Name,
-    entries: []const ShopEntry,
+    entries: []const Entry,
+
+    pub const Entry = struct {
+        item: Item.Id,
+        price: u32,
+    };
+
+    pub fn get(id: Id) Shop {
+        return data.get(id);
+    }
+
+    pub fn sellPrice(id: Item.Id) ?u32 {
+        return sell.get(id);
+    }
 };
 
 const StageFields = zhu.enums.FieldStruct(Growth, CropStage);
@@ -101,20 +164,12 @@ const Config = struct {
 };
 
 const zon: Config = @import("zon/config.zon");
-const itemZon: zhu.enums.FieldStruct(ItemId, Item) = @import("zon/item.zon");
-const shopZon: struct {
-    shops: zhu.enums.FieldStruct(ShopId, Shop),
-    sell: zhu.enums.FieldStruct(ItemId, ?u32),
-} = @import("zon/shop.zon");
 
 pub const player = zon.player;
 pub const playerLight = zon.playerLight;
 pub const animals = zon.animals;
 pub const characters = zon.characters;
 
-const items = array.fromFields(ItemId, Item, itemZon);
-const shops = array.fromFields(ShopId, Shop, shopZon.shops);
-const sell = array.fromFields(ItemId, ?u32, shopZon.sell);
 const crops = blk: {
     var table: std.EnumArray(CropId, CropStages) = .initUndefined();
     for (std.enums.values(CropId)) |kind| {
@@ -124,15 +179,7 @@ const crops = blk: {
     break :blk table;
 };
 
-pub fn item(id: ItemId) Item {
-    return items.get(id);
-}
-
-pub fn sellPrice(id: ItemId) ?u32 {
-    return sell.get(id);
-}
-
-pub fn harvestItem(kind: CropId) ItemId {
+pub fn harvestItem(kind: CropId) Item.Id {
     return switch (kind) {
         .strawberry => .strawberry,
         .potato => .potato,
@@ -141,8 +188,4 @@ pub fn harvestItem(kind: CropId) ItemId {
 
 pub fn cropStage(kind: CropId, stage: Growth) CropStage {
     return crops.get(kind).get(stage);
-}
-
-pub fn shop(id: ShopId) Shop {
-    return shops.get(id);
 }

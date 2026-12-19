@@ -13,7 +13,7 @@ const UseFrame = component.actor.UseFrame;
 const WantUse = component.actor.WantUse;
 const Crop = component.farm.Crop;
 const CropEnum = component.farm.CropEnum;
-const ItemId = component.item.ItemId;
+const ItemId = component.item.Id;
 const Pickup = component.item.Pickup;
 const Product = component.item.Product;
 const event = component.event;
@@ -131,7 +131,7 @@ fn water(world: *World, current: *Map, position: zhu.Vector2) void {
 }
 
 fn hitProduct(world: *World, current: *Map, want: WantUse) void {
-    const hit = config.item(want.item).hit.?;
+    const hit = config.Item.get(want.item).hit.?;
     const index = current.grid.worldToIndex(want.target) orelse return;
     const entity = current.tiles[index].get(.product) orelse return;
     const product = world.getPtr(entity, Product).?;

@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 
 const config = @import("../config.zig");
 
-const ItemId = config.ItemId;
+const ItemId = config.Item.Id;
 pub const capacity = 40;
 pub const Bag = zhu.extend.slot.BagT(ItemId, capacity, stackLimit, .{
     .hotbar = 10,
@@ -19,7 +19,7 @@ gold: u32 = 0,
 
 fn stackLimit(itemId: ItemId) u32 {
     // 叠加上限由物品配置决定，库存逻辑只执行规则。
-    return config.item(itemId).limit;
+    return config.Item.get(itemId).limit;
 }
 
 pub fn reset(self: *Self) void {
@@ -41,7 +41,7 @@ pub fn use(self: *Self, itemId: ItemId, count: u32) bool {
 
 pub const BuyError = error{ NotEnoughGold, BagFull };
 
-pub fn buy(self: *Self, entry: config.ShopEntry, count: u32) BuyError!void {
+pub fn buy(self: *Self, entry: config.Shop.Entry, count: u32) BuyError!void {
     std.debug.assert(count > 0);
     const total = @as(u64, entry.price) * count;
     if (self.gold < total) return error.NotEnoughGold;
@@ -59,7 +59,7 @@ pub fn previewSell(
     count: u32,
 ) SellError!u32 {
     std.debug.assert(count > 0);
-    const price = config.sellPrice(item) orelse return error.NotForSale;
+    const price = config.Shop.sellPrice(item) orelse return error.NotForSale;
     const stack = self.bag.get(index) orelse return error.MissingItem;
     if (stack.item != item or stack.count < count) return error.MissingItem;
     const income = std.math.mul(u32, price, count) catch return error.GoldOverflow;
@@ -74,7 +74,7 @@ pub fn sell(self: *Self, index: usize, item: ItemId, count: u32) SellError!void 
 
 pub fn useAt(self: *Self, index: usize) Use {
     const slot = self.bag.get(index) orelse return .none;
-    const product = config.item(slot.item).product orelse return .none;
+    const product = config.Item.get(slot.item).product orelse return .none;
     if (!self.bag.useAt(index, product)) return .full;
     return .{ .item = product };
 }

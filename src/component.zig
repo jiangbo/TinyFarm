@@ -74,7 +74,7 @@ pub const actor = struct {
     };
     pub const Animal = AnimalEnum;
     pub const Character = config.CharacterId;
-    pub const Shop = config.ShopId;
+    pub const Shop = config.Shop.Id;
     pub const Facing = enum { down, up, left, right };
     pub const Actor = struct {
         action: Action = .idle,
@@ -98,7 +98,7 @@ pub const actor = struct {
     pub const UseFrame = struct {};
 
     // 点击瞬间锁定的使用意图，避免关键帧时再读取变化后的快捷栏。
-    pub const WantUse = struct { item: item.ItemId, target: Vector2 };
+    pub const WantUse = struct { item: item.Id, target: Vector2 };
 
     pub const Wander = struct {
         home: zhu.Vector2 = .zero,
@@ -170,18 +170,17 @@ pub const ui = struct {
 };
 
 pub const item = struct {
-    pub const ItemId = config.ItemId;
-    pub const Stack = config.Stack;
-    pub const Product = config.Product;
+    pub const Id = config.Item.Id;
+    pub const Product = config.Item.Product;
 
-    pub const Pickup = struct { item: ItemId, count: u32 = 1 };
+    pub const Pickup = struct { item: Id, count: u32 = 1 };
 
     pub const PickupMotion = struct {
         start: zhu.Vector2 = .zero,
         target: zhu.Vector2 = .zero,
         timer: zhu.Timer = .init(0.22),
     };
-    pub const Counts = std.EnumArray(ItemId, u32);
+    pub const Counts = std.EnumArray(Id, u32);
 
     // items 记录尚未领取的物品数量。
     pub const Chest = struct {

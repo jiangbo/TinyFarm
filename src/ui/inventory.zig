@@ -7,7 +7,7 @@ const item = @import("item.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Notice = @import("../resource/Notice.zig");
 
-const ItemId = config.ItemId;
+const ItemId = config.Item.Id;
 const View = Inventory.Bag.View;
 const Slot = zhu.extend.slot.Slot;
 const Button = enum { prev, next, close };
@@ -22,7 +22,7 @@ const pageSize = zon.bag.slots.len;
 
 const Icons = struct {
     pub fn icon(_: Icons, kind: ItemId) zhu.Image {
-        return zhu.image(config.item(kind).icon);
+        return zhu.image(config.Item.get(kind).icon);
     }
 };
 
@@ -154,7 +154,7 @@ fn useSlot(inv: *const Inventory) ?usize {
     const index = view.focus orelse return null;
     if (index / pageSize != view.page) return null;
     const stack = inv.bag.get(index) orelse return null;
-    return if (config.item(stack.item).product != null) index else null;
+    return if (config.Item.get(stack.item).product != null) index else null;
 }
 
 fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
@@ -162,7 +162,7 @@ fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
         .none => {},
         .full => notice.show(zhu.i18n.get(.@"inventory.full")),
         .item => |value| {
-            const name = zhu.i18n.get(config.item(value.item).name);
+            const name = zhu.i18n.get(config.Item.get(value.item).name);
             const args = .{ .item = name, .count = value.count };
             notice.showI18n(.@"reward.item_gained", args);
         },

@@ -19,8 +19,8 @@ const panel = zhu.NineImage.init(zhu.image(tooltip.image), tooltip.patch);
 
 pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.Rect };
 
-pub fn drawTooltip(itemId: config.ItemId, anchor: TooltipAnchor) void {
-    const item = config.item(itemId);
+pub fn drawTooltip(itemId: config.Item.Id, anchor: TooltipAnchor) void {
+    const item = config.Item.get(itemId);
 
     const option = tooltip.text;
     const nameOption = option.with(.shadow, .{ .color = .gray(255, 204) });

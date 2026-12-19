@@ -15,7 +15,7 @@ const WantUse = component.actor.WantUse;
 const Position = component.Position;
 const Target = component.ui.Target;
 const Velocity = component.motion.Velocity;
-const ItemId = component.item.ItemId;
+const ItemId = component.item.Id;
 const World = ecs.World;
 const Entity = ecs.Entity;
 
