@@ -399,7 +399,7 @@
         .paint = .{ .color = .{ .r = 217, .g = 168, .b = 138 } },
     },
     .hint = .{
-        .text = .{ .name = .@"shop.status.focus.buy" },
+        .text = .{ .name = .@"shop.status.buy_quantity" },
         .position = .{ .x = 14, .y = 291 },
         .option = .{
             .anchor = .{ .x = 0, .y = 0.5 },

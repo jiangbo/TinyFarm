@@ -41,10 +41,12 @@ pub fn use(self: *Self, itemId: ItemId, count: u32) bool {
 
 pub const BuyError = error{ NotEnoughGold, BagFull };
 
-pub fn buy(self: *Self, entry: config.ShopEntry) BuyError!void {
-    if (self.gold < entry.price) return error.NotEnoughGold;
-    if (!self.bag.addAll(entry.item, 1)) return error.BagFull;
-    self.gold -= entry.price;
+pub fn buy(self: *Self, entry: config.ShopEntry, count: u32) BuyError!void {
+    std.debug.assert(count > 0);
+    const total = @as(u64, entry.price) * count;
+    if (self.gold < total) return error.NotEnoughGold;
+    if (!self.bag.addAll(entry.item, count)) return error.BagFull;
+    self.gold -= @intCast(total);
 }
 
 pub const SellError = error{ NotForSale, MissingItem, GoldOverflow };

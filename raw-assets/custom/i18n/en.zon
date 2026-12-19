@@ -4,5 +4,6 @@
     .{ .key = "action.interact", .value = "Act" },
     .{ .key = "action.show_hotbar", .value = "Show" },
     .{ .key = "shop.failure.gold_overflow", .value = "Gold limit reached." },
+    .{ .key = "shop.status.buy_quantity", .value = "Q/E or LB/RB: quantity. Confirm to buy." },
     .{ .key = "shop.status.sell_quantity", .value = "Q/E or LB/RB: quantity. Confirm to sell." },
 }
