@@ -1,12 +1,11 @@
 const std = @import("std");
 const zhu = @import("zhu");
 
-const component = @import("../component.zig");
 const config = @import("../config.zig");
 
-const ItemEnum = component.item.ItemEnum;
+const ItemId = config.ItemId;
 pub const capacity = 40;
-pub const Bag = zhu.extend.slot.BagT(ItemEnum, capacity, stackLimit, .{
+pub const Bag = zhu.extend.slot.BagT(ItemId, capacity, stackLimit, .{
     .hotbar = 10,
     .autoBind = true,
 });
@@ -18,26 +17,26 @@ pub const Use = union(enum) { none, full, item: Stack };
 bag: Bag = .{},
 gold: u32 = 0,
 
-fn stackLimit(itemType: ItemEnum) u32 {
+fn stackLimit(itemId: ItemId) u32 {
     // 叠加上限由物品配置决定，库存逻辑只执行规则。
-    return config.item(itemType).limit;
+    return config.item(itemId).limit;
 }
 
 pub fn reset(self: *Self) void {
     self.* = .{};
 }
 
-pub fn add(self: *Self, itemType: ItemEnum, count: u32) u32 {
-    return self.bag.add(itemType, count);
+pub fn add(self: *Self, itemId: ItemId, count: u32) u32 {
+    return self.bag.add(itemId, count);
 }
 
-pub fn active(self: *const Self) ?ItemEnum {
+pub fn active(self: *const Self) ?ItemId {
     return self.bag.active();
 }
 
-pub fn use(self: *Self, itemType: ItemEnum, count: u32) bool {
+pub fn use(self: *Self, itemId: ItemId, count: u32) bool {
     std.debug.assert(count > 0);
-    return self.bag.subAll(itemType, count);
+    return self.bag.subAll(itemId, count);
 }
 
 pub const BuyError = error{ NotEnoughGold, BagFull };
@@ -50,17 +49,24 @@ pub fn buy(self: *Self, entry: config.ShopEntry) BuyError!void {
 
 pub const SellError = error{ NotForSale, MissingItem, GoldOverflow };
 
-/// 返回按全局回收价出售该槽位一件物品后的余额。
-pub fn previewSell(self: *const Self, index: usize, item: ItemEnum) SellError!u32 {
+/// 按当前回收价预览指定槽位成交后的余额。
+pub fn previewSell(
+    self: *const Self,
+    index: usize,
+    item: ItemId,
+    count: u32,
+) SellError!u32 {
+    std.debug.assert(count > 0);
     const price = config.sellPrice(item) orelse return error.NotForSale;
     const stack = self.bag.get(index) orelse return error.MissingItem;
-    if (stack.item != item or stack.count == 0) return error.MissingItem;
-    return std.math.add(u32, self.gold, price) catch error.GoldOverflow;
+    if (stack.item != item or stack.count < count) return error.MissingItem;
+    const income = std.math.mul(u32, price, count) catch return error.GoldOverflow;
+    return std.math.add(u32, self.gold, income) catch error.GoldOverflow;
 }
 
-pub fn sell(self: *Self, index: usize, item: ItemEnum) SellError!void {
-    const balance = try self.previewSell(index, item);
-    std.debug.assert(self.bag.subAt(index, 1));
+pub fn sell(self: *Self, index: usize, item: ItemId, count: u32) SellError!void {
+    const balance = try self.previewSell(index, item, count);
+    std.debug.assert(self.bag.subAt(index, count));
     self.gold = balance;
 }
 

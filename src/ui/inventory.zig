@@ -7,7 +7,7 @@ const item = @import("item.zig");
 const Inventory = @import("../resource/Inventory.zig");
 const Notice = @import("../resource/Notice.zig");
 
-const ItemEnum = @import("../component.zig").item.ItemEnum;
+const ItemId = config.ItemId;
 const View = Inventory.Bag.View;
 const Slot = zhu.extend.slot.Slot;
 const Button = enum { prev, next, close };
@@ -21,7 +21,7 @@ const zon: View = @import("inventory.zon");
 const pageSize = zon.bag.slots.len;
 
 const Icons = struct {
-    pub fn icon(_: Icons, kind: ItemEnum) zhu.Image {
+    pub fn icon(_: Icons, kind: ItemId) zhu.Image {
         return zhu.image(config.item(kind).icon);
     }
 };
@@ -142,7 +142,7 @@ fn slotToBagIndex(inv: *const Inventory, slot: Slot) ?usize {
     };
 }
 
-fn slotItem(inv: *const Inventory, slot: Slot) ?ItemEnum {
+fn slotItem(inv: *const Inventory, slot: Slot) ?ItemId {
     return switch (slot) {
         .bag => |index| if (inv.bag.get(index)) |s| s.item else null,
         .bar => |bar| if (inv.bag.barStack(bar)) |s| s.item else null,

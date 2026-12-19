@@ -262,6 +262,15 @@
                 .min = .{ .x = 414, .y = 204 },
                 .size = .{ .x = 26, .y = 26 },
             } },
+            .normal = .{ .paint = .{
+                .image = .{ .name = .@"ui/button/prev/normal" },
+            } },
+            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
+                .image = .{ .name = .@"ui/button/prev/normal" },
+            } },
+            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
+                .image = .{ .name = .@"ui/button/prev/pressed" },
+            } },
             .disabled = .{ .paint = .{
                 .image = .{ .name = .@"ui/button/prev/pressed" },
             } },
@@ -270,6 +279,15 @@
             .shape = .{ .rect = .{
                 .min = .{ .x = 540, .y = 204 },
                 .size = .{ .x = 26, .y = 26 },
+            } },
+            .normal = .{ .paint = .{
+                .image = .{ .name = .@"ui/button/next/normal" },
+            } },
+            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
+                .image = .{ .name = .@"ui/button/next/normal" },
+            } },
+            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
+                .image = .{ .name = .@"ui/button/next/pressed" },
             } },
             .disabled = .{ .paint = .{
                 .image = .{ .name = .@"ui/button/next/pressed" },

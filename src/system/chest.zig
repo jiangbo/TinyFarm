@@ -9,7 +9,7 @@ const Notice = @import("../resource/Notice.zig");
 
 const World = ecs.World;
 const Interact = component.actor.Interact;
-const ItemEnum = component.item.ItemEnum;
+const ItemId = component.item.ItemId;
 const Chest = component.item.Chest;
 const Shape = component.motion.Shape;
 
@@ -24,15 +24,15 @@ pub fn update(world: *World) void {
     const inv = world.getResourcePtr(Inventory).?;
     notice.reset();
     var full = false;
-    for (std.enums.values(ItemEnum)) |itemType| {
-        const count = chest.items.get(itemType);
+    for (std.enums.values(ItemId)) |itemId| {
+        const count = chest.items.get(itemId);
         if (count == 0) continue;
 
-        const remaining = inv.add(itemType, count);
-        chest.items.set(itemType, remaining);
+        const remaining = inv.add(itemId, count);
+        chest.items.set(itemId, remaining);
         const taken = count - remaining;
         if (taken > 0) {
-            const name = zhu.i18n.get(config.item(itemType).name);
+            const name = zhu.i18n.get(config.item(itemId).name);
             const args = .{ .item = name, .count = taken };
             notice.addLineI18n(.@"reward.item_gained", args);
         }
@@ -51,13 +51,13 @@ pub fn update(world: *World) void {
     world.remove(target, Shape);
 }
 
-fn addTestChest(world: *World, itemType: ItemEnum, count: u32) ecs.Entity {
+fn addTestChest(world: *World, itemId: ItemId, count: u32) ecs.Entity {
     const frames = comptime [_]zhu.Animation.Frame{
         .{ .index = 0 },
         .{ .index = 1 },
     };
     var items = Chest{ .items = .initFill(0) };
-    items.items.set(itemType, count);
+    items.items.set(itemId, count);
 
     const sheet = zhu.Sheet.init(.{ .size = .xy(32, 16) }, .xy(16, 16));
     const animation = zhu.SheetAnimator.init(sheet, &frames)

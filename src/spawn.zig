@@ -120,7 +120,7 @@ pub fn cropSprite(state: farm.Crop) struct { render.Sprite, render.Layer } {
 }
 
 pub fn pickup(world: *World, args: struct {
-    item: item.ItemEnum,
+    item: item.ItemId,
     count: u32 = 1,
     origin: zhu.Vector2,
 }) void {

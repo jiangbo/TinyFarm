@@ -13,7 +13,7 @@ const UseFrame = component.actor.UseFrame;
 const WantUse = component.actor.WantUse;
 const Crop = component.farm.Crop;
 const CropEnum = component.farm.CropEnum;
-const ItemEnum = component.item.ItemEnum;
+const ItemId = component.item.ItemId;
 const Pickup = component.item.Pickup;
 const Product = component.item.Product;
 const event = component.event;
@@ -160,7 +160,7 @@ fn hitProduct(world: *World, current: *Map, want: WantUse) void {
     world.destroyEntity(entity);
 }
 
-fn toolSound(tool: ItemEnum) component.sound.Id {
+fn toolSound(tool: ItemId) component.sound.Id {
     return switch (tool) {
         .axe => .axe,
         .pickaxe => .pickaxe,
@@ -187,7 +187,7 @@ fn testInventory(world: *World) *Inventory {
     return world.getResourcePtr(Inventory).?;
 }
 
-fn setActiveItem(world: *World, item: ItemEnum, count: u32) void {
+fn setActiveItem(world: *World, item: ItemId, count: u32) void {
     const inv = testInventory(world);
     inv.reset();
     _ = inv.add(item, count);
@@ -452,7 +452,7 @@ test "镐子击碎石头会生成掉落" {
 
     _, const pickups = world.slice(Pickup);
     try std.testing.expectEqual(1, pickups.len);
-    try std.testing.expectEqual(ItemEnum.stone, pickups[0].item);
+    try std.testing.expectEqual(ItemId.stone, pickups[0].item);
     try std.testing.expect(pickups[0].count >= 1);
     try std.testing.expect(pickups[0].count <= 2);
 }
@@ -479,5 +479,5 @@ test "sickle 会收获成熟作物并生成掉落物" {
 
     _, const pickups = world.slice(Pickup);
     try std.testing.expectEqual(1, pickups.len);
-    try std.testing.expectEqual(ItemEnum.potato, pickups[0].item);
+    try std.testing.expectEqual(ItemId.potato, pickups[0].item);
 }

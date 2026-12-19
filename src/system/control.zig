@@ -15,7 +15,7 @@ const WantUse = component.actor.WantUse;
 const Position = component.Position;
 const Target = component.ui.Target;
 const Velocity = component.motion.Velocity;
-const ItemEnum = component.item.ItemEnum;
+const ItemId = component.item.ItemId;
 const World = ecs.World;
 const Entity = ecs.Entity;
 
@@ -110,7 +110,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     world.add(player, Busy{});
 }
 
-fn actionFromItem(item: ItemEnum) ?Action {
+fn actionFromItem(item: ItemId) ?Action {
     return switch (item) {
         .hoe => .hoe,
         .water => .watering,
@@ -128,7 +128,7 @@ fn testInventory(world: *World) *Inventory {
     return world.getResourcePtr(Inventory).?;
 }
 
-fn setActiveItem(world: *World, item: ItemEnum, count: u32) void {
+fn setActiveItem(world: *World, item: ItemId, count: u32) void {
     const inv = testInventory(world);
     inv.reset();
     _ = inv.add(item, count);
@@ -244,7 +244,7 @@ test "点击目标只写入使用意图" {
     try std.testing.expectEqual(Action.hoe, actor.action);
     try std.testing.expect(world.get(player, Target).?.active);
     const want = world.get(player, WantUse).?;
-    try std.testing.expectEqual(ItemEnum.hoe, want.item);
+    try std.testing.expectEqual(ItemId.hoe, want.item);
     try std.testing.expect(want.target.approxEqual(testTarget));
     const velocity = world.get(player, Velocity).?;
     try std.testing.expect(velocity.value.approxEqual(.zero));

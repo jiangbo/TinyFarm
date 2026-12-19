@@ -96,7 +96,7 @@ pub const actor = struct {
     pub const UseFrame = struct {};
 
     // 点击瞬间锁定的使用意图，避免关键帧时再读取变化后的快捷栏。
-    pub const WantUse = struct { item: item.ItemEnum, target: Vector2 };
+    pub const WantUse = struct { item: item.ItemId, target: Vector2 };
 
     pub const Wander = struct {
         home: zhu.Vector2 = .zero,
@@ -168,18 +168,18 @@ pub const ui = struct {
 };
 
 pub const item = struct {
-    pub const ItemEnum = config.ItemId;
+    pub const ItemId = config.ItemId;
     pub const Stack = config.Stack;
     pub const Product = config.Product;
 
-    pub const Pickup = struct { item: ItemEnum, count: u32 = 1 };
+    pub const Pickup = struct { item: ItemId, count: u32 = 1 };
 
     pub const PickupMotion = struct {
         start: zhu.Vector2 = .zero,
         target: zhu.Vector2 = .zero,
         timer: zhu.Timer = .init(0.22),
     };
-    pub const Counts = std.EnumArray(ItemEnum, u32);
+    pub const Counts = std.EnumArray(ItemId, u32);
 
     // items 记录尚未领取的物品数量。
     pub const Chest = struct {

@@ -51,10 +51,11 @@ const maxRows = blk: {
     break :blk count;
 };
 
-// TODO 第 05、06 步支持按数量出售和购买时，分别补齐选择数量和确认交易的操作提示。
-const sellHint: zhu.text.Ref = .{ .name = .@"shop.status.focus.sell" };
+// TODO 第 06 步支持按数量购买时，补齐购买操作提示。
+const sellHint: zhu.text.Ref = .{ .name = .@"shop.status.sell_quantity" };
 const layout: ShopView = @import("shop.zon");
 var view: ShopView = undefined;
+var quantity: u32 = 1;
 var hintBuffer: [128]u8 = undefined;
 var origin: zhu.Vector2 = undefined;
 var current: config.Shop = undefined;
@@ -78,6 +79,7 @@ pub fn open(id: config.ShopId) void {
 
 fn showGoods() void {
     std.debug.assert(current.entries.len > 0);
+    quantity = 1;
     for (current.entries, 0..) |entry, i| setRow(i, entry.item, i);
     setList(current.entries.len);
     view.hint = layout.hint;
@@ -94,11 +96,13 @@ fn showInventory(inv: *const Inventory, selected: usize) void {
         count += 1;
     }
     setList(count);
-    if (count > 0) {
-        view.list.selected = @min(selected, count - 1);
-        revealSelection();
+    if (count == 0) {
+        view.hint.text = .empty;
+        return;
     }
-    view.hint.text = sellHint;
+    view.list.selected = @min(selected, count - 1);
+    setQuantity(inv, 1);
+    revealSelection();
 }
 
 fn setRow(i: usize, item: config.ItemId, index: usize) void {
@@ -119,6 +123,24 @@ fn setList(count: usize) void {
     view.actions.reset();
 }
 
+fn setQuantity(inv: *const Inventory, requested: u32) void {
+    const slot = rows[view.list.selected.?].event;
+    const limit = inv.bag.get(slot).?.count;
+    quantity = std.math.clamp(requested, 1, limit);
+    // 点击数量箭头后，键盘和手柄确认仍对应出售按钮。
+    view.actions.selected = 2;
+    if (limit == 1) {
+        view.actions.disabled = layout.actions.disabled;
+    } else if (quantity == 1) {
+        view.actions.disabled = &.{0};
+    } else if (quantity == limit) {
+        view.actions.disabled = &.{1};
+    } else {
+        view.actions.disabled = &.{};
+    }
+    view.hint.text = sellHint;
+}
+
 pub fn update(world: *ecs.World) bool {
     if (zhu.action.released(.cancel)) return true;
     const inv = world.getResourcePtr(Inventory).?;
@@ -132,7 +154,12 @@ pub fn update(world: *ecs.World) bool {
         return false;
     }
     if (!selling()) _ = view.category.update(origin, .{});
-    updateList();
+    updateList(inv);
+    if (selling() and view.list.selected != null) {
+        const less = zhu.key.anyPressed(&.{ .Q, .PAD_LB });
+        const more = zhu.key.anyPressed(&.{ .E, .PAD_RB });
+        if (less != more) setQuantity(inv, if (less) quantity - 1 else quantity +| 1);
+    }
 
     // 交互按下推进对白，松开时不能同时确认交易。
     const enter = zhu.key.anyPressed(&.{ .ENTER, .SPACE });
@@ -143,7 +170,9 @@ pub fn update(world: *ecs.World) bool {
     const action = view.actions.update(origin, .{ .nav = nav }) orelse return false;
     switch (action) {
         0 => return true,
-        3 => if (selling()) sellOne(inv) else buyOne(inv),
+        1 => setQuantity(inv, quantity - 1),
+        2 => setQuantity(inv, quantity + 1),
+        3 => if (selling()) sell(inv) else buyOne(inv),
         else => unreachable,
     }
     return false;
@@ -159,34 +188,34 @@ fn buyOne(inv: *Inventory) void {
         view.hint.text = .{ .name = message };
         return;
     };
-    showSuccess(.@"shop.success.buy", entry.item);
+    showSuccess(.@"shop.success.buy", entry.item, 1);
 }
 
-fn sellOne(inv: *Inventory) void {
+fn sell(inv: *Inventory) void {
     const i = view.list.selected.?;
     const slot = rows[i].event;
     const item = offers[i].item;
-    inv.sell(slot, item) catch |err| {
+    const count = quantity;
+    inv.sell(slot, item, count) catch |err| {
         showInventory(inv, i);
         const message: zhu.i18n.Name = switch (err) {
             error.NotForSale => .@"shop.failure.item_not_sellable",
             error.MissingItem => .@"shop.failure.insufficient_item_count",
-            // TODO 第 05 步校验出售总收入时，补充「金币已达上限」的中英文提示。
-            error.GoldOverflow => .@"shop.failure.sale_failed",
+            error.GoldOverflow => .@"shop.failure.gold_overflow",
         };
         view.hint.text = .{ .name = message };
         return;
     };
-    if (inv.bag.get(slot) == null) showInventory(inv, i);
-    showSuccess(.@"shop.success.sell", item);
+    if (inv.bag.get(slot) == null) showInventory(inv, i) else setQuantity(inv, 1);
+    showSuccess(.@"shop.success.sell_stack", item, count);
 }
 
-fn showSuccess(name: zhu.i18n.Name, item: config.ItemId) void {
-    const args = .{ .item = zhu.i18n.get(config.item(item).name) };
+fn showSuccess(name: zhu.i18n.Name, item: config.ItemId, count: u32) void {
+    const args = .{ .item = zhu.i18n.get(config.item(item).name), .quantity = count };
     view.hint.text = .{ .text = zhu.i18n.format(&hintBuffer, name, args) };
 }
 
-fn updateList() void {
+fn updateList(inv: *const Inventory) void {
     const scroll = &view.scroll;
     const list = &view.list;
     const nav: widget.ButtonGroup.Nav = .{
@@ -202,7 +231,7 @@ fn updateList() void {
         .clip = scroll.rect.offset(origin),
     });
     if (previous != list.selected) {
-        view.hint.text = if (selling()) sellHint else layout.hint.text;
+        if (selling()) setQuantity(inv, 1) else view.hint = layout.hint;
     }
     if (nav.up != nav.down) revealSelection();
 }
@@ -282,8 +311,9 @@ fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void
     for (detail.captions) |caption| caption.draw(pos);
     const price = .{ .amount = entry.price };
     detail.price.drawI18nFmt(.@"shop.gold_value", price, pos);
-    detail.total.drawI18nFmt(.@"shop.gold_value", price, pos);
-    detail.quantity.drawI18nFmt(.@"shop.quantity", .{ .quantity = 1 }, pos);
+    const total = @as(u64, entry.price) * quantity;
+    detail.total.drawI18nFmt(.@"shop.gold_value", .{ .amount = total }, pos);
+    detail.quantity.drawI18nFmt(.@"shop.quantity", .{ .quantity = quantity }, pos);
 
     const bag = &inv.bag;
     const owned = if (selling()) bag.get(index).?.count else bag.count(id);
@@ -291,7 +321,8 @@ fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void
 
     var balance = inv.gold;
     if (selling()) {
-        balance = inv.previewSell(index, id) catch return detail.balance.draw(pos);
+        balance = inv.previewSell(index, id, quantity) catch
+            return detail.balance.draw(pos);
     } else {
         if (balance < entry.price) return detail.balance.draw(pos);
         balance -= entry.price;
