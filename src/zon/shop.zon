@@ -1,16 +1,16 @@
 .{
     .shops = .{
         .@"shop.village.general" = .{
-            .title = "村庄杂货店",
-            .greeting = "欢迎光临。",
+            .title = .@"shop.village.general.title",
+            .greeting = .@"shop.village.general.greeting",
             .entries = .{
                 .{ .item = .potion, .price = 30 },
                 .{ .item = .strawberry_seed, .price = 12 },
             },
         },
         .@"shop.village.general.day" = .{
-            .title = "乔希的日间货架",
-            .greeting = "来得正好，日间货架已经补满了。",
+            .title = .@"shop.village.general.day.title",
+            .greeting = .@"shop.village.general.day.greeting",
             .entries = .{
                 .{ .item = .potion, .price = 30 },
                 .{ .item = .strawberry_seed, .price = 12 },
@@ -24,8 +24,8 @@
             },
         },
         .@"shop.village.general.night" = .{
-            .title = "乔希的夜间货架",
-            .greeting = "夜间货品少一些，但我备了几样必需品。",
+            .title = .@"shop.village.general.night.title",
+            .greeting = .@"shop.village.general.night.greeting",
             .entries = .{
                 .{ .item = .potion, .price = 35 },
                 .{ .item = .potato_seed, .price = 12 },
@@ -38,8 +38,8 @@
             },
         },
         .@"shop.village.general.post_slime_cleanup" = .{
-            .title = "乔希的清路特供",
-            .greeting = "你清理了道路？那就该看看更好的货架。",
+            .title = .@"shop.village.general.post_slime_cleanup.title",
+            .greeting = .@"shop.village.general.post_slime_cleanup.greeting",
             .entries = .{
                 .{ .item = .potion, .price = 25 },
                 .{ .item = .strawberry_seed, .price = 10 },

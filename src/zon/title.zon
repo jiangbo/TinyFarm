@@ -16,7 +16,7 @@
                     .max = .{ .x = 3, .y = 5 },
                 },
             } },
-            .hover = .{ .paint = .{
+            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
@@ -25,9 +25,8 @@
             }, .text = .{
                 .shadow = .{ .color = .{ .a = 204 } },
                 .color = .{ .r = 252, .g = 232, .b = 135 },
-                .offset = .{ .x = 0, .y = -0.5 },
             } },
-            .pressed = .{ .paint = .{
+            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/title/pressed" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
@@ -36,7 +35,6 @@
             }, .text = .{
                 .shadow = .{ .color = .{ .a = 204 } },
                 .color = .{ .r = 153, .g = 153, .b = 153 },
-                .offset = .{ .x = 0, .y = 2 },
             } },
         }, .{
             .label = .{ .name = .@"common.load" },
@@ -52,7 +50,7 @@
                     .max = .{ .x = 3, .y = 5 },
                 },
             } },
-            .hover = .{ .paint = .{
+            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
@@ -61,9 +59,8 @@
             }, .text = .{
                 .shadow = .{ .color = .{ .a = 204 } },
                 .color = .{ .r = 252, .g = 232, .b = 135 },
-                .offset = .{ .x = 0, .y = -1 },
             } },
-            .pressed = .{ .paint = .{
+            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/title/pressed" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
@@ -72,7 +69,6 @@
             }, .text = .{
                 .shadow = .{ .color = .{ .a = 204 } },
                 .color = .{ .r = 153, .g = 153, .b = 153 },
-                .offset = .{ .x = 0, .y = 2 },
             } },
         }, .{
             .label = .{ .name = .@"title.exit" },
@@ -88,7 +84,7 @@
                     .max = .{ .x = 3, .y = 5 },
                 },
             } },
-            .hover = .{ .paint = .{
+            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/title/normal" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
@@ -97,9 +93,8 @@
             }, .text = .{
                 .shadow = .{ .color = .{ .a = 204 } },
                 .color = .{ .r = 252, .g = 232, .b = 135 },
-                .offset = .{ .x = 0, .y = -1 },
             } },
-            .pressed = .{ .paint = .{
+            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/title/pressed" },
                 .patch = .{
                     .min = .{ .x = 3, .y = 5 },
@@ -108,7 +103,6 @@
             }, .text = .{
                 .shadow = .{ .color = .{ .a = 204 } },
                 .color = .{ .r = 153, .g = 153, .b = 153 },
-                .offset = .{ .x = 0, .y = 2 },
             } },
         } },
     },

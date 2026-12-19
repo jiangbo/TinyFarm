@@ -92,7 +92,8 @@ fn addTestNpc(world: *World, position: Position) Entity {
     world.add(npc, position);
     world.add(npc, Actor{});
     world.add(npc, Velocity{ .value = .xy(1, 0) });
-    world.add(npc, Dialog{ .lines = &.{ "你好", "再见" } });
+    const lines = &.{ .@"dialogue.greeter.hi", .@"dialogue.greeter.bye" };
+    world.add(npc, Dialog{ .lines = lines });
     return npc;
 }
 

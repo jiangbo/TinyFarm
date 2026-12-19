@@ -56,7 +56,7 @@ pub const Npc = struct {
     wanderRadius: f32,
     soundId: ?zhu.audio.Name = null,
     voice: ?struct { probability: f32, coolDown: f32 } = null,
-    dialog: []const []const u8 = &.{},
+    dialog: []const zhu.i18n.Name = &.{},
 };
 
 pub const Item = struct {
@@ -84,8 +84,8 @@ pub const ShopEntry = struct {
 };
 
 pub const Shop = struct {
-    title: []const u8,
-    greeting: []const u8,
+    title: zhu.i18n.Name,
+    greeting: zhu.i18n.Name,
     entries: []const ShopEntry,
 };
 

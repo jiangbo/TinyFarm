@@ -96,7 +96,7 @@ pub fn load(world: *World, id: Id) ?Map {
     };
     if (!loaded.props.outdoor) {
         if (map.getClass("ambient")) |ambient| {
-            loaded.props.indoorAmbient = .fromFloat(.{
+            loaded.props.ambient = .fromFloat(.{
                 .r = ambient.get("red", f32) orelse 1,
                 .g = ambient.get("green", f32) orelse 1,
                 .b = ambient.get("blue", f32) orelse 1,

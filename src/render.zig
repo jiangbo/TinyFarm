@@ -13,33 +13,15 @@ const Sprite = component.render.Sprite;
 const Hidden = component.render.Hidden;
 const Target = component.ui.Target;
 const Player = component.actor.Player;
-const Dialog = component.actor.Dialog;
 const Point = component.light.Point;
 const Spot = component.light.Spot;
 const Emissive = component.light.Emissive;
 const Enabled = component.light.Enabled;
 
-const Keyframe = struct { hour: f32, color: zhu.Color };
-
-// 环境光关键帧（乘法光照图底色，正午为纯白原色）。
-const keyframes = [_]Keyframe{
-    .{ .hour = 4, .color = .rgb(38, 42, 72) },
-    .{ .hour = 6, .color = .rgb(190, 145, 115) },
-    .{ .hour = 9, .color = .rgb(245, 240, 230) },
-    .{ .hour = 14, .color = .rgb(255, 255, 255) },
-    .{ .hour = 18, .color = .rgb(220, 140, 95) },
-    .{ .hour = 22, .color = .rgb(38, 42, 72) },
-    .{ .hour = 28, .color = .rgb(38, 42, 72) },
-};
-
 const clearColor: zhu.Color = .rgb(59, 79, 69);
 
 var canvas: zhu.graphics.RenderTarget = .{};
 var lightCanvas: zhu.graphics.RenderTarget = .{};
-const dialogPanel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
-    .min = .xy(3, 4),
-    .max = .xy(3, 3),
-});
 const gradientImage = zhu.image(.@"custom/gradient.png").withFilter(.linear);
 const glowImage = zhu.image(.@"custom/light.png").withFilter(.linear);
 const spotImage = zhu.image(.@"custom/spot.png").withFilter(.linear);
@@ -66,12 +48,15 @@ pub fn update(world: *World, gpa: std.mem.Allocator) void {
 pub fn draw(world: *const World) void {
     const clock = world.getResourcePtr(Clock).?;
     const current = world.getResourcePtr(Map).?;
-    const hour = @as(f32, @floatFromInt(clock.hour)) + clock.minute / 60;
-    const outdoor = current.props.outdoor;
-    const ambient = if (outdoor) ambientAt(hour) else current.props.indoorAmbient;
+    const hour = clock.hourOfDay();
+    const ambient = current.props.ambient;
     const morning = hour < 12;
-    const peak: f32 = if (morning) 6 else 18;
-    const sun = if (outdoor) 0.3 * smoothStep(1 - @abs(hour - peak) / 2) else 0;
+    var sun: f32 = 0;
+    if (current.props.outdoor) {
+        const peak: f32 = if (morning) 6 else 18;
+        const sunlight = @max(0, 1 - @abs(hour - peak) / 2);
+        sun = 0.3 * zhu.ease.smoothstep(sunlight);
+    }
 
     // 将部分环境光移到渐变上，亮侧仍接近原来的亮度。
     zhu.batch.beginDraw(ambient.mix(.black, sun), .{ .target = &lightCanvas });
@@ -90,8 +75,6 @@ pub fn draw(world: *const World) void {
     drawSprites(world);
     current.drawFront(mapImage);
     drawTarget(world, current.grid.cellSize());
-    // 对比过不参与光照的效果，确认保留对话气泡参与光照合成。
-    drawDialog(world);
     zhu.batch.drawCamera(lightCanvas.image, .zero, .window, .{});
     drawEmissive(world);
 
@@ -127,31 +110,6 @@ fn drawTarget(world: *const World, cellSize: zhu.Vector2) void {
 
     const rect = zhu.Rect.init(target.position, cellSize);
     zhu.batch.drawShape(rect, .{ .color = target.color });
-}
-
-fn drawDialog(world: *const World) void {
-    const entity = world.getIdentity(Dialog) orelse return;
-    const dialog = world.get(entity, Dialog).?;
-    if (dialog.index >= dialog.lines.len) return;
-
-    const position = world.get(entity, Position).?;
-    const head = zhu.camera.main.toWindow(position.addY(-24));
-    const previous = zhu.batch.swapLocal(.window);
-    defer _ = zhu.batch.swapLocal(previous);
-    drawBubble(head, dialog.lines[dialog.index]);
-}
-
-fn drawBubble(head: zhu.Vector2, text: []const u8) void {
-    // head 是 NPC 头顶的窗口坐标，气泡和文字按窗口尺寸绘制。
-    const option = zhu.text.Option{ .color = .black, .max = 144 };
-    const textSize = zhu.text.measure(text, option);
-    const size = textSize.add(.xy(16, 16)).max(.xy(160, 48));
-
-    // 对话气泡在窗口坐标取整，避免位图文字亚像素闪烁。
-    const bubblePos = head.addXY(-size.x / 2, -4 - size.y).round();
-    const bubbleRect: zhu.Rect = .init(bubblePos, size);
-    zhu.batch.drawNine(dialogPanel, bubbleRect, .{});
-    zhu.text.draw(text, bubbleRect.min.add(.xy(8, 8)), option);
 }
 
 fn drawLights(world: *const World) void {
@@ -199,23 +157,6 @@ fn drawEmissive(world: *const World) void {
     }
 }
 
-fn ambientAt(hour: f32) zhu.Color {
-    const sampleHour = if (hour < 4) hour + 24 else hour;
-
-    var i: usize = 0;
-    while (i + 1 < keyframes.len) : (i += 1) {
-        const left = keyframes[i];
-        const right = keyframes[i + 1];
-        if (sampleHour >= left.hour and sampleHour < right.hour) {
-            const t = smoothStep((sampleHour - left.hour) /
-                (right.hour - left.hour));
-            return left.color.mix(right.color, t);
-        }
-    }
-
-    return keyframes[keyframes.len - 1].color;
-}
-
 fn drawGlow(center: zhu.Vector2, size: f32, color: zhu.Color) void {
     const position = center.add(.xy(-size * 0.5, -size * 0.5));
     zhu.batch.drawImage(glowImage, position, .{
@@ -223,9 +164,4 @@ fn drawGlow(center: zhu.Vector2, size: f32, color: zhu.Color) void {
         .color = .all(0),
         .addColor = color,
     });
-}
-
-fn smoothStep(value: f32) f32 {
-    const t = std.math.clamp(value, 0, 1);
-    return t * t * (3 - 2 * t);
 }

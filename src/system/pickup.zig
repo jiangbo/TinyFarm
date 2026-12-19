@@ -22,7 +22,8 @@ pub fn update(world: *World, delta: f32) void {
 
     const player = world.getIdentity(Player).?;
     const playerShape = worldShape(world, player) orelse return;
-    const notice = world.getResourcePtr(Notice).?;
+    var gained: component.item.Counts = .initFill(0);
+    var hasGains, var full = .{ false, false };
 
     var query = world.queryNot(.{ Pickup, Position, Shape }, .{PickupMotion}).reverse();
     while (query.next()) |row| {
@@ -35,20 +36,35 @@ pub fn update(world: *World, delta: f32) void {
         const taken = pickup.count - remaining;
         pickup.count = remaining;
 
-        notice.reset();
         if (taken > 0) {
-            const name = zhu.i18n.get(config.item(pickup.item).name);
-            const args = .{ .item = name, .count = taken };
-            notice.addLineI18n(.@"reward.item_gained", args);
+            gained.getPtr(pickup.item).* += taken;
+            hasGains = true;
         }
         if (remaining > 0) {
-            notice.addLine(zhu.i18n.get(.@"inventory.full"));
+            full = true;
             continue;
         }
 
         world.destroyEntity(row.entity);
         world.addEvent(event.SoundPlay{ .id = .pickup });
     }
+
+    if (!hasGains and !full) return;
+    const notice = world.getResourcePtr(Notice).?;
+    if (!hasGains) {
+        // 满包时每帧都会重试，不覆盖仍在显示的提示。
+        if (notice.timer <= 0) notice.show(zhu.i18n.get(.@"inventory.full"));
+        return;
+    }
+
+    notice.reset();
+    for (std.enums.values(config.ItemId)) |item| {
+        const count = gained.get(item);
+        if (count == 0) continue;
+        const name = zhu.i18n.get(config.item(item).name);
+        notice.addLineI18n(.@"reward.item_gained", .{ .item = name, .count = count });
+    }
+    if (full) notice.addLine(zhu.i18n.get(.@"inventory.full"));
 }
 
 fn updateMotion(world: *World, delta: f32) void {

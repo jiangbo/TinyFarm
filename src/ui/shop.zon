@@ -38,7 +38,7 @@
         .items = .{
             .{
                 .event = 0,
-                .label = .{ .text = "购买" },
+                .label = .{ .name = .@"shop.mode.buy" },
                 .shape = .{ .rect = .{ .min = .{ .x = 14, .y = 48 }, .size = .{ .x = 96, .y = 20 } } },
                 .normal = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 65, .g = 40, .b = 40 } } },
                 .selected = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
@@ -46,7 +46,7 @@
             },
             .{
                 .event = 1,
-                .label = .{ .text = "出售" },
+                .label = .{ .name = .@"shop.mode.sell" },
                 .shape = .{ .rect = .{ .min = .{ .x = 116, .y = 48 }, .size = .{ .x = 96, .y = 20 } } },
                 .normal = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 65, .g = 40, .b = 40 } } },
                 .selected = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
@@ -59,14 +59,14 @@
         .items = .{
             .{
                 .event = 0,
-                .label = .{ .text = "消耗品" },
+                .label = .{ .name = .@"shop.category.consumable" },
                 .shape = .{ .rect = .{ .min = .{ .x = 14, .y = 76 }, .size = .{ .x = 96, .y = 20 } } },
                 .selected = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
                 .pressed = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 144, .g = 73, .b = 20 } } },
             },
             .{
                 .event = 1,
-                .label = .{ .text = "装备" },
+                .label = .{ .name = .@"shop.category.equipment" },
                 .shape = .{ .rect = .{ .min = .{ .x = 116, .y = 76 }, .size = .{ .x = 96, .y = 20 } } },
                 .disabled = .{ .text = .{ .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } }, .color = .{ .r = 153, .g = 124, .b = 112 } } },
             },
@@ -96,7 +96,7 @@
     },
     .list = .{ .hoverSound = .{ .name = .hover } },
     .empty = .{
-        .text = .{ .text = "暂无可出售的物品。" },
+        .text = .{ .name = .@"shop.empty.sell_consumable" },
         .position = .{ .x = 140, .y = 187 },
         .option = .{
             .anchor = .{ .x = 0.5, .y = 0.5 },
@@ -154,7 +154,6 @@
             },
         },
     },
-    .moneyFormat = "{d} 金",
     .detail = .{
         .position = .{ .x = 566, .y = 48 },
         .name = .{
@@ -180,7 +179,7 @@
         },
         .captions = .{
             .{
-                .text = .{ .text = "价格" },
+                .text = .{ .name = .@"shop.detail.price" },
                 .position = .{ .x = -276, .y = 78 },
                 .option = .{
                     .anchor = .{ .x = 0, .y = 0.5 },
@@ -188,7 +187,7 @@
                 },
             },
             .{
-                .text = .{ .text = "持有" },
+                .text = .{ .name = .@"shop.detail.owned" },
                 .position = .{ .x = -276, .y = 97 },
                 .option = .{
                     .anchor = .{ .x = 0, .y = 0.5 },
@@ -196,7 +195,7 @@
                 },
             },
             .{
-                .text = .{ .text = "合计" },
+                .text = .{ .name = .@"shop.detail.total" },
                 .position = .{ .x = -276, .y = 116 },
                 .option = .{
                     .anchor = .{ .x = 0, .y = 0.5 },
@@ -204,7 +203,7 @@
                 },
             },
             .{
-                .text = .{ .text = "交易后余额" },
+                .text = .{ .name = .@"shop.detail.after" },
                 .position = .{ .x = -276, .y = 135 },
                 .option = .{
                     .anchor = .{ .x = 0, .y = 0.5 },
@@ -246,7 +245,6 @@
             },
         },
         .quantity = .{
-            .text = .{ .text = "x1" },
             .position = .{ .x = -76, .y = 169 },
             .option = .{
                 .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 } },
@@ -293,6 +291,7 @@
                 },
             },
             .hover = .{
+                .offset = .{ .x = 0, .y = -1 },
                 .paint = .{
                     .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
@@ -306,6 +305,7 @@
                 },
             },
             .pressed = .{
+                .offset = .{ .x = 0, .y = 1 },
                 .paint = .{
                     .image = .{ .name = .@"ui/button/pressed" },
                     .patch = .{
@@ -315,7 +315,6 @@
                 },
                 .text = .{
                     .shadow = .{ .color = .{ .a = 204 } },
-                    .offset = .{ .x = 0, .y = 2 },
                     .color = .{ .r = 153, .g = 153, .b = 153 },
                 },
             },
@@ -330,7 +329,7 @@
                 .text = .{ .shadow = .{ .color = .{ .a = 204 } }, .color = .{ .r = 153, .g = 153, .b = 153 } },
             },
         }, .{
-            .label = .{ .text = "离开" },
+            .label = .{ .name = .@"shop.leave" },
             .event = 0,
             .shape = .{ .rect = .{
                 .min = .{ .x = 466, .y = 240 },
@@ -347,6 +346,7 @@
                 },
             },
             .hover = .{
+                .offset = .{ .x = 0, .y = -1 },
                 .paint = .{
                     .image = .{ .name = .@"ui/button/normal" },
                     .patch = .{
@@ -360,6 +360,7 @@
                 },
             },
             .pressed = .{
+                .offset = .{ .x = 0, .y = 1 },
                 .paint = .{
                     .image = .{ .name = .@"ui/button/pressed" },
                     .patch = .{
@@ -369,7 +370,6 @@
                 },
                 .text = .{
                     .shadow = .{ .color = .{ .a = 204 } },
-                    .offset = .{ .x = 0, .y = 2 },
                     .color = .{ .r = 153, .g = 153, .b = 153 },
                 },
             },
@@ -381,7 +381,7 @@
         .paint = .{ .color = .{ .r = 217, .g = 168, .b = 138 } },
     },
     .hint = .{
-        .text = .{ .text = "上下选择商品，确认购买一个，取消返回。" },
+        .text = .{ .name = .@"shop.status.focus.buy" },
         .position = .{ .x = 14, .y = 291 },
         .option = .{
             .anchor = .{ .x = 0, .y = 0.5 },

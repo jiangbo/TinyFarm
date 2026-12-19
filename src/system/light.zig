@@ -1,4 +1,5 @@
 const std = @import("std");
+const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
@@ -12,21 +13,46 @@ const Night = component.light.Night;
 const Day = component.light.Day;
 const Pending = component.light.Pending;
 
+// 环境光关键帧（乘法光照图底色，正午为纯白原色）。
+const ambientFrames = [_]struct { hour: f32, color: zhu.Color }{
+    .{ .hour = 4, .color = .rgb(38, 42, 72) },
+    .{ .hour = 6, .color = .rgb(190, 145, 115) },
+    .{ .hour = 9, .color = .rgb(245, 240, 230) },
+    .{ .hour = 14, .color = .rgb(255, 255, 255) },
+    .{ .hour = 18, .color = .rgb(220, 140, 95) },
+    .{ .hour = 22, .color = .rgb(38, 42, 72) },
+};
+
 pub fn update(world: *ecs.World) void {
-    const dark = world.getResourcePtr(Clock).?.isDark();
+    const clock = world.getResourcePtr(Clock).?;
+    const current = world.getResourcePtr(Map).?;
+    if (current.props.outdoor) current.props.ambient = ambientAt(clock.hourOfDay());
 
+    const dark = clock.isDark();
     updatePending(world, dark);
-
     updateDarkChanged(world, dark);
 
     const player = world.getIdentity(component.actor.Player) orelse return;
     const settings = world.getResourcePtr(Settings).?;
-    const allowed = !world.getResourcePtr(Map).?.props.outdoor or dark;
+    const allowed = !current.props.outdoor or dark;
     if (settings.lightOn and allowed) {
         world.add(player, Enabled{});
     } else {
         world.remove(player, Enabled);
     }
+}
+
+fn ambientAt(hour: f32) zhu.Color {
+    var left = ambientFrames[0];
+    if (hour < left.hour) return left.color;
+    for (ambientFrames[1..]) |right| {
+        if (hour < right.hour) {
+            const progress = (hour - left.hour) / (right.hour - left.hour);
+            return left.color.mix(right.color, zhu.ease.smoothstep(progress));
+        }
+        left = right;
+    }
+    return left.color;
 }
 
 fn updateDarkChanged(world: *ecs.World, dark: bool) void {
@@ -58,6 +84,7 @@ test "地图灯初次同步和明暗切换" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     world.addResource(Clock{ .hour = 18 });
+    world.addResource(Map{ .id = .town, .props = .{ .outdoor = true } });
 
     const night = world.createEntity();
     world.addMany(night, .{ Night{}, Pending{} });

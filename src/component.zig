@@ -128,7 +128,7 @@ pub const actor = struct {
     // 对话组件：挂载到可交互的 NPC 上
     // 同时用作 Identity 标记当前正在对话的实体
     pub const Dialog = struct {
-        lines: []const []const u8 = &.{}, // 当前角色的对话内容
+        lines: []const zhu.i18n.Name = &.{}, // 当前角色的对话内容
         index: usize = 0, // 当前显示到第几行
 
         pub const interactDist: f32 = 64.0; // 触发对话的最大距离

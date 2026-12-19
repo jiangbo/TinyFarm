@@ -26,7 +26,6 @@ const ShopView = struct {
         icon: zhu.Vector2,
         price: widget.Label,
     },
-    moneyFormat: []const u8,
     detail: struct {
         position: zhu.Vector2,
         name: widget.Label,
@@ -52,11 +51,11 @@ const maxRows = blk: {
     break :blk count;
 };
 
-const sellHint: zhu.text.Ref = .{
-    .text = "上下选择物品，确认出售一个，取消返回。",
-};
+// TODO 第 05、06 步支持按数量出售和购买时，分别补齐选择数量和确认交易的操作提示。
+const sellHint: zhu.text.Ref = .{ .name = .@"shop.status.focus.sell" };
 const layout: ShopView = @import("shop.zon");
 var view: ShopView = undefined;
+var hintBuffer: [128]u8 = undefined;
 var origin: zhu.Vector2 = undefined;
 var current: config.Shop = undefined;
 var rows: [maxRows]widget.Button = undefined;
@@ -153,31 +152,38 @@ pub fn update(world: *ecs.World) bool {
 fn buyOne(inv: *Inventory) void {
     const entry = current.entries[view.list.selected.?];
     inv.buy(entry) catch |err| {
-        const message = switch (err) {
-            error.NotEnoughGold => "金币不足。",
-            error.BagFull => "背包已满。",
+        const message: zhu.i18n.Name = switch (err) {
+            error.NotEnoughGold => .@"shop.failure.insufficient_gold",
+            error.BagFull => .@"shop.failure.inventory_full",
         };
-        view.hint.text = .{ .text = message };
+        view.hint.text = .{ .name = message };
         return;
     };
-    view.hint.text = .{ .text = "购买成功！" };
+    showSuccess(.@"shop.success.buy", entry.item);
 }
 
 fn sellOne(inv: *Inventory) void {
     const i = view.list.selected.?;
     const slot = rows[i].event;
-    inv.sell(slot, offers[i].item) catch |err| {
+    const item = offers[i].item;
+    inv.sell(slot, item) catch |err| {
         showInventory(inv, i);
-        const message = switch (err) {
-            error.NotForSale => "此物品不可出售。",
-            error.MissingItem => "物品不足。",
-            error.GoldOverflow => "金币已达上限。",
+        const message: zhu.i18n.Name = switch (err) {
+            error.NotForSale => .@"shop.failure.item_not_sellable",
+            error.MissingItem => .@"shop.failure.insufficient_item_count",
+            // TODO 第 05 步校验出售总收入时，补充「金币已达上限」的中英文提示。
+            error.GoldOverflow => .@"shop.failure.sale_failed",
         };
-        view.hint.text = .{ .text = message };
+        view.hint.text = .{ .name = message };
         return;
     };
     if (inv.bag.get(slot) == null) showInventory(inv, i);
-    view.hint.text = .{ .text = "出售成功！" };
+    showSuccess(.@"shop.success.sell", item);
+}
+
+fn showSuccess(name: zhu.i18n.Name, item: config.ItemId) void {
+    const args = .{ .item = zhu.i18n.get(config.item(item).name) };
+    view.hint.text = .{ .text = zhu.i18n.format(&hintBuffer, name, args) };
 }
 
 fn updateList() void {
@@ -213,10 +219,10 @@ fn revealSelection() void {
 pub fn draw(world: *const ecs.World) void {
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
-    view.title.drawText(current.title, origin);
+    view.title.drawI18n(current.title, origin);
     const inv = world.getResourcePtr(Inventory).?;
-    view.balance.drawFmt("金币：{d}", .{inv.gold}, origin);
-    view.greeting.drawText(current.greeting, origin);
+    view.balance.drawI18nFmt(.@"shop.gold_label", .{ .amount = inv.gold }, origin);
+    view.greeting.drawI18n(current.greeting, origin);
 
     drawTabs(&view.mode);
     if (selling()) {
@@ -260,7 +266,8 @@ fn drawList() void {
     list.drawText(start);
     for (entries(), list.items) |entry, button| {
         const pos = start.add(button.shape.toRect().min);
-        view.row.price.drawFmt(layout.moneyFormat, .{entry.price}, pos);
+        const price = .{ .amount = entry.price };
+        view.row.price.drawI18nFmt(.@"shop.gold_value", price, pos);
     }
 }
 
@@ -273,9 +280,10 @@ fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void
     detail.description.drawI18n(item.description, pos);
     detail.divider.draw(pos);
     for (detail.captions) |caption| caption.draw(pos);
-    detail.price.drawFmt(layout.moneyFormat, .{entry.price}, pos);
-    detail.total.drawFmt(layout.moneyFormat, .{entry.price}, pos);
-    detail.quantity.draw(pos);
+    const price = .{ .amount = entry.price };
+    detail.price.drawI18nFmt(.@"shop.gold_value", price, pos);
+    detail.total.drawI18nFmt(.@"shop.gold_value", price, pos);
+    detail.quantity.drawI18nFmt(.@"shop.quantity", .{ .quantity = 1 }, pos);
 
     const bag = &inv.bag;
     const owned = if (selling()) bag.get(index).?.count else bag.count(id);
@@ -288,5 +296,5 @@ fn drawDetail(inv: *const Inventory, entry: config.ShopEntry, index: usize) void
         if (balance < entry.price) return detail.balance.draw(pos);
         balance -= entry.price;
     }
-    detail.balance.drawFmt(layout.moneyFormat, .{balance}, pos);
+    detail.balance.drawI18nFmt(.@"shop.gold_value", .{ .amount = balance }, pos);
 }

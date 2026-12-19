@@ -14,11 +14,12 @@
                 },
             },
             .hover = .{
+                .offset = .{ .x = 0, .y = -1 },
                 .paint = .{
                     .image = .{ .name = .@"ui/button/menu/normal" },
                 },
             },
-            .pressed = .{ .paint = .{
+            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
                 .image = .{ .name = .@"ui/button/menu/pressed" },
             } },
         },
@@ -51,6 +52,7 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -64,6 +66,7 @@
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/pressed" },
                         .patch = .{
@@ -94,6 +97,7 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -107,6 +111,7 @@
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/pressed" },
                         .patch = .{
@@ -150,6 +155,7 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -163,6 +169,7 @@
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/pressed" },
                         .patch = .{
@@ -206,6 +213,7 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/normal" },
                         .patch = .{
@@ -219,6 +227,7 @@
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/pressed" },
                         .patch = .{
@@ -257,11 +266,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/pressed" },
                     },
@@ -279,11 +290,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/pressed" },
                     },
@@ -301,11 +314,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/pressed" },
                     },
@@ -323,11 +338,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/pressed" },
                     },
@@ -345,11 +362,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/pressed" },
                     },
@@ -367,11 +386,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/pressed" },
                     },
@@ -389,11 +410,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/pressed" },
                     },
@@ -411,11 +434,13 @@
                     },
                 },
                 .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },
                 },
                 .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/pressed" },
                     },
