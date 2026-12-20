@@ -4,6 +4,4 @@
     .{ .key = "action.interact", .value = "交互" },
     .{ .key = "action.show_hotbar", .value = "显示栏" },
     .{ .key = "shop.failure.gold_overflow", .value = "金币已达上限。" },
-    .{ .key = "shop.status.buy_quantity", .value = "Q/E 或 LB/RB 调整数量，确认购买。" },
-    .{ .key = "shop.status.sell_quantity", .value = "Q/E 或 LB/RB 调整数量，确认出售。" },
 }

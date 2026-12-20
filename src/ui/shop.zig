@@ -15,7 +15,9 @@ const ShopView = struct {
     greeting: widget.Label,
     mode: widget.ButtonGroup,
     category: widget.ButtonGroup,
-    tabLine: widget.Panel,
+    focusFill: zhu.Color,
+    listFocusFill: zhu.Color,
+    focusBorder: zhu.Color,
     tabMark: widget.Panel,
     scroll: widget.Scroll,
     list: widget.ButtonGroup,
@@ -39,7 +41,7 @@ const ShopView = struct {
         quantity: widget.Label,
     },
     actions: widget.ButtonGroup,
-    footer: widget.Panel,
+    quantityArea: zhu.Rect,
     hint: widget.Label,
 };
 
@@ -51,296 +53,432 @@ const maxRows = blk: {
     break :blk count;
 };
 
-const sellHint: zhu.text.Ref = .{ .name = .@"shop.status.sell_quantity" };
+const Focus = enum { mode, category, list, quantity, trade, leave };
+const Selection = struct { row: usize = 0, count: u32 = 1 };
+const TradeError = Inventory.BuyError || Inventory.SellError;
 const layout: ShopView = @import("shop.zon");
+
 var view: ShopView = undefined;
-var quantity: u32 = 1;
-var hintBuffer: [128]u8 = undefined;
 var origin: zhu.Vector2 = undefined;
 var current: config.Shop = undefined;
+var focus: Focus = undefined;
+var otherMode: Selection = undefined;
+var quantity: u32 = undefined;
+var balanceAfter: ?u32 = null;
 var rows: [maxRows]widget.Button = undefined;
-var offers: [Inventory.capacity]config.Shop.Entry = undefined;
+var disabled: [3]usize = undefined;
+var hintBuffer: [128]u8 = undefined;
 
 fn selling() bool {
     return view.mode.selected == 1;
 }
 
-fn entries() []const config.Shop.Entry {
-    return if (selling()) offers[0..view.list.items.len] else current.entries;
+fn equipment() bool {
+    return view.category.selected == 1;
 }
 
-pub fn open(id: config.Shop.Id) void {
+pub fn open(world: *const ecs.World, id: config.Shop.Id) void {
     current = config.Shop.get(id);
     view = layout;
     origin = zhu.camera.place(view.panel.size, .center);
-    showGoods();
+    focus = .list;
+    otherMode = .{};
+    rebuild(world.getResource(Inventory), .{});
 }
 
-fn showGoods() void {
-    std.debug.assert(current.entries.len > 0);
-    for (current.entries, 0..) |entry, i| setRow(i, entry.item, i);
-    setList(current.entries.len);
-    setQuantity(1, buyLimit());
+fn modeText(buy: zhu.i18n.Name, sell: zhu.i18n.Name) zhu.i18n.Name {
+    return if (selling()) sell else buy;
 }
 
-fn showInventory(inv: *const Inventory, selected: usize) void {
+fn emptyText() zhu.i18n.Name {
+    if (equipment()) {
+        return modeText(.@"shop.empty.buy_equipment", .@"shop.empty.sell_equipment");
+    }
+    return modeText(.@"shop.empty.buy_consumable", .@"shop.empty.sell_consumable");
+}
+
+// 行事件保留原始货架索引或背包槽位，筛选只改变行的排列。
+fn rebuild(inv: *const Inventory, selection: Selection) void {
     var count: usize = 0;
-    for (&inv.bag.store.stacks, 0..) |slot, index| {
-        const stack = slot orelse continue;
-        const price = config.Shop.sellPrice(stack.item) orelse continue;
-        offers[count] = .{ .item = stack.item, .price = price };
-        // 跳过空槽和不可出售的物品后，行号与槽位不再对应。
-        setRow(count, stack.item, index);
+    const len = if (selling()) Inventory.capacity else current.entries.len;
+    for (0..len) |index| {
+        const id = itemAt(inv, index) orelse continue;
+        const item = config.Item.get(id);
+        if ((item.category == .@"item.category.equipment") != equipment()) continue;
+
+        const button = &rows[count];
+        button.* = view.row.button;
+        button.event = @intCast(index);
+        button.label = .{ .name = item.name };
+        const y = @as(f32, @floatFromInt(count)) * view.row.step;
+        button.shape.move(.xy(0, y));
         count += 1;
     }
-    setList(count);
-    if (count == 0) {
-        view.hint.text = .empty;
-        return;
-    }
-    view.list.selected = @min(selected, count - 1);
-    setQuantity(1, quantityLimit(inv));
-    revealSelection();
-}
 
-fn setRow(i: usize, item: config.Item.Id, index: usize) void {
-    const button = &rows[i];
-    button.* = view.row.button;
-    button.event = @intCast(index);
-    button.label = .{ .name = config.Item.get(item).name };
-    const y = @as(f32, @floatFromInt(i)) * view.row.step;
-    button.shape.move(.xy(0, y));
-}
-
-fn setList(count: usize) void {
+    view.list = layout.list;
     view.list.items = rows[0..count];
-    view.list.reset();
     view.scroll = layout.scroll;
     view.scroll.content = @as(f32, @floatFromInt(count)) * view.row.step;
-    view.actions.disabled = if (count == 0) &.{ 0, 1, 2 } else layout.actions.disabled;
-    view.actions.reset();
-}
-
-fn buyLimit() u32 {
-    const entry = current.entries[view.list.selected.?];
-    return @min(config.Item.get(entry.item).limit, 99);
-}
-
-fn quantityLimit(inv: *const Inventory) u32 {
-    if (!selling()) return buyLimit();
-    const slot = rows[view.list.selected.?].event;
-    return inv.bag.get(slot).?.count;
-}
-
-fn setQuantity(requested: u32, limit: u32) void {
-    quantity = std.math.clamp(requested, 1, limit);
-    // 点击数量箭头后，键盘和手柄确认仍对应交易按钮。
-    view.actions.selected = 2;
-    if (limit == 1) {
-        view.actions.disabled = layout.actions.disabled;
-    } else if (quantity == 1) {
-        view.actions.disabled = &.{0};
-    } else if (quantity == limit) {
-        view.actions.disabled = &.{1};
+    view.actions = layout.actions;
+    if (count == 0) {
+        view.list.selected = null;
+        focus = .category;
     } else {
-        view.actions.disabled = &.{};
+        view.list.selected = @min(selection.row, count - 1);
+        revealSelection();
     }
-    view.hint.text = if (selling()) sellHint else layout.hint.text;
+    refresh(inv, selection.count);
+}
+
+fn itemAt(inv: *const Inventory, index: usize) ?config.Item.Id {
+    if (!selling()) return current.entries[index].item;
+    const stack = inv.bag.get(index) orelse return null;
+    return stack.item;
+}
+
+fn priceAt(index: usize, item: config.Item.Id) ?u32 {
+    if (selling()) return config.Shop.sellPrice(item);
+    return current.entries[index].price;
+}
+
+fn focusHint(fixed: bool) zhu.i18n.Name {
+    return switch (focus) {
+        .mode => .@"shop.status.focus.mode_toggle",
+        .category => .@"shop.status.focus.category_tabs",
+        .list => modeText(
+            .@"shop.status.focus.entry_list_buy",
+            .@"shop.status.focus.entry_list_sell",
+        ),
+        .quantity => if (fixed) modeText(
+            .@"shop.status.focus.quantity_fixed_buy",
+            .@"shop.status.focus.quantity_fixed_sell",
+        ) else modeText(
+            .@"shop.status.focus.quantity_buy",
+            .@"shop.status.focus.quantity_sell",
+        ),
+        .trade => modeText(
+            .@"shop.status.focus.primary_buy",
+            .@"shop.status.focus.primary_sell",
+        ),
+        .leave => .@"shop.leave",
+    };
+}
+
+fn failure(err: TradeError) zhu.i18n.Name {
+    return switch (err) {
+        error.NotEnoughGold => .@"shop.failure.insufficient_gold",
+        error.BagFull => .@"shop.failure.inventory_full",
+        error.NotForSale => .@"shop.failure.item_not_sellable",
+        error.MissingItem => .@"shop.failure.insufficient_item_count",
+        error.GoldOverflow => .@"shop.failure.gold_overflow",
+    };
+}
+
+fn preview(inv: *const Inventory, index: usize) TradeError!u32 {
+    if (selling()) return inv.previewSell(index, inv.bag.get(index).?.item, quantity);
+    var next = inv.*;
+    try next.buy(current.entries[index], quantity);
+    return next.gold;
+}
+
+fn quantityLimit(inv: *const Inventory, index: usize) u32 {
+    if (selling()) return inv.bag.get(index).?.count;
+    const item = config.Item.get(current.entries[index].item);
+    return @min(item.limit, 99);
+}
+
+fn refresh(inv: *const Inventory, requested: u32) void {
+    view.actions.selected = switch (focus) {
+        .trade => 2,
+        .leave => 3,
+        else => null,
+    };
+    const row = view.list.selected orelse {
+        quantity = 0;
+        view.actions.disabled = &.{ 0, 1, 2 };
+        const hint = if (focus == .leave) .@"shop.leave" else emptyText();
+        view.hint.text = .{ .name = hint };
+        return;
+    };
+    const index = rows[row].event;
+    const limit = quantityLimit(inv, index);
+    quantity = std.math.clamp(requested, 1, limit);
+    view.hint.text = .{ .name = focusHint(limit == 1) };
+    balanceAfter = preview(inv, index) catch |err| failed: {
+        if (focus != .leave) view.hint.text = .{ .name = failure(err) };
+        break :failed null;
+    };
+
+    const blocked = [_]bool{ quantity == 1, quantity == limit, balanceAfter == null };
+    var count: usize = 0;
+    for (blocked, 0..) |block, i| {
+        if (!block) continue;
+        disabled[count] = i;
+        count += 1;
+    }
+    view.actions.disabled = disabled[0..count];
 }
 
 pub fn update(world: *ecs.World) bool {
-    if (zhu.action.released(.cancel)) return true;
+    if (zhu.key.anyReleased(&.{ .ESCAPE, .PAD_EAST })) return true;
     const inv = world.getResource(Inventory);
-    const previous = view.mode.selected;
-    _ = view.mode.update(origin, .{ .nav = .{
+    const horizontal: widget.ButtonGroup.Nav = .{
         .left = zhu.action.pressed(.left),
         .right = zhu.action.pressed(.right),
-    } });
-    if (previous != view.mode.selected) {
-        if (selling()) showInventory(inv, 0) else showGoods();
-        return false;
-    }
-    if (!selling()) _ = view.category.update(origin, .{});
-    updateList(inv);
-    if (view.list.selected != null) {
-        const less = zhu.key.anyPressed(&.{ .Q, .PAD_LB });
-        const more = zhu.key.anyPressed(&.{ .E, .PAD_RB });
-        if (less != more) {
-            const requested = if (less) quantity - 1 else quantity +| 1;
-            setQuantity(requested, quantityLimit(inv));
-        }
-    }
-
-    // 交互按下推进对白，松开时不能同时确认交易。
-    const enter = zhu.key.anyPressed(&.{ .ENTER, .SPACE });
-    const confirm = enter or zhu.action.pressed(.interact);
-    const nav: widget.ButtonGroup.Nav = .{
-        .confirm = confirm and view.list.selected != null,
     };
-    const action = view.actions.update(origin, .{ .nav = nav }) orelse return false;
-    switch (action) {
-        0 => return true,
-        1 => setQuantity(quantity - 1, quantityLimit(inv)),
-        2 => setQuantity(quantity + 1, quantityLimit(inv)),
-        3 => if (selling()) sell(inv) else buy(inv),
-        else => unreachable,
-    }
-    return false;
-}
-
-fn buy(inv: *Inventory) void {
-    const entry = current.entries[view.list.selected.?];
-    const count = quantity;
-    inv.buy(entry, count) catch |err| {
-        const message: zhu.i18n.Name = switch (err) {
-            error.NotEnoughGold => .@"shop.failure.insufficient_gold",
-            error.BagFull => .@"shop.failure.inventory_full",
-        };
-        view.hint.text = .{ .name = message };
-        return;
-    };
-    setQuantity(1, buyLimit());
-    showSuccess(.@"shop.success.buy_stack", entry.item, count);
-}
-
-fn sell(inv: *Inventory) void {
-    const i = view.list.selected.?;
-    const slot = rows[i].event;
-    const item = offers[i].item;
-    const count = quantity;
-    inv.sell(slot, item, count) catch |err| {
-        showInventory(inv, i);
-        const message: zhu.i18n.Name = switch (err) {
-            error.NotForSale => .@"shop.failure.item_not_sellable",
-            error.MissingItem => .@"shop.failure.insufficient_item_count",
-            error.GoldOverflow => .@"shop.failure.gold_overflow",
-        };
-        view.hint.text = .{ .name = message };
-        return;
-    };
-    if (inv.bag.get(slot)) |stack| {
-        setQuantity(1, stack.count);
-    } else {
-        showInventory(inv, i);
-    }
-    showSuccess(.@"shop.success.sell_stack", item, count);
-}
-
-fn showSuccess(name: zhu.i18n.Name, item: config.Item.Id, count: u32) void {
-    const itemName = zhu.i18n.get(config.Item.get(item).name);
-    const args = .{ .item = itemName, .quantity = count };
-    view.hint.text = .{ .text = zhu.i18n.format(&hintBuffer, name, args) };
-}
-
-fn updateList(inv: *const Inventory) void {
-    const scroll = &view.scroll;
-    const list = &view.list;
-    const nav: widget.ButtonGroup.Nav = .{
+    const vertical: widget.ButtonGroup.Nav = .{
         .up = zhu.action.pressed(.up),
         .down = zhu.action.pressed(.down),
     };
+    const confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH });
 
+    const mode = view.mode.selected;
+    _ = view.mode.update(origin, .{ .nav = if (focus == .mode) horizontal else .none });
+    if (mode != view.mode.selected) {
+        const row = view.list.selected orelse 0;
+        const previous = Selection{ .row = row, .count = quantity };
+        if (focus != .mode) focus = .list;
+        rebuild(inv, otherMode);
+        otherMode = previous;
+        return false;
+    }
+
+    const category = view.category.selected;
+    const tabs = if (focus == .category) horizontal else widget.ButtonGroup.Nav.none;
+    _ = view.category.update(origin, .{ .nav = tabs });
+    if (category != view.category.selected) {
+        rebuild(inv, .{});
+        return false;
+    }
+
+    const list = &view.list;
     const previous = list.selected;
-    _ = scroll.update(origin);
-    _ = list.update(scroll.contentOrigin(origin), .{
-        .press = scroll.press(),
-        .nav = nav,
-        .clip = scroll.rect.offset(origin),
+    _ = view.scroll.update(origin);
+    const clicked = list.update(view.scroll.contentOrigin(origin), .{
+        .press = view.scroll.press(),
+        .nav = if (focus == .list) vertical else .none,
+        .clip = view.scroll.rect.offset(origin),
     });
-    if (previous != list.selected) setQuantity(1, quantityLimit(inv));
-    if (nav.up != nav.down) revealSelection();
+    if (clicked != null) focus = .list;
+    if (previous != list.selected or clicked != null) {
+        if (clicked == null) revealSelection();
+        refresh(inv, if (previous != list.selected) 1 else quantity);
+        return false;
+    }
+
+    const action = view.actions.update(origin, .{
+        .nav = .{ .confirm = confirm },
+    });
+    if (action) |event| {
+        switch (event) {
+            0 => return true,
+            1, 2 => {
+                focus = .quantity;
+                adjust(inv, event == 2);
+            },
+            3 => trade(inv),
+            else => unreachable,
+        }
+        return false;
+    }
+
+    const before = focus;
+    switch (focus) {
+        .mode => if (vertical.down or confirm) {
+            focus = .category;
+        },
+        .category => {
+            if (vertical.up) focus = .mode;
+            if (vertical.down or confirm) {
+                focus = if (list.selected == null) .leave else .list;
+            }
+        },
+        .list => {
+            if (horizontal.left) focus = .category;
+            if (horizontal.right) focus = .quantity;
+            if (confirm) focus = .trade;
+        },
+        .quantity => {
+            if (vertical.up) focus = .list;
+            if (vertical.down or confirm) focus = .trade;
+            if (horizontal.left != horizontal.right) adjust(inv, horizontal.right);
+        },
+        .trade => {
+            if (vertical.up) focus = .quantity;
+            if (horizontal.left) focus = .list;
+            if (horizontal.right) focus = .leave;
+        },
+        .leave => {
+            if (vertical.up or horizontal.left) {
+                focus = if (vertical.up) .quantity else .trade;
+                if (list.selected == null) focus = .category;
+            }
+        },
+    }
+    if (before != focus) refresh(inv, quantity);
+    return false;
+}
+
+fn adjust(inv: *const Inventory, more: bool) void {
+    const requested = if (more) quantity +| 1 else quantity - 1;
+    refresh(inv, requested);
+}
+
+fn commit(inv: *Inventory, index: usize, item: config.Item.Id) TradeError!void {
+    if (selling()) return inv.sell(index, item, quantity);
+    return inv.buy(current.entries[index], quantity);
+}
+
+fn trade(inv: *Inventory) void {
+    const row = view.list.selected.?;
+    const index = rows[row].event;
+    const item = itemAt(inv, index).?;
+    const count = quantity;
+    commit(inv, index, item) catch |err| {
+        refresh(inv, count);
+        view.hint.text = .{ .name = failure(err) };
+        return;
+    };
+
+    if (selling()) {
+        rebuild(inv, .{ .row = row });
+    } else {
+        refresh(inv, 1);
+    }
+    const name = modeText(.@"shop.success.buy_stack", .@"shop.success.sell_stack");
+    const itemName = zhu.i18n.get(config.Item.get(item).name);
+    const args = .{ .item = itemName, .quantity = count };
+    view.hint.text = .{ .text = zhu.i18n.format(&hintBuffer, name, args) };
 }
 
 fn revealSelection() void {
     const i = view.list.selected orelse return;
     const scroll = &view.scroll;
     const row = rows[i].shape.toRect();
-    const bottom = row.min.y + row.size.y;
-    const min = bottom - scroll.rect.size.y;
+    const min = row.max().y - scroll.rect.size.y;
     scroll.offset = std.math.clamp(scroll.offset, min, row.min.y);
 }
 
 pub fn draw(world: *const ecs.World) void {
+    const inv = world.getResource(Inventory);
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
     view.title.drawI18n(current.title, origin);
-    const inv = world.getResource(Inventory);
     view.balance.drawI18nFmt(.@"shop.gold_label", .{ .amount = inv.gold }, origin);
     view.greeting.drawI18n(current.greeting, origin);
 
-    drawTabs(&view.mode);
-    if (selling()) {
-        const backpack = zhu.i18n.get(.@"inventory.menu.backpack");
-        view.category.drawLabel(origin, 0, backpack);
-    } else drawTabs(&view.category);
-    drawList();
-    view.scroll.drawBar(origin);
-
-    if (view.list.selected) |i| {
-        drawDetail(inv, entries()[i], rows[i].event);
+    drawTabs(&view.mode, .mode);
+    drawTabs(&view.category, .category);
+    if (view.list.selected != null) {
+        drawList(inv);
+        view.scroll.drawBar(origin);
     } else {
-        view.empty.draw(origin);
+        view.empty.drawI18n(emptyText(), origin);
     }
+
+    if (focus == .quantity) drawFocus(view.quantityArea);
+    if (view.actions.selected) |index| {
+        drawFocus(view.actions.items[index].shape.toRect());
+    }
+    drawDetail(inv);
     view.actions.draw(origin);
     const mode = view.mode.items[view.mode.selected.?];
     view.actions.drawLabel(origin, 2, mode.label.toText());
-    view.footer.draw(origin);
     view.hint.draw(origin);
 }
 
-fn drawTabs(group: *const widget.ButtonGroup) void {
+fn drawTabs(group: *const widget.ButtonGroup, area: Focus) void {
+    const tabs = group.items;
+    if (focus == area) {
+        const first = tabs[0].shape.toRect();
+        const last = tabs[tabs.len - 1].shape.toRect();
+        drawFocus(.fromMax(first.min, last.max()));
+    }
     group.draw(origin);
-    const first = group.items[0].shape.toRect();
-    view.tabLine.draw(origin.add(first.min));
-    const rect = group.items[group.selected.?].shape.toRect();
+    const rect = tabs[group.selected.?].shape.toRect();
     view.tabMark.draw(origin.add(rect.min));
 }
 
-fn drawList() void {
+fn drawFocus(area: zhu.Rect) void {
+    const rect = area.offset(origin);
+    const fill = if (focus == .list) view.listFocusFill else view.focusFill;
+    zhu.batch.drawShape(rect.pad(.all(-3)), .{ .color = fill });
+    zhu.batch.drawRectBorder(rect.pad(.all(-2)), .{
+        .color = view.focusBorder,
+        .width = 2,
+    });
+}
+
+fn drawList(inv: *const Inventory) void {
+    if (focus == .list) drawFocus(view.scroll.rect);
     const clip = view.scroll.begin(origin) orelse return;
     defer clip.end();
     const start = view.scroll.contentOrigin(origin);
     const list = &view.list;
     list.drawImage(start);
-    for (entries(), list.items) |entry, button| {
+    for (list.items) |button| {
         const pos = button.shape.toRect().min.add(start);
-        const icon = zhu.image(config.Item.get(entry.item).icon);
-        zhu.batch.drawImage(icon, pos.add(view.row.icon), .{});
+        const id = itemAt(inv, button.event).?;
+        const icon = zhu.image(config.Item.get(id).icon);
+        const opacity: f32 = if (priceAt(button.event, id) == null) 0.6 else 1;
+        const color = zhu.Color.white.scaleAlpha(opacity);
+        zhu.batch.drawImage(icon, pos.add(view.row.icon), .{ .color = color });
     }
-    list.drawText(start);
-    for (entries(), list.items) |entry, button| {
-        const pos = start.add(button.shape.toRect().min);
-        const price = .{ .amount = entry.price };
-        view.row.price.drawI18nFmt(.@"shop.gold_value", price, pos);
+    for (list.items, 0..) |button, i| {
+        const pos = button.shape.toRect().min.add(start);
+        const id = itemAt(inv, button.event).?;
+        if (priceAt(button.event, id)) |amount| {
+            button.drawText(list.buttonState(i), start);
+            view.row.price.drawI18nFmt(.@"shop.gold_value", .{ .amount = amount }, pos);
+        } else {
+            button.drawText(.disabled, start);
+            view.row.price.drawText("--", pos);
+        }
     }
 }
 
-fn drawDetail(inv: *const Inventory, entry: config.Shop.Entry, index: usize) void {
+fn drawDetail(inv: *const Inventory) void {
     const detail = &view.detail;
     const pos = origin.add(detail.position);
-    const id = entry.item;
-    const item = config.Item.get(id);
-    detail.name.drawI18n(item.name, pos);
-    detail.description.drawI18n(item.description, pos);
     detail.divider.draw(pos);
-    for (detail.captions) |caption| caption.draw(pos);
-    const price = .{ .amount = entry.price };
-    detail.price.drawI18nFmt(.@"shop.gold_value", price, pos);
-    const total = @as(u64, entry.price) * quantity;
-    detail.total.drawI18nFmt(.@"shop.gold_value", .{ .amount = total }, pos);
+    const ownedLabel = modeText(.@"shop.detail.owned", .@"shop.detail.in_slot");
+    for (detail.captions, 0..) |caption, i| {
+        if (i == 1) caption.drawI18n(ownedLabel, pos) else caption.draw(pos);
+    }
     detail.quantity.drawI18nFmt(.@"shop.quantity", .{ .quantity = quantity }, pos);
 
-    const bag = &inv.bag;
-    const owned = if (selling()) bag.get(index).?.count else bag.count(id);
+    const row = view.list.selected orelse {
+        detail.name.drawI18n(emptyText(), pos);
+        const message = modeText(
+            .@"shop.detail.no_purchasable_goods",
+            .@"shop.detail.nothing_to_sell",
+        );
+        detail.description.drawI18n(message, pos);
+        detail.owned.drawText("0", pos);
+        detail.price.drawText("-", pos);
+        detail.total.drawText("-", pos);
+        detail.balance.drawText("-", pos);
+        return;
+    };
+    const index = rows[row].event;
+    const id = itemAt(inv, index).?;
+    const item = config.Item.get(id);
+    detail.name.drawI18n(item.name, pos);
+    const description = &detail.description;
+    const end = pos.add(description.position);
+    const width = description.option.max;
+    const area = zhu.Rect.init(end.addX(-width), .xy(width, 34));
+    _ = zhu.text.drawIn(zhu.i18n.get(item.description), area, description.option);
+    const owned = if (selling()) inv.bag.get(index).?.count else inv.bag.count(id);
     detail.owned.drawFmt("{d}", .{owned}, pos);
-
-    var balance = inv.gold;
-    if (selling()) {
-        balance = inv.previewSell(index, id, quantity) catch
-            return detail.balance.draw(pos);
+    if (priceAt(index, id)) |price| {
+        detail.price.drawI18nFmt(.@"shop.gold_value", .{ .amount = price }, pos);
+        const total = @as(u64, price) * quantity;
+        detail.total.drawI18nFmt(.@"shop.gold_value", .{ .amount = total }, pos);
     } else {
-        if (balance < total) return detail.balance.draw(pos);
-        balance -= @intCast(total);
+        detail.price.drawText("--", pos);
+        detail.total.drawText("-", pos);
     }
+    const balance = balanceAfter orelse inv.gold;
     detail.balance.drawI18nFmt(.@"shop.gold_value", .{ .amount = balance }, pos);
 }

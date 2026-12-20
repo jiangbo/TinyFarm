@@ -84,7 +84,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (world.takeEvent(OpenPopup)) |popup| {
         switch (popup) {
             .rest => rest.open(),
-            .shop => |id| shop.open(id),
+            .shop => |id| shop.open(world, id),
             .quest => |offer| quest.open(offer),
         }
         activePopup = std.meta.activeTag(popup);
@@ -124,6 +124,7 @@ pub fn close() void {
 
 pub fn draw(world: *const ecs.World) void {
     if (activePopup == .quest) return quest.draw();
+    if (activePopup == .shop) return shop.draw(world);
 
     time.draw(world);
     if (world.current(Dialog)) |entity| {
@@ -134,7 +135,6 @@ pub fn draw(world: *const ecs.World) void {
     pause.draw(world);
 
     if (activePopup == .rest) rest.draw();
-    if (activePopup == .shop) shop.draw(world);
 
     notice.draw(world);
     playPad.draw();

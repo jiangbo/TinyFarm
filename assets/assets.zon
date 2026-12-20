@@ -381,7 +381,6 @@
         "shop.mode.buy",
         "shop.mode.sell",
         "shop.quantity",
-        "shop.status.buy_quantity",
         "shop.status.focus.buy",
         "shop.status.focus.category_tabs",
         "shop.status.focus.entry_list_buy",
@@ -394,7 +393,6 @@
         "shop.status.focus.quantity_fixed_sell",
         "shop.status.focus.quantity_sell",
         "shop.status.focus.sell",
-        "shop.status.sell_quantity",
         "shop.success.buy",
         "shop.success.buy_stack",
         "shop.success.sell",
@@ -794,7 +792,6 @@
         "Buy",
         "Sell",
         "x{quantity}",
-        "Q/E or LB/RB: quantity. Confirm to buy.",
         "Confirm to buy.",
         "Left / Right switches category. Down enters the list.",
         "Up / Down selects. Right opens quantity. Confirm goes to Buy.",
@@ -807,7 +804,6 @@
         "Quantity is fixed at x1. Down or Confirm goes to Sell.",
         "Left / Right changes quantity. Down or Confirm goes to Sell.",
         "Confirm to sell.",
-        "Q/E or LB/RB: quantity. Confirm to sell.",
         "Purchased {item}.",
         "Purchased {item} x{quantity}.",
         "Sold {item}.",
@@ -1207,7 +1203,6 @@
         "购买",
         "出售",
         "x{quantity}",
-        "Q/E 或 LB/RB 调整数量，确认购买。",
         "确认购买。",
         "左右切换分类，下键进入列表。",
         "上下选择，右键调整数量，确认前往购买。",
@@ -1220,7 +1215,6 @@
         "数量固定为 x1，下键或确认前往出售。",
         "左右调整数量，下键或确认前往出售。",
         "确认出售。",
-        "Q/E 或 LB/RB 调整数量，确认出售。",
         "已购买 {item}。",
         "已购买 {item} x{quantity}。",
         "已出售 {item}。",
@@ -1258,8 +1252,8 @@
     } } } },
     .atlas = .{
         .imagePaths = .{
-            "atlas/7aed3e2f1e54a923.png",
-            "atlas/413363f1d1c656eb.png",
+            "atlas/e1aabf12b99bd842.png",
+            "atlas/01edb2f53dd6e6f1.png",
             "font/932bfb7745c2f983.png",
         },
         .size = .{ .x = 1024, .y = 1024 },
@@ -1303,6 +1297,12 @@
             .{
                 .view = .{ .id = 392003746 },
                 .layer = 0,
+                .offset = .{ .x = 975, .y = 475 },
+                .size = .{ .x = 16, .y = 16 },
+            },
+            .{
+                .view = .{ .id = 428034096 },
+                .layer = 0,
                 .offset = .{ .x = 975, .y = 439 },
                 .size = .{ .x = 16, .y = 16 },
             },
@@ -1327,7 +1327,7 @@
             .{
                 .view = .{ .id = 554550327 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 439 },
+                .offset = .{ .x = 999, .y = 475 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1339,7 +1339,7 @@
             .{
                 .view = .{ .id = 576581794 },
                 .layer = 0,
-                .offset = .{ .x = 993, .y = 493 },
+                .offset = .{ .x = 999, .y = 565 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1356,8 +1356,8 @@
             },
             .{
                 .view = .{ .id = 677135048 },
-                .layer = 1,
-                .offset = .{ .x = 1003, .y = 397 },
+                .layer = 0,
+                .offset = .{ .x = 975, .y = 457 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1409,6 +1409,12 @@
                 .size = .{ .x = 192, .y = 96 },
             },
             .{
+                .view = .{ .id = 1139840591 },
+                .layer = 0,
+                .offset = .{ .x = 999, .y = 457 },
+                .size = .{ .x = 16, .y = 16 },
+            },
+            .{
                 .view = .{ .id = 1183382839 },
                 .layer = 1,
                 .offset = .{ .x = 745, .y = 407 },
@@ -1453,7 +1459,7 @@
             .{
                 .view = .{ .id = 1332356149 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 511 },
+                .offset = .{ .x = 999, .y = 583 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1495,7 +1501,7 @@
             .{
                 .view = .{ .id = 1692244457 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 547 },
+                .offset = .{ .x = 999, .y = 619 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1519,13 +1525,19 @@
             .{
                 .view = .{ .id = 1937755338 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 457 },
+                .offset = .{ .x = 993, .y = 493 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
                 .view = .{ .id = 1956231818 },
                 .layer = 1,
                 .offset = .{ .x = 1003, .y = 289 },
+                .size = .{ .x = 16, .y = 16 },
+            },
+            .{
+                .view = .{ .id = 2036254144 },
+                .layer = 0,
+                .offset = .{ .x = 999, .y = 439 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1591,7 +1603,7 @@
             .{
                 .view = .{ .id = 2467492332 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 493 },
+                .offset = .{ .x = 999, .y = 547 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1633,7 +1645,7 @@
             .{
                 .view = .{ .id = 2614143189 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 475 },
+                .offset = .{ .x = 999, .y = 529 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1681,7 +1693,7 @@
             .{
                 .view = .{ .id = 2838071853 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 475 },
+                .offset = .{ .x = 999, .y = 511 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1865,9 +1877,15 @@
                 .size = .{ .x = 128, .y = 288 },
             },
             .{
+                .view = .{ .id = 4000225065 },
+                .layer = 1,
+                .offset = .{ .x = 1003, .y = 397 },
+                .size = .{ .x = 16, .y = 16 },
+            },
+            .{
                 .view = .{ .id = 4022721254 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 529 },
+                .offset = .{ .x = 999, .y = 601 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1879,13 +1897,13 @@
             .{
                 .view = .{ .id = 4201099564 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 583 },
+                .offset = .{ .x = 999, .y = 655 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
                 .view = .{ .id = 4234725141 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 565 },
+                .offset = .{ .x = 999, .y = 637 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1897,7 +1915,7 @@
             .{
                 .view = .{ .id = 4256814133 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 457 },
+                .offset = .{ .x = 975, .y = 493 },
                 .size = .{ .x = 16, .y = 16 },
             },
         },
@@ -1909,6 +1927,7 @@
             "item/stone",
             "item/equip_wooden_staff",
             "ui/button/next/normal",
+            "ui/button/light/right/normal",
             "portrait/lyria",
             "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Walk.png",
             "ui/button/light/pressed",
@@ -1926,6 +1945,7 @@
             "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Throwing items.png",
             "farm-rpg/Farm/Tileset/Modular/Tileset Grass Cliff Tileset Spring.png",
             "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png",
+            "ui/button/light/right/pressed",
             "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png",
             "ui/dialog",
             "ui/button/close/normal",
@@ -1946,6 +1966,7 @@
             "farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png",
             "ui/button/prev/normal",
             "item/strawberry",
+            "ui/button/light/left/pressed",
             "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png",
             "farm-rpg/Farm/Props/Spring/props water.png",
             "item/potion",
@@ -2002,6 +2023,7 @@
             "crop/potato/seed",
             "custom/gradient.png",
             "farm-rpg/Farm Animals/Sheep/Sheep Male 2.png",
+            "ui/button/light/left/normal",
             "ui/button/volume_down/normal",
             "farm-rpg/Exterior/Water fountain.png",
             "ui/button/volume_up/pressed",

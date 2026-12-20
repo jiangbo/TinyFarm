@@ -374,6 +374,22 @@
                         .rect = .{ .x = 0, .y = 128, .w = 48, .h = 16 },
                     },
                     .{
+                        .name = "ui/button/light/left/normal",
+                        .rect = .{ .x = 384, .y = 112, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/light/left/pressed",
+                        .rect = .{ .x = 384, .y = 128, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/light/right/normal",
+                        .rect = .{ .x = 368, .y = 112, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/light/right/pressed",
+                        .rect = .{ .x = 368, .y = 128, .w = 16, .h = 16 },
+                    },
+                    .{
                         .name = "ui/button/menu/normal",
                         .rect = .{ .x = 432, .y = 208, .w = 16, .h = 16 },
                     },
