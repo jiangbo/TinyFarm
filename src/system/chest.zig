@@ -17,6 +17,12 @@ pub fn update(world: *World) void {
     const chest = world.getPtr(target, ?Chest) orelse return;
     const notice = world.getResource(resource.Notice).normal();
 
+    if (chest.opened) {
+        notice.show(zhu.i18n.get(.@"dialogue.home_exterior.seed_cache.empty"));
+        notice.target = world.entities.to(target);
+        return;
+    }
+
     // 宝箱奖励允许部分领取，背包满时剩余数量留在宝箱里。
     const inv = world.getResource(resource.Inventory);
     notice.reset();
@@ -42,10 +48,10 @@ pub fn update(world: *World) void {
     }
 
     chest.opened = true;
+    notice.show(zhu.i18n.get(.@"dialogue.home_exterior.seed_cache.found"));
 
     // anim_id 地图摆件已经是非循环动画，交互只负责重新播放。
     world.getPtr(target, zhu.SheetAnimator).reset();
-    world.remove(target, Shape);
 }
 
 fn addTestChest(world: *World, itemId: ItemId, count: u32) ecs.Entity {
@@ -74,7 +80,7 @@ fn addTestInventory(world: *World) *resource.Inventory {
     return world.getResource(resource.Inventory);
 }
 
-test "chest 交互会打开宝箱并移除碰撞" {
+test "chest 打开宝箱后保留交互区域" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
     const inv = addTestInventory(&world);
@@ -92,7 +98,7 @@ test "chest 交互会打开宝箱并移除碰撞" {
     try std.testing.expectEqual(0, chestState.items.get(.potato));
     try std.testing.expectEqual(.potato, inv.bag.get(0).?.item);
     try std.testing.expectEqual(2, inv.bag.get(0).?.count);
-    try std.testing.expectEqual(null, world.get(chest, ?Shape));
+    try std.testing.expect(world.has(chest, Shape));
     try std.testing.expectEqual(0, animation.index);
 }
 

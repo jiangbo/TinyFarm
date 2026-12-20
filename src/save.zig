@@ -13,7 +13,6 @@ const spatial = zhu.extend.spatial;
 const actor = component.actor;
 const farm = component.farm;
 const item = component.item;
-const motion = component.motion;
 const render = component.render;
 
 pub const Summary = struct { day: u32 = 0, timestamp: i64 = 0 };
@@ -308,7 +307,6 @@ fn restoreObject(map: *resource.Map, world: *World, index: usize, data: Object) 
             // 已打开的宝箱固定显示最后一帧。
             sprite.image = animator.withFinished().image();
             world.remove(entity, zhu.SheetAnimator);
-            world.remove(entity, motion.Shape);
         },
         .product => |saved| {
             const object = map.tiles[index].object.?;
