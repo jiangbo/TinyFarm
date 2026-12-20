@@ -16,7 +16,7 @@ const Shape = component.motion.Shape;
 pub fn update(world: *World) void {
     const target = world.current(Interact) orelse return;
     const chest = world.getPtr(target, ?Chest) orelse return;
-    const notice = world.getResource(Notice);
+    const notice = world.getResource(Notice).normal();
 
     // 宝箱奖励允许部分领取，背包满时剩余数量留在宝箱里。
     const inv = world.getResource(Inventory);

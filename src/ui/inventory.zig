@@ -75,7 +75,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
         },
         .right => |slot| {
             const index = slotToBagIndex(inv, slot) orelse return;
-            useItem(inv, world.getResource(Notice), index);
+            useItem(inv, world.getResource(Notice).item(), index);
         },
         .button => |id| switch (@as(Button, @fromBackingInt(@intCast(id)))) {
             .prev => view.turnPage(false, false),
@@ -90,7 +90,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
     }
 
     if (use) {
-        const notice = world.getResource(Notice);
+        const notice = world.getResource(Notice).item();
         if (useSlot(inv)) |index| useItem(inv, notice, index);
     }
 }
@@ -157,7 +157,7 @@ fn useSlot(inv: *const Inventory) ?usize {
     return if (config.Item.get(stack.item).product != null) index else null;
 }
 
-fn useItem(inv: *Inventory, notice: *Notice, index: usize) void {
+fn useItem(inv: *Inventory, notice: *Notice.Message, index: usize) void {
     switch (inv.useAt(index)) {
         .none => {},
         .full => notice.show(zhu.i18n.get(.@"inventory.full")),

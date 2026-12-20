@@ -160,11 +160,12 @@ fn enterTitle() void {
 fn startPlay() void {
     // 新游戏从固定初始地图和基础工具开始。
     world.getResource(resource.Clock).reset();
-    world.getResource(resource.Notice).reset();
     world.getResource(resource.Settings).lightOn = false;
     save.resetMaps(allocator);
 
     enterMap(.start);
+    const notice = world.getResource(resource.Notice);
+    notice.normal().show(zhu.i18n.get(.@"dialogue.home_exterior.first_enter"));
     const inv = world.getResource(resource.Inventory);
     inv.reset();
     ui.resetInventory();
@@ -192,7 +193,6 @@ fn updateZoom() void {
 
 fn restorePlay() void {
     const player = save.restoreCached(allocator, &world);
-    world.getResource(resource.Notice).reset();
     world.getResource(resource.Settings).lightOn = false;
 
     enterMap(.{ .saved = player });
@@ -201,6 +201,7 @@ fn restorePlay() void {
 }
 
 fn enterMap(entry: Entry) void {
+    world.getResource(resource.Notice).reset();
     const loaded = world.getResource(resource.Map);
     save.applyMap(allocator, &world, loaded);
     zhu.camera.bound = loaded.grid.size();
