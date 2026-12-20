@@ -323,6 +323,10 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
     if (object.getProperty("shop_id", []const u8)) |shop| {
         ctx.world.add(entity, zhu.enums.fromTag(actor.Shop, shop));
     }
+    if (object.getProperty("quest_offer_id", []const u8)) |quest| {
+        ctx.world.add(entity, zhu.enums.fromTag(actor.Quest, quest));
+        ctx.world.add(entity, actor.Interact{});
+    }
 }
 
 fn loadAnimal(ctx: *const Context, object: tiled.Object) void {

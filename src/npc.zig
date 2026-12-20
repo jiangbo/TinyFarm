@@ -1,10 +1,12 @@
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
+const config = @import("config.zig");
 const actor = @import("component.zig").actor;
 const Clock = @import("resource/Clock.zig");
 
 pub fn dialog(world: *const ecs.World, target: ecs.Entity) []const zhu.i18n.Name {
+    if (world.get(target, ?actor.Quest)) |id| return config.Quest.get(id).dialog.offer;
     const npc = world.get(target, ?actor.Npc) orelse return &.{};
     if (world.get(target, ?actor.Character) != .josh) return npc.dialog;
 

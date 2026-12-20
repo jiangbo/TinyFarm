@@ -291,10 +291,6 @@
             .name = .@"npc.manu.name",
             .speed = 20,
             .wanderRadius = 48,
-            .dialog = .{
-                .@"dialogue.quest.goblin_cleanup.offer.1",
-                .@"dialogue.quest.goblin_cleanup.offer.2",
-            },
             .offset = .{ .x = -16, .y = -24 },
             .rows = .{ 1, 2, -3, 3 },
             .animations = .{

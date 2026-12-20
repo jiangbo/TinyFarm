@@ -1,0 +1,10 @@
+.{
+    .@"quest.village.goblin_cleanup" = .{
+        .dialog = .{
+            .offer = .{
+                .@"dialogue.quest.goblin_cleanup.offer.1",
+                .@"dialogue.quest.goblin_cleanup.offer.2",
+            },
+        },
+    },
+}

@@ -77,6 +77,7 @@ pub const actor = struct {
     pub const Animal = AnimalEnum;
     pub const Character = config.CharacterId;
     pub const Shop = config.Shop.Id;
+    pub const Quest = config.Quest.Id;
     pub const Facing = enum { down, up, left, right };
     pub const Actor = struct {
         action: Action = .idle,

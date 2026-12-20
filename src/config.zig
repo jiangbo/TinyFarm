@@ -154,6 +154,19 @@ pub const Shop = struct {
     }
 };
 
+pub const Quest = struct {
+    pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/quest.zon")));
+    const data = array.fromFields(Id, Quest, @import("zon/quest.zon"));
+
+    dialog: struct {
+        offer: []const zhu.i18n.Name,
+    },
+
+    pub fn get(id: Id) Quest {
+        return data.get(id);
+    }
+};
+
 const StageFields = zhu.enums.FieldStruct(Growth, CropStage);
 const CropStages = std.EnumArray(Growth, CropStage);
 
