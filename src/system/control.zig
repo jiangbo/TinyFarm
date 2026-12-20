@@ -233,7 +233,7 @@ test "点击目标只写入使用意图" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
     setActiveItem(&world, .hoe, 1);
-    zhu.window.testing.setKey(.MOUSE_LEFT, true);
+    _ = zhu.window.testing.setKey(.MOUSE_LEFT, true);
 
     const player = addTestPlayer(&world, .xy(24, 40));
 

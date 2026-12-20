@@ -174,7 +174,11 @@ pub fn draw(world: *const ecs.World) void {
     view.draw(&inv.bag, Icons{});
     if (!view.idle()) return;
 
-    if (view.hover()) |hovered| if (drawTooltip(inv, hovered)) return;
+    if (zhu.window.isCursorShown()) {
+        if (view.hover()) |hovered| {
+            if (drawTooltip(inv, hovered)) return;
+        }
+    }
 
     if (barTip) |bar| {
         if (drawTooltip(inv, .{ .bar = bar })) return;
