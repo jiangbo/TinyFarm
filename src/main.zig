@@ -16,9 +16,7 @@ fn init(allocator: std.mem.Allocator) void {
     zhu.batch.init(&commandBuffer, zhu.image(.@"custom/circle.png"));
     zhu.audio.init(&soundBuffer, .{ .sampleRate = 11025 });
 
-    var font: zhu.text.static.Font = @import("font");
-    font.lineHeight += 2;
-    zhu.text.static.initBitmap(font, .{});
+    zhu.text.static.initBitmap(@import("font"), .{});
 
     if (!zhu.isWeb) zhu.window.useWindowIcon("icon.ico");
     zhu.window.useCursor(.CUSTOM_1, zhu.path(.cursor), .{});

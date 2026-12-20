@@ -6,14 +6,13 @@ const Settings = @import("../resource/Settings.zig");
 
 const World = ecs.World;
 
-const uiScale: f32 = 2.0;
-const clockCamera = zhu.Camera.windowScale(.xy(10, 10), .all(uiScale));
-// 钟面和指针共用的绘制起点，使用时钟的局部坐标。
-const clockOrigin = zhu.Vector2.xy(0, -2);
-const clockSize = zhu.Vector2.xy(32, 32);
+const clockRect = zhu.Rect.init(.xy(10, 10), .all(64));
+const panelRect = zhu.Rect.init(clockRect.min.addXY(40, 4), .xy(118, 56));
+const dayRect = zhu.Rect.init(panelRect.min.addXY(28, 6), .xy(66, 20));
+const timeRect = dayRect.offset(.xy(0, dayRect.size.y + 4));
 
 const clockSheet = zhu.image(.@"farm-rpg/UI/Clock/Clock.png");
-const clockFace = clockSheet.sub(.init(.zero, clockSize));
+const clockFace = clockSheet.sub(.init(.zero, .all(32)));
 const clockHand = zhu.image(.@"farm-rpg/UI/Clock/clock hand.png");
 const panelImage = zhu.NineImage.init(zhu.image(.@"ui/clock/panel"), .{
     .min = .xy(1, 3),
@@ -27,13 +26,9 @@ const labelImage = zhu.NineImage.init(zhu.image(.@"ui/clock/label"), .{
 var click: zhu.extend.widget.Click = .{};
 
 pub fn update(world: *World) void {
-    const area = zhu.Rect.init(
-        clockCamera.toWindow(clockOrigin),
-        clockSize.mul(clockCamera.scale),
-    );
     // 已捕获鼠标的 HUD 控件优先。悬停或按住钟面时拦截地图工具输入。
-    const clicked = click.update(area, .release);
-    const overClock = zhu.mouse.takeHover(area) or click.pressed();
+    const clicked = click.update(clockRect, .release);
+    const overClock = zhu.mouse.takeHover(clockRect) or click.pressed();
     if (overClock) zhu.mouse.block();
 
     if (clicked or zhu.action.pressed(.light)) {
@@ -45,34 +40,25 @@ pub fn update(world: *World) void {
 pub fn draw(world: *const World) void {
     const clock = world.getResource(Clock);
 
-    const previous = zhu.batch.swapLocal(clockCamera);
-    defer _ = zhu.batch.swapLocal(previous);
-
-    zhu.batch.drawNine(panelImage, panelImage.rectAt(.xy(20, 0)), .{});
-    zhu.batch.drawImage(clockFace, clockOrigin, .{});
+    zhu.batch.drawNine(panelImage, panelRect, .{});
+    zhu.batch.drawImageRect(clockFace, clockRect, .{});
 
     const index: u8 = ((clock.hour + 13) % 24) / 3;
-    const handX = @as(f32, @floatFromInt(index)) * clockSize.x;
-    const image = clockHand.sub(.init(.xy(handX, 0), clockSize));
-    zhu.batch.drawImage(image, clockOrigin, .{});
+    const handX = @as(f32, @floatFromInt(index)) * clockFace.size.x;
+    const image = clockHand.sub(.init(.xy(handX, 0), clockFace.size));
+    zhu.batch.drawImageRect(image, clockRect, .{});
 
-    const size = labelImage.image.size;
-    const rect = zhu.Rect.init(.xy(34, 3), size);
-    const timeRect = rect.offset(.xy(0, size.y + 2));
-    zhu.batch.drawNine(labelImage, rect, .{});
+    zhu.batch.drawNine(labelImage, dayRect, .{});
     zhu.batch.drawNine(labelImage, timeRect, .{});
 
-    var buffer: [16]u8 = undefined;
-    var option: zhu.text.Option = .{
-        .scale = .all(1.0 / uiScale),
-        .shadow = .{ .offset = .all(1.0 / uiScale), .color = .{ .a = 136 } },
+    const option: zhu.text.Option = .{
+        .shadow = .{ .color = .{ .a = 136 } },
         .anchor = .center,
     };
-    const dayText = zhu.format(&buffer, "Day {d}", .{clock.day});
-    zhu.text.draw(dayText, rect.center(), option);
+    zhu.text.drawI18nFmt(.@"hud.day", .{ .day = clock.day }, dayRect.center(), option);
 
+    var buffer: [16]u8 = undefined;
     const args = .{ clock.hour, @as(u8, @intFromFloat(clock.minute)) };
     const timeText = zhu.format(&buffer, "{d:0>2}:{d:0>2}", args);
-    option.offset = .xy(0, 1 / uiScale);
     zhu.text.draw(timeText, timeRect.center(), option);
 }
