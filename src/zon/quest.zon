@@ -1,9 +1,33 @@
 .{
     .@"quest.village.goblin_cleanup" = .{
+        .title = .@"quest.village.goblin_cleanup.title",
+        .description = .@"quest.village.goblin_cleanup.description",
+        .objective = .{
+            .defeat = .{
+                .enemy = .slime,
+                .count = 3,
+            },
+        },
+        .reward = .{
+            .gold = 50,
+            .items = .{
+                .{ .item = .potion, .count = 2 },
+            },
+        },
         .dialog = .{
             .offer = .{
                 .@"dialogue.quest.goblin_cleanup.offer.1",
                 .@"dialogue.quest.goblin_cleanup.offer.2",
+            },
+            .inProgress = .{
+                .@"dialogue.quest.goblin_cleanup.in_progress",
+            },
+            .ready = .{
+                .@"dialogue.quest.goblin_cleanup.ready.1",
+                .@"dialogue.quest.goblin_cleanup.ready.2",
+            },
+            .completed = .{
+                .@"dialogue.quest.goblin_cleanup.completed",
             },
         },
     },

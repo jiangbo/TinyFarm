@@ -49,6 +49,10 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     const target = bestEntity orelse return;
+    if (world.has(target, component.map.Rest)) {
+        world.addEvent(component.event.OpenPopup{ .rest = {} });
+        return;
+    }
     world.setCurrent(target, Interact);
 }
 

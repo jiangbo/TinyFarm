@@ -130,11 +130,17 @@ pub const actor = struct {
         timer: f32 = 0,
     };
 
-    // 仅在交谈期间挂载，跨时段时保持本次对白和货架不变。
+    // 仅在交谈期间挂载，跨时段时保持本次对白和后续动作不变。
     pub const Dialog = struct {
         lines: []const zhu.i18n.Name,
-        shop: ?Shop,
+        popup: ?event.OpenPopup = null,
+        progress: ?Progress = null,
         index: usize = 0, // 当前显示到第几行
+
+        pub const Progress = struct {
+            current: u32,
+            required: u32,
+        };
 
         pub const interactDist: f32 = 64.0; // 触发对话的最大距离
         pub const closeDist: f32 = 96.0; // 自动关闭对话的距离
@@ -234,7 +240,17 @@ pub const sound = struct {
 
 // 事件类型：系统间通信的一次性消息
 pub const event = struct {
-    pub const OpenShop = struct { id: actor.Shop };
+    pub const OpenPopup = union(enum) {
+        rest,
+        shop: actor.Shop,
+        quest: QuestOffer,
+
+        pub const QuestOffer = struct {
+            id: actor.Quest,
+            speaker: zhu.i18n.Name,
+        };
+    };
+
     pub const Rest = struct { hours: u8 };
     pub const DayNightChanged = struct {};
     pub const DayChanged = struct { day: u32 };

@@ -47,6 +47,7 @@ pub fn init(allocator_: std.mem.Allocator) void {
     world.addResource(resource.Clock{});
     world.addResource(resource.Inventory{});
     world.addResource(resource.Notice{});
+    world.addResource(resource.Quest{});
     world.addResource(resource.Settings.load());
 
     zhu.touch.gesture.setEnabled(&.{.pinch}, true);
@@ -153,6 +154,7 @@ fn enterTitle() void {
 fn startPlay() void {
     // 新游戏从固定初始地图和基础工具开始。
     world.getResource(resource.Clock).reset();
+    world.getResource(resource.Quest).reset();
     world.getResource(resource.Settings).lightOn = false;
     save.resetMaps(allocator);
 

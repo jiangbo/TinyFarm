@@ -158,9 +158,30 @@ pub const Quest = struct {
     pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/quest.zon")));
     const data = array.fromFields(Id, Quest, @import("zon/quest.zon"));
 
-    dialog: struct {
+    title: zhu.i18n.Name,
+    description: zhu.i18n.Name,
+    objective: Objective,
+    reward: Reward = .{},
+    dialog: Dialog,
+
+    pub const Objective = union(enum) {
+        defeat: struct {
+            enemy: Enemy.Id,
+            count: u32,
+        },
+    };
+
+    pub const Reward = struct {
+        gold: u32 = 0,
+        items: []const Item.Stack = &.{},
+    };
+
+    pub const Dialog = struct {
         offer: []const zhu.i18n.Name,
-    },
+        inProgress: []const zhu.i18n.Name,
+        ready: []const zhu.i18n.Name,
+        completed: []const zhu.i18n.Name,
+    };
 
     pub fn get(id: Id) Quest {
         return data.get(id);

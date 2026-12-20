@@ -1258,7 +1258,7 @@
     } } } },
     .atlas = .{
         .imagePaths = .{
-            "atlas/221f6761a9e1ac3d.png",
+            "atlas/7aed3e2f1e54a923.png",
             "atlas/413363f1d1c656eb.png",
             "font/932bfb7745c2f983.png",
         },
@@ -1303,7 +1303,7 @@
             .{
                 .view = .{ .id = 392003746 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 403 },
+                .offset = .{ .x = 975, .y = 439 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1319,21 +1319,27 @@
                 .size = .{ .x = 192, .y = 96 },
             },
             .{
+                .view = .{ .id = 548386726 },
+                .layer = 0,
+                .offset = .{ .x = 975, .y = 261 },
+                .size = .{ .x = 48, .y = 16 },
+            },
+            .{
                 .view = .{ .id = 554550327 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 403 },
+                .offset = .{ .x = 999, .y = 439 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
                 .view = .{ .id = 570054727 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 359 },
+                .offset = .{ .x = 975, .y = 395 },
                 .size = .{ .x = 42, .y = 42 },
             },
             .{
                 .view = .{ .id = 576581794 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 457 },
+                .offset = .{ .x = 993, .y = 493 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1447,7 +1453,7 @@
             .{
                 .view = .{ .id = 1332356149 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 475 },
+                .offset = .{ .x = 999, .y = 511 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1489,7 +1495,7 @@
             .{
                 .view = .{ .id = 1692244457 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 493 },
+                .offset = .{ .x = 999, .y = 547 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1513,7 +1519,7 @@
             .{
                 .view = .{ .id = 1937755338 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 421 },
+                .offset = .{ .x = 975, .y = 457 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1585,7 +1591,7 @@
             .{
                 .view = .{ .id = 2467492332 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 457 },
+                .offset = .{ .x = 975, .y = 493 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1603,13 +1609,13 @@
             .{
                 .view = .{ .id = 2535601154 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 243 },
+                .offset = .{ .x = 975, .y = 279 },
                 .size = .{ .x = 48, .y = 16 },
             },
             .{
                 .view = .{ .id = 2561591665 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 279 },
+                .offset = .{ .x = 975, .y = 315 },
                 .size = .{ .x = 48, .y = 16 },
             },
             .{
@@ -1627,7 +1633,7 @@
             .{
                 .view = .{ .id = 2614143189 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 439 },
+                .offset = .{ .x = 975, .y = 475 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1675,7 +1681,7 @@
             .{
                 .view = .{ .id = 2838071853 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 439 },
+                .offset = .{ .x = 999, .y = 475 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1705,7 +1711,7 @@
             .{
                 .view = .{ .id = 3006847525 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 315 },
+                .offset = .{ .x = 975, .y = 351 },
                 .size = .{ .x = 42, .y = 42 },
             },
             .{
@@ -1729,7 +1735,7 @@
             .{
                 .view = .{ .id = 3273710869 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 261 },
+                .offset = .{ .x = 975, .y = 297 },
                 .size = .{ .x = 48, .y = 16 },
             },
             .{
@@ -1747,7 +1753,7 @@
             .{
                 .view = .{ .id = 3323479352 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 297 },
+                .offset = .{ .x = 975, .y = 333 },
                 .size = .{ .x = 48, .y = 16 },
             },
             .{
@@ -1761,6 +1767,12 @@
                 .layer = 1,
                 .offset = .{ .x = 1003, .y = 199 },
                 .size = .{ .x = 16, .y = 16 },
+            },
+            .{
+                .view = .{ .id = 3446829523 },
+                .layer = 0,
+                .offset = .{ .x = 975, .y = 243 },
+                .size = .{ .x = 48, .y = 16 },
             },
             .{
                 .view = .{ .id = 3500083545 },
@@ -1855,7 +1867,7 @@
             .{
                 .view = .{ .id = 4022721254 },
                 .layer = 0,
-                .offset = .{ .x = 975, .y = 475 },
+                .offset = .{ .x = 999, .y = 529 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1867,13 +1879,13 @@
             .{
                 .view = .{ .id = 4201099564 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 511 },
+                .offset = .{ .x = 999, .y = 583 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
                 .view = .{ .id = 4234725141 },
                 .layer = 0,
-                .offset = .{ .x = 993, .y = 493 },
+                .offset = .{ .x = 999, .y = 565 },
                 .size = .{ .x = 16, .y = 16 },
             },
             .{
@@ -1885,7 +1897,7 @@
             .{
                 .view = .{ .id = 4256814133 },
                 .layer = 0,
-                .offset = .{ .x = 999, .y = 421 },
+                .offset = .{ .x = 999, .y = 457 },
                 .size = .{ .x = 16, .y = 16 },
             },
         },
@@ -1899,6 +1911,7 @@
             "ui/button/next/normal",
             "portrait/lyria",
             "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Walk.png",
+            "ui/button/light/pressed",
             "ui/button/menu/pressed",
             "ui/tooltip",
             "ui/button/speed_up/normal",
@@ -1973,6 +1986,7 @@
             "ui/button/title/pressed",
             "farm-rpg/Farm/Tileset/Modular/Tilled Soil and wet soil.png",
             "item/potato",
+            "ui/button/light/normal",
             "farm-rpg/Farm/Tileset/Modular/Tileset Grass Spring.png",
             "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Sickle.png",
             "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Axe.png",

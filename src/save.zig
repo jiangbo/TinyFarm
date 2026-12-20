@@ -58,6 +58,7 @@ const Record = struct {
     clock: resource.Clock = .{},
     player: Player = .{},
     inventory: resource.Inventory = .{},
+    quest: resource.Quest = .{},
     maps: MapRecord = .{},
     timeScale: f32 = 1,
 };
@@ -135,6 +136,7 @@ fn capture(gpa: std.mem.Allocator, world: *const World) Record {
             .facing = character.facing,
         },
         .inventory = world.getResource(resource.Inventory).*,
+        .quest = world.getResource(resource.Quest).*,
         .maps = captureMaps(gpa, world),
         .timeScale = world.getResource(resource.Settings).timeScale,
     };
@@ -150,6 +152,7 @@ pub fn restoreCached(gpa: std.mem.Allocator, world: *World) Player {
     world.getResource(resource.Settings).timeScale = record.timeScale;
     restoreMaps(gpa, record.maps);
     world.getResource(resource.Inventory).* = record.inventory;
+    world.getResource(resource.Quest).* = record.quest;
     return record.player;
 }
 

@@ -11,7 +11,6 @@ const Position = component.Position;
 const Player = component.actor.Player;
 const Actor = component.actor.Actor;
 const Dialog = component.actor.Dialog;
-const OpenShop = component.event.OpenShop;
 const Interact = component.actor.Interact;
 const Velocity = component.motion.Velocity;
 
@@ -33,13 +32,8 @@ fn inRange(world: *World, target: Entity) bool {
 }
 
 fn startDialog(world: *World, target: Entity) void {
-    const lines = npc.dialog(world, target);
-    if (lines.len == 0) return;
-
-    world.add(target, Dialog{
-        .lines = lines,
-        .shop = npc.shop(world, target),
-    });
+    const dialog = npc.interact(world, target) orelse return;
+    world.add(target, dialog);
     facePlayer(world, target);
     world.setCurrent(target, Dialog);
 }
@@ -73,7 +67,7 @@ fn advanceDialog(world: *World, target: Entity) void {
 
     dialog.index += 1;
     if (dialog.index < dialog.lines.len) return;
-    if (dialog.shop) |id| world.addEvent(OpenShop{ .id = id });
+    if (dialog.popup) |popup| world.addEvent(popup);
     close(world, target);
 }
 

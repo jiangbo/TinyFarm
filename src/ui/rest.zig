@@ -6,11 +6,15 @@ const component = @import("../component.zig");
 
 const MenuEvent = enum(u8) { minus, plus, ok, cancel };
 
-pub var hours: u8 = 8;
+var hours: u8 = undefined;
 var menu: zhu.extend.widget.Menu = @import("rest.zon");
 
 pub fn init() void {
     menu.centerInWindow();
+}
+
+pub fn open() void {
+    hours = 8;
 }
 
 pub fn update(world: *ecs.World) bool {

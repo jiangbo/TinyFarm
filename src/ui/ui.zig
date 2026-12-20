@@ -1,9 +1,11 @@
+const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
+const quest = @import("quest.zig");
 const rest = @import("rest.zig");
 const shop = @import("shop.zig");
 const time = @import("time.zig");
@@ -11,7 +13,7 @@ const pause = @import("pause.zig");
 const save = @import("save.zig");
 
 const Dialog = component.actor.Dialog;
-const OpenShop = component.event.OpenShop;
+const OpenPopup = component.event.OpenPopup;
 const Gamepad = zhu.touch.Gamepad;
 const dialogPanel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
     .min = .xy(3, 4),
@@ -39,7 +41,7 @@ const useButton: Gamepad.Option = .{
 };
 
 pub const Request = pause.Request;
-const Popup = enum { rest, shop };
+const Popup = std.meta.Tag(OpenPopup);
 
 var activePopup: ?Popup = null;
 var playPad: Gamepad = undefined;
@@ -73,21 +75,19 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         const closed = switch (active) {
             .rest => rest.update(world),
             .shop => shop.update(world),
+            .quest => quest.update(world, delta),
         };
         if (closed) activePopup = null;
         return .block;
     }
 
-    if (world.takeEvent(OpenShop)) |request| {
-        shop.open(request.id);
-        activePopup = .shop;
-        return .block;
-    }
-
-    if (world.has(component.actor.Interact, component.map.Rest)) {
-        world.clearCurrent(component.actor.Interact);
-        rest.hours = 8;
-        activePopup = .rest;
+    if (world.takeEvent(OpenPopup)) |popup| {
+        switch (popup) {
+            .rest => rest.open(),
+            .shop => |id| shop.open(id),
+            .quest => |offer| quest.open(offer),
+        }
+        activePopup = std.meta.activeTag(popup);
         return .block;
     }
 
@@ -123,6 +123,8 @@ pub fn close() void {
 }
 
 pub fn draw(world: *const ecs.World) void {
+    if (activePopup == .quest) return quest.draw();
+
     time.draw(world);
     if (world.current(Dialog)) |entity| {
         drawDialog(world, entity);
@@ -131,12 +133,8 @@ pub fn draw(world: *const ecs.World) void {
     }
     pause.draw(world);
 
-    if (activePopup) |active| {
-        switch (active) {
-            .rest => rest.draw(),
-            .shop => shop.draw(world),
-        }
-    }
+    if (activePopup == .rest) rest.draw();
+    if (activePopup == .shop) shop.draw(world);
 
     notice.draw(world);
     playPad.draw();
@@ -173,7 +171,12 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
         textPos = textPos.addY(20);
     }
 
-    const text = zhu.i18n.get(dialog.lines[dialog.index]);
+    var buffer: [256]u8 = undefined;
+    const key = dialog.lines[dialog.index];
+    const text = if (dialog.progress) |progress|
+        zhu.i18n.format(&buffer, key, progress)
+    else
+        zhu.i18n.get(key);
     zhu.text.draw(text, textPos, .{
         .max = size.x - left - 26,
         .color = .rgb(247, 247, 247),
