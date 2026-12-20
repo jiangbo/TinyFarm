@@ -40,7 +40,13 @@
     .icon = "raw-assets/custom/icon.png",
     .atlas = .{
         .include = .{"custom/"},
-        .exclude = .{ "custom/cursor.png", "custom/icon.png" },
+        .exclude = .{
+            "custom/cursor.png",
+            "custom/cursor-pointer.png",
+            "custom/cursor-grab.png",
+            "custom/cursor-dragging.png",
+            "custom/icon.png",
+        },
         .items = .{
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Axe.png" },
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png" },
@@ -480,6 +486,9 @@
         .items = .{
             .{ .name = "titleBackground", .path = "textures/UI/farm-rpg-bg.png", .pngquant = .{} },
             .{ .name = "cursor", .path = "custom/cursor.png" },
+            .{ .name = "cursorPointer", .path = "custom/cursor-pointer.png" },
+            .{ .name = "cursorGrab", .path = "custom/cursor-grab.png" },
+            .{ .name = "cursorDragging", .path = "custom/cursor-dragging.png" },
         },
     },
 }

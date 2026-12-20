@@ -2052,8 +2052,23 @@
     .files = .{
         .{
             .name = "cursor",
-            .path = "copy/8da21904110493bd.png",
-            .size = .{ .x = 22, .y = 24 },
+            .path = "copy/56e37e3453a3c601.png",
+            .size = .{ .x = 32, .y = 32 },
+        },
+        .{
+            .name = "cursorDragging",
+            .path = "copy/c62db627dea1d10a.png",
+            .size = .{ .x = 32, .y = 32 },
+        },
+        .{
+            .name = "cursorGrab",
+            .path = "copy/c613e17b195a47ae.png",
+            .size = .{ .x = 32, .y = 32 },
+        },
+        .{
+            .name = "cursorPointer",
+            .path = "copy/9d52bf02cd586dc4.png",
+            .size = .{ .x = 32, .y = 32 },
         },
         .{ .name = "home_exterior", .path = "maps/ec96512f1d49377a.zlib" },
         .{ .name = "home_interior", .path = "maps/d18d19abf091b5ef.zlib" },

@@ -1,4 +1,5 @@
 .{
+    .dragScale = 1.25,
     .bag = .{
         .position = .{ .x = 412, .y = 87 },
         .size = .{ .x = 208, .y = 186 },

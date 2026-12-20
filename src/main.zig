@@ -19,9 +19,32 @@ fn init(allocator: std.mem.Allocator) void {
     zhu.text.static.initBitmap(@import("font"), .{});
 
     if (!zhu.isWeb) zhu.window.useWindowIcon("icon.ico");
-    zhu.window.useCursor(.CUSTOM_1, zhu.path(.cursor), .{});
+    initCursors();
 
     scene.init(allocator);
+}
+
+fn initCursors() void {
+    // 箭头和食指对准尖端，张手和握拳分别按抓取位置校准。
+    zhu.window.loadCursor(.CUSTOM_0, zhu.path(.cursor), .{
+        .offset = .{ .x = 8, .y = 4 },
+    });
+    zhu.window.loadCursor(.CUSTOM_1, zhu.path(.cursorPointer), .{
+        .offset = .{ .x = 12, .y = 2 },
+    });
+    zhu.window.loadCursor(.CUSTOM_2, zhu.path(.cursorGrab), .{
+        .offset = .{ .x = 14, .y = 12 },
+    });
+    zhu.window.loadCursor(.CUSTOM_3, zhu.path(.cursorDragging), .{
+        .offset = .{ .x = 18, .y = 12 },
+    });
+
+    zhu.mouse.styles = .init(.{
+        .default = .CUSTOM_0,
+        .pointer = .CUSTOM_1,
+        .grab = .CUSTOM_2,
+        .grabbing = .CUSTOM_3,
+    });
 }
 
 fn frame(delta: f32) void {
