@@ -43,6 +43,8 @@ const rawCharacters = @import("zon/config.zon").characters;
 pub const CharacterId = std.meta.FieldEnum(@TypeOf(rawCharacters));
 
 pub const Npc = struct {
+    name: ?zhu.i18n.Name = null,
+    portrait: ?zhu.Image.Name = null,
     offset: zhu.Vector2,
     rows: [4]i8,
     animations: AnimationFields,

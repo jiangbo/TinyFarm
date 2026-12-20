@@ -56,6 +56,13 @@
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png" },
             .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Walk.png" },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/Premade/9.png",
+                .regions = .{.{
+                    .name = "portrait/lyria",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
             .{ .path = "farm-rpg/Exterior/Fence and Bridge/Fence Wood.png" },
             .{ .path = "farm-rpg/Exterior/Houses/3.png" },
             .{ .path = "farm-rpg/Exterior/Houses/6.png" },
@@ -314,6 +321,10 @@
                     .{
                         .name = "ui/tooltip",
                         .rect = .{ .x = 3, .y = 3, .w = 42, .h = 42 },
+                    },
+                    .{
+                        .name = "ui/portrait/frame",
+                        .rect = .{ .x = 67, .y = 3, .w = 42, .h = 42 },
                     },
                 },
             },

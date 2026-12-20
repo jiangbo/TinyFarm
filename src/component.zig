@@ -67,6 +67,8 @@ pub const actor = struct {
 
     pub const Player = struct {};
     pub const Npc = struct {
+        name: ?zhu.i18n.Name = null,
+        portrait: ?zhu.Image.Name = null,
         dialog: []const zhu.i18n.Name = &.{},
     };
     pub const Interact = struct {

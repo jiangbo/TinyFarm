@@ -2,7 +2,6 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Map = @import("../resource/Map.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
 const rest = @import("rest.zig");
@@ -18,6 +17,10 @@ const dialogPanel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
     .min = .xy(3, 4),
     .max = .xy(3, 3),
 });
+const portraitFrame = zhu.NineImage.init(zhu.image(.@"ui/portrait/frame"), .{
+    .min = .all(9),
+    .max = .all(9),
+});
 const toolButton: Gamepad.Option = .{
     .binding = .{ .action = .tool },
     .label = .{ .name = .@"item.category.tool" },
@@ -25,6 +28,10 @@ const toolButton: Gamepad.Option = .{
 const interactButton: Gamepad.Option = .{
     .binding = .{ .action = .interact },
     .label = .{ .name = .@"action.interact" },
+};
+const bagButton: Gamepad.Option = .{
+    .binding = .{ .action = .inventory },
+    .label = .{ .name = .@"action.backpack" },
 };
 const useButton: Gamepad.Option = .{
     .binding = .{ .action = .use_item },
@@ -40,10 +47,7 @@ var playPad: Gamepad = undefined;
 pub fn init() void {
     playPad = .init(.stick);
     playPad.buttons.set(.enter, toolButton);
-    playPad.buttons.set(.menu, .{
-        .binding = .{ .action = .inventory },
-        .label = .{ .name = .@"action.backpack" },
-    });
+    playPad.buttons.set(.menu, bagButton);
     playPad.buttons.set(.action, interactButton);
 
     inventory.init();
@@ -90,7 +94,10 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (pause.update(world, .play)) |req| return req;
 
     playPad.updateButtons();
-    const options: [2]Gamepad.Option = switch (inventory.update(world)) {
+    const talking = world.current(Dialog) != null;
+    const menu: Gamepad.Option = if (talking) .hidden else bagButton;
+    const bagState = if (talking) .closed else inventory.update(world);
+    const options: [2]Gamepad.Option = switch (bagState) {
         .closed => .{ toolButton, interactButton },
         .open => |bag| .{ if (bag.canUse) useButton else .hidden, .{
             .binding = .{ .action = .hotbar },
@@ -98,9 +105,11 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         } },
     };
     const enter, const action = options;
-    const changed = playPad.bindingChanged(.enter, enter.binding) or
+    const changed = playPad.bindingChanged(.menu, menu.binding) or
+        playPad.bindingChanged(.enter, enter.binding) or
         playPad.bindingChanged(.action, action.binding);
     if (changed) playPad.cancelButtons();
+    playPad.buttons.set(.menu, menu);
     playPad.buttons.set(.enter, enter);
     playPad.buttons.set(.action, action);
     time.update(world);
@@ -115,8 +124,11 @@ pub fn close() void {
 
 pub fn draw(world: *const ecs.World) void {
     time.draw(world);
-    drawDialog(world);
-    inventory.draw(world);
+    if (world.current(Dialog)) |entity| {
+        drawDialog(world, entity);
+    } else {
+        inventory.draw(world);
+    }
     pause.draw(world);
 
     if (activePopup) |active| {
@@ -130,30 +142,49 @@ pub fn draw(world: *const ecs.World) void {
     playPad.draw();
 }
 
-fn drawDialog(world: *const ecs.World) void {
-    const entity = world.current(Dialog) orelse return;
+fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
     const dialog = world.get(entity, Dialog);
     if (dialog.index >= dialog.lines.len) return;
 
-    const position = world.get(entity, component.Position);
-    const head = zhu.camera.main.toWindow(position.addY(-24));
-    const ambient = world.getResource(Map).props.ambient;
+    const size = zhu.Vector2.xy(600, 92);
+    const origin = zhu.camera.place(size, .xy(0.5, 1));
+    zhu.batch.drawNine(dialogPanel, .init(origin, size), .{
+        .color = zhu.Color.white.withAlpha(0.92),
+    });
+
+    const npc = world.get(entity, component.actor.Npc);
+    var left: f32 = 8;
+    if (npc.portrait) |portrait| {
+        const frame = zhu.Rect.init(origin.addXY(left, 10), .all(72));
+        zhu.batch.drawNine(portraitFrame, frame, .{});
+        zhu.batch.drawImage(zhu.image(portrait), frame.min.addXY(8, 8), .{
+            .size = .all(56),
+        });
+        left += frame.size.x + 10;
+    }
+
+    const shadow = zhu.text.Shadow{ .color = .{ .a = 204 } };
+    var textPos = origin.addXY(left, 16);
+    if (npc.name) |name| {
+        zhu.text.drawI18n(name, textPos, .{
+            .color = .rgb(252, 233, 127),
+            .shadow = shadow,
+        });
+        textPos = textPos.addY(20);
+    }
+
     const text = zhu.i18n.get(dialog.lines[dialog.index]);
-    drawBubble(head, text, ambient.mix(.white, 0.5));
-}
+    zhu.text.draw(text, textPos, .{
+        .max = size.x - left - 26,
+        .color = .rgb(247, 247, 247),
+        .shadow = shadow,
+    });
 
-fn drawBubble(head: zhu.Vector2, text: []const u8, tint: zhu.Color) void {
-    // head 是 NPC 头顶的窗口坐标，气泡和文字按窗口尺寸绘制。
-    const option = zhu.text.Option{ .color = .black, .max = 144 };
-    const textSize = zhu.text.measure(text, option);
-    const size = textSize.add(.xy(16, 16)).max(.xy(160, 48));
-
-    // 对话气泡在窗口坐标取整，避免位图文字亚像素闪烁。
-    const preferred = head.addXY(-size.x / 2, -4 - size.y);
-    const bounds = zhu.camera.windowRect();
-    const limit = bounds.max().sub(size).max(bounds.min);
-    const bubblePos = preferred.clamp(bounds.min, limit).round();
-    const bubbleRect: zhu.Rect = .init(bubblePos, size);
-    zhu.batch.drawNine(dialogPanel, bubbleRect, .{ .color = tint });
-    zhu.text.draw(text, bubbleRect.min.add(.xy(8, 8)), option);
+    const alpha = zhu.time.pingPong(0.6);
+    const indicator = zhu.Color.rgb(125, 207, 255);
+    zhu.text.draw("v", origin.addXY(564, 62), .{
+        .anchor = .center,
+        .scale = .all(0.625),
+        .color = indicator.withAlpha(alpha),
+    });
 }

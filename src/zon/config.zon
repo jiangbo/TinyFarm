@@ -220,6 +220,8 @@
     },
     .characters = .{
         .lyria = .{
+            .name = .@"actor.lyria.name",
+            .portrait = .@"portrait/lyria",
             .speed = 20,
             .wanderRadius = 48,
             .dialog = .{
@@ -254,6 +256,7 @@
             },
         },
         .josh = .{
+            .name = .@"npc.josh.name",
             .speed = 20,
             .wanderRadius = 48,
             .dialog = .{.@"dialogue.merchant.day"},
@@ -285,6 +288,7 @@
             },
         },
         .manu = .{
+            .name = .@"npc.manu.name",
             .speed = 20,
             .wanderRadius = 48,
             .dialog = .{

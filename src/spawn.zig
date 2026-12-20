@@ -81,7 +81,11 @@ fn npc(world: *World, position: Position, comptime data: config.Npc) Entity {
         .rows = data.rows,
         .animations = comptime &actor.Animations.init(data.animations),
     }, data.offset);
-    world.add(entity, actor.Npc{ .dialog = data.dialog });
+    world.add(entity, actor.Npc{
+        .name = data.name,
+        .portrait = data.portrait,
+        .dialog = data.dialog,
+    });
     world.add(entity, actor.Wander{
         .home = position,
         .radius = data.wanderRadius,
