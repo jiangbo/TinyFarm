@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const config = @import("../config.zig");
-const Inventory = @import("../resource/Inventory.zig");
+const Inventory = @import("../resource.zig").Inventory;
 
 const widget = zhu.extend.widget;
 

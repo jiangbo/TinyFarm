@@ -4,8 +4,7 @@ const ecs = @import("ecs");
 
 const component = @import("../component.zig");
 const config = @import("../config.zig");
-const Inventory = @import("../resource/Inventory.zig");
-const Notice = @import("../resource/Notice.zig");
+const resource = @import("../resource.zig");
 
 const Player = component.actor.Player;
 const Position = component.Position;
@@ -31,7 +30,7 @@ pub fn update(world: *World, delta: f32) void {
         const pickupShape = row.get(Shape).offset(row.get(Position));
         if (!playerShape.intersect(pickupShape)) continue;
 
-        const inv = world.getResource(Inventory);
+        const inv = world.getResource(resource.Inventory);
         const remaining = inv.add(pickup.item, pickup.count);
         const taken = pickup.count - remaining;
         pickup.count = remaining;
@@ -50,7 +49,7 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     if (!hasGains and !full) return;
-    const notice = world.getResource(Notice).normal();
+    const notice = world.getResource(resource.Notice).normal();
     if (!hasGains) {
         // 满包时每帧都会重试，不覆盖仍在显示的提示。
         if (notice.timer <= 0) notice.show(zhu.i18n.get(.@"inventory.full"));
@@ -93,11 +92,11 @@ fn worldShape(world: *const World, entity: ecs.Entity) ?Shape {
     return shape.offset(position);
 }
 
-fn addTestInventory(world: *World) *Inventory {
+fn addTestInventory(world: *World) *resource.Inventory {
     zhu.i18n.language = .en;
-    world.addResource(Inventory{});
-    world.addResource(Notice{});
-    return world.getResource(Inventory);
+    world.addResource(resource.Inventory{});
+    world.addResource(resource.Notice{});
+    return world.getResource(resource.Inventory);
 }
 
 test "pickup 飞散期间不会被拾取" {

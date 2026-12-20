@@ -3,8 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("component.zig");
-const Clock = @import("resource/Clock.zig");
-const Map = @import("resource/Map.zig");
+const resource = @import("resource.zig");
 
 const World = ecs.World;
 const Position = component.Position;
@@ -41,13 +40,13 @@ pub fn deinit() void {
 }
 
 pub fn update(world: *World, gpa: std.mem.Allocator) void {
-    const current = world.getResource(Map);
+    const current = world.getResource(resource.Map);
     current.updateGround(gpa);
 }
 
 pub fn draw(world: *const World) void {
-    const clock = world.getResource(Clock);
-    const current = world.getResource(Map);
+    const clock = world.getResource(resource.Clock);
+    const current = world.getResource(resource.Map);
     const hour = clock.hourOfDay();
     const ambient = current.props.ambient;
     const morning = hour < 12;

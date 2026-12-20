@@ -5,8 +5,7 @@ const ecs = @import("ecs");
 const component = @import("../component.zig");
 const config = @import("../config.zig");
 const spawn = @import("../spawn.zig");
-const Inventory = @import("../resource/Inventory.zig");
-const Map = @import("../resource/Map.zig");
+const resource = @import("../resource.zig");
 
 const Player = component.actor.Player;
 const UseFrame = component.actor.UseFrame;
@@ -24,7 +23,7 @@ pub fn update(world: *World) void {
     const days = world.getEvent(event.DayChanged);
     if (days.len == 0) return;
 
-    const current = world.getResource(Map);
+    const current = world.getResource(resource.Map);
     for (days) |_| {
         for (current.tiles, 0..) |*tile, index| {
             // 浇水只影响当天，跨天后湿地变干。
@@ -56,7 +55,7 @@ fn updateTool(world: *World) void {
 }
 
 fn useItem(world: *World, want: WantUse) void {
-    const current = world.getResource(Map);
+    const current = world.getResource(resource.Map);
     // WantUse.item 是点击瞬间锁定的物品，不读取当前快捷栏状态。
     switch (want.item) {
         .hoe => if (hoe(current, want.target)) {
@@ -71,7 +70,7 @@ fn useItem(world: *World, want: WantUse) void {
     }
 }
 
-fn hoe(current: *Map, position: zhu.Vector2) bool {
+fn hoe(current: *resource.Map, position: zhu.Vector2) bool {
     const index = current.grid.worldToIndex(position) orelse return false;
     const tile = &current.tiles[index];
     if (tile.ground != null or tile.object != null) return false;
@@ -85,7 +84,7 @@ fn hoe(current: *Map, position: zhu.Vector2) bool {
     return true;
 }
 
-fn harvest(world: *World, current: *Map, position: zhu.Vector2) void {
+fn harvest(world: *World, current: *resource.Map, position: zhu.Vector2) void {
     const tile = current.getTile(position) orelse return;
     const entity = tile.get(.crop) orelse return;
     const crop = world.get(entity, Crop);
@@ -102,11 +101,11 @@ fn harvest(world: *World, current: *Map, position: zhu.Vector2) void {
     world.addEvent(event.SoundPlay{ .id = .harvest });
 }
 
-fn useSeed(world: *World, current: *Map, want: WantUse, kind: CropEnum) void {
+fn useSeed(world: *World, current: *resource.Map, want: WantUse, kind: CropEnum) void {
     const tile = current.getTile(want.target) orelse return;
     if (tile.ground == null or tile.object != null) return;
 
-    const inv = world.getResource(Inventory);
+    const inv = world.getResource(resource.Inventory);
     if (!inv.use(want.item, 1)) return;
 
     const stage = config.cropStage(kind, .seed);
@@ -118,7 +117,7 @@ fn useSeed(world: *World, current: *Map, want: WantUse, kind: CropEnum) void {
     world.addEvent(event.SoundPlay{ .id = .plant });
 }
 
-fn water(world: *World, current: *Map, position: zhu.Vector2) void {
+fn water(world: *World, current: *resource.Map, position: zhu.Vector2) void {
     const index = current.grid.worldToIndex(position) orelse return;
     const tile = &current.tiles[index];
     if (tile.ground == null) return;
@@ -130,7 +129,7 @@ fn water(world: *World, current: *Map, position: zhu.Vector2) void {
     world.addEvent(event.SoundPlay{ .id = .water });
 }
 
-fn hitProduct(world: *World, current: *Map, want: WantUse) void {
+fn hitProduct(world: *World, current: *resource.Map, want: WantUse) void {
     const hit = config.Item.get(want.item).hit.?;
     const index = current.grid.worldToIndex(want.target) orelse return;
     const entity = current.tiles[index].get(.product) orelse return;
@@ -170,21 +169,21 @@ fn toolSound(tool: ItemId) component.sound.Id {
 
 const testTarget = zhu.Vector2.zero;
 
-fn addTestMap(world: *World) *Map {
-    world.addResource(Map.init(std.testing.allocator, .school, .{
+fn addTestMap(world: *World) *resource.Map {
+    world.addResource(resource.Map.init(std.testing.allocator, .school, .{
         .width = 1,
         .height = 1,
         .cellSide = 16,
     }));
-    const current = world.getResource(Map);
+    const current = world.getResource(resource.Map);
     current.tiles[0].marks.insert(.arable);
     return current;
 }
 
-fn testInventory(world: *World) *Inventory {
-    if (world.getResource(?Inventory)) |inv| return inv;
-    world.addResource(Inventory{});
-    return world.getResource(Inventory);
+fn testInventory(world: *World) *resource.Inventory {
+    if (world.getResource(?resource.Inventory)) |inv| return inv;
+    world.addResource(resource.Inventory{});
+    return world.getResource(resource.Inventory);
 }
 
 fn setActiveItem(world: *World, item: ItemId, count: u32) void {
@@ -196,16 +195,16 @@ fn setActiveItem(world: *World, item: ItemId, count: u32) void {
 fn addTestProduct(world: *World, product: Product) ecs.Entity {
     const entity = world.createEntity();
     world.add(entity, product);
-    world.getResource(Map).getTile(testTarget).?.set(.product, entity);
+    world.getResource(resource.Map).getTile(testTarget).?.set(.product, entity);
     return entity;
 }
 
 test "锄地要求可耕作且没有地图阻挡语义" {
     const gpa = std.testing.allocator;
     const grid: zhu.extend.spatial.Grid = .{ .width = 1, .height = 1, .cellSide = 16 };
-    var tiles = [_]Map.Tile{.{}};
+    var tiles = [_]resource.Map.Tile{.{}};
     const tile = &tiles[0];
-    var current: Map = .{ .id = .school, .grid = grid, .tiles = &tiles };
+    var current: resource.Map = .{ .id = .school, .grid = grid, .tiles = &tiles };
     current.collision.mask = try .init(gpa, grid);
     defer current.collision.deinit(gpa);
 

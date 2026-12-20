@@ -3,6 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("component.zig");
+const resource = @import("resource.zig");
 const spawn = @import("spawn.zig");
 const loader = @import("loader.zig");
 const render = @import("render.zig");
@@ -10,14 +11,6 @@ const save = @import("save.zig");
 const system = @import("system/system.zig");
 const title = @import("title.zig");
 const ui = @import("ui/ui.zig");
-
-const resource = struct {
-    const Clock = @import("resource/Clock.zig");
-    const Inventory = @import("resource/Inventory.zig");
-    const Map = @import("resource/Map.zig");
-    const Notice = @import("resource/Notice.zig");
-    const Settings = @import("resource/Settings.zig");
-};
 
 const World = ecs.World;
 const actor = component.actor;

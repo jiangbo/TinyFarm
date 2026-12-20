@@ -2,7 +2,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Notice = @import("../resource/Notice.zig");
+const Notice = @import("../resource.zig").Notice;
 
 const World = ecs.World;
 const option = zhu.text.Option{ .color = .black, .max = 144 };

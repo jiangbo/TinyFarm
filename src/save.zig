@@ -3,10 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("component.zig");
-const Clock = @import("resource/Clock.zig");
-const Inventory = @import("resource/Inventory.zig");
-const MapResource = @import("resource/Map.zig");
-const Settings = @import("resource/Settings.zig");
+const resource = @import("resource.zig");
 const config = @import("config.zig");
 const spawn = @import("spawn.zig");
 
@@ -58,9 +55,9 @@ const MapRecord = struct {
 
 const Record = struct {
     timestamp: i64 = 0,
-    clock: Clock = .{},
+    clock: resource.Clock = .{},
     player: Player = .{},
-    inventory: Inventory = .{},
+    inventory: resource.Inventory = .{},
     maps: MapRecord = .{},
     timeScale: f32 = 1,
 };
@@ -131,15 +128,15 @@ fn capture(gpa: std.mem.Allocator, world: *const World) Record {
 
     return .{
         .timestamp = zhu.timestamp().toSeconds(),
-        .clock = world.getResource(Clock).*,
+        .clock = world.getResource(resource.Clock).*,
         .player = .{
-            .map = world.getResource(MapResource).id,
+            .map = world.getResource(resource.Map).id,
             .position = world.get(player, component.Position),
             .facing = character.facing,
         },
-        .inventory = world.getResource(Inventory).*,
+        .inventory = world.getResource(resource.Inventory).*,
         .maps = captureMaps(gpa, world),
-        .timeScale = world.getResource(Settings).timeScale,
+        .timeScale = world.getResource(resource.Settings).timeScale,
     };
 }
 
@@ -149,10 +146,10 @@ pub fn restoreCached(gpa: std.mem.Allocator, world: *World) Player {
     defer loaded.deinit();
 
     const record = &loaded.value;
-    world.getResource(Clock).* = record.clock;
-    world.getResource(Settings).timeScale = record.timeScale;
+    world.getResource(resource.Clock).* = record.clock;
+    world.getResource(resource.Settings).timeScale = record.timeScale;
     restoreMaps(gpa, record.maps);
-    world.getResource(Inventory).* = record.inventory;
+    world.getResource(resource.Inventory).* = record.inventory;
     return record.player;
 }
 
@@ -162,8 +159,8 @@ pub fn resetMaps(gpa: std.mem.Allocator) void {
 }
 
 pub fn captureMap(gpa: std.mem.Allocator, world: *const World) void {
-    const current = world.getResource(MapResource);
-    const day = world.getResource(Clock).day;
+    const current = world.getResource(resource.Map);
+    const day = world.getResource(resource.Clock).day;
     const state = ensure(gpa, current.id, current.tiles.len, day);
     for (current.tiles, state.tiles) |tile, *saved| {
         saved.ground = tile.ground;
@@ -178,8 +175,8 @@ pub fn captureMap(gpa: std.mem.Allocator, world: *const World) void {
     state.day = day;
 }
 
-pub fn applyMap(gpa: std.mem.Allocator, world: *World, current: *MapResource) void {
-    const day = world.getResource(Clock).day;
+pub fn applyMap(gpa: std.mem.Allocator, world: *World, current: *resource.Map) void {
+    const day = world.getResource(resource.Clock).day;
     const state = ensure(gpa, current.id, current.tiles.len, day);
     advanceState(state, day);
     applyTiles(current, world, state.tiles);
@@ -265,7 +262,7 @@ fn advanceStateOneDay(state: *Map) void {
     }
 }
 
-fn applyTiles(current: *MapResource, world: *World, tiles: []const Tile) void {
+fn applyTiles(current: *resource.Map, world: *World, tiles: []const Tile) void {
     for (tiles) |saved| {
         current.setGround(saved.index, saved.ground);
         const object = saved.object orelse continue;
@@ -273,7 +270,7 @@ fn applyTiles(current: *MapResource, world: *World, tiles: []const Tile) void {
     }
 }
 
-fn objectAt(world: *const World, tile: MapResource.Tile) ?Object {
+fn objectAt(world: *const World, tile: resource.Map.Tile) ?Object {
     const object = tile.object orelse return null;
     return switch (object.kind) {
         .crop => .{ .crop = world.get(object.entity, farm.Crop) },
@@ -282,7 +279,7 @@ fn objectAt(world: *const World, tile: MapResource.Tile) ?Object {
     };
 }
 
-fn restoreObject(map: *MapResource, world: *World, index: usize, data: Object) void {
+fn restoreObject(map: *resource.Map, world: *World, index: usize, data: Object) void {
     switch (data) {
         .gone => {
             const entity = map.tiles[index].get(.product).?;
@@ -373,15 +370,15 @@ test "湿地离线跨天只加速一天" {
 
 const testGrid: spatial.Grid = .{ .width = 10, .height = 12, .cellSide = 16 };
 
-fn initTestMap() MapResource {
-    return MapResource.init(std.testing.allocator, .school, testGrid);
+fn initTestMap() resource.Map {
+    return resource.Map.init(std.testing.allocator, .school, testGrid);
 }
 
 test "当前地图和离线地图跨天推进规则一致" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     world.addResource(initTestMap());
-    const current = world.getResource(MapResource);
+    const current = world.getResource(resource.Map);
     defer current.deinit(std.testing.allocator);
 
     const target = zhu.Vector2.xy(32, 48);
@@ -479,7 +476,7 @@ test "恢复已移除的产出对象时只清除它自己的阻挡" {
     var world = ecs.World.init(gpa);
     defer world.deinit();
 
-    var current = MapResource.init(gpa, .school, testGrid);
+    var current = resource.Map.init(gpa, .school, testGrid);
     defer current.deinit(gpa);
     try current.areas.appendSlice(gpa, &.{
         .init(.xy(4, 0), .xy(4, 16)),

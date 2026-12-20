@@ -1,8 +1,7 @@
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
-const Clock = @import("../resource/Clock.zig");
-const Settings = @import("../resource/Settings.zig");
+const resource = @import("../resource.zig");
 
 const World = ecs.World;
 
@@ -32,13 +31,13 @@ pub fn update(world: *World) void {
     if (overClock) zhu.mouse.block();
 
     if (clicked or zhu.action.pressed(.light)) {
-        const settings = world.getResource(Settings);
+        const settings = world.getResource(resource.Settings);
         settings.lightOn = !settings.lightOn;
     }
 }
 
 pub fn draw(world: *const World) void {
-    const clock = world.getResource(Clock);
+    const clock = world.getResource(resource.Clock);
 
     zhu.batch.drawNine(panelImage, panelRect, .{});
     zhu.batch.drawImageRect(clockFace, clockRect, .{});

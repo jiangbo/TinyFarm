@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Clock = @import("../resource/Clock.zig");
+const Clock = @import("../resource.zig").Clock;
 
 const Actor = component.actor.Actor;
 const Life = component.actor.Life;

@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Map = @import("../resource/Map.zig");
+const Map = @import("../resource.zig").Map;
 const Action = component.actor.Action;
 const Actor = component.actor.Actor;
 const Busy = component.actor.Busy;

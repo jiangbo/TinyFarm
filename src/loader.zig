@@ -5,7 +5,7 @@ const ecs = @import("ecs");
 const component = @import("component.zig");
 const config = @import("config.zig");
 const spawn = @import("spawn.zig");
-const Map = @import("resource/Map.zig");
+const resource = @import("resource.zig");
 
 const tiled = zhu.extend.tiled;
 const spatial = zhu.extend.spatial;
@@ -67,9 +67,9 @@ pub fn fetch(mapId: Id) void {
 }
 
 pub fn unload(world: *World) void {
-    const map = world.getResource(?Map) orelse return;
+    const map = world.getResource(?resource.Map) orelse return;
     map.deinit(world.allocator);
-    world.removeResource(Map);
+    world.removeResource(resource.Map);
     world.resetKeepResources();
 }
 
@@ -77,18 +77,18 @@ const Context = struct {
     gpa: Allocator,
     world: *World,
     source: *const tiled.Map,
-    loaded: *Map,
+    loaded: *resource.Map,
 };
 
 /// 预取完成后创建实体并返回地图资源，等待期间返回 null。
-pub fn load(world: *World, id: Id) ?Map {
-    std.debug.assert(world.getResource(?Map) == null);
+pub fn load(world: *World, id: Id) ?resource.Map {
+    std.debug.assert(world.getResource(?resource.Map) == null);
     var map = cache.getAssertContains(id) orelse return null;
     map.tileSets = tileSets orelse return null;
 
     const gpa = world.allocator;
     const grid = map.grid;
-    var loaded = Map.init(gpa, id, grid);
+    var loaded = resource.Map.init(gpa, id, grid);
     loaded.bindSoil(map.tileSets);
     loaded.props.outdoor = switch (id) {
         .town, .home_exterior => true,
@@ -579,7 +579,7 @@ test "对象层产出对象按碰撞范围占用格子" {
     var world = ecs.World.init(gpa);
     defer world.deinit();
 
-    var current = Map.init(gpa, .school, data.grid);
+    var current = resource.Map.init(gpa, .school, data.grid);
     defer current.deinit(gpa);
     parseLayers(&.{ .gpa = gpa, .world = &world, .source = &data, .loaded = &current });
 
@@ -621,7 +621,7 @@ test "地图摆件按底边定位生成实体" {
     defer world.deinit();
 
     const gpa = world.allocator;
-    var current = Map.init(gpa, .home_exterior, testMap.grid);
+    var current = resource.Map.init(gpa, .home_exterior, testMap.grid);
     defer current.deinit(gpa);
     const ctx = Context{
         .gpa = gpa,
@@ -689,7 +689,7 @@ test "地图摆件优先用碰撞底边作为排序点" {
     defer world.deinit();
 
     const gpa = world.allocator;
-    var current = Map.init(gpa, .home_exterior, testMap.grid);
+    var current = resource.Map.init(gpa, .home_exterior, testMap.grid);
     defer current.deinit(gpa);
     const ctx = Context{
         .gpa = gpa,

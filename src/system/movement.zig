@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Map = @import("../resource/Map.zig");
+const Map = @import("../resource.zig").Map;
 
 const spatial = zhu.extend.spatial;
 const Position = component.Position;

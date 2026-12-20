@@ -4,7 +4,7 @@ const ecs = @import("ecs");
 
 const pause = @import("ui/pause.zig");
 const save = @import("ui/save.zig");
-const Settings = @import("resource/Settings.zig");
+const Settings = @import("resource.zig").Settings;
 const widget = zhu.extend.widget;
 
 pub const Request = enum { start, load };

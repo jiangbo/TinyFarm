@@ -1,7 +1,7 @@
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
-const Settings = @import("../resource/Settings.zig");
+const Settings = @import("../resource.zig").Settings;
 const save = @import("save.zig");
 const debug = zhu.extend.debug;
 const widget = zhu.extend.widget;

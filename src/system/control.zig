@@ -3,8 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Inventory = @import("../resource/Inventory.zig");
-const Map = @import("../resource/Map.zig");
+const resource = @import("../resource.zig");
 
 const Actor = component.actor.Actor;
 const Facing = component.actor.Facing;
@@ -51,7 +50,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const target = world.getPtr(player, Target);
     target.active = false;
 
-    const inv = world.getResource(Inventory);
+    const inv = world.getResource(resource.Inventory);
     const item = inv.active() orelse return;
     const action = actionFromItem(item) orelse return;
 
@@ -59,7 +58,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const click = zhu.key.pressed(.MOUSE_LEFT);
     const pointer = !tool and (click or zhu.window.lastDevice == .mouse);
 
-    const grid = world.getResource(Map).grid;
+    const grid = world.getResource(resource.Map).grid;
     const pos = world.get(player, Position);
     const actor = world.getPtr(player, Actor);
     var cell: zhu.extend.spatial.Cell = undefined;
@@ -122,10 +121,10 @@ fn actionFromItem(item: ItemId) ?Action {
     };
 }
 
-fn testInventory(world: *World) *Inventory {
-    if (world.getResource(?Inventory)) |inv| return inv;
-    world.addResource(Inventory{});
-    return world.getResource(Inventory);
+fn testInventory(world: *World) *resource.Inventory {
+    if (world.getResource(?resource.Inventory)) |inv| return inv;
+    world.addResource(resource.Inventory{});
+    return world.getResource(resource.Inventory);
 }
 
 fn setActiveItem(world: *World, item: ItemId, count: u32) void {
@@ -135,7 +134,7 @@ fn setActiveItem(world: *World, item: ItemId, count: u32) void {
 }
 
 fn addTestPlayer(world: *World, position: zhu.Vector2) Entity {
-    world.addResource(Map{
+    world.addResource(resource.Map{
         .id = .school,
         .grid = .{ .width = 4, .height = 5, .cellSide = 16 },
     });

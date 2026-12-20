@@ -4,11 +4,10 @@ const ecs = @import("ecs");
 
 const config = @import("../config.zig");
 const item = @import("item.zig");
-const Inventory = @import("../resource/Inventory.zig");
-const Notice = @import("../resource/Notice.zig");
+const resource = @import("../resource.zig");
 
 const ItemId = config.Item.Id;
-const View = Inventory.Bag.View;
+const View = resource.Inventory.Bag.View;
 const Slot = zhu.extend.slot.Slot;
 const Button = enum { prev, next, close };
 const dpad = [_]zhu.key.Code{ .PAD_LEFT, .PAD_RIGHT, .PAD_UP, .PAD_DOWN };
@@ -42,7 +41,7 @@ pub fn reset() void {
 }
 
 pub fn update(world: *const ecs.World) Update {
-    const inv = world.getResource(Inventory);
+    const inv = world.getResource(resource.Inventory);
     updateInput(world, inv);
     if (!view.bagVisible) return .closed;
     zhu.key.block(&dpad);
@@ -52,7 +51,7 @@ pub fn update(world: *const ecs.World) Update {
     } };
 }
 
-fn updateInput(world: *const ecs.World, inv: *Inventory) void {
+fn updateInput(world: *const ecs.World, inv: *resource.Inventory) void {
     const skipped = zhu.frameCount() != view.updatedFrame +% 1;
     if (skipped or zhu.window.press.pressed) barTip = null;
 
@@ -75,7 +74,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
         },
         .right => |slot| {
             const index = slotToBagIndex(inv, slot) orelse return;
-            useItem(inv, world.getResource(Notice).item(), index);
+            useItem(inv, world.getResource(resource.Notice).item(), index);
         },
         .button => |id| switch (@as(Button, @fromBackingInt(@intCast(id)))) {
             .prev => view.turnPage(false, false),
@@ -90,7 +89,7 @@ fn updateInput(world: *const ecs.World, inv: *Inventory) void {
     }
 
     if (use) {
-        const notice = world.getResource(Notice).item();
+        const notice = world.getResource(resource.Notice).item();
         if (useSlot(inv)) |index| useItem(inv, notice, index);
     }
 }
@@ -110,7 +109,7 @@ fn updateBagControls() bool {
     return false;
 }
 
-fn updateBarKeys(inv: *Inventory) void {
+fn updateBarKeys(inv: *resource.Inventory) void {
     if (zhu.action.pressed(.hotbar)) {
         view.toggleBar();
         if (!view.barVisible) barTip = null;
@@ -135,21 +134,21 @@ fn buttonStep(before: zhu.key.Code, after: zhu.key.Code) i32 {
     return @as(i32, @intFromBool(zhu.key.pressed(after))) - back;
 }
 
-fn slotToBagIndex(inv: *const Inventory, slot: Slot) ?usize {
+fn slotToBagIndex(inv: *const resource.Inventory, slot: Slot) ?usize {
     return switch (slot) {
         .bag => |index| index,
         .bar => inv.bag.first(slotItem(inv, slot) orelse return null),
     };
 }
 
-fn slotItem(inv: *const Inventory, slot: Slot) ?ItemId {
+fn slotItem(inv: *const resource.Inventory, slot: Slot) ?ItemId {
     return switch (slot) {
         .bag => |index| if (inv.bag.get(index)) |s| s.item else null,
         .bar => |bar| if (inv.bag.barStack(bar)) |s| s.item else null,
     };
 }
 
-fn useSlot(inv: *const Inventory) ?usize {
+fn useSlot(inv: *const resource.Inventory) ?usize {
     if (!view.bagVisible) return null;
     const index = view.focus orelse return null;
     if (index / pageSize != view.page) return null;
@@ -157,7 +156,11 @@ fn useSlot(inv: *const Inventory) ?usize {
     return if (config.Item.get(stack.item).product != null) index else null;
 }
 
-fn useItem(inv: *Inventory, notice: *Notice.Message, index: usize) void {
+fn useItem(
+    inv: *resource.Inventory,
+    notice: *resource.Notice.Message,
+    index: usize,
+) void {
     switch (inv.useAt(index)) {
         .none => {},
         .full => notice.show(zhu.i18n.get(.@"inventory.full")),
@@ -170,7 +173,7 @@ fn useItem(inv: *Inventory, notice: *Notice.Message, index: usize) void {
 }
 
 pub fn draw(world: *const ecs.World) void {
-    const inv = world.getResource(Inventory);
+    const inv = world.getResource(resource.Inventory);
     view.draw(&inv.bag, Icons{});
     if (!view.idle()) return;
 
@@ -186,7 +189,7 @@ pub fn draw(world: *const ecs.World) void {
     drawFocusTooltip(inv);
 }
 
-fn drawTooltip(inv: *const Inventory, slot: Slot) bool {
+fn drawTooltip(inv: *const resource.Inventory, slot: Slot) bool {
     const kind = slotItem(inv, slot) orelse return false;
     if (slot == .bar) {
         const x = view.bar.rect(slot.bar).center().x;
@@ -197,7 +200,7 @@ fn drawTooltip(inv: *const Inventory, slot: Slot) bool {
     return true;
 }
 
-fn drawFocusTooltip(inv: *const Inventory) void {
+fn drawFocusTooltip(inv: *const resource.Inventory) void {
     if (!view.bagVisible) return;
     const index = view.focus orelse return;
     if (index / pageSize != view.page) return;
