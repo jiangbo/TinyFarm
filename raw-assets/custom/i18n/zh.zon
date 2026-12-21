@@ -3,5 +3,6 @@
     .{ .key = "action.hide_hotbar", .value = "隐藏栏" },
     .{ .key = "action.interact", .value = "交互" },
     .{ .key = "action.show_hotbar", .value = "显示栏" },
+    .{ .key = "notice.gold_gained", .value = "获得 金币 {amount}" },
     .{ .key = "shop.failure.gold_overflow", .value = "金币已达上限。" },
 }

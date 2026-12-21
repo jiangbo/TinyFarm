@@ -135,7 +135,12 @@ pub const actor = struct {
     // 仅在交谈期间挂载，跨时段时保持本次对白和后续动作不变。
     pub const Dialog = struct {
         lines: []const zhu.i18n.Name,
-        popup: ?event.OpenPopup = null,
+        onFinish: union(enum) {
+            none,
+            shop: Shop,
+            offer: Quest,
+            turnIn: Quest,
+        } = .none,
         progress: ?Progress = null,
         index: usize = 0, // 当前显示到第几行
 
@@ -144,8 +149,7 @@ pub const actor = struct {
             required: u32,
         };
 
-        pub const interactDist: f32 = 64.0; // 触发对话的最大距离
-        pub const closeDist: f32 = 96.0; // 自动关闭对话的距离
+        pub const closeDist: f32 = 48.0; // 自动关闭对话的距离
     };
 };
 
