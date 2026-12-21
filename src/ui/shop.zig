@@ -427,11 +427,12 @@ fn drawList(inv: *const Inventory) void {
     for (list.items, 0..) |button, i| {
         const pos = button.shape.toRect().min.add(start);
         const id = itemAt(inv, button.event).?;
+        const style = list.buttonStyle(i);
         if (priceAt(button.event, id)) |amount| {
-            button.drawText(list.buttonState(i), start);
+            button.drawText(start, style.get(list.buttonState(i)));
             view.row.price.drawI18nFmt(.@"shop.gold_value", .{ .amount = amount }, pos);
         } else {
-            button.drawText(.disabled, start);
+            button.drawText(start, style.disabled);
             view.row.price.drawText("--", pos);
         }
     }

@@ -98,50 +98,93 @@
             .color = .{ .r = 0, .g = 0, .b = 0, .a = 255 },
         },
     },
-    .buttons = .{ .items = .{ .{
-        .event = 0,
-        .shape = .{ .rect = .{
-            .min = .{ .x = 60, .y = 162 },
-            .size = .{ .x = 16, .y = 16 },
-        } },
-        .normal = .{ .paint = .{
-            .image = .{ .name = .@"ui/button/prev/normal" },
-        } },
-        .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
-            .image = .{ .name = .@"ui/button/prev/normal" },
-        } },
-        .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
-            .image = .{ .name = .@"ui/button/prev/pressed" },
-        } },
-    }, .{
-        .event = 1,
-        .shape = .{ .rect = .{
-            .min = .{ .x = 128, .y = 162 },
-            .size = .{ .x = 16, .y = 16 },
-        } },
-        .normal = .{ .paint = .{
-            .image = .{ .name = .@"ui/button/next/normal" },
-        } },
-        .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
-            .image = .{ .name = .@"ui/button/next/normal" },
-        } },
-        .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
-            .image = .{ .name = .@"ui/button/next/pressed" },
-        } },
-    }, .{
-        .event = 2,
-        .shape = .{ .rect = .{
-            .min = .{ .x = 195.2, .y = -3.2 },
-            .size = .{ .x = 16, .y = 16 },
-        } },
-        .normal = .{ .paint = .{
-            .image = .{ .name = .@"ui/button/close/normal" },
-        } },
-        .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
-            .image = .{ .name = .@"ui/button/close/normal" },
-        } },
-        .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
-            .image = .{ .name = .@"ui/button/close/pressed" },
-        } },
-    } } },
+    .buttons = .{
+        .styles = .{
+            // 0 上一页
+            .{
+                .normal = .{
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/prev/normal" },
+                    },
+                },
+                .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/prev/normal" },
+                    },
+                },
+                .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/prev/pressed" },
+                    },
+                },
+            },
+            // 1 下一页
+            .{
+                .normal = .{
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/next/normal" },
+                    },
+                },
+                .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/next/normal" },
+                    },
+                },
+                .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/next/pressed" },
+                    },
+                },
+            },
+            // 2 关闭
+            .{
+                .normal = .{
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/close/normal" },
+                    },
+                },
+                .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/close/normal" },
+                    },
+                },
+                .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/close/pressed" },
+                    },
+                },
+            },
+        },
+        .items = .{
+            .{
+                .event = 0,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 60, .y = 162 },
+                    .size = .{ .x = 16, .y = 16 },
+                } },
+            },
+            .{
+                .event = 1,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 128, .y = 162 },
+                    .size = .{ .x = 16, .y = 16 },
+                } },
+                .style = 1,
+            },
+            .{
+                .event = 2,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 195.2, .y = -3.2 },
+                    .size = .{ .x = 16, .y = 16 },
+                } },
+                .style = 2,
+            },
+        },
+    },
 }

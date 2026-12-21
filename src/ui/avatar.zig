@@ -10,12 +10,6 @@ const NameInput = widget.TextInputN(draft.name.len);
 
 const Mode = enum { create, closet };
 const Result = enum { confirm, cancel };
-const Style = struct {
-    normal: Button.Style,
-    hover: Button.Style,
-    pressed: Button.Style,
-};
-
 const AvatarView = struct {
     panel: widget.Panel,
     title: widget.Label,
@@ -34,12 +28,12 @@ const AvatarView = struct {
         top: f32,
         bottom: f32,
         arrowSize: zhu.Vector2,
-        arrows: [2]struct { x: f32, style: Style },
+        arrows: [2]struct { x: f32, style: u16 },
         label: zhu.Vector2,
         value: zhu.Vector2,
         count: widget.Label,
     },
-    action: Style,
+    styles: []const Button.Style,
     actions: [4]struct { rect: zhu.Rect, label: zhu.i18n.Name },
 };
 
@@ -70,16 +64,6 @@ fn rowY(i: usize) f32 {
     return row.top + @round(@as(f32, @floatFromInt(i)) * step);
 }
 
-fn button(index: usize, rect: zhu.Rect, style: Style) Button {
-    return .{
-        .event = @intCast(index),
-        .shape = .{ .rect = rect },
-        .normal = style.normal,
-        .hover = style.hover,
-        .pressed = style.pressed,
-    };
-}
-
 pub fn open(world: *const ecs.World, entry: Mode) void {
     std.debug.assert(!nameInput.focused());
     mode = entry;
@@ -95,18 +79,26 @@ pub fn open(world: *const ecs.World, entry: Mode) void {
     const size = layout.row.arrowSize;
     for (slots(), 0..) |_, i| {
         const y = rowY(i) - size.y / 2;
-        for (&layout.row.arrows, 0..) |*arrow, j| {
+        for (layout.row.arrows, 0..) |arrow, j| {
             const index = 2 * i + j;
-            buttons[index] = button(index, .init(.xy(arrow.x, y), size), arrow.style);
+            buttons[index] = .{
+                .event = @intCast(index),
+                .shape = .{ .rect = .init(.xy(arrow.x, y), size) },
+                .style = arrow.style,
+            };
         }
     }
     const start = slots().len * 2;
     for (layout.actions, 0..) |action, i| {
-        buttons[start + i] = button(start + i, action.rect, layout.action);
-        buttons[start + i].label = .{ .name = action.label };
+        buttons[start + i] = .{
+            .event = @intCast(start + i),
+            .shape = .{ .rect = action.rect },
+            .label = .{ .name = action.label },
+        };
     }
     group = .{
         .items = buttons[0 .. start + layout.actions.len],
+        .styles = layout.styles,
         .columns = 2,
         .selected = start,
         .hoverSound = .{ .name = .hover },

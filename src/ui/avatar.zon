@@ -73,35 +73,11 @@
         .arrows = .{
             .{
                 .x = 342,
-                .style = .{
-                    .normal = .{
-                        .paint = .{ .image = .{ .name = .@"ui/button/light/left/normal" } },
-                    },
-                    .hover = .{
-                        .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{ .image = .{ .name = .@"ui/button/light/left/normal" } },
-                    },
-                    .pressed = .{
-                        .offset = .{ .x = 0, .y = 1 },
-                        .paint = .{ .image = .{ .name = .@"ui/button/light/left/pressed" } },
-                    },
-                },
+                .style = 1,
             },
             .{
                 .x = 538,
-                .style = .{
-                    .normal = .{
-                        .paint = .{ .image = .{ .name = .@"ui/button/light/right/normal" } },
-                    },
-                    .hover = .{
-                        .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{ .image = .{ .name = .@"ui/button/light/right/normal" } },
-                    },
-                    .pressed = .{
-                        .offset = .{ .x = 0, .y = 1 },
-                        .paint = .{ .image = .{ .name = .@"ui/button/light/right/pressed" } },
-                    },
-                },
+                .style = 2,
             },
         },
         .label = .{ .x = 272, .y = -6 },
@@ -116,34 +92,65 @@
         },
     },
 
-    .action = .{
-        .normal = .{
-            .paint = .{
-                .image = .{ .name = .@"ui/button/light/normal" },
-                .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+    .styles = .{
+        // 0 操作
+        .{
+            .normal = .{
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/light/normal" },
+                    .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+                },
+                .text = .{
+                    .color = .{ .r = 42, .g = 31, .b = 23 },
+                },
             },
-            .text = .{
-                .color = .{ .r = 42, .g = 31, .b = 23 },
+            .hover = .{
+                .offset = .{ .x = 0, .y = -1 },
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/light/normal" },
+                    .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+                },
+                .text = .{
+                    .color = .{ .r = 139, .g = 79, .b = 26 },
+                },
+            },
+            .pressed = .{
+                .offset = .{ .x = 0, .y = 1 },
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/light/pressed" },
+                    .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+                },
+                .text = .{
+                    .color = .{ .r = 107, .g = 85, .b = 68 },
+                },
             },
         },
-        .hover = .{
-            .offset = .{ .x = 0, .y = -1 },
-            .paint = .{
-                .image = .{ .name = .@"ui/button/light/normal" },
-                .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+        // 1 左箭头
+        .{
+            .normal = .{
+                .paint = .{ .image = .{ .name = .@"ui/button/light/left/normal" } },
             },
-            .text = .{
-                .color = .{ .r = 139, .g = 79, .b = 26 },
+            .hover = .{
+                .offset = .{ .x = 0, .y = -1 },
+                .paint = .{ .image = .{ .name = .@"ui/button/light/left/normal" } },
+            },
+            .pressed = .{
+                .offset = .{ .x = 0, .y = 1 },
+                .paint = .{ .image = .{ .name = .@"ui/button/light/left/pressed" } },
             },
         },
-        .pressed = .{
-            .offset = .{ .x = 0, .y = 1 },
-            .paint = .{
-                .image = .{ .name = .@"ui/button/light/pressed" },
-                .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+        // 2 右箭头
+        .{
+            .normal = .{
+                .paint = .{ .image = .{ .name = .@"ui/button/light/right/normal" } },
             },
-            .text = .{
-                .color = .{ .r = 107, .g = 85, .b = 68 },
+            .hover = .{
+                .offset = .{ .x = 0, .y = -1 },
+                .paint = .{ .image = .{ .name = .@"ui/button/light/right/normal" } },
+            },
+            .pressed = .{
+                .offset = .{ .x = 0, .y = 1 },
+                .paint = .{ .image = .{ .name = .@"ui/button/light/right/pressed" } },
             },
         },
     },

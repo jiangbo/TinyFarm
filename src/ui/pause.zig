@@ -31,7 +31,7 @@ var debugTaps: u8 = 0;
 var lastDebugTap: u64 = 0;
 
 fn buttonOrigin() zhu.Vector2 {
-    const width = corner.button.shape.toRect().size.x;
+    const width = corner.shape.toRect().size.x;
     return .xy(zhu.camera.size().x - 10 - width, 10);
 }
 

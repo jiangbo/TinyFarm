@@ -2,108 +2,75 @@
     .buttons = .{
         .hoverSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
-        .items = .{ .{
-            .label = .{ .name = .@"title.start" },
-            .event = 0,
-            .shape = .{ .rect = .{
-                .min = .{ .x = 272, .y = 198 },
-                .size = .{ .x = 96, .y = 32 },
-            } },
-            .normal = .{ .text = .{ .shadow = .{ .color = .{ .a = 204 } } }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/normal" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
+        .styles = .{
+            .{
+                .normal = .{
+                    .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
+                    },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/title/normal" },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
                 },
-            } },
-            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/normal" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
+                .hover = .{
+                    .offset = .{ .x = 0, .y = -1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/title/normal" },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
+                        .color = .{ .r = 252, .g = 232, .b = 135 },
+                    },
                 },
-            }, .text = .{
-                .shadow = .{ .color = .{ .a = 204 } },
-                .color = .{ .r = 252, .g = 232, .b = 135 },
-            } },
-            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/pressed" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
+                .pressed = .{
+                    .offset = .{ .x = 0, .y = 1 },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/title/pressed" },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
+                        },
+                    },
+                    .text = .{
+                        .shadow = .{ .color = .{ .a = 204 } },
+                        .color = .{ .r = 153, .g = 153, .b = 153 },
+                    },
                 },
-            }, .text = .{
-                .shadow = .{ .color = .{ .a = 204 } },
-                .color = .{ .r = 153, .g = 153, .b = 153 },
-            } },
-        }, .{
-            .label = .{ .name = .@"common.load" },
-            .event = 1,
-            .shape = .{ .rect = .{
-                .min = .{ .x = 272, .y = 246 },
-                .size = .{ .x = 96, .y = 32 },
-            } },
-            .normal = .{ .text = .{ .shadow = .{ .color = .{ .a = 204 } } }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/normal" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
-                },
-            } },
-            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/normal" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
-                },
-            }, .text = .{
-                .shadow = .{ .color = .{ .a = 204 } },
-                .color = .{ .r = 252, .g = 232, .b = 135 },
-            } },
-            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/pressed" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
-                },
-            }, .text = .{
-                .shadow = .{ .color = .{ .a = 204 } },
-                .color = .{ .r = 153, .g = 153, .b = 153 },
-            } },
-        }, .{
-            .label = .{ .name = .@"title.exit" },
-            .event = 2,
-            .shape = .{ .rect = .{
-                .min = .{ .x = 272, .y = 294 },
-                .size = .{ .x = 96, .y = 32 },
-            } },
-            .normal = .{ .text = .{ .shadow = .{ .color = .{ .a = 204 } } }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/normal" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
-                },
-            } },
-            .hover = .{ .offset = .{ .x = 0, .y = -1 }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/normal" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
-                },
-            }, .text = .{
-                .shadow = .{ .color = .{ .a = 204 } },
-                .color = .{ .r = 252, .g = 232, .b = 135 },
-            } },
-            .pressed = .{ .offset = .{ .x = 0, .y = 1 }, .paint = .{
-                .image = .{ .name = .@"ui/button/title/pressed" },
-                .patch = .{
-                    .min = .{ .x = 3, .y = 5 },
-                    .max = .{ .x = 3, .y = 5 },
-                },
-            }, .text = .{
-                .shadow = .{ .color = .{ .a = 204 } },
-                .color = .{ .r = 153, .g = 153, .b = 153 },
-            } },
-        } },
+            },
+        },
+        .items = .{
+            .{
+                .label = .{ .name = .@"title.start" },
+                .event = 0,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 272, .y = 198 },
+                    .size = .{ .x = 96, .y = 32 },
+                } },
+            },
+            .{
+                .label = .{ .name = .@"common.load" },
+                .event = 1,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 272, .y = 246 },
+                    .size = .{ .x = 96, .y = 32 },
+                } },
+            },
+            .{
+                .label = .{ .name = .@"title.exit" },
+                .event = 2,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 272, .y = 294 },
+                    .size = .{ .x = 96, .y = 32 },
+                } },
+            },
+        },
     },
 }

@@ -21,9 +21,6 @@ const layout: struct {
     rewardTitle: widget.Label,
     reward: widget.Label,
     actions: widget.ButtonGroup,
-    normal: widget.Button.Style,
-    hover: widget.Button.Style,
-    pressed: widget.Button.Style,
 } = @import("quest.zon");
 
 var offer: QuestOffer = undefined;
@@ -43,13 +40,14 @@ pub fn open(request: QuestOffer) void {
     }
 }
 
-fn actionStyle(index: usize) widget.Button.Style {
+fn actionStyle(index: usize) widget.Button.StateStyle {
+    const style = actions.buttonStyle(index);
     const state = actions.buttonState(index);
-    if (state == .pressed) return layout.pressed;
+    if (state == .pressed) return style.pressed;
     if (zhu.window.lastDevice == .mouse) {
-        return if (actions.hovered() == index) layout.hover else layout.normal;
+        return if (actions.hovered() == index) style.hover else style.normal;
     }
-    return if (state == .selected) layout.hover else layout.normal;
+    return if (state == .selected) style.hover else style.normal;
 }
 
 pub fn update(world: *ecs.World, delta: f32) bool {
@@ -100,13 +98,11 @@ pub fn draw() void {
 
     layout.rewardTitle.draw(origin);
     drawRewards(current.reward);
-    for (actions.items, 0..) |item, i| {
-        var button = item;
-        button.normal = actionStyle(i);
-        button.normal.offset = offsets[i].value();
-        button.normal.text.color = colors[i].value();
-        button.drawImage(.normal, origin);
-        button.drawText(.normal, origin);
+    for (actions.items, 0..) |button, i| {
+        var style = actionStyle(i);
+        style.offset = offsets[i].value();
+        style.text.color = colors[i].value();
+        button.draw(origin, style);
     }
 }
 
