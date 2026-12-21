@@ -260,7 +260,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/normal" },
                     },
@@ -284,7 +283,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/normal" },
                     },
@@ -308,7 +306,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_down/normal" },
                     },
@@ -332,7 +329,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/speed_up/normal" },
                     },
@@ -356,7 +352,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
@@ -380,7 +375,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },
@@ -404,7 +398,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
@@ -428,7 +421,6 @@
                     .size = .{ .x = 30, .y = 30 },
                 } },
                 .normal = .{
-                    .text = .{ .shadow = .{ .color = .{ .a = 204 } } },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },

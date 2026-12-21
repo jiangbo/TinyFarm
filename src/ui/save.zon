@@ -12,7 +12,6 @@
                 .scale = .{ .x = 0.75, .y = 0.75 },
                 .anchor = .{ .x = 0.5, .y = 0.5 },
                 .color = .{ .r = 255, .g = 64, .b = 64 },
-                .shadow = .{ .color = .{ .a = 204 } },
             },
         },
         .buttons = .{
@@ -686,7 +685,7 @@
             .paint = .{ .color = .{ .r = 0, .g = 0, .b = 0, .a = 217 } },
         },
         .title = .{
-            .option = .{ .anchor = .{ .x = 0.5, .y = 0.5 }, .shadow = .{ .color = .{ .a = 204 } } },
+            .option = .{ .anchor = .{ .x = 0.5, .y = 0.5 } },
             .position = .{ .x = 140, .y = 32 },
         },
         .buttons = .{

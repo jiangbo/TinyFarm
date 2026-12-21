@@ -50,10 +50,7 @@ pub fn draw(world: *const World) void {
     zhu.batch.drawNine(labelImage, dayRect, .{});
     zhu.batch.drawNine(labelImage, timeRect, .{});
 
-    const option: zhu.text.Option = .{
-        .shadow = .{ .color = .{ .a = 136 } },
-        .anchor = .center,
-    };
+    const option: zhu.text.Option = .{ .anchor = .center };
     zhu.text.drawI18nFmt(.@"hud.day", .{ .day = clock.day }, dayRect.center(), option);
 
     var buffer: [16]u8 = undefined;

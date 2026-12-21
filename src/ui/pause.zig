@@ -148,6 +148,5 @@ fn drawValue(index: usize, value: []const u8) void {
     const center = zhu.Vector2.xy(menu.panel.size.x / 2, row.y);
     zhu.text.draw(value, menu.position.add(center), .{
         .anchor = .center,
-        .shadow = .{ .color = .{ .a = 204 } },
     });
 }

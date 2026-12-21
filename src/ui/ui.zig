@@ -165,12 +165,10 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
         left += frame.size.x + 10;
     }
 
-    const shadow = zhu.text.Shadow{ .color = .{ .a = 204 } };
     var textPos = origin.addXY(left, 16);
     if (npc.name) |name| {
         zhu.text.drawI18n(name, textPos, .{
             .color = .rgb(252, 233, 127),
-            .shadow = shadow,
         });
         textPos = textPos.addY(20);
     }
@@ -184,7 +182,6 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
     zhu.text.draw(text, textPos, .{
         .max = size.x - left - 26,
         .color = .rgb(247, 247, 247),
-        .shadow = shadow,
     });
 
     const alpha = zhu.time.pingPong(0.6);
