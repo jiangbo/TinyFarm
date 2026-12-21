@@ -55,7 +55,6 @@ pub const map = struct {
     };
 
     pub const SolidRange = struct { start: usize, count: usize };
-    pub const Hit = struct {};
 };
 
 pub const actor = struct {

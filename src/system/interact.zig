@@ -13,7 +13,6 @@ const Interact = component.actor.Interact;
 const Cooldown = Interact.Cooldown;
 const Dialog = component.actor.Dialog;
 const Shape = component.motion.Shape;
-const Hit = component.map.Hit;
 
 pub fn update(world: *World, delta: f32) void {
     var cooldowns = world.query(.{Cooldown}).reverse();
@@ -30,25 +29,7 @@ pub fn update(world: *World, delta: f32) void {
     if (!zhu.action.pressed(.interact)) return;
 
     const player = world.current(Player).?;
-    const playerPos = targetCenter(world, player);
-
-    markFacingHits(world, player);
-    defer world.clear(Hit);
-
-    var bestEntity: ?Entity = null;
-    var bestDist2: f32 = std.math.inf(f32);
-
-    var query = world.queryNot(.{ Hit, Interact, Position }, .{Cooldown});
-    while (query.next()) |row| {
-        const pos = targetCenter(world, row.entity);
-        const dist2 = playerPos.sub(pos).length2();
-        if (dist2 < bestDist2) {
-            bestDist2 = dist2;
-            bestEntity = row.entity;
-        }
-    }
-
-    const target = bestEntity orelse return;
+    const target = findTarget(world, player) orelse return;
     if (world.get(target, ?component.event.OpenPopup)) |popup| {
         world.addEvent(popup);
         return;
@@ -56,8 +37,7 @@ pub fn update(world: *World, delta: f32) void {
     world.setCurrent(target, Interact);
 }
 
-/// 标记玩家正前方探测框范围内所有实体的 Hit 组件。
-fn markFacingHits(world: *World, player: Entity) void {
+fn findTarget(world: *const World, player: Entity) ?Entity {
     const pos = world.get(player, Position);
     const facing = world.get(player, component.actor.Actor).facing;
 
@@ -70,22 +50,23 @@ fn markFacingHits(world: *World, player: Entity) void {
         .right => zhu.Vector2.xy(ts - half, -half),
         .left => zhu.Vector2.xy(-ts - half, -half),
     });
-    const rect = zhu.Rect.init(origin, .all(probeSize));
+    const probe = Shape{ .rect = .init(origin, .all(probeSize)) };
+    const playerCenter = world.get(player, Shape).offset(pos).toRect().center();
 
-    var query = world.query(.{ Position, Shape });
+    var bestEntity: ?Entity = null;
+    var bestDist2: f32 = std.math.inf(f32);
+    var query = world.queryNot(.{ Interact, Position, Shape }, .{Cooldown});
     while (query.next()) |row| {
-        const position = row.get(Position);
-        const body = row.get(Shape);
-        if (body.offset(position).intersect(Shape{ .rect = rect })) {
-            row.add(world, Hit{});
+        const body = row.get(Shape).offset(row.get(Position));
+        if (!body.intersect(probe)) continue;
+
+        const dist2 = playerCenter.sub(body.toRect().center()).length2();
+        if (dist2 < bestDist2) {
+            bestDist2 = dist2;
+            bestEntity = row.entity;
         }
     }
-}
-
-fn targetCenter(world: *const World, entity: Entity) Position {
-    const position = world.get(entity, Position);
-    const shape = world.get(entity, Shape);
-    return shape.offset(position).toRect().center();
+    return bestEntity;
 }
 
 const testMap: Map = .{
@@ -127,7 +108,6 @@ test "interact 触发交互会给最近目标挂交互标记" {
 
     try std.testing.expectEqual(near, world.current(Interact).?);
     try std.testing.expect(world.current(Interact) != far);
-    try std.testing.expectEqual(0, world.count(Hit));
 }
 
 test "interact 冷却中的 NPC 让位给宝箱，到期后恢复优先选择" {
@@ -203,9 +183,6 @@ test "interact 玩家紧贴 NPC 上方朝下时探测框能命中" {
     const player = addTestPlayer(&world, .xy(0, 0));
     const npc = addTestNpc(&world, .xy(0, 10));
 
-    markFacingHits(&world, player);
-    defer world.clear(Hit);
-
     // 修复前 down 探测框近边在 pos.y+12，会漏掉相切的 NPC。
-    try std.testing.expect(world.has(npc, Hit));
+    try std.testing.expectEqual(npc, findTarget(&world, player));
 }
