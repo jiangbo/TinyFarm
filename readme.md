@@ -17,6 +17,7 @@
 | 原始素材 | 用途 |
 | --- | --- |
 | `raw-assets/fonts/VonwaonBitmap-16px.ttf` | 16px 位图字体 |
+| `raw-assets/custom/hanzi.txt` | 玩家自定义姓名可用的汉字 |
 | `raw-assets/farm-rpg/`、`raw-assets/textures/` | 游戏图集，筛选规则见 `manifest.zon` |
 | `raw-assets/custom/circle.png`、`light.png`、`gradient.png`、`spot.png` | 图集中的自建绘制素材 |
 | `raw-assets/audio/` | 音乐和音效 |
@@ -36,10 +37,10 @@
 zig build res
 ```
 
-本项目启用了 `.full = true`，生成前会清空整个 `assets/`，请勿在其中保存原始素材。
-非空目录必须含有普通文件 `assets.zon`，目录本身和内部均不能有符号链接。
-资源按内容哈希平铺，保留 `font.zon`、`assets.zon` 和 `icon.ico` 的文件名。
-游戏在编译时导入字体，引擎导入资源清单。
+原始素材请保存在 `raw-assets/`，生成资源时会重建 `assets/` 中的输出目录。
+字体用字来自中英文文案、汉字表和引擎默认字符集。`manifest.zon` 中的
+`.font.format = .zlib` 让构建工具直接在 `assets/font/` 生成压缩字形描述和
+位图，游戏启动时通过资源清单中的 `font` 异步加载字形描述。
 普通构建直接使用已生成的资产。
 
 ## 构建与运行

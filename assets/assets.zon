@@ -1254,7 +1254,8 @@
         .imagePaths = .{
             "atlas/309ef78fd0407791.png",
             "atlas/2c2438872bb3c1a3.png",
-            "font/932bfb7745c2f983.png",
+            "font/a38a919ecf068cd6.png",
+            "font/7ee34bbb00594867.png",
         },
         .size = .{ .x = 1024, .y = 1024 },
         .images = .{
@@ -15574,6 +15575,7 @@
             .path = "copy/9d52bf02cd586dc4.png",
             .size = .{ .x = 32, .y = 32 },
         },
+        .{ .name = "font", .path = "font/fa866421d0104028.zlib" },
         .{ .name = "home_exterior", .path = "maps/ec96512f1d49377a.zlib" },
         .{ .name = "home_interior", .path = "maps/d18d19abf091b5ef.zlib" },
         .{ .name = "school", .path = "maps/64962873630e2cbc.zlib" },

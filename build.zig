@@ -25,9 +25,6 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "zhu", .module = zhuyu.module("zhu") },
         },
     });
-    mod.addAnonymousImport("font", .{
-        .root_source_file = b.path("assets/font.zon"),
-    });
     const options = b.addOptions();
     options.addOption(bool, "embedAssets", embedAssets);
     mod.addOptions("options", options);

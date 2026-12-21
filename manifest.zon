@@ -33,9 +33,13 @@
     },
     .font = .{
         .font = "raw-assets/fonts/VonwaonBitmap-16px.ttf",
-        .inputs = .{ "raw-assets/i18n", "raw-assets/custom/i18n" },
-        .extra = "世界实体组件简体中文",
+        .inputs = .{
+            "raw-assets/i18n",
+            "raw-assets/custom/i18n",
+            "raw-assets/custom/hanzi.txt",
+        },
         .size = 16,
+        .format = .zlib,
     },
     .icon = "raw-assets/custom/icon.png",
     .atlas = .{
