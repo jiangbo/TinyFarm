@@ -86,6 +86,7 @@ pub fn main(initInfo: std.process.Init) void {
     zhu.setup(initInfo, .{ .storage = "farm" });
     zhu.window.run("迷你农场", .xy(1280, 720), .{
         .logicSize = .xy(640, 360),
+        .disableIME = false,
         .gamepad = true,
         .callbacks = .{ .init = init, .frame = frame, .deinit = deinit },
     });

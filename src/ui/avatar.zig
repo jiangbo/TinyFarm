@@ -6,6 +6,7 @@ const Avatar = @import("../resource.zig").Avatar;
 const widget = zhu.extend.widget;
 const Button = widget.Button;
 const Slot = Avatar.Slot;
+const NameInput = widget.TextInputN(draft.name.len);
 
 const Mode = enum { create, closet };
 const Result = enum { confirm, cancel };
@@ -25,12 +26,7 @@ const AvatarView = struct {
     border: zhu.Color,
     name: struct {
         label: zhu.Vector2,
-        box: zhu.Rect,
-        background: zhu.Color,
-        focusBorder: zhu.Color,
-        padding: zhu.Vector2,
-        rightPadding: f32,
-        cursorHeight: f32,
+        input: NameInput,
     },
     portraitBox: zhu.Rect,
     portrait: zhu.Vector2,
@@ -60,8 +56,7 @@ const player = @import("../config.zig").player;
 var preview = player.animations.idle.?.animator();
 var buttons: [maxButtons]Button = undefined;
 var group: widget.ButtonGroup = undefined;
-var editing = false;
-var nameClick: widget.Click = .{};
+var nameInput: NameInput = undefined;
 
 fn slots() []const Slot {
     // 性别排在第一项，衣柜跳过这一行。
@@ -87,11 +82,15 @@ fn button(index: usize, rect: zhu.Rect, style: Style) Button {
 }
 
 pub fn open(world: *const ecs.World, entry: Mode) void {
+    std.debug.assert(!nameInput.focused());
     mode = entry;
     draft = if (mode == .create) .{} else world.getResource(Avatar).*;
-    if (entry == .create) setName(zhu.i18n.get(.@"actor.player.name"));
-    editing = false;
-    nameClick = .{};
+    if (entry == .create) {
+        nameInput = layout.name.input;
+        nameInput.style.option = layout.small;
+        nameInput.style.border = layout.border;
+        nameInput.setValue(zhu.i18n.get(.@"actor.player.name"));
+    }
     preview.reset();
     origin = zhu.camera.place(layout.panel.size, .center);
     const size = layout.row.arrowSize;
@@ -116,58 +115,29 @@ pub fn open(world: *const ecs.World, entry: Mode) void {
     };
 }
 
-fn setName(text: []const u8) void {
-    var name: [64]u8 = @splat(0);
-    @memcpy(name[0..text.len], text);
-    draft.name = name;
-}
-
-fn editName() void {
-    var len = std.mem.sliceTo(&draft.name, 0).len;
-    for (zhu.window.textEvents.items) |event| switch (event) {
-        .backspace => {
-            if (len == 0) continue;
-            // 从末尾退到 UTF-8 码点的首字节，避免只删掉多字节字符的一部分。
-            len -= 1;
-            while (len > 0 and draft.name[len] & 0xc0 == 0x80) len -= 1;
-            @memset(draft.name[len..], 0);
-        },
-        .char => |cp| {
-            if (cp < 32 or cp == 127) continue;
-            const text = draft.name[0..len];
-            const count = std.unicode.utf8CountCodepoints(text) catch unreachable;
-            if (count >= 16) continue;
-            len += std.unicode.utf8Encode(cp, draft.name[len..]) catch continue;
-        },
-    };
-}
-
 pub fn update(world: *ecs.World, delta: f32) ?Result {
     _ = preview.update(delta);
     const Nav = widget.ButtonGroup.Nav;
     if (mode == .create) {
-        if (nameClick.update(layout.name.box.offset(origin), .release)) {
-            editing = true;
-            return null;
-        }
+        if (nameInput.update(origin)) return null;
         if (zhu.key.pressed(.TAB)) {
-            editing = !editing;
+            if (nameInput.focused()) nameInput.blur() else nameInput.focus();
             return null;
         }
-        if (editing) {
-            // 编辑名字时，确认和取消键只结束输入，保留当前草稿。
-            if (zhu.key.anyReleased(&.{ .ENTER, .ESCAPE, .PAD_EAST })) {
-                editing = false;
-                return null;
-            }
-            editName();
+        // 编辑名字时，确认和取消键只结束输入，保留当前草稿。
+        if (nameInput.focused() and
+            zhu.key.anyReleased(&.{ .ENTER, .ESCAPE, .PAD_EAST }))
+        {
+            nameInput.blur();
+            return null;
         }
     }
+    const editing = nameInput.focused();
     const nav = if (editing) Nav.none else Nav.read(.press);
     if (!editing and Nav.triggered(.cancel, .release)) return .cancel;
     const event = group.update(origin, .{ .nav = nav, .selectOnHover = true }) orelse
         return null;
-    editing = false;
+    nameInput.blur();
     // 每行的左右箭头占两个连续编号，之后的编号对应底部操作按钮。
     const start = slots().len * 2;
     if (event < start) {
@@ -185,10 +155,11 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
         },
         1 => draft.choices = .initFill(0),
         2 => {
-            const name = std.mem.trim(u8, std.mem.sliceTo(&draft.name, 0), " ");
-            if (name.len == 0) {
-                setName(zhu.i18n.get(.@"actor.player.name"));
-            } else setName(name);
+            if (mode == .create) {
+                var name = std.mem.trim(u8, nameInput.value(), " ");
+                if (name.len == 0) name = zhu.i18n.get(.@"actor.player.name");
+                @memcpy(draft.name[0..name.len], name);
+            }
             world.getResource(Avatar).* = draft;
             return .confirm;
         },
@@ -220,30 +191,6 @@ fn label(comptime slot: Slot, index: u8, buf: []u8) []const u8 {
     unreachable;
 }
 
-fn drawName() void {
-    const field = layout.name;
-    const box = field.box.offset(origin);
-    zhu.text.drawI18n(.@"appearance.name_label", origin.add(field.label), layout.small);
-    zhu.batch.drawShape(box, .{ .color = field.background });
-    const edge = if (editing) field.focusBorder else layout.border;
-    zhu.batch.drawRectBorder(box, .{ .color = edge });
-
-    const name = std.mem.sliceTo(&draft.name, 0);
-    const width = zhu.text.measure(name, layout.small).x;
-    const available = box.size.x - field.padding.x - field.rightPadding;
-    const scroll = @max(0, width - available);
-    const pos = box.min.add(field.padding).addX(-scroll);
-    const old = zhu.batch.useScissor(box);
-    defer _ = zhu.batch.useScissor(old);
-    zhu.text.draw(name, pos, layout.small);
-    if (editing) {
-        const end = pos.addX(width);
-        zhu.batch.drawLine(end, end.addY(field.cursorHeight), .{
-            .color = layout.small.color,
-        });
-    }
-}
-
 pub fn draw() void {
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = layout.overlay });
     layout.panel.draw(origin);
@@ -256,7 +203,11 @@ pub fn draw() void {
         .closet => .@"appearance.title.closet",
     };
     layout.title.drawI18n(title, origin);
-    if (mode == .create) drawName() else layout.subtitle.draw(origin);
+    if (mode == .create) {
+        const pos = origin.add(layout.name.label);
+        zhu.text.drawI18n(.@"appearance.name_label", pos, layout.small);
+        nameInput.draw(origin);
+    } else layout.subtitle.draw(origin);
 
     const portraitBox = layout.portraitBox.offset(origin);
     zhu.batch.drawRectBorder(portraitBox, .{ .color = layout.border });

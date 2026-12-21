@@ -38,15 +38,20 @@
     .border = .{ .r = 217, .g = 168, .b = 138, .a = 170 },
     .name = .{
         .label = .{ .x = 12, .y = 40 },
-        .box = .{
-            .min = .{ .x = 58, .y = 34 },
-            .size = .{ .x = 116, .y = 22 },
+        .input = .{
+            .rect = .{
+                .min = .{ .x = 58, .y = 34 },
+                .size = .{ .x = 116, .y = 22 },
+            },
+            .style = .{
+                .paint = .{ .color = .{ .r = 217, .g = 168, .b = 138, .a = 51 } },
+                .focusBorder = .{ .r = 122, .g = 162, .b = 247 },
+                .padding = .{ .x = 5, .y = 6 },
+                .rightPadding = 7,
+                .cursorHeight = 11,
+            },
+            .maxLength = 16,
         },
-        .background = .{ .r = 217, .g = 168, .b = 138, .a = 51 },
-        .focusBorder = .{ .r = 122, .g = 162, .b = 247 },
-        .padding = .{ .x = 5, .y = 6 },
-        .rightPadding = 7,
-        .cursorHeight = 11,
     },
     .portraitBox = .{
         .min = .{ .x = 12, .y = 78 },
