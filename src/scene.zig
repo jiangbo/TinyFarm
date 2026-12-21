@@ -106,7 +106,7 @@ pub fn draw() void {
 
     switch (current) {
         .title => {
-            zhu.batch.beginDraw(.rgb(59, 79, 69), .{});
+            zhu.batch.beginDraw(.black, .{});
             title.draw(&world);
         },
         .play => render.draw(&world),

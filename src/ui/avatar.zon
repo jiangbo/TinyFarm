@@ -1,5 +1,4 @@
 .{
-    .overlay = .{ .a = 153 },
     .panel = .{
         .size = .{ .x = 580, .y = 308 },
         .paint = .{

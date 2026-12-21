@@ -17,7 +17,6 @@ const Style = struct {
 };
 
 const AvatarView = struct {
-    overlay: zhu.Color,
     panel: widget.Panel,
     title: widget.Label,
     subtitle: widget.Label,
@@ -192,7 +191,6 @@ fn label(comptime slot: Slot, index: u8, buf: []u8) []const u8 {
 }
 
 pub fn draw() void {
-    zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = layout.overlay });
     layout.panel.draw(origin);
     draft.draw(origin.add(layout.preview.min), .{
         .frame = preview.frameIndex(),
