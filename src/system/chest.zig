@@ -55,7 +55,7 @@ pub fn update(world: *World) void {
 }
 
 fn addTestChest(world: *World, itemId: ItemId, count: u32) ecs.Entity {
-    const frames = comptime [_]zhu.Animation.Frame{
+    const clip = comptime [_]zhu.Animation.Frame{
         .{ .index = 0 },
         .{ .index = 1 },
     };
@@ -63,7 +63,7 @@ fn addTestChest(world: *World, itemId: ItemId, count: u32) ecs.Entity {
     items.items.set(itemId, count);
 
     const sheet = zhu.Sheet.init(.{ .size = .xy(32, 16) }, .xy(16, 16));
-    const animation = zhu.SheetAnimator.init(sheet, &frames)
+    const animation = zhu.SheetAnimator.init(sheet, &clip)
         .withLoop(false).withPaused(true);
     const chest = world.createEntity();
     world.add(chest, items);

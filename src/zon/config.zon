@@ -7,12 +7,10 @@
     },
     .player = .{
         .offset = .{ .x = -16, .y = -24 },
-        .rows = .{ 1, 2, -3, 3 },
+        .rows = .{ 1, 2, 4, 3 },
         .animations = .{
             .idle = .{
-                .size = .{ .x = 32, .y = 32 },
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0, .duration = 0.2 },
                     .{ .index = 1, .duration = 0.2 },
                     .{ .index = 2, .duration = 0.2 },
@@ -20,9 +18,7 @@
                 },
             },
             .walk = .{
-                .size = .{ .x = 32, .y = 32 },
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Walk.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2 },
@@ -32,10 +28,8 @@
                 },
             },
             .hoe = .{
-                .size = .{ .x = 32, .y = 32 },
                 .loop = false,
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2 },
@@ -45,10 +39,8 @@
                 },
             },
             .watering = .{
-                .size = .{ .x = 32, .y = 32 },
                 .loop = false,
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Watering.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2 },
@@ -60,10 +52,8 @@
                 },
             },
             .planting = .{
-                .size = .{ .x = 32, .y = 32 },
                 .loop = false,
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Throwing items.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2, .event = 1 },
@@ -72,10 +62,8 @@
                 },
             },
             .sickle = .{
-                .size = .{ .x = 32, .y = 32 },
                 .loop = false,
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Sickle.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2 },
@@ -85,10 +73,8 @@
                 },
             },
             .axe = .{
-                .size = .{ .x = 32, .y = 32 },
                 .loop = false,
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Axe.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2 },
@@ -98,10 +84,8 @@
                 },
             },
             .pickaxe = .{
-                .size = .{ .x = 32, .y = 32 },
                 .loop = false,
-                .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Pickaxe.png" },
-                .frames = .{
+                .clip = .{
                     .{ .index = 0 },
                     .{ .index = 1 },
                     .{ .index = 2 },
@@ -125,16 +109,14 @@
             .rows = .{ 2, 3, 1, -1 },
             .animations = .{
                 .idle = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png" },
-                    .frames = .{
+                    .source = .{ .name = .cow },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                     },
                 },
                 .walk = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png" },
-                    .frames = .{
+                    .source = .{ .name = .cow },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                         .{ .index = 1, .duration = 0.2 },
                         .{ .index = 2, .duration = 0.2 },
@@ -142,9 +124,8 @@
                     },
                 },
                 .sleep = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png" },
-                    .frames = .{
+                    .source = .{ .name = .cow },
+                    .clip = .{
                         .{ .index = 12, .duration = 1.0 },
                         .{ .index = 13, .duration = 1.0 },
                         .{ .index = 14, .duration = 1.0 },
@@ -152,9 +133,8 @@
                     },
                 },
                 .eat = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png" },
-                    .frames = .{
+                    .source = .{ .name = .cow },
+                    .clip = .{
                         .{ .index = 20, .duration = 0.2 },
                         .{ .index = 21, .duration = 0.2 },
                         .{ .index = 22, .duration = 0.2 },
@@ -177,16 +157,14 @@
             .rows = .{ 2, 3, 1, -1 },
             .animations = .{
                 .idle = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Sheep/Sheep Male 2.png" },
-                    .frames = .{
+                    .source = .{ .name = .sheep },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                     },
                 },
                 .walk = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Sheep/Sheep Male 2.png" },
-                    .frames = .{
+                    .source = .{ .name = .sheep },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                         .{ .index = 1, .duration = 0.2 },
                         .{ .index = 2, .duration = 0.2 },
@@ -194,9 +172,8 @@
                     },
                 },
                 .sleep = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Sheep/Sheep Male 2.png" },
-                    .frames = .{
+                    .source = .{ .name = .sheep },
+                    .clip = .{
                         .{ .index = 12, .duration = 1.0 },
                         .{ .index = 13, .duration = 1.0 },
                         .{ .index = 14, .duration = 1.0 },
@@ -204,9 +181,8 @@
                     },
                 },
                 .eat = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Farm Animals/Sheep/Sheep Male 2.png" },
-                    .frames = .{
+                    .source = .{ .name = .sheep },
+                    .clip = .{
                         .{ .index = 20, .duration = 0.2 },
                         .{ .index = 21, .duration = 0.2 },
                         .{ .index = 22, .duration = 0.2 },
@@ -232,9 +208,8 @@
             .rows = .{ 1, 2, -3, 3 },
             .animations = .{
                 .idle = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png" },
-                    .frames = .{
+                    .source = .{ .name = .@"lyria/idle" },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                         .{ .index = 1, .duration = 0.2 },
                         .{ .index = 2, .duration = 0.2 },
@@ -242,9 +217,8 @@
                     },
                 },
                 .walk = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
-                    .frames = .{
+                    .source = .{ .name = .@"lyria/walk" },
+                    .clip = .{
                         .{ .index = 0 },
                         .{ .index = 1 },
                         .{ .index = 2 },
@@ -264,9 +238,8 @@
             .rows = .{ 1, 2, -3, 3 },
             .animations = .{
                 .idle = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png" },
-                    .frames = .{
+                    .source = .{ .name = .@"josh/idle" },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                         .{ .index = 1, .duration = 0.2 },
                         .{ .index = 2, .duration = 0.2 },
@@ -274,9 +247,8 @@
                     },
                 },
                 .walk = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png" },
-                    .frames = .{
+                    .source = .{ .name = .@"josh/walk" },
+                    .clip = .{
                         .{ .index = 0 },
                         .{ .index = 1 },
                         .{ .index = 2 },
@@ -295,9 +267,8 @@
             .rows = .{ 1, 2, -3, 3 },
             .animations = .{
                 .idle = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png" },
-                    .frames = .{
+                    .source = .{ .name = .@"manu/idle" },
+                    .clip = .{
                         .{ .index = 0, .duration = 0.2 },
                         .{ .index = 1, .duration = 0.2 },
                         .{ .index = 2, .duration = 0.2 },
@@ -305,9 +276,8 @@
                     },
                 },
                 .walk = .{
-                    .size = .{ .x = 32, .y = 32 },
-                    .image = .{ .name = .@"farm-rpg/Character and Portrait/Character/Pre-made/Manu/Walk.png" },
-                    .frames = .{
+                    .source = .{ .name = .@"manu/walk" },
+                    .clip = .{
                         .{ .index = 0 },
                         .{ .index = 1 },
                         .{ .index = 2 },

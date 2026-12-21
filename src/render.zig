@@ -17,8 +17,6 @@ const Spot = component.light.Spot;
 const Emissive = component.light.Emissive;
 const Enabled = component.light.Enabled;
 
-const clearColor: zhu.Color = .rgb(59, 79, 69);
-
 var canvas: zhu.graphics.RenderTarget = .{};
 var lightCanvas: zhu.graphics.RenderTarget = .{};
 const gradientImage = zhu.image(.@"custom/gradient.png").withFilter(.linear);
@@ -68,6 +66,7 @@ pub fn draw(world: *const World) void {
 
     drawLights(world);
 
+    const clearColor = current.props.backgroundColor;
     zhu.batch.beginTarget(clearColor, .{ .target = &canvas });
     current.drawBack(mapImage);
     current.drawGround();
@@ -84,6 +83,7 @@ pub fn draw(world: *const World) void {
 
 fn drawSprites(world: *const World) void {
     const view = zhu.camera.worldRect();
+    const player = world.current(Player);
     var query = world.queryBy(Render, .{ Position, Sprite }, .{Hidden});
     while (query.next()) |row| {
         const render = row.get(Render);
@@ -94,6 +94,19 @@ fn drawSprites(world: *const World) void {
         const spritePosition = position.add(sprite.offset);
         const spriteRect = zhu.Rect.init(spritePosition, spriteSize);
         if (view.overlapArea(spriteRect) == null) continue;
+        // 主角用精灵矩形做可见性判断，到这里再按当前外观逐层绘制。
+        if (row.entity == player) {
+            const avatar = world.getResource(resource.Avatar);
+            const pose = world.get(row.entity, component.actor.Pose);
+            const animator = world.get(row.entity, zhu.Animator);
+            avatar.draw(spritePosition, .{
+                .pose = pose,
+                .frame = animator.frameIndex(),
+                .size = spriteSize,
+                .color = render.color,
+            });
+            continue;
+        }
         zhu.batch.drawImage(sprite.image, spritePosition, .{
             .size = sprite.size,
             .color = render.color,

@@ -21,6 +21,7 @@ const motion = component.motion;
 const Id = component.map.Id;
 const Trigger = component.map.Trigger;
 const SolidRange = component.map.SolidRange;
+const OpenPopup = component.event.OpenPopup;
 const StartOffset = enum { none, left, right, top, bottom };
 
 var cache: std.EnumMap(Id, ?tiled.Map) = .empty;
@@ -89,6 +90,7 @@ pub fn load(world: *World, id: Id) ?resource.Map {
     const gpa = world.allocator;
     const grid = map.grid;
     var loaded = resource.Map.init(gpa, id, grid);
+    if (map.backgroundColor) |color| loaded.props.backgroundColor = color;
     loaded.bindSoil(map.tileSets);
     loaded.props.outdoor = switch (id) {
         .town, .home_exterior => true,
@@ -267,12 +269,8 @@ fn parseImageLayer(ctx: *const Context, layer: *const tiled.Layer) void {
 }
 
 fn addImage(ctx: *const Context, position: zhu.Vector2, image: zhu.Image) void {
-    ctx.loaded.vertexes.append(ctx.gpa, .{
-        .position = position,
-        .layer = image.layer,
-        .size = image.size,
-        .uvRect = image.uvRect(),
-    }) catch zhu.oom();
+    const vertex = zhu.Vertex.fromImage(position, image);
+    ctx.loaded.vertexes.append(ctx.gpa, vertex) catch zhu.oom();
 }
 
 fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
@@ -298,7 +296,8 @@ fn loadObject(ctx: *const Context, object: tiled.Object) void {
     if (object.isType("map_trigger")) {
         return loadTrigger(ctx, object);
     }
-    if (object.isType("rest")) return loadRest(ctx, object);
+    if (object.isType("rest")) return loadPopup(ctx, object, .rest);
+    if (object.isType("closet")) return loadPopup(ctx, object, .closet);
     if (object.isType("light")) return loadLight(ctx, object);
     if (object.gid != 0) _ = loadProp(ctx, object);
 }
@@ -374,11 +373,11 @@ fn spawnPosition(rect: zhu.Rect, startOffset: StartOffset) zhu.Vector2 {
     };
 }
 
-fn loadRest(ctx: *const Context, object: tiled.Object) void {
+fn loadPopup(ctx: *const Context, object: tiled.Object, popup: OpenPopup) void {
     const entity = ctx.world.createEntity();
     ctx.world.add(entity, object.position);
     ctx.world.add(entity, component.actor.Interact{});
-    ctx.world.add(entity, component.map.Rest{});
+    ctx.world.add(entity, popup);
     ctx.world.add(entity, motion.Shape{
         .rect = object.rect().offset(object.position.neg()),
     });

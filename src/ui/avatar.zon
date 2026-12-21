@@ -1,0 +1,179 @@
+.{
+    .overlay = .{ .a = 153 },
+    .panel = .{
+        .size = .{ .x = 580, .y = 308 },
+        .paint = .{
+            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
+            .source = .{
+                .min = .{ .x = 0, .y = 64 },
+                .size = .{ .x = 48, .y = 48 },
+            },
+            .patch = .{ .min = .{ .x = 10, .y = 10 }, .max = .{ .x = 10, .y = 10 } },
+        },
+    },
+
+    .title = .{
+        .position = .{ .x = 12, .y = 8 },
+        .option = .{
+            .color = .{ .r = 252, .g = 233, .b = 127 },
+            .shadow = .{ .color = .{ .a = 255 } },
+        },
+    },
+    .subtitle = .{
+        .text = .{ .name = .@"appearance.subtitle.closet" },
+        .position = .{ .x = 12, .y = 34 },
+        .option = .{
+            .scale = .{ .x = 0.625, .y = 0.625 },
+            .color = .{ .r = 169, .g = 177, .b = 214 },
+        },
+    },
+    .preview = .{
+        .min = .{ .x = 168, .y = 2 },
+        .size = .{ .x = 64, .y = 64 },
+    },
+    .small = .{
+        .scale = .{ .x = 0.6875, .y = 0.6875 },
+        .color = .{ .r = 42, .g = 31, .b = 23 },
+    },
+    .border = .{ .r = 217, .g = 168, .b = 138, .a = 170 },
+    .name = .{
+        .label = .{ .x = 12, .y = 40 },
+        .box = .{
+            .min = .{ .x = 58, .y = 34 },
+            .size = .{ .x = 116, .y = 22 },
+        },
+        .background = .{ .r = 217, .g = 168, .b = 138, .a = 51 },
+        .focusBorder = .{ .r = 122, .g = 162, .b = 247 },
+        .padding = .{ .x = 5, .y = 6 },
+        .rightPadding = 7,
+        .cursorHeight = 11,
+    },
+    .portraitBox = .{
+        .min = .{ .x = 12, .y = 78 },
+        .size = .{ .x = 220, .y = 204 },
+    },
+    .portrait = .{ .x = 26, .y = 84 },
+
+    .card = .{
+        .position = .{ .x = 262, .y = 8 },
+        .size = .{ .x = 312, .y = 274 },
+        .paint = .{
+            .image = .{ .name = .@"ui/portrait/frame" },
+            .patch = .{ .min = .{ .x = 9, .y = 9 }, .max = .{ .x = 9, .y = 9 } },
+        },
+    },
+    .row = .{
+        .top = 32,
+        .bottom = 183,
+        .arrowSize = .{ .x = 26, .y = 26 },
+        .arrows = .{
+            .{
+                .x = 342,
+                .style = .{
+                    .normal = .{
+                        .paint = .{ .image = .{ .name = .@"ui/button/light/left/normal" } },
+                    },
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .paint = .{ .image = .{ .name = .@"ui/button/light/left/normal" } },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                        .paint = .{ .image = .{ .name = .@"ui/button/light/left/pressed" } },
+                    },
+                },
+            },
+            .{
+                .x = 538,
+                .style = .{
+                    .normal = .{
+                        .paint = .{ .image = .{ .name = .@"ui/button/light/right/normal" } },
+                    },
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .paint = .{ .image = .{ .name = .@"ui/button/light/right/normal" } },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                        .paint = .{ .image = .{ .name = .@"ui/button/light/right/pressed" } },
+                    },
+                },
+            },
+        },
+        .label = .{ .x = 272, .y = -6 },
+        .value = .{ .x = 453, .y = -6 },
+        .count = .{
+            .position = .{ .x = 453, .y = 7 },
+            .option = .{
+                .scale = .{ .x = 0.5625, .y = 0.5625 },
+                .anchor = .{ .x = 0.5, .y = 0.5 },
+                .color = .{ .r = 111, .g = 79, .b = 55, .a = 204 },
+            },
+        },
+    },
+
+    .action = .{
+        .normal = .{
+            .paint = .{
+                .image = .{ .name = .@"ui/button/light/normal" },
+                .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+            },
+            .text = .{
+                .color = .{ .r = 42, .g = 31, .b = 23 },
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 } },
+            },
+        },
+        .hover = .{
+            .offset = .{ .x = 0, .y = -1 },
+            .paint = .{
+                .image = .{ .name = .@"ui/button/light/normal" },
+                .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+            },
+            .text = .{
+                .color = .{ .r = 139, .g = 79, .b = 26 },
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 } },
+            },
+        },
+        .pressed = .{
+            .offset = .{ .x = 0, .y = 1 },
+            .paint = .{
+                .image = .{ .name = .@"ui/button/light/pressed" },
+                .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+            },
+            .text = .{
+                .color = .{ .r = 107, .g = 85, .b = 68 },
+                .shadow = .{ .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 } },
+            },
+        },
+    },
+    .actions = .{
+        .{
+            .rect = .{
+                .min = .{ .x = 272, .y = 207 },
+                .size = .{ .x = 142, .y = 30 },
+            },
+            .label = .@"appearance.random",
+        },
+        .{
+            .rect = .{
+                .min = .{ .x = 422, .y = 207 },
+                .size = .{ .x = 142, .y = 30 },
+            },
+            .label = .@"appearance.reset",
+        },
+        .{
+            .rect = .{
+                .min = .{ .x = 272, .y = 242 },
+                .size = .{ .x = 142, .y = 30 },
+            },
+            .label = .@"common.confirm",
+        },
+        .{
+            .rect = .{
+                .min = .{ .x = 422, .y = 242 },
+                .size = .{ .x = 142, .y = 30 },
+            },
+            .label = .@"common.cancel",
+        },
+    },
+}

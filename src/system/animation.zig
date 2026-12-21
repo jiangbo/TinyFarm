@@ -12,18 +12,18 @@ const Pose = component.actor.Pose;
 const Sprite = component.render.Sprite;
 
 pub fn update(world: *ecs.World, delta: f32) void {
-    var objects = world.queryNot(.{ zhu.SheetAnimator, Sprite }, .{Actor});
+    var objects = world.query(.{ zhu.SheetAnimator, Sprite });
     while (objects.next()) |row| {
         const animator = row.getPtr(zhu.SheetAnimator);
         if (animator.update(delta))
             row.getPtr(Sprite).image = animator.image();
     }
 
-    var query = world.query(.{ Actor, Pose, zhu.SheetAnimator, Sprite });
+    var query = world.query(.{ Actor, Pose, zhu.Animator, Sprite });
     while (query.next()) |row| {
         const actor = row.getPtr(Actor);
         const pose = row.getPtr(Pose);
-        const animator = row.getPtr(zhu.SheetAnimator);
+        const animator = row.getPtr(zhu.Animator);
         const sprite = row.getPtr(Sprite);
         sprite.flip = actor.flip();
         if (pose.action != actor.action or pose.row != actor.frameRow()) {
@@ -48,41 +48,42 @@ pub fn update(world: *ecs.World, delta: f32) void {
                 break;
             },
         };
-        sprite.image = animator.imageRow(pose.row);
+        const animation = actor.animation();
+        if (animation.image(pose.row, animator.frameIndex())) |image| {
+            sprite.image = image;
+        }
     }
     if (world.getResource(?Map)) |current| current.advanceAnimations(delta);
 }
 
-fn play(actor: Actor, pose: *Pose, animator: *zhu.SheetAnimator) void {
+fn play(actor: Actor, pose: *Pose, animator: *zhu.Animator) void {
     pose.* = .{ .action = actor.action, .row = actor.frameRow() };
-    animator.play(actor.animations.getAssertContains(actor.action));
+    const animation = actor.animation();
+    animator.play(animation.clip, animation.loop);
 }
 
 const Animations = component.actor.Animations;
-const testImage: zhu.Image.Name =
-    .@"farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png";
 
-fn testClip(frames: zhu.Animation.Clip) zhu.Animation {
-    const image = zhu.Image.Ref{ .name = testImage };
-    return .{ .image = image, .size = .xy(32, 32), .frames = frames };
+fn testAnimation(clip: zhu.Animation.Clip) zhu.Animation {
+    return .{ .source = .{ .name = .cow }, .clip = clip };
 }
 
 fn addIdle(world: *ecs.World, entity: ecs.Entity, animations: *const Animations) void {
-    const clip = animations.getAssertContains(.idle);
+    const animation = animations.getAssertContains(.idle);
     world.add(entity, Pose{});
-    world.add(entity, clip.animator());
+    world.add(entity, animation.animator());
 }
 
 test "动画系统会按角色方向行更新精灵" {
-    const frames = [_]zhu.Animation.Frame{.{ .index = 0 }};
-    const image = zhu.image(testImage);
+    const clip = [_]zhu.Animation.Frame{.{ .index = 0 }};
+    const image = zhu.frames(.cow).get(0);
 
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
     const entity = world.createEntity();
-    const clip = testClip(&frames);
-    const animations = &Animations.init(.{ .idle = clip, .walk = clip });
+    const animation = testAnimation(&clip);
+    const animations = &Animations.init(.{ .idle = animation, .walk = animation });
     world.add(entity, Actor{
         .action = .walk,
         .facing = .left,
@@ -95,18 +96,19 @@ test "动画系统会按角色方向行更新精灵" {
 
     const sprite = world.get(entity, Sprite);
     try std.testing.expect(sprite.flip);
-    try std.testing.expectEqual(image.offset.y + 64, sprite.image.offset.y);
+    const expected = zhu.frames(.cow).at(0, 2);
+    try std.testing.expectEqual(expected, sprite.image);
 }
 
 test "负数行号表示翻转" {
-    const frames = [_]zhu.Animation.Frame{.{ .index = 0 }};
-    const image = zhu.image(testImage);
+    const clip = [_]zhu.Animation.Frame{.{ .index = 0 }};
+    const image = zhu.frames(.cow).get(0);
 
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
     const entity = world.createEntity();
-    const animations = &Animations.init(.{ .idle = testClip(&frames) });
+    const animations = &Animations.init(.{ .idle = testAnimation(&clip) });
     world.add(entity, Actor{
         .action = .idle,
         .facing = .right,
@@ -120,27 +122,27 @@ test "负数行号表示翻转" {
 
     const sprite = world.get(entity, Sprite);
     try std.testing.expect(sprite.flip);
-    try std.testing.expectEqual(image.offset.y, sprite.image.offset.y);
+    try std.testing.expectEqual(image, sprite.image);
 }
 
-fn toolAnimations(frames: zhu.Animation.Clip) Animations {
-    const idle = testClip(frames);
+fn toolAnimations(clip: zhu.Animation.Clip) Animations {
+    const idle = testAnimation(clip);
     var hoe = idle;
     hoe.loop = false;
     return .init(.{ .idle = idle, .hoe = hoe });
 }
 
 test "工具动画结束后解除忙碌状态" {
-    const frames = [_]zhu.Animation.Frame{
+    const clip = [_]zhu.Animation.Frame{
         .{ .index = 0 },
     };
-    const image = zhu.image(testImage);
+    const image = zhu.frames(.cow).get(0);
 
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
     const entity = world.createEntity();
-    const animations = &toolAnimations(&frames);
+    const animations = &toolAnimations(&clip);
     world.add(entity, Actor{
         .action = .hoe,
         .animations = animations,
@@ -157,17 +159,17 @@ test "工具动画结束后解除忙碌状态" {
 }
 
 test "动画进入关键帧时挂上生效标记" {
-    const frames = [_]zhu.Animation.Frame{
+    const clip = [_]zhu.Animation.Frame{
         .{ .index = 0 },
         .{ .index = 1, .event = 1 },
     };
-    const image = zhu.image(testImage);
+    const image = zhu.frames(.cow).get(0);
 
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
     const entity = world.createEntity();
-    const animations = &toolAnimations(&frames);
+    const animations = &toolAnimations(&clip);
     world.add(entity, Actor{ .action = .hoe, .animations = animations });
     addIdle(&world, entity, animations);
     world.add(entity, Sprite{ .image = image });

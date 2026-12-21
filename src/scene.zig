@@ -45,6 +45,7 @@ pub fn init(allocator_: std.mem.Allocator) void {
 
     world = World.init(allocator);
     world.addResource(resource.Clock{});
+    world.addResource(resource.Avatar{});
     world.addResource(resource.Inventory{});
     world.addResource(resource.Notice{});
     world.addResource(resource.Quest{});

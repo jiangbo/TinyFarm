@@ -54,7 +54,6 @@ pub const map = struct {
         facing: actor.Facing,
     };
 
-    pub const Rest = struct {};
     pub const SolidRange = struct { start: usize, count: usize };
     pub const Hit = struct {};
 };
@@ -84,6 +83,10 @@ pub const actor = struct {
         facing: Facing = .down,
         rows: [4]i8 = .{ 1, 2, -3, 3 },
         animations: *const Animations = &.empty,
+
+        pub fn animation(self: Actor) zhu.Animation {
+            return self.animations.getAssertContains(self.action);
+        }
 
         pub fn flip(self: Actor) bool {
             return self.rows[@backingInt(self.facing)] < 0;
@@ -242,6 +245,7 @@ pub const sound = struct {
 pub const event = struct {
     pub const OpenPopup = union(enum) {
         rest,
+        closet,
         shop: actor.Shop,
         quest: QuestOffer,
 

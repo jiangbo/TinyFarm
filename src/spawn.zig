@@ -60,14 +60,15 @@ fn createActor(world: *World, pos: Position, role: Actor, offset: zhu.Vector2) E
     world.add(entity, motion.Shape{ .circle = .init(.xy(0, -5), 5) });
     world.add(entity, motion.Blocking{});
 
-    const clip = role.animations.getAssertContains(role.action);
-    const animator = clip.animator();
+    const animation = role.animation();
+    const animator = animation.animator();
     const row = role.frameRow();
+    const image = animation.image(row, animator.frameIndex());
     world.add(entity, role);
     world.add(entity, actor.Pose{ .action = role.action, .row = row });
     world.add(entity, animator);
     world.add(entity, render.Sprite{
-        .image = animator.imageRow(row),
+        .image = image orelse .{ .size = .all(32) },
         .offset = offset,
         .flip = role.flip(),
     });

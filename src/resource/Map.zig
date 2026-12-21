@@ -54,6 +54,7 @@ id: component.map.Id,
 grid: spatial.Grid = undefined,
 props: struct {
     outdoor: bool = false,
+    backgroundColor: zhu.Color = .rgb(64, 144, 215),
     ambient: zhu.Color = .white,
     playerSpawn: ?zhu.Vector2 = null,
 } = .{},
@@ -115,12 +116,8 @@ pub fn updateGround(self: *Map, gpa: Allocator) void {
             const id = groundTileId(self, index, layer == 1);
             const offset = soil.set.tileOffset(id);
             const image = soil.image.sub(.init(offset, soil.set.tileSize));
-            self.groundVertexes.append(gpa, .{
-                .position = position,
-                .layer = image.layer,
-                .size = image.size,
-                .uvRect = image.uvRect(),
-            }) catch zhu.oom();
+            const vertex = zhu.Vertex.fromImage(position, image);
+            self.groundVertexes.append(gpa, vertex) catch zhu.oom();
         }
     }
     self.groundDirty = false;
@@ -129,8 +126,8 @@ pub fn updateGround(self: *Map, gpa: Allocator) void {
 pub fn advanceAnimations(self: *Map, delta: f32) void {
     for (self.animatedTiles.items) |*tile| {
         if (!tile.animator.update(delta)) continue;
-        const image = tile.animator.image();
-        self.vertexes.items[tile.vertex].uvRect = image.uvRect();
+        const vertex = &self.vertexes.items[tile.vertex];
+        vertex.* = .fromImage(vertex.position, tile.animator.image());
     }
 }
 

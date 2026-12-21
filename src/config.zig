@@ -33,7 +33,7 @@ pub const PointLight = struct {
 
 const AnimationFields = zhu.enums.FieldStruct(Action, ?zhu.Animation);
 
-pub const Actor = struct {
+const Player = struct {
     offset: zhu.Vector2,
     rows: [4]i8,
     animations: AnimationFields,
@@ -192,7 +192,7 @@ const StageFields = zhu.enums.FieldStruct(Growth, CropStage);
 const CropStages = std.EnumArray(Growth, CropStage);
 
 const Config = struct {
-    player: Actor,
+    player: Player,
     playerLight: PointLight,
     animals: zhu.enums.FieldStruct(AnimalId, Npc),
     characters: zhu.enums.FieldStruct(CharacterId, Npc),

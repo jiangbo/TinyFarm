@@ -6,6 +6,7 @@ const component = @import("../component.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
 const quest = @import("quest.zig");
+const avatar = @import("avatar.zig");
 const rest = @import("rest.zig");
 const shop = @import("shop.zig");
 const time = @import("time.zig");
@@ -74,6 +75,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (activePopup) |active| {
         const closed = switch (active) {
             .rest => rest.update(world),
+            .closet => avatar.update(world, delta) != null,
             .shop => shop.update(world),
             .quest => quest.update(world, delta),
         };
@@ -84,6 +86,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (world.takeEvent(OpenPopup)) |popup| {
         switch (popup) {
             .rest => rest.open(),
+            .closet => avatar.open(world, .closet),
             .shop => |id| shop.open(world, id),
             .quest => |offer| quest.open(offer),
         }
@@ -123,6 +126,7 @@ pub fn close() void {
 }
 
 pub fn draw(world: *const ecs.World) void {
+    if (activePopup == .closet) return avatar.draw();
     if (activePopup == .quest) return quest.draw();
     if (activePopup == .shop) return shop.draw(world);
 

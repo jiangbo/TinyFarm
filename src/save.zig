@@ -20,6 +20,7 @@ pub const Summary = struct { day: u32 = 0, timestamp: i64 = 0 };
 pub const Slot = union(enum) { empty, valid: Summary };
 
 pub const Player = struct {
+    avatar: resource.Avatar = .{},
     map: component.map.Id = .town,
     position: zhu.Vector2 = .zero,
     facing: component.actor.Facing = .down,
@@ -133,6 +134,7 @@ fn capture(gpa: std.mem.Allocator, world: *const World) Record {
             .map = world.getResource(resource.Map).id,
             .position = world.get(player, component.Position),
             .facing = character.facing,
+            .avatar = world.getResource(resource.Avatar).*,
         },
         .inventory = world.getResource(resource.Inventory).*,
         .quest = world.getResource(resource.Quest).*,
@@ -152,6 +154,7 @@ pub fn restoreCached(gpa: std.mem.Allocator, world: *World) Player {
     restoreMaps(gpa, record.maps);
     world.getResource(resource.Inventory).* = record.inventory;
     world.getResource(resource.Quest).* = record.quest;
+    world.getResource(resource.Avatar).* = record.player.avatar;
     return record.player;
 }
 
@@ -428,7 +431,7 @@ test "恢复已打开宝箱会移除动画组件" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
-    const frames = [_]zhu.Animation.Frame{
+    const clip = [_]zhu.Animation.Frame{
         .{ .index = 0 },
         .{ .index = 1 },
     };
@@ -437,7 +440,7 @@ test "恢复已打开宝箱会移除动画组件" {
     const chest = world.createEntity();
     world.add(chest, item.Chest{});
     const sheet = zhu.Sheet.init(image, .xy(16, 16));
-    const animation = zhu.SheetAnimator.init(sheet, &frames)
+    const animation = zhu.SheetAnimator.init(sheet, &clip)
         .withLoop(false).withPaused(true);
     world.add(chest, animation);
     world.add(chest, render.Sprite{ .image = image });

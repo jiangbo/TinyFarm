@@ -1,3 +1,4 @@
+pub const Avatar = @import("resource/Avatar.zig");
 pub const Clock = @import("resource/Clock.zig");
 pub const Inventory = @import("resource/Inventory.zig");
 pub const Map = @import("resource/Map.zig");

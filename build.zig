@@ -9,6 +9,7 @@ pub fn build(b: *std.Build) !void {
         .target = target,
         .optimize = optimize,
         .assets = b.path("assets/assets.zon"),
+        .trim = true,
     });
     const migu = b.dependency("migu", .{
         .target = target,

@@ -48,20 +48,2677 @@
             "custom/icon.png",
         },
         .items = .{
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Axe.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Hoe.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Idle.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Pickaxe.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Sickle.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Throwing items.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Walk.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Alex/Watering.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png" },
-            .{ .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Walk.png" },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Beard/Black.png",
+                .name = "idle/acc/beard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Beard/Blonde.png",
+                .name = "idle/acc/beard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Beard/Brown.png",
+                .name = "idle/acc/beard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Beard/Ginger.png",
+                .name = "idle/acc/beard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Butterfly/Blue.png",
+                .name = "idle/acc/butterfly/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Butterfly/Green.png",
+                .name = "idle/acc/butterfly/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Butterfly/Pink.png",
+                .name = "idle/acc/butterfly/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Butterfly/Purple.png",
+                .name = "idle/acc/butterfly/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Butterfly/Red.png",
+                .name = "idle/acc/butterfly/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Chicken.png",
+                .name = "idle/acc/chicken",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Cook.png",
+                .name = "idle/acc/cook",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Cow.png",
+                .name = "idle/acc/cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Deer.png",
+                .name = "idle/acc/deer",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Elf/1.png",
+                .name = "idle/acc/elf/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Elf/2.png",
+                .name = "idle/acc/elf/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Elf/3.png",
+                .name = "idle/acc/elf/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Elf/4.png",
+                .name = "idle/acc/elf/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Farm.png",
+                .name = "idle/acc/farm",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Frog.png",
+                .name = "idle/acc/frog",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Leprechaun.png",
+                .name = "idle/acc/leprechaun",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Pirate.png",
+                .name = "idle/acc/pirate",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Santa hat.png",
+                .name = "idle/acc/santa_hat",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Wizard.png",
+                .name = "idle/acc/wizard",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/pirate eye patch.png",
+                .name = "idle/acc/pirate_eyepatch",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Clothers/Farm/Blue.png",
+                .name = "idle/clothes/farm/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Clothers/Farm/Green.png",
+                .name = "idle/clothes/farm/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Clothers/Farm/Pink.png",
+                .name = "idle/clothes/farm/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Clothers/Farm/Purple.png",
+                .name = "idle/clothes/farm/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Clothers/Farm/Red.png",
+                .name = "idle/clothes/farm/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Female/Black.png",
+                .name = "idle/eyes/female/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Female/Blue.png",
+                .name = "idle/eyes/female/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Female/Brown.png",
+                .name = "idle/eyes/female/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Female/Green.png",
+                .name = "idle/eyes/female/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Male/Black.png",
+                .name = "idle/eyes/male/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Male/Blue.png",
+                .name = "idle/eyes/male/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Male/Brown.png",
+                .name = "idle/eyes/male/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Eyes/Male/Green.png",
+                .name = "idle/eyes/male/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Fawn/Black.png",
+                .name = "idle/hair/fawn/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Fawn/Blonde.png",
+                .name = "idle/hair/fawn/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Fawn/Brown.png",
+                .name = "idle/hair/fawn/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Fawn/Ginger.png",
+                .name = "idle/hair/fawn/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Iridessa/Black.png",
+                .name = "idle/hair/iridessa/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Iridessa/Blonde.png",
+                .name = "idle/hair/iridessa/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Iridessa/Brown.png",
+                .name = "idle/hair/iridessa/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Iridessa/Ginger.png",
+                .name = "idle/hair/iridessa/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Josh/Black.png",
+                .name = "idle/hair/josh/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Josh/Blonde.png",
+                .name = "idle/hair/josh/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Josh/Brown.png",
+                .name = "idle/hair/josh/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Josh/Ginger.png",
+                .name = "idle/hair/josh/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Lyria/Black.png",
+                .name = "idle/hair/lyria/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Lyria/Blonde.png",
+                .name = "idle/hair/lyria/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Lyria/Brown.png",
+                .name = "idle/hair/lyria/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Lyria/Ginger.png",
+                .name = "idle/hair/lyria/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Sebastian/Black.png",
+                .name = "idle/hair/sebastian/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Sebastian/Blonde.png",
+                .name = "idle/hair/sebastian/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Sebastian/Brown.png",
+                .name = "idle/hair/sebastian/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Sebastian/Ginger.png",
+                .name = "idle/hair/sebastian/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Silvermist/Black.png",
+                .name = "idle/hair/silvermist/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Silvermist/Blonde.png",
+                .name = "idle/hair/silvermist/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Silvermist/Brown.png",
+                .name = "idle/hair/silvermist/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Silvermist/Ginger.png",
+                .name = "idle/hair/silvermist/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Standard/Black.png",
+                .name = "idle/hair/standard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Standard/Blonde.png",
+                .name = "idle/hair/standard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Standard/Brown.png",
+                .name = "idle/hair/standard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Hair's/Standard/Ginger.png",
+                .name = "idle/hair/standard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Skins/1.png",
+                .name = "idle/skin/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Skins/2.png",
+                .name = "idle/skin/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Skins/3.png",
+                .name = "idle/skin/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Skins/4.png",
+                .name = "idle/skin/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Beard/Black.png",
+                .name = "walk/acc/beard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Beard/Blonde.png",
+                .name = "walk/acc/beard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Beard/Brown.png",
+                .name = "walk/acc/beard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Beard/Ginger.png",
+                .name = "walk/acc/beard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Butterfly/Blue.png",
+                .name = "walk/acc/butterfly/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Butterfly/Green.png",
+                .name = "walk/acc/butterfly/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Butterfly/Pink.png",
+                .name = "walk/acc/butterfly/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Butterfly/Purple.png",
+                .name = "walk/acc/butterfly/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Butterfly/Red.png",
+                .name = "walk/acc/butterfly/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Chicken.png",
+                .name = "walk/acc/chicken",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Cook.png",
+                .name = "walk/acc/cook",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Cow.png",
+                .name = "walk/acc/cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Deer.png",
+                .name = "walk/acc/deer",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Elf/1.png",
+                .name = "walk/acc/elf/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Elf/2.png",
+                .name = "walk/acc/elf/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Elf/3.png",
+                .name = "walk/acc/elf/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Elf/4.png",
+                .name = "walk/acc/elf/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Farm.png",
+                .name = "walk/acc/farm",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Frog.png",
+                .name = "walk/acc/frog",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Leprechaun.png",
+                .name = "walk/acc/leprechaun",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Pirate.png",
+                .name = "walk/acc/pirate",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Santa Hat.png",
+                .name = "walk/acc/santa_hat",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/Wizard.png",
+                .name = "walk/acc/wizard",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Acc/pirate eye patch.png",
+                .name = "walk/acc/pirate_eyepatch",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Clothers/Farm/Blue.png",
+                .name = "walk/clothes/farm/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Clothers/Farm/Green.png",
+                .name = "walk/clothes/farm/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Clothers/Farm/Pink.png",
+                .name = "walk/clothes/farm/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Clothers/Farm/Purple.png",
+                .name = "walk/clothes/farm/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Clothers/Farm/Red.png",
+                .name = "walk/clothes/farm/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Female/Black.png",
+                .name = "walk/eyes/female/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Female/Blue.png",
+                .name = "walk/eyes/female/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Female/Brown.png",
+                .name = "walk/eyes/female/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Female/Green.png",
+                .name = "walk/eyes/female/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Male/Black.png",
+                .name = "walk/eyes/male/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Male/Blue.png",
+                .name = "walk/eyes/male/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Male/Brown.png",
+                .name = "walk/eyes/male/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Eyes/Male/Green.png",
+                .name = "walk/eyes/male/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Fawn/Black.png",
+                .name = "walk/hair/fawn/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Fawn/Blonde.png",
+                .name = "walk/hair/fawn/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Fawn/Brown.png",
+                .name = "walk/hair/fawn/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Fawn/Ginger.png",
+                .name = "walk/hair/fawn/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Iridessa/Black.png",
+                .name = "walk/hair/iridessa/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Iridessa/Blonde.png",
+                .name = "walk/hair/iridessa/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Iridessa/Brown.png",
+                .name = "walk/hair/iridessa/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Iridessa/Ginger.png",
+                .name = "walk/hair/iridessa/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Josh/Black.png",
+                .name = "walk/hair/josh/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Josh/Blonde.png",
+                .name = "walk/hair/josh/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Josh/Brown.png",
+                .name = "walk/hair/josh/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Josh/Ginger.png",
+                .name = "walk/hair/josh/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Lyria/Black.png",
+                .name = "walk/hair/lyria/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Lyria/Blonde.png",
+                .name = "walk/hair/lyria/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Lyria/Brown.png",
+                .name = "walk/hair/lyria/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Lyria/Ginger.png",
+                .name = "walk/hair/lyria/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Sebastian/Black.png",
+                .name = "walk/hair/sebastian/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Sebastian/Blonde.png",
+                .name = "walk/hair/sebastian/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Sebastian/Brown.png",
+                .name = "walk/hair/sebastian/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Sebastian/Ginger.png",
+                .name = "walk/hair/sebastian/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Silvermist/Black.png",
+                .name = "walk/hair/silvermist/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Silvermist/Blonde.png",
+                .name = "walk/hair/silvermist/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Silvermist/Brown.png",
+                .name = "walk/hair/silvermist/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Silvermist/Ginger.png",
+                .name = "walk/hair/silvermist/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Standard/Black.png",
+                .name = "walk/hair/standard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Standard/Blonde.png",
+                .name = "walk/hair/standard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Standard/Brown.png",
+                .name = "walk/hair/standard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Hair's/Standard/Ginger.png",
+                .name = "walk/hair/standard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Skins/1.png",
+                .name = "walk/skin/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Skins/2.png",
+                .name = "walk/skin/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Skins/3.png",
+                .name = "walk/skin/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/2. Walk/Skins/4.png",
+                .name = "walk/skin/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Beard/Black.png",
+                .name = "hoe/acc/beard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Beard/Blonde.png",
+                .name = "hoe/acc/beard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Beard/Brown.png",
+                .name = "hoe/acc/beard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Beard/Ginger.png",
+                .name = "hoe/acc/beard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Butterfly/Blue.png",
+                .name = "hoe/acc/butterfly/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Butterfly/Green.png",
+                .name = "hoe/acc/butterfly/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Butterfly/Pink.png",
+                .name = "hoe/acc/butterfly/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Butterfly/Purple.png",
+                .name = "hoe/acc/butterfly/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Butterfly/Red.png",
+                .name = "hoe/acc/butterfly/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Chicken.png",
+                .name = "hoe/acc/chicken",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Cook.png",
+                .name = "hoe/acc/cook",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Cow.png",
+                .name = "hoe/acc/cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Deer.png",
+                .name = "hoe/acc/deer",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Elf/1.png",
+                .name = "hoe/acc/elf/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Elf/2.png",
+                .name = "hoe/acc/elf/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Elf/3.png",
+                .name = "hoe/acc/elf/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Elf/4.png",
+                .name = "hoe/acc/elf/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Farm.png",
+                .name = "hoe/acc/farm",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Frog.png",
+                .name = "hoe/acc/frog",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Leprechaun.png",
+                .name = "hoe/acc/leprechaun",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Pirate eyepatch.png",
+                .name = "hoe/acc/pirate_eyepatch",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Pirate.png",
+                .name = "hoe/acc/pirate",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Santa Hat.png",
+                .name = "hoe/acc/santa_hat",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Acc/Wizard.png",
+                .name = "hoe/acc/wizard",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Clothers/Farm/Blue.png",
+                .name = "hoe/clothes/farm/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Clothers/Farm/Green.png",
+                .name = "hoe/clothes/farm/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Clothers/Farm/Pink.png",
+                .name = "hoe/clothes/farm/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Clothers/Farm/Purple.png",
+                .name = "hoe/clothes/farm/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Clothers/Farm/Red.png",
+                .name = "hoe/clothes/farm/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Female/Black.png",
+                .name = "hoe/eyes/female/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Female/Blue.png",
+                .name = "hoe/eyes/female/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Female/Brown.png",
+                .name = "hoe/eyes/female/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Female/Green.png",
+                .name = "hoe/eyes/female/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Male/Black.png",
+                .name = "hoe/eyes/male/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Male/Blue.png",
+                .name = "hoe/eyes/male/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Male/Brown.png",
+                .name = "hoe/eyes/male/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Eyes/Male/Green.png",
+                .name = "hoe/eyes/male/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Fawn/Black.png",
+                .name = "hoe/hair/fawn/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Fawn/Blonde.png",
+                .name = "hoe/hair/fawn/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Fawn/Brown.png",
+                .name = "hoe/hair/fawn/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Fawn/Ginger.png",
+                .name = "hoe/hair/fawn/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Iridessa/Black.png",
+                .name = "hoe/hair/iridessa/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Iridessa/Blonde.png",
+                .name = "hoe/hair/iridessa/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Iridessa/Brown.png",
+                .name = "hoe/hair/iridessa/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Iridessa/Ginger.png",
+                .name = "hoe/hair/iridessa/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Josh/Black.png",
+                .name = "hoe/hair/josh/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Josh/Blonde.png",
+                .name = "hoe/hair/josh/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Josh/Brown.png",
+                .name = "hoe/hair/josh/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Josh/Ginger.png",
+                .name = "hoe/hair/josh/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Lyria/Black.png",
+                .name = "hoe/hair/lyria/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Lyria/Blonde.png",
+                .name = "hoe/hair/lyria/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Lyria/Brown.png",
+                .name = "hoe/hair/lyria/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Lyria/Ginger.png",
+                .name = "hoe/hair/lyria/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Sebastian/Black.png",
+                .name = "hoe/hair/sebastian/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Sebastian/Blonde.png",
+                .name = "hoe/hair/sebastian/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Sebastian/Brown.png",
+                .name = "hoe/hair/sebastian/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Sebastian/Ginger.png",
+                .name = "hoe/hair/sebastian/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Silvermist/Black.png",
+                .name = "hoe/hair/silvermist/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Silvermist/Blonde.png",
+                .name = "hoe/hair/silvermist/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Silvermist/Brown.png",
+                .name = "hoe/hair/silvermist/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Silvermist/Ginger.png",
+                .name = "hoe/hair/silvermist/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Standard/Black.png",
+                .name = "hoe/hair/standard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Standard/Blonde.png",
+                .name = "hoe/hair/standard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Standard/Brown.png",
+                .name = "hoe/hair/standard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Hair's/Standard/Ginger.png",
+                .name = "hoe/hair/standard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Skins/1.png",
+                .name = "hoe/skin/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Skins/2.png",
+                .name = "hoe/skin/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Skins/3.png",
+                .name = "hoe/skin/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Skins/4.png",
+                .name = "hoe/skin/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Weapons/Hoe/1.png",
+                .name = "weapon/hoe",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/4. Pickaxe, Hoe and Catching insects/Weapons/Pickaxe/1.png",
+                .name = "weapon/pickaxe",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Beard/Black.png",
+                .name = "axe/acc/beard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Beard/Blonde.png",
+                .name = "axe/acc/beard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Beard/Brown.png",
+                .name = "axe/acc/beard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Beard/Ginger.png",
+                .name = "axe/acc/beard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Butterfly/Blue.png",
+                .name = "axe/acc/butterfly/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Butterfly/Green.png",
+                .name = "axe/acc/butterfly/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Butterfly/Pink.png",
+                .name = "axe/acc/butterfly/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Butterfly/Purple.png",
+                .name = "axe/acc/butterfly/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Butterfly/Red.png",
+                .name = "axe/acc/butterfly/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Chicken.png",
+                .name = "axe/acc/chicken",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Cook.png",
+                .name = "axe/acc/cook",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Cow.png",
+                .name = "axe/acc/cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Deer.png",
+                .name = "axe/acc/deer",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Elf/1.png",
+                .name = "axe/acc/elf/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Elf/2.png",
+                .name = "axe/acc/elf/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Elf/3.png",
+                .name = "axe/acc/elf/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Elf/4.png",
+                .name = "axe/acc/elf/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Farm.png",
+                .name = "axe/acc/farm",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Frog.png",
+                .name = "axe/acc/frog",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Leprechaun.png",
+                .name = "axe/acc/leprechaun",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Pirate eyepatch.png",
+                .name = "axe/acc/pirate_eyepatch",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Pirate.png",
+                .name = "axe/acc/pirate",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Santa hat.png",
+                .name = "axe/acc/santa_hat",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Acc/Wizard.png",
+                .name = "axe/acc/wizard",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Clothers/Farm/Blue.png",
+                .name = "axe/clothes/farm/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Clothers/Farm/Green.png",
+                .name = "axe/clothes/farm/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Clothers/Farm/Pink.png",
+                .name = "axe/clothes/farm/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Clothers/Farm/Purple.png",
+                .name = "axe/clothes/farm/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Clothers/Farm/Red.png",
+                .name = "axe/clothes/farm/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Female/Black.png",
+                .name = "axe/eyes/female/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Female/Blue.png",
+                .name = "axe/eyes/female/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Female/Brown.png",
+                .name = "axe/eyes/female/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Female/Green.png",
+                .name = "axe/eyes/female/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Male/Black.png",
+                .name = "axe/eyes/male/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Male/Blue.png",
+                .name = "axe/eyes/male/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Male/Brown.png",
+                .name = "axe/eyes/male/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Eyes/Male/Green.png",
+                .name = "axe/eyes/male/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Fawn/Black.png",
+                .name = "axe/hair/fawn/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Fawn/Blonde.png",
+                .name = "axe/hair/fawn/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Fawn/Brown.png",
+                .name = "axe/hair/fawn/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Fawn/Ginger.png",
+                .name = "axe/hair/fawn/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Iridessa/Black.png",
+                .name = "axe/hair/iridessa/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Iridessa/Blonde.png",
+                .name = "axe/hair/iridessa/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Iridessa/Brown.png",
+                .name = "axe/hair/iridessa/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Iridessa/Ginger.png",
+                .name = "axe/hair/iridessa/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Josh/Black.png",
+                .name = "axe/hair/josh/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Josh/Blonde.png",
+                .name = "axe/hair/josh/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Josh/Brown.png",
+                .name = "axe/hair/josh/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Josh/Ginger.png",
+                .name = "axe/hair/josh/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Lyria/Black.png",
+                .name = "axe/hair/lyria/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Lyria/Blonde.png",
+                .name = "axe/hair/lyria/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Lyria/Brown.png",
+                .name = "axe/hair/lyria/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Lyria/Ginger.png",
+                .name = "axe/hair/lyria/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Sebastian/Black.png",
+                .name = "axe/hair/sebastian/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Sebastian/Blonde.png",
+                .name = "axe/hair/sebastian/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Sebastian/Brown.png",
+                .name = "axe/hair/sebastian/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Sebastian/Ginger.png",
+                .name = "axe/hair/sebastian/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Silvermist/Black.png",
+                .name = "axe/hair/silvermist/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Silvermist/Blonde.png",
+                .name = "axe/hair/silvermist/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Silvermist/Brown.png",
+                .name = "axe/hair/silvermist/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Silvermist/Ginger.png",
+                .name = "axe/hair/silvermist/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Standard/Black.png",
+                .name = "axe/hair/standard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Standard/Blonde.png",
+                .name = "axe/hair/standard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Standard/Brown.png",
+                .name = "axe/hair/standard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Hair's/Standard/Ginger.png",
+                .name = "axe/hair/standard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Skins/1.png",
+                .name = "axe/skin/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Skins/2.png",
+                .name = "axe/skin/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Skins/3.png",
+                .name = "axe/skin/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Skins/4.png",
+                .name = "axe/skin/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Weapons/Axe/1.png",
+                .name = "weapon/axe",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/5. Axe and Sickle/Weapons/Sickle/1.png",
+                .name = "weapon/sickle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Beard/Black.png",
+                .name = "watering/acc/beard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Beard/Blonde.png",
+                .name = "watering/acc/beard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Beard/Brown.png",
+                .name = "watering/acc/beard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Beard/Ginger.png",
+                .name = "watering/acc/beard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Butterfly/Blue.png",
+                .name = "watering/acc/butterfly/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Butterfly/Green.png",
+                .name = "watering/acc/butterfly/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Butterfly/Pink.png",
+                .name = "watering/acc/butterfly/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Butterfly/Purple.png",
+                .name = "watering/acc/butterfly/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Butterfly/Red.png",
+                .name = "watering/acc/butterfly/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Chicken.png",
+                .name = "watering/acc/chicken",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Cook.png",
+                .name = "watering/acc/cook",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Cow.png",
+                .name = "watering/acc/cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Deer.png",
+                .name = "watering/acc/deer",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Elf/1.png",
+                .name = "watering/acc/elf/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Elf/2.png",
+                .name = "watering/acc/elf/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Elf/3.png",
+                .name = "watering/acc/elf/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Elf/4.png",
+                .name = "watering/acc/elf/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Farm.png",
+                .name = "watering/acc/farm",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Frog.png",
+                .name = "watering/acc/frog",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Leprechaun.png",
+                .name = "watering/acc/leprechaun",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Pirate.png",
+                .name = "watering/acc/pirate",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Santa hat.png",
+                .name = "watering/acc/santa_hat",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/Wizard.png",
+                .name = "watering/acc/wizard",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Acc/pirate eye patch.png",
+                .name = "watering/acc/pirate_eyepatch",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Clothers/Farm/Blue.png",
+                .name = "watering/clothes/farm/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Clothers/Farm/Green.png",
+                .name = "watering/clothes/farm/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Clothers/Farm/Pink.png",
+                .name = "watering/clothes/farm/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Clothers/Farm/Purple.png",
+                .name = "watering/clothes/farm/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Clothers/Farm/Red.png",
+                .name = "watering/clothes/farm/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Female/Black.png",
+                .name = "watering/eyes/female/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Female/Blue.png",
+                .name = "watering/eyes/female/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Female/Brown.png",
+                .name = "watering/eyes/female/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Female/Green.png",
+                .name = "watering/eyes/female/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Male/Black.png",
+                .name = "watering/eyes/male/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Male/Blue.png",
+                .name = "watering/eyes/male/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Male/Brown.png",
+                .name = "watering/eyes/male/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Eyes/Male/Green.png",
+                .name = "watering/eyes/male/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Fawn/Black.png",
+                .name = "watering/hair/fawn/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Fawn/Blonde.png",
+                .name = "watering/hair/fawn/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Fawn/Brown.png",
+                .name = "watering/hair/fawn/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Fawn/Ginger.png",
+                .name = "watering/hair/fawn/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Iridessa/Black.png",
+                .name = "watering/hair/iridessa/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Iridessa/Blonde.png",
+                .name = "watering/hair/iridessa/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Iridessa/Brown.png",
+                .name = "watering/hair/iridessa/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Iridessa/Ginger.png",
+                .name = "watering/hair/iridessa/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Josh/Black.png",
+                .name = "watering/hair/josh/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Josh/Blonde.png",
+                .name = "watering/hair/josh/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Josh/Brown.png",
+                .name = "watering/hair/josh/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Josh/Ginger.png",
+                .name = "watering/hair/josh/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Lyria/Black.png",
+                .name = "watering/hair/lyria/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Lyria/Blonde.png",
+                .name = "watering/hair/lyria/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Lyria/Brown.png",
+                .name = "watering/hair/lyria/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Lyria/Ginger.png",
+                .name = "watering/hair/lyria/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Sebastian/Black.png",
+                .name = "watering/hair/sebastian/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Sebastian/Blonde.png",
+                .name = "watering/hair/sebastian/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Sebastian/Brown.png",
+                .name = "watering/hair/sebastian/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Sebastian/Ginger.png",
+                .name = "watering/hair/sebastian/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Silvermist/Black.png",
+                .name = "watering/hair/silvermist/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Silvermist/Blonde.png",
+                .name = "watering/hair/silvermist/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Silvermist/Brown.png",
+                .name = "watering/hair/silvermist/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Silvermist/Ginger.png",
+                .name = "watering/hair/silvermist/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Standard/Black.png",
+                .name = "watering/hair/standard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Standard/Blonde.png",
+                .name = "watering/hair/standard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Standard/Brown.png",
+                .name = "watering/hair/standard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Hair's/Standard/Ginger.png",
+                .name = "watering/hair/standard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Skins/1.png",
+                .name = "watering/skin/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Skins/2.png",
+                .name = "watering/skin/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Skins/3.png",
+                .name = "watering/skin/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Skins/4.png",
+                .name = "watering/skin/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/7. Watering/Weapons/Watering/1.png",
+                .name = "weapon/watering",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Beard/Black.png",
+                .name = "planting/acc/beard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Beard/Blonde.png",
+                .name = "planting/acc/beard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Beard/Brown.png",
+                .name = "planting/acc/beard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Beard/Ginger.png",
+                .name = "planting/acc/beard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Butterfly/Blue.png",
+                .name = "planting/acc/butterfly/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Butterfly/Green.png",
+                .name = "planting/acc/butterfly/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Butterfly/Pink.png",
+                .name = "planting/acc/butterfly/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Butterfly/Purple.png",
+                .name = "planting/acc/butterfly/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Butterfly/Red.png",
+                .name = "planting/acc/butterfly/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Chicken.png",
+                .name = "planting/acc/chicken",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Cook.png",
+                .name = "planting/acc/cook",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Cow.png",
+                .name = "planting/acc/cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Deer.png",
+                .name = "planting/acc/deer",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Elf/1.png",
+                .name = "planting/acc/elf/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Elf/2.png",
+                .name = "planting/acc/elf/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Elf/3.png",
+                .name = "planting/acc/elf/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Elf/4.png",
+                .name = "planting/acc/elf/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Farm.png",
+                .name = "planting/acc/farm",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Frog.png",
+                .name = "planting/acc/frog",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Leprechaun.png",
+                .name = "planting/acc/leprechaun",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Pirate.png",
+                .name = "planting/acc/pirate",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Santa Hat.png",
+                .name = "planting/acc/santa_hat",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/Wizard.png",
+                .name = "planting/acc/wizard",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Acc/pirate eye patch.png",
+                .name = "planting/acc/pirate_eyepatch",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Clothers/Farm/Blue.png",
+                .name = "planting/clothes/farm/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Clothers/Farm/Green.png",
+                .name = "planting/clothes/farm/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Clothers/Farm/Pink.png",
+                .name = "planting/clothes/farm/pink",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Clothers/Farm/Purple.png",
+                .name = "planting/clothes/farm/purple",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Clothers/Farm/Red.png",
+                .name = "planting/clothes/farm/red",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Female/Black.png",
+                .name = "planting/eyes/female/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Female/Blue.png",
+                .name = "planting/eyes/female/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Female/Brown.png",
+                .name = "planting/eyes/female/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Female/Green.png",
+                .name = "planting/eyes/female/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Male/Black.png",
+                .name = "planting/eyes/male/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Male/Blue.png",
+                .name = "planting/eyes/male/blue",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Male/Brown.png",
+                .name = "planting/eyes/male/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Eyes/Male/Green.png",
+                .name = "planting/eyes/male/green",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Fawn/Black.png",
+                .name = "planting/hair/fawn/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Fawn/Blonde.png",
+                .name = "planting/hair/fawn/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Fawn/Brown.png",
+                .name = "planting/hair/fawn/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Fawn/Ginger.png",
+                .name = "planting/hair/fawn/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Iridessa/Black.png",
+                .name = "planting/hair/iridessa/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Iridessa/Blonde.png",
+                .name = "planting/hair/iridessa/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Iridessa/Brown.png",
+                .name = "planting/hair/iridessa/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Iridessa/Ginger.png",
+                .name = "planting/hair/iridessa/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Josh/Black.png",
+                .name = "planting/hair/josh/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Josh/Blonde.png",
+                .name = "planting/hair/josh/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Josh/Brown.png",
+                .name = "planting/hair/josh/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Josh/Ginger.png",
+                .name = "planting/hair/josh/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Lyria/Black.png",
+                .name = "planting/hair/lyria/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Lyria/Blonde.png",
+                .name = "planting/hair/lyria/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Lyria/Brown.png",
+                .name = "planting/hair/lyria/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Lyria/Ginger.png",
+                .name = "planting/hair/lyria/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Sebastian/Black.png",
+                .name = "planting/hair/sebastian/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Sebastian/Blonde.png",
+                .name = "planting/hair/sebastian/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Sebastian/Brown.png",
+                .name = "planting/hair/sebastian/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Sebastian/Ginger.png",
+                .name = "planting/hair/sebastian/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Silvermist/Black.png",
+                .name = "planting/hair/silvermist/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Silvermist/Blonde.png",
+                .name = "planting/hair/silvermist/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Silvermist/Brown.png",
+                .name = "planting/hair/silvermist/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Silvermist/Ginger.png",
+                .name = "planting/hair/silvermist/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Standard/Black.png",
+                .name = "planting/hair/standard/black",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Standard/Blonde.png",
+                .name = "planting/hair/standard/blonde",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Standard/Brown.png",
+                .name = "planting/hair/standard/brown",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Hair's/Standard/Ginger.png",
+                .name = "planting/hair/standard/ginger",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Skins/1.png",
+                .name = "planting/skin/1",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Skins/2.png",
+                .name = "planting/skin/2",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Skins/3.png",
+                .name = "planting/skin/3",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/PNG/13.4 Carrying - Throwing items/Skins/4.png",
+                .name = "planting/skin/4",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Beard/Black.png",
+                .regions = .{.{
+                    .name = "portrait/acc/beard/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Beard/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/acc/beard/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Beard/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/acc/beard/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Beard/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/acc/beard/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Butterfly/Blue.png",
+                .regions = .{.{
+                    .name = "portrait/acc/butterfly/blue",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Butterfly/Green.png",
+                .regions = .{.{
+                    .name = "portrait/acc/butterfly/green",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Butterfly/Pink.png",
+                .regions = .{.{
+                    .name = "portrait/acc/butterfly/pink",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Butterfly/Purple.png",
+                .regions = .{.{
+                    .name = "portrait/acc/butterfly/purple",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Butterfly/Red.png",
+                .regions = .{.{
+                    .name = "portrait/acc/butterfly/red",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Chicken.png",
+                .regions = .{.{
+                    .name = "portrait/acc/chicken",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Cook.png",
+                .regions = .{.{
+                    .name = "portrait/acc/cook",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Cow.png",
+                .regions = .{.{
+                    .name = "portrait/acc/cow",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Deer.png",
+                .regions = .{.{
+                    .name = "portrait/acc/deer",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Farm.png",
+                .regions = .{.{
+                    .name = "portrait/acc/farm",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Frog.png",
+                .regions = .{.{
+                    .name = "portrait/acc/frog",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Leprechaun.png",
+                .regions = .{.{
+                    .name = "portrait/acc/leprechaun",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Pirate eyepatch.png",
+                .regions = .{.{
+                    .name = "portrait/acc/pirate_eyepatch",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Pirate.png",
+                .regions = .{.{
+                    .name = "portrait/acc/pirate",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Santa Hat.png",
+                .regions = .{.{
+                    .name = "portrait/acc/santa_hat",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Acc/Wizard.png",
+                .regions = .{.{
+                    .name = "portrait/acc/wizard",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Female/Blue.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/female/blue",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Female/Green.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/female/green",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Female/Pink.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/female/pink",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Female/Purple.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/female/purple",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Female/Red.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/female/red",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Male/Blue.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/male/blue",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Male/Green.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/male/green",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Male/Pink.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/male/pink",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Male/Purple.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/male/purple",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Clothers/Male/Red.png",
+                .regions = .{.{
+                    .name = "portrait/clothes/male/red",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Eyes/Black.png",
+                .regions = .{.{
+                    .name = "portrait/eyes/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Eyes/Blue.png",
+                .regions = .{.{
+                    .name = "portrait/eyes/blue",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Eyes/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/eyes/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Eyes/Green.png",
+                .regions = .{.{
+                    .name = "portrait/eyes/green",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Fawn/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/fawn/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Fawn/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/fawn/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Fawn/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/fawn/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Fawn/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/fawn/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Iridessa/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/iridessa/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Iridessa/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/iridessa/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Iridessa/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/iridessa/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Iridessa/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/iridessa/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Josh/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/josh/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Josh/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/josh/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Josh/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/josh/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Josh/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/josh/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Lyria/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/lyria/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Lyria/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/lyria/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Lyria/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/lyria/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Lyria/blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/lyria/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Sebastian/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/sebastian/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Sebastian/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/sebastian/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Sebastian/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/sebastian/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Sebastian/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/sebastian/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Silvermist/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/silvermist/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Silvermist/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/silvermist/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Silvermist/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/silvermist/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Silvermist/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/silvermist/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Standart/Black.png",
+                .regions = .{.{
+                    .name = "portrait/hair/standard/black",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Standart/Blonde.png",
+                .regions = .{.{
+                    .name = "portrait/hair/standard/blonde",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Standart/Brown.png",
+                .regions = .{.{
+                    .name = "portrait/hair/standard/brown",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Hair/Standart/Ginger.png",
+                .regions = .{.{
+                    .name = "portrait/hair/standard/ginger",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Elf/1.png",
+                .regions = .{.{
+                    .name = "portrait/ears/elf/1",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Elf/2.png",
+                .regions = .{.{
+                    .name = "portrait/ears/elf/2",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Elf/3.png",
+                .regions = .{.{
+                    .name = "portrait/ears/elf/3",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Elf/4.png",
+                .regions = .{.{
+                    .name = "portrait/ears/elf/4",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Human/1.png",
+                .regions = .{.{
+                    .name = "portrait/ears/human/1",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Human/2.png",
+                .regions = .{.{
+                    .name = "portrait/ears/human/2",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Human/3.png",
+                .regions = .{.{
+                    .name = "portrait/ears/human/3",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Ears/Human/4.png",
+                .regions = .{.{
+                    .name = "portrait/ears/human/4",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Female/1.png",
+                .regions = .{.{
+                    .name = "portrait/skin/female/1",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Female/2.png",
+                .regions = .{.{
+                    .name = "portrait/skin/female/2",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Female/3.png",
+                .regions = .{.{
+                    .name = "portrait/skin/female/3",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Female/4.png",
+                .regions = .{.{
+                    .name = "portrait/skin/female/4",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Male/1.png",
+                .regions = .{.{
+                    .name = "portrait/skin/male/1",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Male/2.png",
+                .regions = .{.{
+                    .name = "portrait/skin/male/2",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Male/3.png",
+                .regions = .{.{
+                    .name = "portrait/skin/male/3",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/PNG/Skins/Male/4.png",
+                .regions = .{.{
+                    .name = "portrait/skin/male/4",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png",
+                .name = "josh/idle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Walk.png",
+                .name = "josh/walk",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Idle.png",
+                .name = "lyria/idle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Lyria/Walk.png",
+                .name = "lyria/walk",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Idle.png",
+                .name = "manu/idle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Manu/Walk.png",
+                .name = "manu/walk",
+                .grid = .{ .w = 32, .h = 32 },
+            },
             .{
                 .path = "farm-rpg/Character and Portrait/Portrait/Premade/9.png",
                 .regions = .{.{
@@ -75,8 +2732,16 @@
             .{ .path = "farm-rpg/Exterior/Houses/8.png" },
             .{ .path = "farm-rpg/Exterior/Road.png" },
             .{ .path = "farm-rpg/Exterior/Water fountain.png" },
-            .{ .path = "farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png" },
-            .{ .path = "farm-rpg/Farm Animals/Sheep/Sheep Male 2.png" },
+            .{
+                .path = "farm-rpg/Farm Animals/Cow/Common Cow/Female Cow Black.png",
+                .name = "cow",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Farm Animals/Sheep/Sheep Male 2.png",
+                .name = "sheep",
+                .grid = .{ .w = 32, .h = 32 },
+            },
             .{
                 .path = "farm-rpg/Farm Crops/Spring/Spring Crops.png",
                 .regions = .{
@@ -115,11 +2780,23 @@
                 },
             },
             .{ .path = "farm-rpg/Farm/Props/Spring/Ground stones.png" },
-            .{ .path = "farm-rpg/Farm/Props/Spring/props water.png" },
-            .{ .path = "farm-rpg/Farm/Tileset/Modular/ALL props seasons.png" },
-            // 以下四张瓦片集保留原路径作为资源 ID 的依据。Tiled 按原列数计算坐标，
+            // 以下瓦片集保留原路径作为资源 ID 的依据。Tiled 按原列数计算坐标，
             // 只裁右边和下边，覆盖地图引用和已导出的 Wang 规则。
             // 新增瓦片、对象、动画帧或地形规则时，需复核对应矩形。
+            .{
+                .path = "farm-rpg/Farm/Props/Spring/props water.png",
+                .regions = .{.{
+                    .name = "farm-rpg/Farm/Props/Spring/props water.png",
+                    .rect = .{ .x = 0, .y = 0, .w = 96, .h = 96 },
+                }},
+            },
+            .{
+                .path = "farm-rpg/Farm/Tileset/Modular/ALL props seasons.png",
+                .regions = .{.{
+                    .name = "farm-rpg/Farm/Tileset/Modular/ALL props seasons.png",
+                    .rect = .{ .x = 0, .y = 0, .w = 352, .h = 144 },
+                }},
+            },
             .{
                 .path = "farm-rpg/Farm/Tileset/Modular/Tileset Grass Cliff Tileset Spring.png",
                 .regions = .{.{

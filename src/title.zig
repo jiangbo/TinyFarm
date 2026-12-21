@@ -3,10 +3,12 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const pause = @import("ui/pause.zig");
+const avatar = @import("ui/avatar.zig");
 const save = @import("ui/save.zig");
 const Settings = @import("resource.zig").Settings;
 const widget = zhu.extend.widget;
 
+/// 确认创建角色或读档后，由场景管理器接手切图。
 pub const Request = enum { start, load };
 const Button = enum(u8) { start, load, exit };
 
@@ -15,7 +17,8 @@ const logo = zhu.image(.@"textures/UI/farm-rpg-logo.png");
 var mainMenu: widget.Menu = @import("zon/title.zon");
 var background: zhu.Image = undefined;
 var elapsed: f32 = 0;
-var loadOpen = false;
+/// 标题场景当前显示的页面。取消读档或创建角色时回到主菜单。
+var page: enum { main, load, create } = .main;
 
 pub fn init() void {
     background = zhu.assets.loadImage(.titleBackground, .{});
@@ -26,7 +29,7 @@ pub fn enter(world: *ecs.World) void {
     zhu.camera.main.reset();
     zhu.music.play(.title, .{ .fadeIn = 0.2 });
     elapsed = 0;
-    loadOpen = false;
+    page = .main;
 }
 
 pub fn exit() void {
@@ -35,9 +38,16 @@ pub fn exit() void {
 
 pub fn update(world: *ecs.World, delta: f32) ?Request {
     elapsed += delta;
-    if (loadOpen) {
+    if (page == .create) {
+        if (avatar.update(world, delta)) |result| {
+            if (result == .confirm) return .start;
+            page = .main;
+        }
+        return null;
+    }
+    if (page == .load) {
         if (save.update(world)) |req| switch (req) {
-            .close => loadOpen = false,
+            .close => page = .main,
             .load => return .load,
         };
         return null;
@@ -46,10 +56,13 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 
     if (mainMenu.update(.{})) |value| {
         switch (@as(Button, @fromBackingInt(@intCast(value)))) {
-            .start => return .start,
+            .start => {
+                avatar.open(world, .create);
+                page = .create;
+            },
             .load => {
                 save.open(.load);
-                loadOpen = true;
+                page = .load;
             },
             .exit => zhu.window.exit(),
         }
@@ -58,6 +71,8 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 }
 
 pub fn draw(world: *const ecs.World) void {
+    // 创建角色占满整个画面，读档窗口则叠在主菜单上。
+    if (page == .create) return avatar.draw();
     zhu.batch.drawImage(background, .zero, .{
         .size = zhu.camera.size(),
     });
@@ -69,5 +84,5 @@ pub fn draw(world: *const ecs.World) void {
 
     mainMenu.draw();
     pause.draw(world);
-    if (loadOpen) save.draw();
+    if (page == .load) save.draw();
 }
