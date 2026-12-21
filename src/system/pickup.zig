@@ -49,7 +49,7 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     if (!hasGains and !full) return;
-    const notice = world.getResource(resource.Notice).normal();
+    const notice = world.getResource(resource.Notice).item();
     if (!hasGains) {
         // 满包时每帧都会重试，不覆盖仍在显示的提示。
         if (notice.timer <= 0) notice.show(zhu.i18n.get(.@"inventory.full"));

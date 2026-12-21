@@ -15,9 +15,10 @@ const Shape = component.motion.Shape;
 pub fn update(world: *World) void {
     const target = world.current(Interact) orelse return;
     const chest = world.getPtr(target, ?Chest) orelse return;
-    const notice = world.getResource(resource.Notice).normal();
+    const notices = world.getResource(resource.Notice);
 
     if (chest.opened) {
+        const notice = notices.normal();
         notice.show(zhu.i18n.get(.@"dialogue.home_exterior.seed_cache.empty"));
         notice.target = world.entities.to(target);
         return;
@@ -25,7 +26,8 @@ pub fn update(world: *World) void {
 
     // 宝箱奖励允许部分领取，背包满时剩余数量留在宝箱里。
     const inv = world.getResource(resource.Inventory);
-    notice.reset();
+    const items = notices.item();
+    items.reset();
     var full = false;
     for (std.enums.values(ItemId)) |itemId| {
         const count = chest.items.get(itemId);
@@ -37,18 +39,19 @@ pub fn update(world: *World) void {
         if (taken > 0) {
             const name = zhu.i18n.get(config.Item.get(itemId).name);
             const args = .{ .item = name, .count = taken };
-            notice.addLineI18n(.@"reward.item_gained", args);
+            items.addLineI18n(.@"reward.item_gained", args);
         }
         if (remaining > 0) full = true;
     }
 
     if (full) {
-        notice.addLine(zhu.i18n.get(.@"inventory.full"));
+        items.addLine(zhu.i18n.get(.@"inventory.full"));
         return;
     }
 
     chest.opened = true;
-    notice.show(zhu.i18n.get(.@"dialogue.home_exterior.seed_cache.found"));
+    const found = zhu.i18n.get(.@"dialogue.home_exterior.seed_cache.found");
+    notices.normal().show(found);
 
     // anim_id 地图摆件已经是非循环动画，交互只负责重新播放。
     world.getPtr(target, zhu.SheetAnimator).reset();
