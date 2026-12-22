@@ -58,8 +58,8 @@ pub fn update(world: *ecs.World, delta: f32) bool {
         .right = zhu.action.pressed(.right),
         .confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH }),
     };
-    if (actions.update(origin, .{ .nav = nav })) |event| {
-        switch (@as(Action, @fromBackingInt(event))) {
+    if (actions.updateEnum(Action, origin, .{ .nav = nav })) |event| {
+        switch (event) {
             .accept => _ = world.getResource(resource.Quest).accept(offer.id),
             .decline => {},
         }

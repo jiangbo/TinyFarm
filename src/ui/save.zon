@@ -4,7 +4,7 @@
         .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 153 },
         .panel = .{
             .size = .{ .x = 376, .y = 296 },
-            .paint = .{ .color = .{ .r = 0, .g = 0, .b = 0, .a = 191 } },
+            .paint = .{ .background = .{ .r = 0, .g = 0, .b = 0, .a = 191 } },
         },
         .title = .{
             .position = .{ .x = 188, .y = 12 },
@@ -222,7 +222,7 @@
         .cancelEvent = 1,
         .panel = .{
             .size = .{ .x = 280, .y = 140 },
-            .paint = .{ .color = .{ .r = 0, .g = 0, .b = 0, .a = 217 } },
+            .paint = .{ .background = .{ .r = 0, .g = 0, .b = 0, .a = 217 } },
         },
         .title = .{
             .option = .{ .anchor = .{ .x = 0.5, .y = 0.5 } },

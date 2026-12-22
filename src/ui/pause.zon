@@ -31,7 +31,7 @@
         .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 153 },
         .panel = .{
             .size = .{ .x = 192, .y = 328 },
-            .paint = .{ .color = .{ .r = 0, .g = 0, .b = 0, .a = 191 } },
+            .paint = .{ .background = .{ .r = 0, .g = 0, .b = 0, .a = 191 } },
         },
         .buttons = .{
             .hoverSound = .{ .name = .hover },

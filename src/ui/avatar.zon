@@ -43,7 +43,7 @@
                 .size = .{ .x = 116, .y = 22 },
             },
             .style = .{
-                .paint = .{ .color = .{ .r = 217, .g = 168, .b = 138, .a = 51 } },
+                .paint = .{ .background = .{ .r = 217, .g = 168, .b = 138, .a = 51 } },
                 .focusBorder = .{ .r = 122, .g = 162, .b = 247 },
                 .padding = .{ .x = 5, .y = 6 },
                 .rightPadding = 7,

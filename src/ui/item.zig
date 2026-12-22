@@ -22,7 +22,13 @@ pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.R
 pub fn drawTooltip(itemId: config.Item.Id, anchor: TooltipAnchor) void {
     const item = config.Item.get(itemId);
 
-    const option = tooltip.text;
+    var option = tooltip.text;
+    if (anchor == .beside) {
+        const rect = anchor.beside;
+        const space = @max(rect.min.x, zhu.camera.size().x - rect.max().x);
+        const width = @max(tooltip.minSize.x, space - 12);
+        option.max = @min(option.max, width - tooltip.padding.x * 2);
+    }
     const categoryColor = zhu.Color.gray(51, 255).toSrgb();
     const categoryOption = option.with(.color, categoryColor);
     const lines = [_]zhu.text.Line{

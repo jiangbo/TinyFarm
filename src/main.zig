@@ -82,13 +82,16 @@ fn deinit() void {
     scene.deinit();
 }
 
+const App = zhu.window.App(init, frame, deinit, .{
+    .gamepad = true,
+    .ime = true,
+});
+
 pub fn main(initInfo: std.process.Init) void {
     zhu.setup(initInfo, .{ .storage = "farm" });
-    zhu.window.run("迷你农场", .xy(1280, 720), .{
+
+    App.run("迷你农场", .xy(1280, 720), .{
         .logicSize = .xy(640, 360),
-        .disableIME = false,
-        .gamepad = true,
-        .callbacks = .{ .init = init, .frame = frame, .deinit = deinit },
     });
 }
 

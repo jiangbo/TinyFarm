@@ -1,4 +1,3 @@
-const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -36,13 +35,9 @@ const bagButton: Gamepad.Option = .{
     .binding = .{ .action = .inventory },
     .label = .{ .name = .@"action.backpack" },
 };
-const useButton: Gamepad.Option = .{
-    .binding = .{ .action = .use_item },
-    .label = .{ .name = .@"inventory.action.use" },
-};
 
 pub const Request = pause.Request;
-const Popup = std.meta.Tag(OpenPopup);
+const Popup = enum { rest, closet, shop, quest, inventory };
 
 var activePopup: ?Popup = null;
 var playPad: Gamepad = undefined;
@@ -53,7 +48,7 @@ pub fn init() void {
     playPad.buttons.set(.menu, bagButton);
     playPad.buttons.set(.action, interactButton);
 
-    inventory.init();
+    inventory.reset();
     save.init();
     rest.init();
 }
@@ -64,22 +59,18 @@ pub fn resetInventory() void {
     inventory.reset();
 }
 
-fn hotbarLabel(visible: bool) zhu.text.Ref {
-    if (visible) return .{ .name = .@"action.hide_hotbar" };
-    return .{ .name = .@"action.show_hotbar" };
-}
-
 pub fn update(world: *ecs.World, delta: f32) ?Request {
     notice.update(world, delta);
 
     if (activePopup) |active| {
         const closed = switch (active) {
+            .inventory => inventory.update(world),
             .rest => rest.update(world),
             .closet => avatar.update(world, delta) != null,
             .shop => shop.update(world),
             .quest => quest.update(world, delta),
         };
-        if (closed) activePopup = null;
+        if (closed) closePopup();
         return .block;
     }
 
@@ -90,31 +81,23 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
             .shop => |id| shop.open(world, id),
             .quest => |offer| quest.open(offer),
         }
-        activePopup = std.meta.activeTag(popup);
+        activePopup = zhu.enums.fromTag(Popup, popup);
         return .block;
     }
 
     if (pause.update(world, .play)) |req| return req;
 
-    playPad.updateButtons();
     const talking = world.current(Dialog) != null;
     const menu: Gamepad.Option = if (talking) .hidden else bagButton;
-    const bagState = if (talking) .closed else inventory.update(world);
-    const options: [2]Gamepad.Option = switch (bagState) {
-        .closed => .{ toolButton, interactButton },
-        .open => |bag| .{ if (bag.canUse) useButton else .hidden, .{
-            .binding = .{ .action = .hotbar },
-            .label = hotbarLabel(bag.barVisible),
-        } },
-    };
-    const enter, const action = options;
-    const changed = playPad.bindingChanged(.menu, menu.binding) or
-        playPad.bindingChanged(.enter, enter.binding) or
-        playPad.bindingChanged(.action, action.binding);
-    if (changed) playPad.cancelButtons();
+    if (playPad.bindingChanged(.menu, menu.binding)) playPad.cancelButtons();
     playPad.buttons.set(.menu, menu);
-    playPad.buttons.set(.enter, enter);
-    playPad.buttons.set(.action, action);
+    playPad.updateButtons();
+    if (!talking and inventory.updateHud(world)) {
+        activePopup = .inventory;
+        playPad.reset();
+        zhu.touch.block();
+        return .block;
+    }
     time.update(world);
     playPad.updateStick();
     return null;
@@ -122,19 +105,28 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 
 pub fn close() void {
     pause.close();
+    closePopup();
+}
+
+fn closePopup() void {
+    if (activePopup == .inventory) inventory.close();
     activePopup = null;
 }
 
 pub fn draw(world: *const ecs.World) void {
-    if (activePopup == .closet) return avatar.draw();
-    if (activePopup == .quest) return quest.draw();
-    if (activePopup == .shop) return shop.draw(world);
+    if (activePopup) |active| switch (active) {
+        .inventory => return inventory.draw(world),
+        .closet => return avatar.draw(),
+        .quest => return quest.draw(),
+        .shop => return shop.draw(world),
+        .rest => {},
+    };
 
     time.draw(world);
     if (world.current(Dialog)) |entity| {
         drawDialog(world, entity);
     } else {
-        inventory.draw(world);
+        inventory.drawHud(world);
     }
     pause.draw(world);
 

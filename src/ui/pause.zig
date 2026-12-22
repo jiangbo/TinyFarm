@@ -53,7 +53,7 @@ pub fn update(world: *ecs.World, mode: Mode) ?Request {
 
 fn updateButton(mode: Mode) ?Request {
     const clicked = corner.update(buttonOrigin());
-    if (!clicked and (corner.disabled or !zhu.action.released(.pause))) {
+    if (!clicked and (corner.disabled or !zhu.action.pressed(.pause))) {
         const active = corner.hovered() or corner.click.pressed();
         if (active) zhu.mouse.block();
         return null;

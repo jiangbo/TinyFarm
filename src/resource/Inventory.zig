@@ -8,6 +8,7 @@ pub const capacity = 40;
 pub const Bag = zhu.extend.slot.BagT(ItemId, capacity, stackLimit, .{
     .hotbar = 10,
     .autoBind = true,
+    .mergeOnSort = false,
 });
 const Self = @This();
 
@@ -77,4 +78,27 @@ pub fn useAt(self: *Self, index: usize) Use {
     const product = config.Item.get(slot.item).product orelse return .none;
     if (!self.bag.useAt(index, product)) return .full;
     return .{ .item = product };
+}
+
+pub fn sort(self: *Self) void {
+    self.bag.sort(before);
+}
+
+fn before(left: Stack, right: Stack) bool {
+    const x = config.Item.get(left.item);
+    const y = config.Item.get(right.item);
+    if (x.category != y.category) return rank(x.category) < rank(y.category);
+    return std.mem.lessThan(u8, @tagName(x.name), @tagName(y.name));
+}
+
+fn rank(category: zhu.i18n.Name) u8 {
+    return switch (category) {
+        .@"item.category.tool" => 0,
+        .@"item.category.seed" => 1,
+        .@"item.category.consumable" => 2,
+        .@"item.category.crop" => 3,
+        .@"item.category.material" => 4,
+        .@"item.category.equipment" => 5,
+        else => 6,
+    };
 }

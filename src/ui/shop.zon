@@ -141,7 +141,7 @@
     .tabMark = .{
         .position = .{ .x = 0, .y = 18 },
         .size = .{ .x = 95, .y = 2 },
-        .paint = .{ .color = .{ .r = 94, .g = 202, .b = 255 } },
+        .paint = .{ .background = .{ .r = 94, .g = 202, .b = 255 } },
     },
     .scroll = .{
         .rect = .{
@@ -155,9 +155,9 @@
                 .size = .{ .x = 4, .y = 170 },
             },
             .style = .{
-                .track = .{ .color = .{ .r = 217, .g = 168, .b = 138, .a = 51 } },
-                .thumb = .{ .color = .{ .r = 181, .g = 111, .b = 93, .a = 221 } },
-                .thumbHover = .{ .color = .{ .r = 181, .g = 111, .b = 93, .a = 221 } },
+                .track = .{ .background = .{ .r = 217, .g = 168, .b = 138, .a = 51 } },
+                .thumb = .{ .background = .{ .r = 181, .g = 111, .b = 93, .a = 221 } },
+                .thumbHover = .{ .background = .{ .r = 181, .g = 111, .b = 93, .a = 221 } },
             },
         },
     },
@@ -175,7 +175,7 @@
                 },
                 .hover = .{
                     .paint = .{
-                        .color = .{ .r = 65, .g = 72, .b = 104, .a = 136 },
+                        .background = .{ .r = 65, .g = 72, .b = 104, .a = 136 },
                     },
                     .text = .{
                         .color = .{ .r = 247, .g = 247, .b = 247 },
@@ -186,7 +186,7 @@
                 },
                 .selected = .{
                     .paint = .{
-                        .color = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+                        .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
                     },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
@@ -197,7 +197,7 @@
                 },
                 .pressed = .{
                     .paint = .{
-                        .color = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+                        .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
                     },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
@@ -263,7 +263,7 @@
         .divider = .{
             .position = .{ .x = -290, .y = 62 },
             .size = .{ .x = 290, .y = 1 },
-            .paint = .{ .color = .{ .r = 217, .g = 168, .b = 138, .a = 102 } },
+            .paint = .{ .background = .{ .r = 217, .g = 168, .b = 138, .a = 102 } },
         },
         .captions = .{
             .{

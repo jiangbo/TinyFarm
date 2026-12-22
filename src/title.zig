@@ -54,19 +54,18 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     }
     if (pause.update(world, .title) != null) return null;
 
-    if (mainMenu.update(.{})) |value| {
-        switch (@as(Button, @fromBackingInt(@intCast(value)))) {
-            .start => {
-                avatar.open(world, .create);
-                page = .create;
-            },
-            .load => {
-                save.open(.load);
-                page = .load;
-            },
-            .exit => zhu.window.exit(),
-        }
-    }
+    if (mainMenu.updateEnum(Button, .{})) |button| switch (button) {
+        .start => {
+            avatar.open(world, .create);
+            page = .create;
+        },
+        .load => {
+            save.open(.load);
+            page = .load;
+        },
+        .exit => zhu.window.exit(),
+    };
+
     return null;
 }
 

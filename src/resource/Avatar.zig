@@ -181,7 +181,7 @@ fn portraits(
     return result;
 }
 
-pub fn drawPortrait(self: Avatar, pos: zhu.Vector2) void {
+pub fn drawPortrait(self: Avatar, pos: zhu.Vector2, size: f32) void {
     const skins = comptime variants.get(.skin);
     const colors: []const []const u8 = &.{ "blue", "green", "pink", "purple", "red" };
     const skin = comptime [_][skins.len]zhu.Image{
@@ -205,8 +205,8 @@ pub fn drawPortrait(self: Avatar, pos: zhu.Vector2) void {
         skin[gender][tone], ears,               clothes[gender][c.get(.clothes)],
         eyes[c.get(.eyes)], hair[c.get(.hair)],
     };
-    for (parts) |part| zhu.batch.drawImage(part, pos, .{ .size = .all(192) });
+    for (parts) |part| zhu.batch.drawImage(part, pos, .{ .size = .all(size) });
     if (item > 0 and item <= acc.len) {
-        zhu.batch.drawImage(acc[item - 1], pos, .{ .size = .all(192) });
+        zhu.batch.drawImage(acc[item - 1], pos, .{ .size = .all(size) });
     }
 }

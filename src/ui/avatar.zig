@@ -201,7 +201,7 @@ pub fn draw() void {
 
     const portraitBox = layout.portraitBox.offset(origin);
     zhu.batch.drawRectBorder(portraitBox, .{ .color = layout.border });
-    draft.drawPortrait(origin.add(layout.portrait));
+    draft.drawPortrait(origin.add(layout.portrait), 192);
     layout.card.draw(origin);
     group.draw(origin);
     const row = &layout.row;

@@ -25,8 +25,12 @@
         .tool = .{ .G, .PAD_SOUTH },
         .use_item = .{ .U, .PAD_SOUTH },
         .light = .{ .L, .PAD_EAST },
-        .inventory = .{ .I, .PAD_NORTH },
-        .hotbar = .{ .TAB, .PAD_BACK },
+        .inventory = .{ .I, .PAD_BACK },
+        .inventory_equipment = .{.C},
+        .inventory_quests = .{.J},
+        .inventory_map = .{.M},
+        .inventory_options = .{.O},
+        .hotbar = .{ .TAB, .PAD_NORTH },
         .hotbar_prev = .{.PAD_LB},
         .hotbar_next = .{.PAD_RB},
         .hotbars = .{ ._1, ._2, ._3, ._4, ._5, ._6, ._7, ._8, ._9, ._0 },
@@ -2976,6 +2980,42 @@
             .{
                 .path = "farm-rpg/UI/HUD.png",
                 .regions = .{
+                    .{
+                        .name = "ui/tab/equipment",
+                        .rect = .{ .x = 96, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/tab/options",
+                        .rect = .{ .x = 144, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/sort",
+                        .rect = .{ .x = 368, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/sort/pressed",
+                        .rect = .{ .x = 368, .y = 48, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/trash",
+                        .rect = .{ .x = 64, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/button/trash/open",
+                        .rect = .{ .x = 80, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/tab/inventory",
+                        .rect = .{ .x = 48, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/tab/quest",
+                        .rect = .{ .x = 112, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/tab/map",
+                        .rect = .{ .x = 64, .y = 32, .w = 16, .h = 16 },
+                    },
                     .{
                         .name = "ui/button/prev/normal",
                         .rect = .{ .x = 384, .y = 0, .w = 16, .h = 16 },
