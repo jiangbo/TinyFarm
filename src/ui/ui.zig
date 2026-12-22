@@ -92,11 +92,15 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (playPad.bindingChanged(.menu, menu.binding)) playPad.cancelButtons();
     playPad.buttons.set(.menu, menu);
     playPad.updateButtons();
-    if (!talking and inventory.updateHud(world)) {
-        activePopup = .inventory;
-        playPad.reset();
-        zhu.touch.block();
-        return .block;
+    if (!talking) {
+        if (inventory.takeShortcut()) |tab| {
+            inventory.open(tab);
+            activePopup = .inventory;
+            playPad.reset();
+            zhu.touch.block();
+            return .block;
+        }
+        inventory.updateHud(world);
     }
     time.update(world);
     playPad.updateStick();

@@ -1,5 +1,6 @@
 .{
     .button = .{
+        .shortcut = .{ .action = .pause },
         .hoverSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
         .shape = .{ .rect = .{
@@ -28,6 +29,12 @@
     },
     .menu = .{
         .cancelEvent = 0,
+        .navBindings = .{
+            .cancel = .{
+                .{ .action = .cancel },
+                .{ .action = .pause },
+            },
+        },
         .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 153 },
         .panel = .{
             .size = .{ .x = 192, .y = 328 },

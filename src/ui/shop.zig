@@ -220,7 +220,7 @@ fn refresh(inv: *const Inventory, requested: u32) void {
 }
 
 pub fn update(world: *ecs.World) bool {
-    if (zhu.key.anyReleased(&.{ .ESCAPE, .PAD_EAST })) return true;
+    if (zhu.action.released(.cancel)) return true;
     const inv = world.getResource(Inventory);
     const horizontal: widget.ButtonGroup.Nav = .{
         .left = zhu.action.pressed(.left),

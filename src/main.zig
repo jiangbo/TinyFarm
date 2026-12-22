@@ -50,7 +50,7 @@ fn initCursors() void {
 fn frame(delta: f32) void {
     zhu.extend.debug.toggle(.X);
 
-    const device = zhu.window.lastDevice;
+    const device = zhu.input.lastDevice;
     keyboardTime = if (device == .keyboard) keyboardTime + delta else 0;
     zhu.window.showCursor(switch (device) {
         .mouse => true,

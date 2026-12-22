@@ -56,7 +56,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
 
     const tool = zhu.action.pressed(.tool);
     const click = zhu.key.pressed(.MOUSE_LEFT);
-    const pointer = !tool and (click or zhu.window.lastDevice == .mouse);
+    const pointer = !tool and (click or zhu.input.lastDevice == .mouse);
 
     const grid = world.getResource(resource.Map).grid;
     const pos = world.get(player, Position);
@@ -149,8 +149,8 @@ fn addTestPlayer(world: *World, position: zhu.Vector2) Entity {
 const testTarget = zhu.Vector2.xy(32, 48);
 
 test "玩家同时输入两个方向时沿横轴移动" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     zhu.window.testing.setAction(.right, true);
     zhu.window.testing.setAction(.up, true);
@@ -174,8 +174,8 @@ test "玩家同时输入两个方向时沿横轴移动" {
 }
 
 test "忙碌状态会跳过输入并保持动作" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     zhu.window.testing.setAction(.right, true);
 
@@ -196,11 +196,11 @@ test "忙碌状态会跳过输入并保持动作" {
 }
 
 test "目标框只在工具或种子选中时显示" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
-    const device = zhu.window.lastDevice;
-    defer zhu.window.lastDevice = device;
-    zhu.window.lastDevice = .mouse;
+    zhu.input.reset();
+    defer zhu.input.reset();
+    const device = zhu.input.lastDevice;
+    defer zhu.input.lastDevice = device;
+    zhu.input.lastDevice = .mouse;
 
     zhu.camera.init(.xy(640, 360));
     zhu.mouse.pos = .xy(32, 48);
@@ -224,8 +224,8 @@ test "目标框只在工具或种子选中时显示" {
 }
 
 test "点击目标只写入使用意图" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     zhu.camera.init(.xy(640, 360));
     zhu.mouse.pos = testTarget;

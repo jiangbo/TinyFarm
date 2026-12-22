@@ -92,8 +92,8 @@ fn addTestNpc(world: *World, position: Position) Entity {
 }
 
 test "interact 触发交互会给最近目标挂交互标记" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();
@@ -111,8 +111,8 @@ test "interact 触发交互会给最近目标挂交互标记" {
 }
 
 test "interact 冷却中的 NPC 让位给宝箱，到期后恢复优先选择" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();
@@ -132,15 +132,15 @@ test "interact 冷却中的 NPC 让位给宝箱，到期后恢复优先选择" {
     update(&world, 0.25);
     try std.testing.expectEqual(chest, world.current(Interact).?);
 
-    zhu.window.resetInput();
+    zhu.input.reset();
     zhu.window.testing.setAction(.interact, true);
     update(&world, 0.10);
     try std.testing.expectEqual(npc, world.current(Interact).?);
 }
 
 test "interact 对话中不会重新寻找目标" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();
@@ -160,8 +160,8 @@ test "interact 对话中不会重新寻找目标" {
 }
 
 test "interact 下一帧会清理上一次交互目标" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();

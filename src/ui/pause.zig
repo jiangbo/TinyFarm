@@ -52,14 +52,9 @@ pub fn update(world: *ecs.World, mode: Mode) ?Request {
 }
 
 fn updateButton(mode: Mode) ?Request {
-    const clicked = corner.update(buttonOrigin());
-    if (!clicked and (corner.disabled or !zhu.action.pressed(.pause))) {
-        const active = corner.hovered() or corner.click.pressed();
-        if (active) zhu.mouse.block();
+    if (!corner.update(buttonOrigin())) {
+        if (corner.hovered() or corner.click.pressed()) zhu.mouse.block();
         return null;
-    }
-    if (!clicked) {
-        if (corner.clickSound) |sound| zhu.sound.playPath(sound.toPath());
     }
 
     page = .menu;

@@ -1,210 +1,410 @@
 .{
-    .overlay = .{ .r = 26, .g = 27, .b = 38, .a = 192 },
-    .panel = .{
-        .position = .{ .x = 16, .y = 16 },
-        .size = .{ .x = 608, .y = 328 },
-        .paint = .{
-            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
-            .source = .{
-                .min = .{ .x = 0, .y = 64 },
-                .size = .{ .x = 48, .y = 48 },
+    .menu = .{
+        .overlay = .{ .r = 26, .g = 27, .b = 38, .a = 192 },
+        .panel = .{
+            .position = .{ .x = 16, .y = 16 },
+            .size = .{ .x = 608, .y = 328 },
+            .paint = .{
+                .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
+                .source = .{
+                    .min = .{ .x = 0, .y = 64 },
+                    .size = .{ .x = 48, .y = 48 },
+                },
+                .patch = .{ .min = .{ .x = 10, .y = 10 }, .max = .{ .x = 10, .y = 10 } },
             },
-            .patch = .{ .min = .{ .x = 10, .y = 10 }, .max = .{ .x = 10, .y = 10 } },
         },
-    },
-    .tabs = .{
-        .inventory = .{
-            .shortcut = .inventory,
-            .icon = .@"ui/tab/inventory",
-        },
-        .equipment = .{
-            .shortcut = .inventory_equipment,
-            .icon = .@"ui/tab/equipment",
-        },
-        .quest = .{
-            .shortcut = .inventory_quests,
-            .icon = .@"ui/tab/quest",
-        },
-        .map = .{
-            .shortcut = .inventory_map,
-            .icon = .@"ui/tab/map",
-        },
-        .options = .{
-            .shortcut = .inventory_options,
-            .icon = .@"ui/tab/options",
-        },
-    },
-    .discard = .{
-        .panel = .{ .size = .{ .x = 320, .y = 120 } },
-        .title = .{
-            .position = .{ .x = 160, .y = 33 },
-            .option = .{ .anchor = .{ .x = 0.5, .y = 0.5 }, .max = 288 },
-        },
-        .cancelEvent = 1,
         .buttons = .{
-            .columns = 2,
-            .styles = .{.{}},
+            .selected = null,
+            .styles = .{
+                .{
+                    .normal = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/inventory" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                        },
+                    },
+                    .hover = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/inventory" },
+                        },
+                    },
+                    .pressed = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/inventory" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/equipment" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                        },
+                    },
+                    .hover = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/equipment" },
+                        },
+                    },
+                    .pressed = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/equipment" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/quest" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                        },
+                    },
+                    .hover = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/quest" },
+                        },
+                    },
+                    .pressed = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/quest" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/map" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                        },
+                    },
+                    .hover = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/map" },
+                        },
+                    },
+                    .pressed = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/map" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/options" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                        },
+                    },
+                    .hover = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/options" },
+                        },
+                    },
+                    .pressed = .{
+                        .padding = 2,
+                        .paint = .{
+                            .image = .{ .name = .@"ui/tab/options" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .paint = .{ .image = .{ .name = .@"ui/button/close/normal" } },
+                    },
+                    .hover = .{
+                        .paint = .{ .image = .{ .name = .@"ui/button/close/normal" } },
+                    },
+                    .pressed = .{
+                        .paint = .{ .image = .{ .name = .@"ui/button/close/pressed" } },
+                    },
+                },
+            },
             .items = .{
                 .{
                     .event = 0,
-                    .label = .{ .name = .@"inventory.action.discard" },
+                    .shortcut = .{ .action = .inventory },
+                    .cursor = .default,
+                    .style = 0,
                     .shape = .{ .rect = .{
-                        .min = .{ .x = 44, .y = 66 },
-                        .size = .{ .x = 108, .y = 36 },
+                        .min = .{ .x = 32, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
                     } },
                 },
                 .{
                     .event = 1,
-                    .label = .{ .name = .@"common.cancel" },
+                    .shortcut = .{ .action = .inventory_equipment },
+                    .cursor = .default,
+                    .style = 1,
                     .shape = .{ .rect = .{
-                        .min = .{ .x = 168, .y = 66 },
-                        .size = .{ .x = 108, .y = 36 },
+                        .min = .{ .x = 72, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
+                    } },
+                },
+                .{
+                    .event = 2,
+                    .shortcut = .{ .action = .inventory_quests },
+                    .cursor = .default,
+                    .style = 2,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 112, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
+                    } },
+                },
+                .{
+                    .event = 3,
+                    .shortcut = .{ .action = .inventory_map },
+                    .cursor = .default,
+                    .style = 3,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 152, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
+                    } },
+                },
+                .{
+                    .event = 4,
+                    .shortcut = .{ .action = .inventory_options },
+                    .cursor = .default,
+                    .style = 4,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 192, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
+                    } },
+                },
+                .{
+                    .event = 5,
+                    .style = 5,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 576, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
                     } },
                 },
             },
         },
     },
-    .padding = 16,
-    .buttonSize = 32,
-    .buttonGap = 8,
-    .partySize = .{ .x = 164, .y = 58 },
-    .partyGap = 6,
+    .toolbar = .{
+        .min = .{ .x = 32, .y = 32 },
+        .size = .{ .x = 396, .y = 32 },
+    },
     .bag = .{
-        .position = .{ .x = 32, .y = 122 },
-        .size = .{ .x = 396, .y = 156 },
-        .countOption = .{
-            .anchor = .{ .x = 1, .y = 1 },
-            .offset = .{ .x = -1, .y = -1 },
-            .scale = .{ .x = 0.75, .y = 0.75 },
-            .shadow = .{ .color = .{ .a = 204 } },
+        .buttons = .{
+            .items = .{
+                .{
+                    .event = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 356, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
+                    } },
+                },
+                .{
+                    .event = 1,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 396, .y = 32 },
+                        .size = .{ .x = 32, .y = 32 },
+                    } },
+                },
+                .{
+                    .event = 2,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 336, .y = 292 },
+                        .size = .{ .x = 92, .y = 36 },
+                    } },
+                },
+            },
         },
-        .slotSize = .{ .x = 36, .y = 36 },
-        .iconSize = .{ .x = 28, .y = 28 },
-        .columns = 10,
+        .footer = .{
+            .min = .{ .x = 32, .y = 292 },
+            .size = .{ .x = 396, .y = 36 },
+        },
+        .discard = .{
+            .panel = .{ .size = .{ .x = 320, .y = 120 } },
+            .title = .{
+                .position = .{ .x = 160, .y = 33 },
+                .option = .{ .anchor = .{ .x = 0.5, .y = 0.5 }, .max = 288 },
+            },
+            .cancelEvent = 1,
+            .buttons = .{
+                .columns = 2,
+                .styles = .{.{}},
+                .items = .{
+                    .{
+                        .event = 0,
+                        .label = .{ .name = .@"inventory.action.discard" },
+                        .shape = .{ .rect = .{
+                            .min = .{ .x = 44, .y = 66 },
+                            .size = .{ .x = 108, .y = 36 },
+                        } },
+                    },
+                    .{
+                        .event = 1,
+                        .label = .{ .name = .@"common.cancel" },
+                        .shape = .{ .rect = .{
+                            .min = .{ .x = 168, .y = 66 },
+                            .size = .{ .x = 108, .y = 36 },
+                        } },
+                    },
+                },
+            },
+        },
         .slots = .{
-            .{ .x = 0, .y = 0 },
-            .{ .x = 40, .y = 0 },
-            .{ .x = 80, .y = 0 },
-            .{ .x = 120, .y = 0 },
-            .{ .x = 160, .y = 0 },
-            .{ .x = 200, .y = 0 },
-            .{ .x = 240, .y = 0 },
-            .{ .x = 280, .y = 0 },
-            .{ .x = 320, .y = 0 },
-            .{ .x = 360, .y = 0 },
-            .{ .x = 0, .y = 40 },
-            .{ .x = 40, .y = 40 },
-            .{ .x = 80, .y = 40 },
-            .{ .x = 120, .y = 40 },
-            .{ .x = 160, .y = 40 },
-            .{ .x = 200, .y = 40 },
-            .{ .x = 240, .y = 40 },
-            .{ .x = 280, .y = 40 },
-            .{ .x = 320, .y = 40 },
-            .{ .x = 360, .y = 40 },
-            .{ .x = 0, .y = 80 },
-            .{ .x = 40, .y = 80 },
-            .{ .x = 80, .y = 80 },
-            .{ .x = 120, .y = 80 },
-            .{ .x = 160, .y = 80 },
-            .{ .x = 200, .y = 80 },
-            .{ .x = 240, .y = 80 },
-            .{ .x = 280, .y = 80 },
-            .{ .x = 320, .y = 80 },
-            .{ .x = 360, .y = 80 },
-            .{ .x = 0, .y = 120 },
-            .{ .x = 40, .y = 120 },
-            .{ .x = 80, .y = 120 },
-            .{ .x = 120, .y = 120 },
-            .{ .x = 160, .y = 120 },
-            .{ .x = 200, .y = 120 },
-            .{ .x = 240, .y = 120 },
-            .{ .x = 280, .y = 120 },
-            .{ .x = 320, .y = 120 },
-            .{ .x = 360, .y = 120 },
-        },
-        .slot = .{
-            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
-            .source = .{
-                .min = .{ .x = 7, .y = 9 },
-                .size = .{ .x = 18, .y = 18 },
+            .position = .{ .x = 32, .y = 122 },
+            .size = .{ .x = 396, .y = 156 },
+            .countOption = .{
+                .anchor = .{ .x = 1, .y = 1 },
+                .offset = .{ .x = -1, .y = -1 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
+                .shadow = .{ .color = .{ .a = 204 } },
             },
-            .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
-        },
-        .selected = .{
-            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
-            .source = .{
-                .min = .{ .x = 7, .y = 41 },
-                .size = .{ .x = 18, .y = 18 },
+            .slotSize = .{ .x = 36, .y = 36 },
+            .iconSize = .{ .x = 28, .y = 28 },
+            .columns = 10,
+            .slots = .{
+                .{ .x = 0, .y = 0 },
+                .{ .x = 40, .y = 0 },
+                .{ .x = 80, .y = 0 },
+                .{ .x = 120, .y = 0 },
+                .{ .x = 160, .y = 0 },
+                .{ .x = 200, .y = 0 },
+                .{ .x = 240, .y = 0 },
+                .{ .x = 280, .y = 0 },
+                .{ .x = 320, .y = 0 },
+                .{ .x = 360, .y = 0 },
+                .{ .x = 0, .y = 40 },
+                .{ .x = 40, .y = 40 },
+                .{ .x = 80, .y = 40 },
+                .{ .x = 120, .y = 40 },
+                .{ .x = 160, .y = 40 },
+                .{ .x = 200, .y = 40 },
+                .{ .x = 240, .y = 40 },
+                .{ .x = 280, .y = 40 },
+                .{ .x = 320, .y = 40 },
+                .{ .x = 360, .y = 40 },
+                .{ .x = 0, .y = 80 },
+                .{ .x = 40, .y = 80 },
+                .{ .x = 80, .y = 80 },
+                .{ .x = 120, .y = 80 },
+                .{ .x = 160, .y = 80 },
+                .{ .x = 200, .y = 80 },
+                .{ .x = 240, .y = 80 },
+                .{ .x = 280, .y = 80 },
+                .{ .x = 320, .y = 80 },
+                .{ .x = 360, .y = 80 },
+                .{ .x = 0, .y = 120 },
+                .{ .x = 40, .y = 120 },
+                .{ .x = 80, .y = 120 },
+                .{ .x = 120, .y = 120 },
+                .{ .x = 160, .y = 120 },
+                .{ .x = 200, .y = 120 },
+                .{ .x = 240, .y = 120 },
+                .{ .x = 280, .y = 120 },
+                .{ .x = 320, .y = 120 },
+                .{ .x = 360, .y = 120 },
             },
-            .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
+            .slot = .{
+                .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
+                .source = .{
+                    .min = .{ .x = 7, .y = 9 },
+                    .size = .{ .x = 18, .y = 18 },
+                },
+                .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
+            },
+            .selected = .{
+                .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
+                .source = .{
+                    .min = .{ .x = 7, .y = 41 },
+                    .size = .{ .x = 18, .y = 18 },
+                },
+                .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
+            },
+        },
+        .bar = .{
+            .position = .{ .x = 32, .y = 76 },
+            .size = .{ .x = 396, .y = 36 },
+            .countOption = .{
+                .anchor = .{ .x = 1, .y = 1 },
+                .offset = .{ .x = -1, .y = -1 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
+                .shadow = .{ .color = .{ .a = 204 } },
+            },
+            .slotSize = .{ .x = 36, .y = 36 },
+            .iconSize = .{ .x = 28, .y = 28 },
+            .slots = .{
+                .{ .x = 0, .y = 0 },
+                .{ .x = 40, .y = 0 },
+                .{ .x = 80, .y = 0 },
+                .{ .x = 120, .y = 0 },
+                .{ .x = 160, .y = 0 },
+                .{ .x = 200, .y = 0 },
+                .{ .x = 240, .y = 0 },
+                .{ .x = 280, .y = 0 },
+                .{ .x = 320, .y = 0 },
+                .{ .x = 360, .y = 0 },
+            },
+            .slot = .{
+                .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
+                .source = .{
+                    .min = .{ .x = 7, .y = 41 },
+                    .size = .{ .x = 18, .y = 18 },
+                },
+                .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
+            },
+        },
+        .hud = .{
+            .position = .{ .x = 134, .y = 307 },
+            .size = .{ .x = 372, .y = 48 },
+            .countOption = .{
+                .anchor = .{ .x = 1, .y = 1 },
+                .offset = .{ .x = -1, .y = -1 },
+                .shadow = .{ .color = .{ .a = 204 } },
+            },
+            .slotSize = .{ .x = 32, .y = 32 },
+            .iconSize = .{ .x = 24, .y = 24 },
+            .slots = .{
+                .{ .x = 8, .y = 8 },
+                .{ .x = 44, .y = 8 },
+                .{ .x = 80, .y = 8 },
+                .{ .x = 116, .y = 8 },
+                .{ .x = 152, .y = 8 },
+                .{ .x = 188, .y = 8 },
+                .{ .x = 224, .y = 8 },
+                .{ .x = 260, .y = 8 },
+                .{ .x = 296, .y = 8 },
+                .{ .x = 332, .y = 8 },
+            },
+            .panel = .{
+                .image = .{ .name = .@"ui/hotbar/panel" },
+                .patch = .{ .min = .{ .x = 7, .y = 7 }, .max = .{ .x = 7, .y = 6 } },
+            },
+            .slot = .{
+                .image = .{ .name = .@"ui/hotbar/slot" },
+                .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 3 } },
+            },
+            .selected = .{
+                .image = .{ .name = .@"ui/inventory/selected" },
+                .patch = .{ .min = .{ .x = 4, .y = 4 }, .max = .{ .x = 4, .y = 4 } },
+            },
         },
     },
-    .bar = .{
-        .position = .{ .x = 32, .y = 76 },
-        .size = .{ .x = 396, .y = 36 },
-        .countOption = .{
-            .anchor = .{ .x = 1, .y = 1 },
-            .offset = .{ .x = -1, .y = -1 },
-            .scale = .{ .x = 0.75, .y = 0.75 },
-            .shadow = .{ .color = .{ .a = 204 } },
-        },
-        .slotSize = .{ .x = 36, .y = 36 },
-        .iconSize = .{ .x = 28, .y = 28 },
-        .slots = .{
-            .{ .x = 0, .y = 0 },
-            .{ .x = 40, .y = 0 },
-            .{ .x = 80, .y = 0 },
-            .{ .x = 120, .y = 0 },
-            .{ .x = 160, .y = 0 },
-            .{ .x = 200, .y = 0 },
-            .{ .x = 240, .y = 0 },
-            .{ .x = 280, .y = 0 },
-            .{ .x = 320, .y = 0 },
-            .{ .x = 360, .y = 0 },
-        },
-        .slot = .{
-            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
-            .source = .{
-                .min = .{ .x = 7, .y = 41 },
-                .size = .{ .x = 18, .y = 18 },
-            },
-            .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 2 } },
-        },
+    .quest = .{
+        .activeHeight = 80,
+        .completedHeight = 36,
     },
-    .hud = .{
-        .position = .{ .x = 134, .y = 307 },
-        .size = .{ .x = 372, .y = 48 },
-        .countOption = .{
-            .anchor = .{ .x = 1, .y = 1 },
-            .offset = .{ .x = -1, .y = -1 },
-            .shadow = .{ .color = .{ .a = 204 } },
-        },
-        .slotSize = .{ .x = 32, .y = 32 },
-        .iconSize = .{ .x = 24, .y = 24 },
-        .slots = .{
-            .{ .x = 8, .y = 8 },
-            .{ .x = 44, .y = 8 },
-            .{ .x = 80, .y = 8 },
-            .{ .x = 116, .y = 8 },
-            .{ .x = 152, .y = 8 },
-            .{ .x = 188, .y = 8 },
-            .{ .x = 224, .y = 8 },
-            .{ .x = 260, .y = 8 },
-            .{ .x = 296, .y = 8 },
-            .{ .x = 332, .y = 8 },
-        },
-        .panel = .{
-            .image = .{ .name = .@"ui/hotbar/panel" },
-            .patch = .{ .min = .{ .x = 7, .y = 7 }, .max = .{ .x = 7, .y = 6 } },
-        },
-        .slot = .{
-            .image = .{ .name = .@"ui/hotbar/slot" },
-            .patch = .{ .min = .{ .x = 2, .y = 2 }, .max = .{ .x = 2, .y = 3 } },
-        },
-        .selected = .{
-            .image = .{ .name = .@"ui/inventory/selected" },
-            .patch = .{ .min = .{ .x = 4, .y = 4 }, .max = .{ .x = 4, .y = 4 } },
-        },
+    .party = .{
+        .position = .{ .x = 444, .y = 76 },
+        .size = .{ .x = 164, .y = 58 },
+        .gap = 6,
     },
 }

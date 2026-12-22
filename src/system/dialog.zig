@@ -152,8 +152,8 @@ test "dialog 消费交互标记并开始对话" {
 }
 
 test "dialog 连续交互可以读完对话，结束后才进入冷却" {
-    zhu.window.resetInput();
-    defer zhu.window.resetInput();
+    zhu.input.reset();
+    defer zhu.input.reset();
 
     var world = World.init(std.testing.allocator);
     defer world.deinit();

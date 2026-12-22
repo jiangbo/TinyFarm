@@ -44,14 +44,14 @@ fn actionStyle(index: usize) widget.Button.StateStyle {
     const style = actions.buttonStyle(index);
     const state = actions.buttonState(index);
     if (state == .pressed) return style.pressed;
-    if (zhu.window.lastDevice == .mouse) {
+    if (zhu.input.lastDevice == .mouse) {
         return if (actions.hovered() == index) style.hover else style.normal;
     }
     return if (state == .selected) style.hover else style.normal;
 }
 
 pub fn update(world: *ecs.World, delta: f32) bool {
-    if (zhu.key.anyReleased(&.{ .ESCAPE, .PAD_EAST })) return true;
+    if (zhu.action.released(.cancel)) return true;
 
     const nav: widget.ButtonGroup.Nav = .{
         .left = zhu.action.pressed(.left),

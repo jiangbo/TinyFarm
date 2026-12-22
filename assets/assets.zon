@@ -5,7 +5,7 @@
         .up = .{ .W, .UP, .PAD_UP },
         .down = .{ .S, .DOWN, .PAD_DOWN },
         .pause = .{ .P, .ESCAPE, .PAD_START },
-        .cancel = .{ .ESCAPE, .P, .PAD_EAST },
+        .cancel = .{ .ESCAPE, .PAD_EAST },
         .interact = .{ .F, .PAD_WEST },
         .tool = .{ .G, .PAD_SOUTH },
         .use_item = .{ .U, .PAD_SOUTH },
