@@ -17,9 +17,11 @@ pub const Tab = enum { bag, equipment, quest, map, options };
 const layout: struct {
     menu: widget.Menu,
     toolbar: Rect,
+    toolbarDivider: widget.Panel,
     bag: struct {
         buttons: widget.ButtonGroup,
         footer: Rect,
+        footerDivider: widget.Panel,
         detailWidth: f32,
         discard: widget.Menu,
         slots: zhu.extend.slot.Panel,
@@ -27,7 +29,12 @@ const layout: struct {
         hud: zhu.extend.slot.Panel,
     },
     quest: struct {
-        activeHeight: f32,
+        title: widget.Label,
+        empty: widget.Label,
+        status: widget.Label,
+        card: widget.TextPanel,
+        description: zhu.text.Option,
+        progress: zhu.text.Option,
         completedHeight: f32,
     },
     party: struct {
@@ -135,9 +142,8 @@ const panel = struct {
 
     fn draw() void {
         menu.drawImage();
-        const linePos = toolbar.min.addY(toolbar.size.y + 4);
-        const divider = Rect.init(linePos, .xy(toolbar.size.x, 1));
-        zhu.batch.drawShape(divider, .{ .color = .rgba(217, 168, 138, 102) });
+        layout.toolbarDivider.draw(toolbar.min);
+
         const rect = menu.buttons.items[@backingInt(active)].shape.rect;
         const line = rect.place(.xy(rect.size.x, 2), .xy(0, 1));
         zhu.batch.drawShape(line, .{ .color = blue });
@@ -363,8 +369,7 @@ const bag = struct {
             drawIcon(.trash, .@"ui/button/trash");
         }
 
-        const divider = Rect.init(footer.min.addY(-5), .xy(footer.size.x, 1));
-        zhu.batch.drawShape(divider, .{ .color = .rgba(217, 168, 138, 68) });
+        layout.bag.footerDivider.draw(footer.min);
         const right = footer.min.addX(footer.size.x);
         const amount = .{ .amount = inv.gold };
         zhu.text.drawI18nFmt(.@"inventory.party.gold_label", amount, right, .{
@@ -486,97 +491,83 @@ const bag = struct {
 };
 
 const quest = struct {
+    const Quest = config.Quest;
+    const Entry = resource.Quest.Entry;
+    const style = layout.quest;
+
     fn draw(quests: *const resource.Quest) void {
-        const muted = zhu.Color.rgba(169, 177, 214, 255);
+        const titleHeight = 24;
+        const cardGap = 6;
+        const ids = std.enums.values(Quest.Id);
         var pos = pageOrigin;
-        const sections = [_]struct {
-            title: zhu.i18n.Name,
-            empty: zhu.i18n.Name,
-            height: f32,
-            completed: bool,
-        }{
-            .{
-                .height = layout.quest.activeHeight,
-                .completed = false,
-                .title = .@"inventory.quest.active_title",
-                .empty = .@"inventory.quest.active_empty",
-            },
-            .{
-                .height = layout.quest.completedHeight,
-                .completed = true,
-                .title = .@"inventory.quest.completed_title",
-                .empty = .@"inventory.quest.completed_empty",
-            },
-        };
-        for (sections) |section| {
-            const completed = section.completed;
-            if (completed) {
-                const divider = Rect.init(pos.addY(8), .xy(toolbar.size.x, 1));
-                zhu.batch.drawShape(divider, .{ .color = .rgba(217, 168, 138, 68) });
-                pos = pos.addY(22);
-            }
-            zhu.text.drawI18n(section.title, pos, .{
-                .shadow = .{ .color = .gray(0, 204) },
-            });
-            pos = pos.addY(24);
-            const start = pos.y;
-            for (std.enums.values(resource.Quest.Id)) |id| {
-                const entry = quests.get(id);
-                if (entry.status == .available) continue;
-                if ((entry.status == .completed) != completed) continue;
-                const height = section.height;
-                const card = Rect.init(pos, .xy(toolbar.size.x, height));
-                drawCard(card, config.Quest.get(id), entry);
-                pos = pos.addY(height + 6);
-            }
-            if (pos.y == start) {
-                zhu.text.drawI18n(section.empty, pos, .{ .color = muted });
-                pos = pos.addY(20);
-            }
+
+        style.title.drawI18n(.@"inventory.quest.active_title", pos);
+        pos.y += titleHeight;
+        const activeStart = pos.y;
+        for (ids) |id| {
+            const entry = quests.get(id);
+            if (entry.status != .active and entry.status != .ready) continue;
+            drawActiveCard(pos, Quest.get(id), entry);
+            pos.y += style.card.size.y + cardGap;
+        }
+        if (pos.y == activeStart) {
+            style.empty.drawI18n(.@"inventory.quest.active_empty", pos);
+            pos.y += 20;
+        }
+
+        const divider = Rect.init(pos.addY(8), .xy(toolbar.size.x, 1));
+        zhu.batch.drawShape(divider, .{ .color = .rgba(217, 168, 138, 68) });
+        pos.y += 22;
+
+        style.title.drawI18n(.@"inventory.quest.completed_title", pos);
+        pos.y += titleHeight;
+        var card = style.card;
+        card.size.y = style.completedHeight;
+        var status = style.status;
+        status.option.color = .rgba(125, 207, 255, 255);
+
+        const completedStart = pos.y;
+        for (ids) |id| {
+            if (quests.status(id) != .completed) continue;
+            const title = zhu.i18n.get(Quest.get(id).title);
+            card.draw(title, pos);
+            const right = pos.add(card.position).addX(card.size.x);
+            status.drawI18n(.@"inventory.quest.status.completed", right);
+            pos.y += card.size.y + cardGap;
+        }
+        if (pos.y == completedStart) {
+            style.empty.drawI18n(.@"inventory.quest.completed_empty", pos);
         }
     }
 
-    fn drawCard(card: Rect, data: config.Quest, entry: resource.Quest.Entry) void {
-        zhu.batch.drawShape(card, .{ .color = .rgba(36, 40, 59, 204) });
-        zhu.batch.drawRectBorder(card, .{ .color = .rgba(65, 72, 104, 255) });
-        const pos = card.min.addXY(10, 10);
-        zhu.text.drawI18n(data.title, pos, .{
-            .color = .gray(247, 255),
-            .shadow = .{ .color = .gray(0, 170) },
+    fn drawActiveCard(pos: zhu.Vector2, data: Quest, entry: Entry) void {
+        const card = style.card;
+        const title = zhu.i18n.get(data.title);
+        const description = zhu.i18n.get(data.description);
+
+        const target = data.objective.defeat;
+        const enemy = config.Enemy.get(target.enemy);
+        const key = .@"inventory.quest.progress.defeat_enemy_count";
+        var buffer: [1024]u8 = undefined;
+        const progress = zhu.i18n.format(&buffer, key, .{
+            .enemy = zhu.i18n.get(enemy.name),
+            .current = entry.progress,
+            .count = target.count,
         });
+
+        card.drawLines(&.{
+            .{ .text = title, .option = card.option },
+            .{ .text = description, .option = style.description },
+            .{ .text = progress, .option = style.progress },
+        }, pos);
+
         const status: zhu.i18n.Name = switch (entry.status) {
-            .available => unreachable,
             .active => .@"inventory.quest.status.in_progress",
             .ready => .@"inventory.quest.status.ready",
-            .completed => .@"inventory.quest.status.completed",
+            .available, .completed => unreachable,
         };
-        const completed = entry.status == .completed;
-        const scale = zhu.text.sizeToScale(14);
-        zhu.text.drawI18n(status, pos.addXY(card.size.x - 20, 1), .{
-            .anchor = .xy(1, 0),
-            .scale = scale,
-            .color = if (completed) .rgba(125, 207, 255, 255) else gold,
-        });
-        if (completed) return;
-
-        zhu.text.drawI18n(data.description, pos.addY(22), .{
-            .scale = scale,
-            .color = .rgba(169, 177, 214, 255),
-        });
-        switch (data.objective) {
-            .defeat => |target| {
-                const args = .{
-                    .enemy = zhu.i18n.get(config.Enemy.get(target.enemy).name),
-                    .current = entry.progress,
-                    .count = target.count,
-                };
-                const key = .@"inventory.quest.progress.defeat_enemy_count";
-                zhu.text.drawI18nFmt(key, args, pos.addY(44), .{
-                    .scale = scale,
-                    .color = .rgba(120, 136, 189, 255),
-                });
-            },
-        }
+        const right = pos.add(card.position).addX(card.size.x);
+        style.status.drawI18n(status, right);
     }
 };
 

@@ -224,6 +224,13 @@
         .min = .{ .x = 32, .y = 32 },
         .size = .{ .x = 396, .y = 32 },
     },
+    .toolbarDivider = .{
+        .position = .{ .x = 0, .y = 36 },
+        .size = .{ .x = 396, .y = 1 },
+        .paint = .{
+            .background = .{ .r = 217, .g = 168, .b = 138, .a = 102 },
+        },
+    },
     .bag = .{
         .buttons = .{
             .items = .{
@@ -246,6 +253,13 @@
         .footer = .{
             .min = .{ .x = 32, .y = 278 },
             .size = .{ .x = 396, .y = 54 },
+        },
+        .footerDivider = .{
+            .position = .{ .x = 0, .y = -5 },
+            .size = .{ .x = 396, .y = 1 },
+            .paint = .{
+                .background = .{ .r = 217, .g = 168, .b = 138, .a = 68 },
+            },
         },
         .detailWidth = 264,
         .discard = .{
@@ -418,7 +432,52 @@
         },
     },
     .quest = .{
-        .activeHeight = 80,
+        .title = .{
+            .option = .{
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
+        .empty = .{
+            .option = .{
+                .color = .{ .r = 169, .g = 177, .b = 214, .a = 255 },
+            },
+        },
+        .status = .{
+            .position = .{ .x = -10, .y = 11 },
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0 },
+                .scale = .{ .x = 0.875, .y = 0.875 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .card = .{
+            .size = .{ .x = 396, .y = 80 },
+            .paint = .{
+                .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+            },
+            .border = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
+            .padding = .{ .x = 10, .y = 9 },
+            .spacing = 5,
+            .option = .{
+                .offset = .{ .x = 0, .y = 1 },
+                .color = .{ .r = 247, .g = 247, .b = 247, .a = 255 },
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 170 },
+                },
+            },
+        },
+        .description = .{
+            .offset = .{ .x = 0, .y = 1 },
+            .scale = .{ .x = 0.875, .y = 0.875 },
+            .color = .{ .r = 169, .g = 177, .b = 214, .a = 255 },
+        },
+        .progress = .{
+            .offset = .{ .x = 0, .y = 3.125 },
+            .scale = .{ .x = 0.875, .y = 0.875 },
+            .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
+        },
         .completedHeight = 36,
     },
     .party = .{

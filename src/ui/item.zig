@@ -9,7 +9,7 @@ pub const Tooltip = struct {
     minSize: zhu.Vector2,
     offset: zhu.Vector2,
     padding: zhu.Vector2,
-    spacing: f32,
+    lines: zhu.text.LinesOption,
     text: zhu.text.Option,
     patch: zhu.NineImage.Patch,
 };
@@ -28,13 +28,13 @@ pub fn drawTooltip(itemId: config.Item.Id) void {
         .{ .text = zhu.i18n.get(item.description), .option = option },
     };
 
-    const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
+    const textSize = zhu.text.measureLines(&lines, tooltip.lines);
     const size = textSize.add(tooltip.padding.scale(2)).max(tooltip.minSize);
 
     // 按最大宽度判方向，避免提示框左右跳。
-    const maxSize = zhu.Vector2.xy(option.max + tooltip.padding.x * 2, size.y);
+    const maxSize = zhu.Vector2.xy(tooltip.lines.max + tooltip.padding.x * 2, size.y);
     const position = drawTooltipPanel(size, maxSize);
-    zhu.text.drawLines(&lines, position.add(tooltip.padding), tooltip.spacing);
+    zhu.text.drawLines(&lines, position.add(tooltip.padding), tooltip.lines);
 }
 
 pub fn drawTooltipPanel(size: zhu.Vector2, maxSize: ?zhu.Vector2) zhu.Vector2 {

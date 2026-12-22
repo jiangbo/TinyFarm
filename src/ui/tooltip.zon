@@ -3,10 +3,12 @@
     .minSize = .{ .x = 120, .y = 24 },
     .offset = .{ .x = 12, .y = 16 },
     .padding = .{ .x = 8, .y = 8 },
-    .spacing = 3,
+    .lines = .{
+        .spacing = 3,
+        .max = 240,
+    },
     .text = .{
         .color = .{ .r = 0, .g = 0, .b = 0, .a = 255 },
-        .max = 240,
     },
     .patch = .{
         .min = .{ .x = 9, .y = 9 },
