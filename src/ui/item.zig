@@ -17,18 +17,9 @@ pub const Tooltip = struct {
 const tooltip: Tooltip = @import("tooltip.zon");
 const panel = zhu.NineImage.init(zhu.image(tooltip.image), tooltip.patch);
 
-pub const TooltipAnchor = union(enum) { mouse, above: zhu.Vector2, beside: zhu.Rect };
-
-pub fn drawTooltip(itemId: config.Item.Id, anchor: TooltipAnchor) void {
+pub fn drawTooltip(itemId: config.Item.Id) void {
     const item = config.Item.get(itemId);
-
-    var option = tooltip.text;
-    if (anchor == .beside) {
-        const rect = anchor.beside;
-        const space = @max(rect.min.x, zhu.camera.size().x - rect.max().x);
-        const width = @max(tooltip.minSize.x, space - 12);
-        option.max = @min(option.max, width - tooltip.padding.x * 2);
-    }
+    const option = tooltip.text;
     const categoryColor = zhu.Color.gray(51, 255).toSrgb();
     const categoryOption = option.with(.color, categoryColor);
     const lines = [_]zhu.text.Line{
@@ -40,31 +31,13 @@ pub fn drawTooltip(itemId: config.Item.Id, anchor: TooltipAnchor) void {
     const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
     const size = textSize.add(tooltip.padding.scale(2)).max(tooltip.minSize);
 
-    const popup: widget.Popup = switch (anchor) {
-        .mouse => .{
-            .anchor = zhu.mouse.pos,
-            .size = size,
-            // 鼠标定位按最大宽度判方向，避免详情框左右跳。
-            .maxSize = .xy(option.max + tooltip.padding.x * 2, size.y),
-            .offset = tooltip.offset,
-        },
-        .above => |point| .{
-            .anchor = point,
-            .size = size,
-            .offset = .xy(-size.x * 0.5, -size.y - 6),
-        },
-        .beside => |rect| blk: {
-            const left = rect.center().x > zhu.camera.size().x * 0.5;
-            const edge = if (left) rect.min.x else rect.max().x;
-            const offset = if (left) -size.x - 6 else 6;
-            break :blk .{
-                .anchor = .xy(edge, rect.min.y),
-                .size = size,
-                .offset = .xy(offset, 0),
-            };
-        },
-    };
-    const position = widget.popupPosition(popup);
+    const position = widget.popupPosition(.{
+        .anchor = zhu.mouse.pos,
+        .size = size,
+        // 按最大宽度判方向，避免提示框左右跳。
+        .maxSize = .xy(option.max + tooltip.padding.x * 2, size.y),
+        .offset = tooltip.offset,
+    });
 
     zhu.batch.drawNine(panel, .init(position, size), .{});
 
