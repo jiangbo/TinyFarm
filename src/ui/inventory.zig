@@ -104,6 +104,7 @@ pub fn draw(world: *const ecs.World) void {
         .quest => quest.draw(world.getResource(resource.Quest)),
         .equipment, .map, .options => {},
     }
+    panel.drawTabHint();
 }
 
 const panel = struct {
@@ -141,6 +142,26 @@ const panel = struct {
         const line = rect.place(.xy(rect.size.x, 2), .xy(0, 1));
         zhu.batch.drawShape(line, .{ .color = blue });
     }
+
+    fn drawTabHint() void {
+        if (!zhu.window.isCursorShown()) return;
+        const index = menu.buttons.hovered() orelse return;
+        const button = menu.buttons.items[index];
+        const shortcut = button.shortcut orelse return;
+        const name = button.hint.toText();
+        const keys = zhu.action.get(shortcut.action);
+        var buffer: [128]u8 = undefined;
+        var label = name;
+        if (keys.len > 0) {
+            label = zhu.format(&buffer, "{s} {s}", .{ name, @tagName(keys[0]) });
+        }
+
+        const option = zhu.text.Option{ .color = .rgb(42, 31, 23) };
+        const padding = zhu.Vector2.xy(6, 4);
+        const size = zhu.text.measure(label, option).add(padding.scale(2));
+        const pos = item.drawTooltipPanel(size, null);
+        zhu.text.draw(label, pos.add(padding), option);
+    }
 };
 
 const bag = struct {
@@ -159,7 +180,7 @@ const bag = struct {
     const Action = enum { sort, trash };
     var buttons = layout.bag.buttons;
     var savedBarVisible = true;
-    var barFocused = false;
+    var barFocus: ?usize = null;
     var view: View = .{
         .bag = layout.bag.slots,
         .bar = layout.bag.hud,
@@ -167,7 +188,7 @@ const bag = struct {
     };
 
     fn resetView() void {
-        barFocused = false;
+        barFocus = null;
         discard.pending = null;
         buttons.reset();
         view.reset();
@@ -192,14 +213,14 @@ const bag = struct {
                     .sort => {
                         inv.sort();
                         view.focus = null;
-                        barFocused = false;
+                        barFocus = null;
                     },
                     .trash => if (view.focus) |index| discard.open(inv, index),
                 }
                 return;
             }
             view.stepFocus(buttonStep(dpad[0], dpad[1]), buttonStep(dpad[2], dpad[3]));
-            if (view.focus != null) barFocused = false;
+            if (view.focus != null) barFocus = null;
         }
         _ = selectBarKey(inv);
         updateSlots(world, inv, zhu.action.takePressed(.use_item));
@@ -211,11 +232,11 @@ const bag = struct {
             .left => |slot| switch (slot) {
                 .bag => |index| {
                     view.focus = if (inv.bag.get(index) != null) index else null;
-                    barFocused = false;
+                    barFocus = null;
                 },
-                .bar => {
+                .bar => |index| {
                     view.focus = null;
-                    barFocused = view.bagVisible;
+                    barFocus = if (view.bagVisible) index else null;
                 },
             },
             .right => |slot| {
@@ -356,11 +377,14 @@ const bag = struct {
             .color = .rgba(169, 177, 214, 255),
         });
 
-        if (view.focus) |index| {
-            if (inv.bag.get(index)) |stack| drawDetail(stack.item);
-        } else if (barFocused) {
-            if (inv.active()) |kind| drawDetail(kind);
-        }
+        const slot = focusedSlot() orelse return;
+        if (inv.bag.slotItem(slot)) |kind| drawDetail(kind);
+    }
+
+    fn focusedSlot() ?Slot {
+        if (view.focus) |index| return .{ .bag = index };
+        if (barFocus) |index| return .{ .bar = index };
+        return null;
     }
 
     fn drawDetail(kind: ItemId) void {
@@ -378,10 +402,13 @@ const bag = struct {
     }
 
     fn drawSelection(inv: *const Inventory) void {
-        if (view.focus) |index| {
-            zhu.batch.drawRectBorder(view.bag.rect(index).pad(.all(-1)), .{
-                .color = blue,
-            });
+        if (focusedSlot()) |slot| {
+            const rect = switch (slot) {
+                .bag => |index| view.bag.rect(index),
+                .bar => |index| view.bar.rect(index),
+            };
+            const color = blue.withAlpha(0.8);
+            zhu.batch.drawRectBorder(rect.pad(.all(-1)), .{ .color = color });
         }
         if (inv.bag.selected) |bar| {
             zhu.batch.drawRectBorder(view.bar.rect(bar).pad(.all(-1)), .{

@@ -25,15 +25,19 @@
                         },
                     },
                     .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/inventory" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                     .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/inventory" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                 },
@@ -46,15 +50,19 @@
                         },
                     },
                     .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/equipment" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                     .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/equipment" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                 },
@@ -67,15 +75,19 @@
                         },
                     },
                     .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/quest" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                     .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/quest" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                 },
@@ -88,15 +100,19 @@
                         },
                     },
                     .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/map" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                     .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/map" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                 },
@@ -109,15 +125,19 @@
                         },
                     },
                     .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/options" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                     .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
                         .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/options" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
                         },
                     },
                 },
@@ -137,6 +157,7 @@
                 .{
                     .event = 0,
                     .shortcut = .{ .action = .inventory },
+                    .hint = .{ .name = .@"inventory.tab.inventory" },
                     .cursor = .default,
                     .style = 0,
                     .shape = .{ .rect = .{
@@ -147,6 +168,7 @@
                 .{
                     .event = 1,
                     .shortcut = .{ .action = .inventory_equipment },
+                    .hint = .{ .name = .@"inventory.tab.equipment" },
                     .cursor = .default,
                     .style = 1,
                     .shape = .{ .rect = .{
@@ -157,6 +179,7 @@
                 .{
                     .event = 2,
                     .shortcut = .{ .action = .inventory_quests },
+                    .hint = .{ .name = .@"inventory.tab.quests" },
                     .cursor = .default,
                     .style = 2,
                     .shape = .{ .rect = .{
@@ -167,6 +190,7 @@
                 .{
                     .event = 3,
                     .shortcut = .{ .action = .inventory_map },
+                    .hint = .{ .name = .@"inventory.tab.map" },
                     .cursor = .default,
                     .style = 3,
                     .shape = .{ .rect = .{
@@ -177,6 +201,7 @@
                 .{
                     .event = 4,
                     .shortcut = .{ .action = .inventory_options },
+                    .hint = .{ .name = .@"inventory.tab.options" },
                     .cursor = .default,
                     .style = 4,
                     .shape = .{ .rect = .{

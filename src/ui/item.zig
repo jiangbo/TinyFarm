@@ -31,16 +31,19 @@ pub fn drawTooltip(itemId: config.Item.Id) void {
     const textSize = zhu.text.measureLines(&lines, tooltip.spacing);
     const size = textSize.add(tooltip.padding.scale(2)).max(tooltip.minSize);
 
+    // 按最大宽度判方向，避免提示框左右跳。
+    const maxSize = zhu.Vector2.xy(option.max + tooltip.padding.x * 2, size.y);
+    const position = drawTooltipPanel(size, maxSize);
+    zhu.text.drawLines(&lines, position.add(tooltip.padding), tooltip.spacing);
+}
+
+pub fn drawTooltipPanel(size: zhu.Vector2, maxSize: ?zhu.Vector2) zhu.Vector2 {
     const position = widget.popupPosition(.{
         .anchor = zhu.mouse.pos,
         .size = size,
-        // 按最大宽度判方向，避免提示框左右跳。
-        .maxSize = .xy(option.max + tooltip.padding.x * 2, size.y),
+        .maxSize = maxSize,
         .offset = tooltip.offset,
     });
-
     zhu.batch.drawNine(panel, .init(position, size), .{});
-
-    const pos = position.add(tooltip.padding);
-    zhu.text.drawLines(&lines, pos, tooltip.spacing);
+    return position;
 }
