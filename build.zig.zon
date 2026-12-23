@@ -9,8 +9,8 @@
             .hash = "migu-0.5.0-1dj5JoZjAQDBP40bBuKClIB6xte1V_RcvjQO0b2xUIWp",
         },
         .zhuyu = .{
-            .url = "git+https://github.com/jiangbo/ZhuYu#c5e48848482c56eaded611ff258c17b2455a45a9",
-            .hash = "zhuyu-0.2.0-U4gVRhQREgCbbR5KACRA-eks2BQVNsjFHfBphy6vZ6YJ",
+            .url = "git+https://github.com/jiangbo/ZhuYu#e57a60739504e7237a73ec5eb0f9425c7218d99e",
+            .hash = "zhuyu-0.2.0-U4gVRhQZEgC-yMZLGYXtlvyHUNvLB0n0A3gzLd03wHRh",
         },
     },
 

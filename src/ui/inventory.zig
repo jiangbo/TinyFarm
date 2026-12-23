@@ -16,6 +16,7 @@ pub const Tab = enum { bag, equipment, quest, map, options };
 
 const layout: struct {
     menu: widget.Menu,
+    tabTooltip: widget.Tooltip,
     toolbar: Rect,
     toolbarDivider: widget.Panel,
     bag: struct {
@@ -162,11 +163,7 @@ const panel = struct {
             label = zhu.format(&buffer, "{s} {s}", .{ name, @tagName(keys[0]) });
         }
 
-        const option = zhu.text.Option{ .color = .rgb(42, 31, 23) };
-        const padding = zhu.Vector2.xy(6, 4);
-        const size = zhu.text.measure(label, option).add(padding.scale(2));
-        const pos = item.drawTooltipPanel(size, null);
-        zhu.text.draw(label, pos.add(padding), option);
+        layout.tabTooltip.draw(label, zhu.mouse.pos);
     }
 };
 
@@ -237,7 +234,7 @@ const bag = struct {
         if (event) |ev| switch (ev) {
             .left => |slot| switch (slot) {
                 .bag => |index| {
-                    view.focus = if (inv.bag.get(index) != null) index else null;
+                    view.focus = index;
                     barFocus = null;
                 },
                 .bar => |index| {
@@ -360,8 +357,10 @@ const bag = struct {
             drawIcon(.sort, .@"ui/button/sort");
         }
 
+        const trashIndex = @backingInt(Action.trash);
         const pos = view.draggingPos(&inv.bag);
-        const trashOpen = buttons.buttonState(@backingInt(Action.trash)) == .pressed or
+        const trashOpen = buttons.hovered() == trashIndex or
+            buttons.buttonState(trashIndex) == .pressed or
             (pos != null and trashRect.contains(pos.?));
         if (trashOpen) {
             drawIcon(.trash, .@"ui/button/trash/open");

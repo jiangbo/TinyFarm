@@ -220,6 +220,20 @@
             },
         },
     },
+    .tabTooltip = .{
+        .paint = .{
+            .image = .{ .name = .@"ui/tooltip" },
+            .patch = .{
+                .min = .{ .x = 9, .y = 9 },
+                .max = .{ .x = 9, .y = 9 },
+            },
+        },
+        .offset = .{ .x = 12, .y = 16 },
+        .padding = .{ .x = 6, .y = 4 },
+        .option = .{
+            .color = .{ .r = 42, .g = 31, .b = 23, .a = 255 },
+        },
+    },
     .toolbar = .{
         .min = .{ .x = 32, .y = 32 },
         .size = .{ .x = 396, .y = 32 },
