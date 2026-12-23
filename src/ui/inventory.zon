@@ -235,6 +235,11 @@
             .color = .{ .r = 42, .g = 31, .b = 23, .a = 255 },
         },
     },
+    .tabUnderline = .{
+        .height = 2,
+        .color = .{ .r = 122, .g = 162, .b = 247, .a = 255 },
+    },
+    .pageOrigin = .{ .x = 32, .y = 76 },
     .toolbar = .{
         .min = .{ .x = 32, .y = 32 },
         .size = .{ .x = 396, .y = 32 },
@@ -586,7 +591,12 @@
             .min = .{ .x = 32, .y = 102 },
             .size = .{ .x = 396, .y = 172 },
         },
+        .background = .{ .r = 36, .g = 40, .b = 59, .a = 153 },
+        .border = .{ .r = 217, .g = 168, .b = 138, .a = 102 },
         .markerSize = 22,
+        .outlinePadding = -1,
+        .highlightAlpha = 0.25,
+        .readyBorderAlpha = 0.4,
         .focusColor = .{ .r = 252, .g = 233, .b = 127, .a = 204 },
         .markers = .{
             .player = .{
@@ -650,6 +660,7 @@
             },
         },
         .speed = .{},
+        .selectedBorder = .{ .r = 122, .g = 162, .b = 247, .a = 255 },
         .on = .{
             .background = .{ .r = 158, .g = 206, .b = 106, .a = 204 },
             .hover = .{ .r = 180, .g = 215, .b = 124, .a = 255 },

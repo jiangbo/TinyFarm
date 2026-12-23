@@ -12,13 +12,14 @@ const spatial = zhu.extend.spatial;
 const Rect = zhu.Rect;
 const Inventory = resource.Inventory;
 const gold = zhu.Color.rgba(224, 175, 104, 255);
-const blue = zhu.Color.rgba(122, 162, 247, 255);
 
 pub const Tab = enum { bag, equipment, quest, map, options };
 
 const layout: struct {
     menu: widget.Menu,
     tabTooltip: widget.Tooltip,
+    tabUnderline: struct { height: f32, color: zhu.Color },
+    pageOrigin: zhu.Vector2,
     toolbar: Rect,
     toolbarDivider: widget.Panel,
     bag: struct {
@@ -54,7 +55,12 @@ const layout: struct {
     },
     map: struct {
         frame: Rect,
+        background: zhu.Color,
+        border: zhu.Color,
         markerSize: f32,
+        outlinePadding: f32,
+        highlightAlpha: f32,
+        readyBorderAlpha: f32,
         focusColor: zhu.Color,
         markers: zhu.enums.FieldStruct(mapPage.Kind, mapPage.MarkerStyle),
         detail: zhu.Vector2,
@@ -66,6 +72,7 @@ const layout: struct {
         buttons: widget.ButtonGroup,
         label: widget.Label,
         speed: widget.Label,
+        selectedBorder: zhu.Color,
         on: optionsPage.Toggle,
         off: optionsPage.Toggle,
     },
@@ -77,7 +84,6 @@ const layout: struct {
 } = @import("inventory.zon");
 
 const toolbar = layout.toolbar;
-const pageOrigin = layout.bag.bar.position;
 
 pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
@@ -160,8 +166,9 @@ const panel = struct {
         layout.toolbarDivider.draw(toolbar.min);
 
         const rect = menu.buttons.items[@backingInt(active)].shape.rect;
-        const line = rect.place(.xy(rect.size.x, 2), .xy(0, 1));
-        zhu.batch.drawShape(line, .{ .color = blue });
+        const underline = layout.tabUnderline;
+        const line = rect.place(.xy(rect.size.x, underline.height), .xy(0, 1));
+        zhu.batch.drawShape(line, .{ .color = underline.color });
     }
 
     fn drawTabHint() void {
@@ -330,7 +337,7 @@ const questPage = struct {
     fn draw(world: *const ecs.World) void {
         const quests = world.getResource(resource.Quest);
         const ids = std.enums.values(Quest.Id);
-        var pos = pageOrigin;
+        var pos = layout.pageOrigin;
 
         style.title.drawI18n(.@"inventory.quest.active_title", pos);
         pos.y += style.titleHeight;
@@ -458,13 +465,14 @@ const mapPage = struct {
             zhu.batch.drawImage(icon, self.rect.min, .{
                 .size = self.rect.size,
                 .color = color,
-                .addColor = color.withAlpha(0.25 * intensity),
+                .addColor = color.withAlpha(style.highlightAlpha * intensity),
             });
-            const outline = self.rect.pad(.all(-1));
+            const outline = self.rect.pad(.all(style.outlinePadding));
             if (active) {
                 zhu.batch.drawRectBorder(outline, .{ .color = style.focusColor });
             } else if (self.kind == .ready) {
-                zhu.batch.drawRectBorder(outline, .{ .color = color.withAlpha(0.4) });
+                const border = color.withAlpha(style.readyBorderAlpha);
+                zhu.batch.drawRectBorder(outline, .{ .color = border });
             }
         }
     };
@@ -573,8 +581,8 @@ const mapPage = struct {
 
     fn draw(world: *const ecs.World) void {
         const map = world.getResource(resource.Map);
-        style.title.drawI18n(map.id.name(), pageOrigin);
-        zhu.batch.drawShape(frame, .{ .color = .rgba(36, 40, 59, 153) });
+        style.title.drawI18n(map.id.name(), layout.pageOrigin);
+        zhu.batch.drawShape(frame, .{ .color = style.background });
         {
             const old = zhu.batch.useScissor(preview);
             defer _ = zhu.batch.useScissor(old);
@@ -583,7 +591,7 @@ const mapPage = struct {
             }
             map.drawPreview(preview.min, scale);
         }
-        zhu.batch.drawRectBorder(frame, .{ .color = .rgba(217, 168, 138, 102) });
+        zhu.batch.drawRectBorder(frame, .{ .color = style.border });
         _, const views = world.slice(MarkerView);
         const active = &views[selected];
         var iter = std.mem.reverseIterator(views);
@@ -625,7 +633,7 @@ const optionsPage = struct {
         nav.right = nav.right and selected == 3;
         nav.down = nav.down and selected < 3;
         if (nav.up and selected == 4) buttons.selected = 3;
-        const event = buttons.update(pageOrigin, .{
+        const event = buttons.update(layout.pageOrigin, .{
             .nav = nav,
             .selectOnHover = true,
         }) orelse return;
@@ -653,11 +661,12 @@ const optionsPage = struct {
         drawToggle(1, .@"options.enemy_hp_bar", battle.showEnemyHpBar);
         drawToggle(2, .@"options.cursor_memory", battle.cursorMemory);
 
-        buttons.drawImage(pageOrigin);
+        buttons.drawImage(layout.pageOrigin);
         const left = buttons.items[3].shape.center();
         const right = buttons.items[4].shape.center();
-        const center = pageOrigin.add(left.add(right).scale(0.5));
-        style.label.drawI18n(.@"options.battle_speed", pageOrigin.addY(left.y));
+        const center = layout.pageOrigin.add(left.add(right).scale(0.5));
+        const labelPos = layout.pageOrigin.addY(left.y);
+        style.label.drawI18n(.@"options.battle_speed", labelPos);
         style.speed.drawFmt("x{d:.1}", .{battle.animationSpeed()}, center);
     }
 
@@ -667,12 +676,13 @@ const optionsPage = struct {
         const visual = buttons.buttonStyle(index).get(state);
         const colors = if (enabled) style.on else style.off;
         const background = if (state == .hover) colors.hover else colors.background;
-        const border = if (state == .selected) blue else colors.border;
-        const rect = button.shape.rect.offset(pageOrigin.add(visual.offset));
-        style.label.drawI18n(label, pageOrigin.addY(button.shape.center().y));
+        const border = if (state == .selected) style.selectedBorder else colors.border;
+        const rect = button.shape.rect.offset(layout.pageOrigin.add(visual.offset));
+        const labelPos = layout.pageOrigin.addY(button.shape.center().y);
+        style.label.drawI18n(label, labelPos);
         zhu.batch.drawShape(rect, .{ .color = background });
         zhu.batch.drawRectBorder(rect, .{ .color = border });
         const value = zhu.i18n.get(if (enabled) .@"common.on" else .@"common.off");
-        buttons.drawLabel(pageOrigin, index, value);
+        buttons.drawLabel(layout.pageOrigin, index, value);
     }
 };
