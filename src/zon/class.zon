@@ -1,0 +1,59 @@
+.{
+    .swordsman = .{
+        .name = .@"class.swordsman.name",
+        .expCurve = .{
+            .basis = 30,
+            .extra = 20,
+            .accA = 30,
+            .accB = 30,
+        },
+        .curves = .{
+            .mhp = .{ .level1 = 544, .level99 = 7509, .shape = .linear },
+            .mmp = .{ .level1 = 41, .level99 = 895, .shape = .linear },
+            .atk = .{ .level1 = 19, .level99 = 196, .shape = .linear },
+            .def = .{ .level1 = 17, .level99 = 172, .shape = .linear },
+            .mat = .{ .level1 = 15, .level99 = 133, .shape = .linear },
+            .mdf = .{ .level1 = 17, .level99 = 159, .shape = .linear },
+            .agi = .{ .level1 = 29, .level99 = 324, .shape = .linear },
+            .luk = .{ .level1 = 27, .level99 = 332, .shape = .linear },
+        },
+    },
+    .mage = .{
+        .name = .@"class.mage.name",
+        .expCurve = .{
+            .basis = 30,
+            .extra = 20,
+            .accA = 30,
+            .accB = 30,
+        },
+        .curves = .{
+            .mhp = .{ .level1 = 420, .level99 = 4734, .shape = .linear },
+            .mmp = .{ .level1 = 82, .level99 = 1622, .shape = .linear },
+            .atk = .{ .level1 = 11, .level99 = 121, .shape = .linear },
+            .def = .{ .level1 = 12, .level99 = 104, .shape = .linear },
+            .mat = .{ .level1 = 30, .level99 = 217, .shape = .early },
+            .mdf = .{ .level1 = 24, .level99 = 282, .shape = .early },
+            .agi = .{ .level1 = 27, .level99 = 273, .shape = .linear },
+            .luk = .{ .level1 = 30, .level99 = 282, .shape = .linear },
+        },
+    },
+    .monk = .{
+        .name = .@"class.monk.name",
+        .expCurve = .{
+            .basis = 30,
+            .extra = 20,
+            .accA = 30,
+            .accB = 30,
+        },
+        .curves = .{
+            .mhp = .{ .level1 = 639, .level99 = 8233, .shape = .linear },
+            .mmp = .{ .level1 = 44, .level99 = 946, .shape = .linear },
+            .atk = .{ .level1 = 18, .level99 = 196, .shape = .linear },
+            .def = .{ .level1 = 20, .level99 = 183, .shape = .linear },
+            .mat = .{ .level1 = 12, .level99 = 104, .shape = .late },
+            .mdf = .{ .level1 = 11, .level99 = 110, .shape = .linear },
+            .agi = .{ .level1 = 34, .level99 = 351, .shape = .early },
+            .luk = .{ .level1 = 26, .level99 = 339, .shape = .linear },
+        },
+    },
+}

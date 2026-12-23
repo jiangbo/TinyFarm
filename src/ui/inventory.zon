@@ -775,8 +775,52 @@
         },
     },
     .party = .{
-        .position = .{ .x = 444, .y = 76 },
-        .size = .{ .x = 164, .y = 58 },
+        .card = .{
+            .position = .{ .x = 444, .y = 76 },
+            .size = .{ .x = 164, .y = 58 },
+            .paint = .{
+                .image = .{ .name = .@"ui/portrait/frame" },
+                .patch = .{
+                    .min = .{ .x = 9, .y = 9 },
+                    .max = .{ .x = 9, .y = 9 },
+                },
+            },
+        },
         .gap = 6,
+        .emptyAlpha = 115,
+        .portrait = .{
+            .min = .{ .x = 6, .y = 5 },
+            .size = .{ .x = 48, .y = 48 },
+        },
+        .name = .{
+            .position = .{ .x = 58, .y = 7 },
+            .option = .{
+                .overflow = .ellipsis,
+                .max = 100,
+                .scale = .{ .x = 0.6875, .y = 0.6875 },
+                .shadow = .{ .color = .{ .a = 204 } },
+            },
+        },
+        .progress = .{
+            .position = .{ .x = 58, .y = 19 },
+            .option = .{
+                .scale = .{ .x = 0.625, .y = 0.625 },
+                .color = .{ .r = 169, .g = 177, .b = 214 },
+            },
+        },
+        .hp = .{
+            .position = .{ .x = 58, .y = 30 },
+            .option = .{
+                .scale = .{ .x = 0.625, .y = 0.625 },
+                .color = .{ .r = 120, .g = 136, .b = 189 },
+            },
+        },
+        .mp = .{
+            .position = .{ .x = 58, .y = 42 },
+            .option = .{
+                .scale = .{ .x = 0.625, .y = 0.625 },
+                .color = .{ .r = 120, .g = 136, .b = 189 },
+            },
+        },
     },
 }

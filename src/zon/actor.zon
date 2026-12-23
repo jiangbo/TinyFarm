@@ -1,0 +1,23 @@
+.{
+    .player = .{
+        .name = .@"actor.player.name",
+        .class = .swordsman,
+        .initialLevel = 1,
+        .maxLevel = 99,
+        .portrait = null,
+    },
+    .lyria = .{
+        .name = .@"actor.lyria.name",
+        .class = .mage,
+        .initialLevel = 1,
+        .maxLevel = 99,
+        .portrait = .@"portrait/lyria",
+    },
+    .tori = .{
+        .name = .@"actor.tori.name",
+        .class = .monk,
+        .initialLevel = 1,
+        .maxLevel = 99,
+        .portrait = .@"portrait/tori",
+    },
+}

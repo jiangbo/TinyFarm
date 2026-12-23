@@ -77,9 +77,14 @@ const layout: struct {
         off: optionsPage.Toggle,
     },
     party: struct {
-        position: zhu.Vector2,
-        size: zhu.Vector2,
+        card: widget.Panel,
         gap: f32,
+        emptyAlpha: u8,
+        portrait: Rect,
+        name: widget.Label,
+        progress: widget.Label,
+        hp: widget.Label,
+        mp: widget.Label,
     },
 } = @import("inventory.zon");
 
@@ -125,7 +130,7 @@ pub fn update(world: *ecs.World, delta: f32) bool {
 
 pub fn draw(world: *const ecs.World) void {
     panel.draw();
-    party.draw(world.getResource(resource.Avatar));
+    party.draw(world);
     switch (panel.active) {
         .bag => bagPage.draw(world),
         .quest => questPage.draw(world),
@@ -413,30 +418,72 @@ const questPage = struct {
 };
 
 const party = struct {
-    fn draw(avatar: *const resource.Avatar) void {
-        const card = zhu.NineImage.init(zhu.image(.@"ui/portrait/frame"), .{
-            .min = .all(9),
-            .max = .all(9),
-        });
-        var rect = Rect.init(layout.party.position, layout.party.size);
-        for (0..4) |i| {
-            const pos = rect.min;
-            const alpha: u8 = if (i == 0) 255 else 115;
-            zhu.batch.drawNine(card, rect, .{ .color = .gray(255, alpha) });
-            const option: zhu.text.Option = .{
-                .scale = zhu.text.sizeToScale(14),
-                .anchor = .xy(0, 0.5),
-                .max = 98,
-            };
-            const label = pos.addXY(60, 29);
-            if (i == 0) {
-                avatar.drawPortrait(pos.addXY(6, 5), 48);
-                zhu.text.draw(std.mem.sliceTo(&avatar.name, 0), label, option);
+    const style = layout.party;
+
+    fn draw(world: *const ecs.World) void {
+        const avatar = world.getResource(resource.Avatar);
+        const roster = world.getResource(resource.Party);
+        const active = roster.activeMembers();
+        var card = style.card;
+        for (0..resource.Party.maxSlots) |i| {
+            if (i < active.len) {
+                card.draw(.zero);
+                drawMember(card.position, avatar, roster, active[i]);
             } else {
-                zhu.text.drawI18n(.@"inventory.party.empty", label, option);
+                card.paint.color.a = style.emptyAlpha;
+                card.draw(.zero);
+                var name = style.name;
+                name.option.color.a = style.emptyAlpha;
+                name.drawText("---", card.position);
             }
-            rect.move(.xy(0, rect.size.y + layout.party.gap));
+            card.position.y += card.size.y + style.gap;
         }
+    }
+
+    fn drawMember(
+        pos: zhu.Vector2,
+        avatar: *const resource.Avatar,
+        roster: *const resource.Party,
+        id: resource.Party.ActorId,
+    ) void {
+        const actor = config.Actor.get(id);
+        const portrait = style.portrait.offset(pos);
+        if (actor.portrait) |image| {
+            zhu.batch.drawImage(zhu.image(image), portrait.min, .{
+                .size = portrait.size,
+            });
+        } else avatar.drawPortrait(portrait.min, portrait.size.x);
+
+        if (id == .player) {
+            style.name.drawText(std.mem.sliceTo(&avatar.name, 0), pos);
+        } else style.name.drawI18n(actor.name, pos);
+
+        const state = roster.member(id);
+        const stats = roster.stats.get(id);
+        const progress = stats.progress;
+        const expToNext = progress.nextLevelExp - state.totalExp;
+        var levelBuffer: [32]u8 = undefined;
+        var expBuffer: [32]u8 = undefined;
+        const level = zhu.i18n.format(&levelBuffer, .@"inventory.party.level", .{
+            .level = progress.level,
+        });
+        var exp: []const u8 = undefined;
+        if (expToNext == 0) {
+            exp = zhu.i18n.get(.@"inventory.party.exp_max");
+        } else {
+            exp = zhu.i18n.format(&expBuffer, .@"inventory.party.exp_next", .{
+                .amount = expToNext,
+            });
+        }
+        style.progress.drawFmt("{s} {s}", .{ level, exp }, pos);
+        style.hp.drawI18nNamed(.@"inventory.party.hp", .{
+            .current = state.hp,
+            .max = stats.params.mhp,
+        }, pos);
+        style.mp.drawI18nNamed(.@"inventory.party.mp", .{
+            .current = state.mp,
+            .max = stats.params.mmp,
+        }, pos);
     }
 };
 
