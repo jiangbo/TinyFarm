@@ -51,7 +51,8 @@ pub fn draw(world: *const World) void {
     zhu.batch.drawNine(labelImage, timeRect, .{});
 
     const option: zhu.text.Option = .{ .anchor = .center };
-    zhu.text.drawI18nFmt(.@"hud.day", .{ .day = clock.day }, dayRect.center(), option);
+    const dayArgs = .{ .day = clock.day };
+    zhu.text.drawI18nNamed(.@"hud.day", dayArgs, dayRect.center(), option);
 
     var buffer: [16]u8 = undefined;
     const args = .{ clock.hour, @as(u8, @intFromFloat(clock.minute)) };

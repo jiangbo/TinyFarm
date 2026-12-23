@@ -92,7 +92,7 @@ pub fn draw() void {
             const enemy = zhu.i18n.get(config.Enemy.get(target.enemy).name);
             const key = .@"quest_offer.objective.defeat_enemy_count";
             const args = .{ .enemy = enemy, .count = target.count };
-            layout.objective.drawI18nFmt(key, args, origin);
+            layout.objective.drawI18nNamed(key, args, origin);
         },
     }
 

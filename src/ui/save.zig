@@ -82,7 +82,7 @@ pub fn draw() void {
     if (loadError) |err| {
         const key = Name.@"pause.message.load_failed_detail";
         const args = .{ .@"error" = @errorName(err) };
-        menu.title.drawI18nFmt(key, args, menu.position);
+        menu.title.drawI18nNamed(key, args, menu.position);
     }
     popup.draw();
 }
@@ -138,6 +138,6 @@ const popup = struct {
         popupMenu.draw();
         const key = Name.@"save_slot.confirm.overwrite";
         const args = .{ .slot = current + 1 };
-        popupMenu.title.drawI18nFmt(key, args, popupMenu.position);
+        popupMenu.title.drawI18nNamed(key, args, popupMenu.position);
     }
 };

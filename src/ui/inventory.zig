@@ -110,10 +110,9 @@ const panel = struct {
         }
         if (busy) return null;
 
-        const event = menu.update(.{ .nav = .none, .selectOnHover = false });
-        // 当前页签由下划线标识，按钮只保留悬停和按下反馈。
-        menu.buttons.selected = null;
-        if (event != null) return event;
+        if (menu.update(.{ .nav = .none, .selectOnHover = false })) |event| {
+            return event;
+        }
         const prev = zhu.action.pressed(.hotbar_prev);
         const next = zhu.action.pressed(.hotbar_next);
         if (prev == next) return null;
@@ -212,9 +211,9 @@ const backpack = struct {
         style.footerDivider.draw(footer.min);
         const right = footer.min.addX(footer.size.x);
         const amount = .{ .amount = inv.gold };
-        style.gold.drawI18nFmt(.@"inventory.party.gold_label", amount, right);
+        style.gold.drawI18nNamed(.@"inventory.party.gold_label", amount, right);
         const args = .{ .used = inv.bag.usedSlots(), .total = Inventory.capacity };
-        style.capacity.drawI18nFmt(.@"inventory.capacity_label", args, right);
+        style.capacity.drawI18nNamed(.@"inventory.capacity_label", args, right);
 
         const slot = bag.focusedSlot() orelse return;
         if (inv.bag.slotItem(slot)) |kind| drawDetail(kind);
@@ -272,7 +271,7 @@ const backpack = struct {
             const name = zhu.i18n.get(config.Item.get(stack.item).name);
             const args = .{ .item = name, .count = stack.count };
             const title = zhu.i18n.Name.@"inventory.action.discard_item_count";
-            dialog.title.drawI18nFmt(title, args, dialog.position);
+            dialog.title.drawI18nNamed(title, args, dialog.position);
 
             const group = &dialog.buttons;
             for (group.items, 0..) |button, index| {

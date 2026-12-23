@@ -364,7 +364,7 @@ pub fn draw(world: *const ecs.World) void {
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
     view.title.drawI18n(current.title, origin);
-    view.balance.drawI18nFmt(.@"shop.gold_label", .{ .amount = inv.gold }, origin);
+    view.balance.drawI18nNamed(.@"shop.gold_label", .{ .amount = inv.gold }, origin);
     view.greeting.drawI18n(current.greeting, origin);
 
     drawTabs(&view.mode, .mode);
@@ -430,7 +430,8 @@ fn drawList(inv: *const Inventory) void {
         const style = list.buttonStyle(i);
         if (priceAt(button.event, id)) |amount| {
             button.drawText(start, style.get(list.buttonState(i)));
-            view.row.price.drawI18nFmt(.@"shop.gold_value", .{ .amount = amount }, pos);
+            const args = .{ .amount = amount };
+            view.row.price.drawI18nNamed(.@"shop.gold_value", args, pos);
         } else {
             button.drawText(start, style.disabled);
             view.row.price.drawText("--", pos);
@@ -446,7 +447,7 @@ fn drawDetail(inv: *const Inventory) void {
     for (detail.captions, 0..) |caption, i| {
         if (i == 1) caption.drawI18n(ownedLabel, pos) else caption.draw(pos);
     }
-    detail.quantity.drawI18nFmt(.@"shop.quantity", .{ .quantity = quantity }, pos);
+    detail.quantity.drawI18nNamed(.@"shop.quantity", .{ .quantity = quantity }, pos);
 
     const row = view.list.selected orelse {
         detail.name.drawI18n(emptyText(), pos);
@@ -473,13 +474,13 @@ fn drawDetail(inv: *const Inventory) void {
     const owned = if (selling()) inv.bag.get(index).?.count else inv.bag.count(id);
     detail.owned.drawFmt("{d}", .{owned}, pos);
     if (priceAt(index, id)) |price| {
-        detail.price.drawI18nFmt(.@"shop.gold_value", .{ .amount = price }, pos);
+        detail.price.drawI18nNamed(.@"shop.gold_value", .{ .amount = price }, pos);
         const total = @as(u64, price) * quantity;
-        detail.total.drawI18nFmt(.@"shop.gold_value", .{ .amount = total }, pos);
+        detail.total.drawI18nNamed(.@"shop.gold_value", .{ .amount = total }, pos);
     } else {
         detail.price.drawText("--", pos);
         detail.total.drawText("-", pos);
     }
     const balance = balanceAfter orelse inv.gold;
-    detail.balance.drawI18nFmt(.@"shop.gold_value", .{ .amount = balance }, pos);
+    detail.balance.drawI18nNamed(.@"shop.gold_value", .{ .amount = balance }, pos);
 }
