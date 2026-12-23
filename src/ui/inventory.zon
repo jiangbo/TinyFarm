@@ -567,7 +567,19 @@
             .scale = .{ .x = 0.875, .y = 0.875 },
             .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
         },
+        .titleHeight = 24,
+        .cardGap = 6,
+        .emptyHeight = 20,
+        .divider = .{
+            .position = .{ .x = 0, .y = 8 },
+            .size = .{ .x = 396, .y = 1 },
+            .paint = .{
+                .background = .{ .r = 217, .g = 168, .b = 138, .a = 68 },
+            },
+        },
+        .sectionGap = 22,
         .completedHeight = 36,
+        .completedColor = .{ .r = 125, .g = 207, .b = 255, .a = 255 },
     },
     .map = .{
         .frame = .{

@@ -44,7 +44,13 @@ const layout: struct {
         card: widget.TextPanel,
         description: zhu.text.Option,
         progress: zhu.text.Option,
+        titleHeight: f32,
+        cardGap: f32,
+        emptyHeight: f32,
+        divider: widget.Panel,
+        sectionGap: f32,
         completedHeight: f32,
+        completedColor: zhu.Color,
     },
     map: struct {
         frame: Rect,
@@ -323,35 +329,32 @@ const questPage = struct {
 
     fn draw(world: *const ecs.World) void {
         const quests = world.getResource(resource.Quest);
-        const titleHeight = 24;
-        const cardGap = 6;
         const ids = std.enums.values(Quest.Id);
         var pos = pageOrigin;
 
         style.title.drawI18n(.@"inventory.quest.active_title", pos);
-        pos.y += titleHeight;
+        pos.y += style.titleHeight;
         const activeStart = pos.y;
         for (ids) |id| {
             const entry = quests.get(id);
             if (entry.status != .active and entry.status != .ready) continue;
             drawActiveCard(pos, Quest.get(id), entry);
-            pos.y += style.card.size.y + cardGap;
+            pos.y += style.card.size.y + style.cardGap;
         }
         if (pos.y == activeStart) {
             style.empty.drawI18n(.@"inventory.quest.active_empty", pos);
-            pos.y += 20;
+            pos.y += style.emptyHeight;
         }
 
-        const divider = Rect.init(pos.addY(8), .xy(toolbar.size.x, 1));
-        zhu.batch.drawShape(divider, .{ .color = .rgba(217, 168, 138, 68) });
-        pos.y += 22;
+        style.divider.draw(pos);
+        pos.y += style.sectionGap;
 
         style.title.drawI18n(.@"inventory.quest.completed_title", pos);
-        pos.y += titleHeight;
+        pos.y += style.titleHeight;
         var card = style.card;
         card.size.y = style.completedHeight;
         var status = style.status;
-        status.option.color = .rgba(125, 207, 255, 255);
+        status.option.color = style.completedColor;
 
         const completedStart = pos.y;
         for (ids) |id| {
@@ -360,7 +363,7 @@ const questPage = struct {
             card.draw(title, pos);
             const right = pos.add(card.position).addX(card.size.x);
             status.drawI18n(.@"inventory.quest.status.completed", right);
-            pos.y += card.size.y + cardGap;
+            pos.y += card.size.y + style.cardGap;
         }
         if (pos.y == completedStart) {
             style.empty.drawI18n(.@"inventory.quest.completed_empty", pos);
