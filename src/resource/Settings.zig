@@ -10,12 +10,26 @@ comptime {
     }
 }
 
+pub const Battle = struct {
+    showDamagePopup: bool = true,
+    showEnemyHpBar: bool = true,
+    cursorMemory: bool = true,
+    speedIndex: u2 = 0,
+
+    pub fn animationSpeed(self: Battle) f32 {
+        const speeds = [_]f32{ 1, 1.5, 2, 3 };
+        return speeds[self.speedIndex];
+    }
+};
+
 const Global = struct {
+    battle: Battle = .{},
     music: f32 = 1,
     sound: f32 = 1,
     language: [2]u8 = @splat(0),
 };
 
+battle: Battle = .{},
 music: f32 = 1,
 sound: f32 = 1,
 /// 游戏内时钟的推进倍率，1 表示正常速度。
@@ -30,7 +44,16 @@ pub fn load() Settings {
     }
     zhu.music.setVolume(global.music);
     zhu.sound.setVolume(global.sound);
-    return .{ .music = global.music, .sound = global.sound };
+    return .{
+        .music = global.music,
+        .sound = global.sound,
+        .battle = global.battle,
+    };
+}
+
+pub fn setBattle(self: *Settings, battle: Battle) void {
+    self.battle = battle;
+    self.save();
 }
 
 pub fn changeLanguage(self: *Settings, forward: bool) void {
@@ -59,6 +82,7 @@ pub fn setSoundVolume(self: *Settings, volume: f32) void {
 
 fn save(self: *const Settings) void {
     const global: Global = .{
+        .battle = self.battle,
         .music = self.music,
         .sound = self.sound,
         .language = @tagName(zhu.i18n.language)[0..2].*,

@@ -630,6 +630,127 @@
             },
         },
     },
+    .options = .{
+        .label = .{
+            .option = .{
+                .anchor = .{ .x = 0, .y = 0.5 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .speed = .{},
+        .on = .{
+            .background = .{ .r = 158, .g = 206, .b = 106, .a = 204 },
+            .hover = .{ .r = 180, .g = 215, .b = 124, .a = 255 },
+            .border = .{ .r = 158, .g = 206, .b = 106, .a = 255 },
+        },
+        .off = .{
+            .background = .{ .r = 47, .g = 54, .b = 80, .a = 204 },
+            .hover = .{ .r = 68, .g = 83, .b = 123, .a = 255 },
+            .border = .{ .r = 86, .g = 95, .b = 137, .a = 255 },
+        },
+        .buttons = .{
+            .columns = 1,
+            .hoverSound = .{ .name = .hover },
+            .clickSound = .{ .name = .click },
+            .styles = .{
+                .{
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .text = .{
+                            .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
+                        },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/left/normal" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
+                        },
+                    },
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/left/normal" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
+                        },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/left/pressed" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/right/normal" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
+                        },
+                    },
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/right/normal" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
+                        },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/right/pressed" },
+                        },
+                    },
+                },
+            },
+            .items = .{
+                .{
+                    .event = 0,
+                    .style = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 6 },
+                        .size = .{ .x = 184, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 1,
+                    .style = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 54 },
+                        .size = .{ .x = 184, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 2,
+                    .style = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 102 },
+                        .size = .{ .x = 184, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 3,
+                    .style = 1,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 150 },
+                        .size = .{ .x = 36, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 4,
+                    .style = 2,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 336, .y = 150 },
+                        .size = .{ .x = 36, .y = 36 },
+                    } },
+                },
+            },
+        },
+    },
     .party = .{
         .position = .{ .x = 444, .y = 76 },
         .size = .{ .x = 164, .y = 58 },

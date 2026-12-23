@@ -56,6 +56,13 @@ const layout: struct {
         category: widget.Label,
         description: widget.Label,
     },
+    options: struct {
+        buttons: widget.ButtonGroup,
+        label: widget.Label,
+        speed: widget.Label,
+        on: optionsPage.Toggle,
+        off: optionsPage.Toggle,
+    },
     party: struct {
         position: zhu.Vector2,
         size: zhu.Vector2,
@@ -70,6 +77,7 @@ pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
 pub fn open(world: *ecs.World, tab: Tab) void {
     if (tab == .map) mapPage.open(world);
+    if (tab == .options) optionsPage.buttons.reset();
     panel.active = tab;
     panel.menu = layout.menu;
     bagPage.reset();
@@ -94,8 +102,12 @@ pub fn update(world: *ecs.World, delta: f32) bool {
         if (target != panel.active) open(world, target);
         return false;
     }
-    if (panel.active == .bag) bagPage.update(world);
-    if (panel.active == .map) mapPage.update(world, delta);
+    switch (panel.active) {
+        .bag => bagPage.update(world),
+        .map => mapPage.update(world, delta),
+        .options => optionsPage.update(world),
+        .quest, .equipment => {},
+    }
     return false;
 }
 
@@ -106,7 +118,8 @@ pub fn draw(world: *const ecs.World) void {
         .bag => bagPage.draw(world),
         .quest => questPage.draw(world),
         .map => mapPage.draw(world),
-        .equipment, .options => {},
+        .options => optionsPage.draw(world),
+        .equipment => {},
     }
     panel.drawTabHint();
 }
@@ -589,5 +602,74 @@ const mapPage = struct {
                 style.description.drawText(text, pos);
             },
         }
+    }
+};
+
+const optionsPage = struct {
+    const Toggle = struct {
+        background: zhu.Color,
+        hover: zhu.Color,
+        border: zhu.Color,
+    };
+    const style = layout.options;
+    var buttons = style.buttons;
+
+    fn update(world: *ecs.World) void {
+        // 最后一行的两个箭头左右切换，向上都回到光标记忆。
+        var nav = widget.ButtonGroup.Nav.read(.press);
+        const selected = buttons.selected.?;
+        nav.left = nav.left and selected == 4;
+        nav.right = nav.right and selected == 3;
+        nav.down = nav.down and selected < 3;
+        if (nav.up and selected == 4) buttons.selected = 3;
+        const event = buttons.update(pageOrigin, .{
+            .nav = nav,
+            .selectOnHover = true,
+        }) orelse return;
+
+        const settings = world.getResource(resource.Settings);
+        var battle = settings.battle;
+        switch (event) {
+            0 => battle.showDamagePopup = !battle.showDamagePopup,
+            1 => battle.showEnemyHpBar = !battle.showEnemyHpBar,
+            2 => battle.cursorMemory = !battle.cursorMemory,
+            3 => battle.speedIndex -%= 1,
+            4 => battle.speedIndex +%= 1,
+            else => unreachable,
+        }
+        settings.setBattle(battle);
+    }
+
+    fn draw(world: *const ecs.World) void {
+        const battle = world.getResource(resource.Settings).battle;
+        buttons.showSelected = switch (zhu.input.lastDevice) {
+            .keyboard, .gamepad => true,
+            .mouse, .touch => false,
+        };
+        drawToggle(0, .@"options.damage_popups", battle.showDamagePopup);
+        drawToggle(1, .@"options.enemy_hp_bar", battle.showEnemyHpBar);
+        drawToggle(2, .@"options.cursor_memory", battle.cursorMemory);
+
+        buttons.drawImage(pageOrigin);
+        const left = buttons.items[3].shape.center();
+        const right = buttons.items[4].shape.center();
+        const center = pageOrigin.add(left.add(right).scale(0.5));
+        style.label.drawI18n(.@"options.battle_speed", pageOrigin.addY(left.y));
+        style.speed.drawFmt("x{d:.1}", .{battle.animationSpeed()}, center);
+    }
+
+    fn drawToggle(index: usize, label: zhu.i18n.Name, enabled: bool) void {
+        const button = buttons.items[index];
+        const state = buttons.buttonState(index);
+        const visual = buttons.buttonStyle(index).get(state);
+        const colors = if (enabled) style.on else style.off;
+        const background = if (state == .hover) colors.hover else colors.background;
+        const border = if (state == .selected) blue else colors.border;
+        const rect = button.shape.rect.offset(pageOrigin.add(visual.offset));
+        style.label.drawI18n(label, pageOrigin.addY(button.shape.center().y));
+        zhu.batch.drawShape(rect, .{ .color = background });
+        zhu.batch.drawRectBorder(rect, .{ .color = border });
+        const value = zhu.i18n.get(if (enabled) .@"common.on" else .@"common.off");
+        buttons.drawLabel(pageOrigin, index, value);
     }
 };
