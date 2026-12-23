@@ -54,8 +54,6 @@ pub fn init() void {
     rest.init();
 }
 
-pub fn deinit() void {}
-
 pub fn reset() void {
     pause.close();
     activePopup = null;
@@ -68,7 +66,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 
     if (activePopup) |active| {
         const closed = switch (active) {
-            .inventory => inventory.update(world),
+            .inventory => inventory.update(world, delta),
             .rest => rest.update(world),
             .closet => avatar.update(world, delta) != null,
             .shop => shop.update(world),
@@ -99,7 +97,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (!talking) {
         if (inventory.takeShortcut()) |tab| {
             hotbar.view.drag.reset();
-            inventory.open(tab);
+            inventory.open(world, tab);
             activePopup = .inventory;
             playPad.reset();
             zhu.touch.block();

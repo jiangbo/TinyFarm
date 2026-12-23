@@ -6,6 +6,9 @@
             .defeat = .{
                 .enemy = .slime,
                 .count = 3,
+                .map = .town,
+                .position = .{ .x = 532, .y = 296 },
+                .marker = .@"quest.village.goblin_cleanup.objective.kill_slimes.marker",
             },
         },
         .reward = .{

@@ -2,11 +2,13 @@ const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
+const component = @import("../component.zig");
 const config = @import("../config.zig");
 const Bag = @import("Bag.zig");
 const resource = @import("../resource.zig");
 
 const widget = zhu.extend.widget;
+const spatial = zhu.extend.spatial;
 const Rect = zhu.Rect;
 const Inventory = resource.Inventory;
 const gold = zhu.Color.rgba(224, 175, 104, 255);
@@ -44,6 +46,16 @@ const layout: struct {
         progress: zhu.text.Option,
         completedHeight: f32,
     },
+    map: struct {
+        frame: Rect,
+        markerSize: f32,
+        focusColor: zhu.Color,
+        markers: zhu.enums.FieldStruct(mapPage.Kind, mapPage.MarkerStyle),
+        detail: zhu.Vector2,
+        title: widget.Label,
+        category: widget.Label,
+        description: widget.Label,
+    },
     party: struct {
         position: zhu.Vector2,
         size: zhu.Vector2,
@@ -56,10 +68,11 @@ const pageOrigin = layout.bag.bar.position;
 
 pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
-pub fn open(tab: Tab) void {
+pub fn open(world: *ecs.World, tab: Tab) void {
+    if (tab == .map) mapPage.open(world);
     panel.active = tab;
     panel.menu = layout.menu;
-    backpack.reset();
+    bagPage.reset();
 }
 
 /// 只消费页签快捷键，不处理面板指针输入。
@@ -69,19 +82,20 @@ pub fn takeShortcut() ?Tab {
 }
 
 /// 返回本帧是否请求关闭菜单。
-pub fn update(world: *const ecs.World) bool {
+pub fn update(world: *ecs.World, delta: f32) bool {
     defer zhu.touch.block();
-    if (backpack.discard.pending != null) {
-        backpack.discard.update(world.getResource(Inventory));
+    if (bagPage.discard.pending != null) {
+        bagPage.discard.update(world.getResource(Inventory));
         return false;
     }
-    if (panel.update(backpack.bag.view.busy())) |event| {
+    if (panel.update(bagPage.bag.view.busy())) |event| {
         if (event == panel.closeEvent) return true;
         const target = panel.tabs[event];
-        if (target != panel.active) open(target);
+        if (target != panel.active) open(world, target);
         return false;
     }
-    if (panel.active == .bag) backpack.update(world);
+    if (panel.active == .bag) bagPage.update(world);
+    if (panel.active == .map) mapPage.update(world, delta);
     return false;
 }
 
@@ -89,9 +103,10 @@ pub fn draw(world: *const ecs.World) void {
     panel.draw();
     party.draw(world.getResource(resource.Avatar));
     switch (panel.active) {
-        .bag => backpack.draw(world),
-        .quest => quest.draw(world.getResource(resource.Quest)),
-        .equipment, .map, .options => {},
+        .bag => bagPage.draw(world),
+        .quest => questPage.draw(world),
+        .map => mapPage.draw(world),
+        .equipment, .options => {},
     }
     panel.drawTabHint();
 }
@@ -147,7 +162,7 @@ const panel = struct {
     }
 };
 
-const backpack = struct {
+const bagPage = struct {
     const ItemId = config.Item.Id;
     const style = layout.bag;
     const footer = style.footer;
@@ -288,12 +303,13 @@ const backpack = struct {
     };
 };
 
-const quest = struct {
+const questPage = struct {
     const Quest = config.Quest;
     const Entry = resource.Quest.Entry;
     const style = layout.quest;
 
-    fn draw(quests: *const resource.Quest) void {
+    fn draw(world: *const ecs.World) void {
+        const quests = world.getResource(resource.Quest);
         const titleHeight = 24;
         const cardGap = 6;
         const ids = std.enums.values(Quest.Id);
@@ -343,15 +359,8 @@ const quest = struct {
         const title = zhu.i18n.get(data.title);
         const description = zhu.i18n.get(data.description);
 
-        const target = data.objective.defeat;
-        const enemy = config.Enemy.get(target.enemy);
-        const key = .@"inventory.quest.progress.defeat_enemy_count";
         var buffer: [1024]u8 = undefined;
-        const progress = zhu.i18n.format(&buffer, key, .{
-            .enemy = zhu.i18n.get(enemy.name),
-            .current = entry.progress,
-            .count = target.count,
-        });
+        const progress = progressText(&buffer, data, entry);
 
         card.drawLines(&.{
             .{ .text = title, .option = card.option },
@@ -366,6 +375,17 @@ const quest = struct {
         };
         const right = pos.add(card.position).addX(card.size.x);
         style.status.drawI18n(status, right);
+    }
+
+    fn progressText(buffer: []u8, data: Quest, entry: Entry) []const u8 {
+        const target = data.objective.defeat;
+        const enemy = config.Enemy.get(target.enemy);
+        const key = .@"inventory.quest.progress.defeat_enemy_count";
+        return zhu.i18n.format(buffer, key, .{
+            .enemy = zhu.i18n.get(enemy.name),
+            .current = entry.progress,
+            .count = target.count,
+        });
     }
 };
 
@@ -393,6 +413,181 @@ const party = struct {
                 zhu.text.drawI18n(.@"inventory.party.empty", label, option);
             }
             rect.move(.xy(0, rect.size.y + layout.party.gap));
+        }
+    }
+};
+
+const mapPage = struct {
+    const Vector = zhu.Vector2;
+    const style = layout.map;
+    const frame = style.frame;
+    const MarkerStyle = struct { image: zhu.Image.Name, color: zhu.Color };
+    const markerStyles = zhu.enums.array.fromFields(Kind, MarkerStyle, style.markers);
+
+    const Marker = component.map.Marker;
+    const Kind = Marker.Kind;
+    const MarkerView = struct {
+        kind: Kind,
+        rect: Rect,
+        highlight: f32 = 0,
+        title: []const u8,
+        category: zhu.i18n.Name,
+        description: Marker.Description,
+
+        fn drawIcon(self: MarkerView, active: bool) void {
+            const iconStyle = markerStyles.get(self.kind);
+            const icon = zhu.image(iconStyle.image);
+            const color = iconStyle.color;
+            const intensity = zhu.ease.cubeOut(self.highlight);
+            zhu.batch.drawImage(icon, self.rect.min, .{
+                .size = self.rect.size,
+                .color = color,
+                .addColor = color.withAlpha(0.25 * intensity),
+            });
+            const outline = self.rect.pad(.all(-1));
+            if (active) {
+                zhu.batch.drawRectBorder(outline, .{ .color = style.focusColor });
+            } else if (self.kind == .ready) {
+                zhu.batch.drawRectBorder(outline, .{ .color = color.withAlpha(0.4) });
+            }
+        }
+    };
+
+    var selected: usize = 0;
+    var preview: Rect = undefined;
+    var scale: f32 = undefined;
+
+    fn open(world: *ecs.World) void {
+        const map = world.getResource(resource.Map);
+        const size = map.grid.size();
+        const ratio = frame.size.div(size);
+        scale = @min(ratio.x, ratio.y);
+        preview = frame.place(size.scale(scale), .all(0.5));
+
+        world.clear(MarkerView);
+        const quests = world.getResource(resource.Quest);
+        const avatar = world.getResource(resource.Avatar);
+        const playerName = std.mem.sliceTo(&avatar.name, 0);
+        var query = world.query(.{Marker});
+        while (query.next()) |row| {
+            const marker = row.get(Marker);
+            const position = marker.position orelse
+                world.get(row.entity, component.Position);
+            var view = MarkerView{
+                .kind = marker.kind,
+                .rect = markerRect(position),
+                .title = if (marker.title) |key| zhu.i18n.get(key) else playerName,
+                .category = marker.category,
+                .description = marker.description,
+            };
+            switch (marker.kind) {
+                .objective => {
+                    const id = marker.description.progress;
+                    if (quests.status(id) != .active) continue;
+                },
+                .offer => {
+                    const id = world.get(row.entity, component.actor.Quest);
+                    switch (quests.status(id)) {
+                        .available => {},
+                        .ready => {
+                            view.kind = .ready;
+                            view.category = .@"map.quest.ready_to_turn_in";
+                            view.description = .{
+                                .text = .@"map.quest.return_to_giver",
+                            };
+                        },
+                        .active, .completed => continue,
+                    }
+                },
+                else => {},
+            }
+            row.add(world, view);
+        }
+        world.sort(MarkerView, {}, struct {
+            fn before(_: void, a: MarkerView, b: MarkerView) bool {
+                return @backingInt(a.kind) < @backingInt(b.kind);
+            }
+        }.before);
+        _, const views = world.slice(MarkerView);
+        selected = @intFromBool(views.len > 1);
+        views[selected].highlight = 1;
+    }
+
+    fn markerRect(position: Vector) Rect {
+        const size = Vector.all(style.markerSize);
+        const point = preview.min.add(position.scale(scale));
+        const pos = point.sub(size.mul(.xy(0.5, 1)));
+        return .init(pos.clamp(frame.min, frame.max().sub(size)).round(), size);
+    }
+
+    fn pointed(rect: Rect) bool {
+        if (zhu.touch.query(rect).pressed) return true;
+        if (!zhu.window.isCursorShown() or !rect.contains(zhu.mouse.pos)) return false;
+        zhu.mouse.style(.pointer);
+        return zhu.mouse.moved;
+    }
+
+    fn update(world: *const ecs.World, delta: f32) void {
+        world.getResource(resource.Map).advanceAnimations(delta);
+        _, const views = world.slice(MarkerView);
+        defer {
+            const step = delta / 0.08;
+            for (views, 0..) |*marker, index| {
+                const change = if (index == selected) step else -step;
+                marker.highlight = std.math.clamp(marker.highlight + change, 0, 1);
+            }
+        }
+        // 选中的图标最后绘制，重叠时优先命中。
+        if (pointed(views[selected].rect)) return;
+        for (views, 0..) |marker, index| {
+            if (index != selected and pointed(marker.rect)) {
+                selected = index;
+                return;
+            }
+        }
+        const dirs = .{ .left, .right, .up, .down };
+        const direction: zhu.Direction = inline for (dirs) |dir| {
+            if (zhu.action.pressed(dir)) break dir;
+        } else return;
+        var search = spatial.DirectionalSearch.init(views[selected].rect, direction);
+        for (views, 0..) |marker, index| {
+            if (search.consider(marker.rect)) selected = index;
+        }
+    }
+
+    fn draw(world: *const ecs.World) void {
+        const map = world.getResource(resource.Map);
+        style.title.drawI18n(map.id.name(), pageOrigin);
+        zhu.batch.drawShape(frame, .{ .color = .rgba(36, 40, 59, 153) });
+        {
+            const old = zhu.batch.useScissor(preview);
+            defer _ = zhu.batch.useScissor(old);
+            if (map.props.backgroundColor) |color| {
+                zhu.batch.drawShape(preview, .{ .color = color });
+            }
+            map.drawPreview(preview.min, scale);
+        }
+        zhu.batch.drawRectBorder(frame, .{ .color = .rgba(217, 168, 138, 102) });
+        _, const views = world.slice(MarkerView);
+        const active = &views[selected];
+        var iter = std.mem.reverseIterator(views);
+        while (iter.nextPtr()) |view| {
+            if (view != active) view.drawIcon(false);
+        }
+        active.drawIcon(true);
+        const pos = style.detail;
+        style.title.drawText(active.title, pos);
+        style.category.drawI18n(active.category, pos.addX(frame.size.x));
+        switch (active.description) {
+            .mapName => style.description.drawI18n(map.id.name(), pos),
+            .text => |key| style.description.drawI18n(key, pos),
+            .progress => |id| {
+                const entry = world.getResource(resource.Quest).get(id);
+                const quest = config.Quest.get(id);
+                var buffer: [1024]u8 = undefined;
+                const text = questPage.progressText(&buffer, quest, entry);
+                style.description.drawText(text, pos);
+            },
         }
     }
 };

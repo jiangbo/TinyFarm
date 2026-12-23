@@ -66,7 +66,8 @@ pub fn draw(world: *const World) void {
 
     drawLights(world);
 
-    const clearColor = current.props.backgroundColor;
+    const defaultBackground = zhu.Color.rgb(64, 144, 215);
+    const clearColor = current.props.backgroundColor orelse defaultBackground;
     zhu.batch.beginTarget(clearColor, .{ .target = &canvas });
     current.drawBack(mapImage);
     current.drawGround();

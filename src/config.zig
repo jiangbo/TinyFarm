@@ -154,6 +154,22 @@ pub const Shop = struct {
     }
 };
 
+pub const MapId = enum {
+    school,
+    town,
+    home_exterior,
+    home_interior,
+
+    pub fn name(self: MapId) zhu.i18n.Name {
+        switch (self) {
+            inline else => |id| {
+                const key = "map." ++ @tagName(id) ++ ".name";
+                return @field(zhu.i18n.Name, key);
+            },
+        }
+    }
+};
+
 pub const Quest = struct {
     pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/quest.zon")));
     const data = array.fromFields(Id, Quest, @import("zon/quest.zon"));
@@ -168,6 +184,9 @@ pub const Quest = struct {
         defeat: struct {
             enemy: Enemy.Id,
             count: u32,
+            map: MapId,
+            position: zhu.Vector2,
+            marker: zhu.i18n.Name,
         },
     };
 

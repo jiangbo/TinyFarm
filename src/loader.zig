@@ -19,6 +19,7 @@ const light = component.light;
 const render = component.render;
 const motion = component.motion;
 const Id = component.map.Id;
+const Marker = component.map.Marker;
 const Trigger = component.map.Trigger;
 const SolidRange = component.map.SolidRange;
 const OpenPopup = component.event.OpenPopup;
@@ -90,7 +91,7 @@ pub fn load(world: *World, id: Id) ?resource.Map {
     const gpa = world.allocator;
     const grid = map.grid;
     var loaded = resource.Map.init(gpa, id, grid);
-    if (map.backgroundColor) |color| loaded.props.backgroundColor = color;
+    loaded.props.backgroundColor = map.backgroundColor;
     loaded.bindSoil(map.tileSets);
     loaded.props.outdoor = switch (id) {
         .town, .home_exterior => true,
@@ -113,6 +114,7 @@ pub fn load(world: *World, id: Id) ?resource.Map {
     }) catch zhu.oom();
 
     parseLayers(&.{ .gpa = gpa, .world = world, .source = &map, .loaded = &loaded });
+    loadQuestTargets(world, id);
     // 建表后不再追加矩形，销毁物件只需将对应矩形置空。
     const index = spatial.StaticIndex.build(gpa, grid, loaded.areas.items);
     loaded.collision.index = index catch zhu.oom();
@@ -128,12 +130,24 @@ pub fn load(world: *World, id: Id) ?resource.Map {
     return loaded;
 }
 
+fn loadQuestTargets(world: *World, map: Id) void {
+    for (std.enums.values(config.Quest.Id)) |id| {
+        const target = config.Quest.get(id).objective.defeat;
+        if (target.map != map) continue;
+        world.add(world.createEntity(), Marker{
+            .kind = .objective,
+            .position = target.position,
+            .title = target.marker,
+            .category = .@"map.quest.objective",
+            .description = .{ .progress = id },
+        });
+    }
+}
+
 fn parseLayers(ctx: *const Context) void {
     var foundFrontLayer = false;
     for (ctx.source.layers) |*layer| switch (layer.type) {
-        .tile => if (layer.isNamed("solid")) {
-            parseSolidLayer(ctx, layer);
-        } else parseTileLayer(ctx, layer),
+        .tile => parseTileLayer(ctx, layer),
         .image => parseImageLayer(ctx, layer),
         .object => {
             if (!foundFrontLayer and layer.isNamed("main")) {
@@ -156,27 +170,29 @@ fn parseLayers(ctx: *const Context) void {
     });
 }
 
-fn parseSolidLayer(ctx: *const Context, layer: *const tiled.Layer) void {
-    const collision = &ctx.loaded.collision;
-    const grid = ctx.loaded.grid;
-    for (layer.data, 0..) |gid, index| {
-        std.debug.assert(gid & 0xF0000000 == 0);
-        if (gid != 0) collision.setCellsInRect(grid.indexToRect(index));
-    }
-}
-
 fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
     const map = ctx.source;
+    const grid = ctx.loaded.grid;
+    const solidLayer = layer.isNamed("solid");
     const rockLayer = layer.isNamed("rock");
     for (layer.data, 0..) |globalId, index| {
         if (globalId == 0) continue; // 0 表示空瓦片，跳过
 
         std.debug.assert(globalId & 0xF0000000 == 0);
-        if (rockLayer) {
-            loadRockTile(ctx, globalId, index);
+        const position = grid.indexToWorld(index);
+        if (solidLayer or rockLayer) {
+            if (solidLayer) {
+                ctx.loaded.collision.setCellsInRect(grid.indexToRect(index));
+            } else {
+                loadRockTile(ctx, globalId, index);
+            }
+            if (!layer.visible) continue;
+            const image = map.getImage(globalId) orelse continue;
+            if (!image.size.equal(grid.cellSize())) continue;
+            const vertex = zhu.Vertex.fromImage(position, image);
+            ctx.loaded.preview.append(ctx.gpa, vertex) catch zhu.oom();
             continue;
         }
-        const position = ctx.loaded.grid.indexToWorld(index);
         if (map.getSheetAnimator(globalId)) |animator| {
             ctx.loaded.animatedTiles.append(ctx.gpa, .{
                 .vertex = ctx.loaded.vertexes.items.len,
@@ -274,6 +290,7 @@ fn addImage(ctx: *const Context, position: zhu.Vector2, image: zhu.Image) void {
 }
 
 fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
+    std.debug.assert(layer.visible);
     for (layer.objects) |object| std.debug.assert(object.gid & 0xF0000000 == 0);
     if (layer.isNamed("collider")) {
         for (layer.objects) |object| {
@@ -282,7 +299,29 @@ fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
         return;
     }
 
-    for (layer.objects) |object| loadObject(ctx, object);
+    for (layer.objects) |object| {
+        loadObject(ctx, object);
+        if (object.gid == 0) continue;
+        var image = ctx.source.getImage(object.gid) orelse continue;
+        const size = object.size.round();
+        if (ctx.source.getSheetAnimator(object.gid)) |animator| {
+            const tile = ctx.source.getTile(object.gid).?;
+            // 预览只播放环境动画，交互物件保留初始外观。
+            if (tile.getProperty("anim_id", []const u8) == null) {
+                image = animator.image();
+                // 换帧时按原图尺寸重建顶点，暂不支持缩放动画物件。
+                std.debug.assert(size.equal(image.size));
+                ctx.loaded.animatedTiles.append(ctx.gpa, .{
+                    .vertex = ctx.loaded.preview.items.len,
+                    .animator = animator,
+                    .preview = true,
+                }) catch zhu.oom();
+            }
+        }
+        var vertex = zhu.Vertex.fromImage(object.topLeft().floor(), image);
+        vertex.size = vertex.size.mul(size.div(image.size));
+        ctx.loaded.preview.append(ctx.gpa, vertex) catch zhu.oom();
+    }
 }
 
 fn loadObject(ctx: *const Context, object: tiled.Object) void {
@@ -309,18 +348,54 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         return;
     }
 
+    // TODO 接入地图战斗遭遇。
+    if (object.getProperty("battle_troop_id", []const u8) != null) return;
+
     const key = if (object.getProperty("actor_id", []const u8)) |id|
         std.mem.cutPrefix(u8, id, "npc.").?
     else
         object.name;
     const id = zhu.enums.fromTag(actor.Character, key);
     const entity = spawn.character(ctx.world, id, object.position);
-    if (object.getProperty("shop_id", []const u8)) |shop| {
-        ctx.world.add(entity, zhu.enums.fromTag(actor.Shop, shop));
+
+    const shop = object.getProperty("shop_id", []const u8);
+    if (shop) |value| {
+        const shopId = zhu.enums.fromTag(actor.Shop, value);
+        ctx.world.add(entity, shopId);
+        const data = config.Shop.get(shopId);
+        ctx.world.add(entity, Marker{
+            .kind = .shop,
+            .position = object.position,
+            .title = data.title,
+            .category = .@"map.type.shop",
+            .description = .{ .text = data.greeting },
+        });
     }
-    if (object.getProperty("quest_offer_id", []const u8)) |quest| {
-        ctx.world.add(entity, zhu.enums.fromTag(actor.Quest, quest));
+    if (object.getProperty("quest_offer_id", []const u8)) |value| {
+        const questId = zhu.enums.fromTag(actor.Quest, value);
+        ctx.world.add(entity, questId);
         ctx.world.add(entity, actor.Interact{});
+        // 同时提供商店和任务时，地图优先显示商店。
+        if (shop != null) return;
+        const data = config.Quest.get(questId);
+        ctx.world.add(entity, Marker{
+            .kind = .offer,
+            .position = object.position,
+            .title = data.title,
+            .category = .@"map.quest.available",
+            .description = .{ .text = data.description },
+        });
+        return;
+    }
+    if (shop == null and object.getProperty("recruit_actor_id", []const u8) != null) {
+        const npc = ctx.world.get(entity, actor.Npc);
+        ctx.world.add(entity, Marker{
+            .kind = .npc,
+            .position = object.position,
+            .title = npc.name.?,
+            .category = .@"map.type.npc",
+            .description = .{ .text = .@"map.npc.default_description" },
+        });
     }
 }
 
@@ -377,6 +452,16 @@ fn loadPopup(ctx: *const Context, object: tiled.Object, popup: OpenPopup) void {
     ctx.world.add(entity, motion.Shape{
         .rect = object.rect().offset(object.position.neg()),
     });
+    if (popup == .rest) {
+        const position = object.position.add(object.size.mul(.xy(0.5, 1)));
+        ctx.world.add(entity, Marker{
+            .kind = .rest,
+            .position = position,
+            .title = .@"map.rest.title",
+            .category = .@"map.type.rest",
+            .description = .{ .text = .@"map.rest.description" },
+        });
+    }
 }
 
 fn createProp(world: *World) Entity {

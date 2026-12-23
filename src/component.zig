@@ -38,7 +38,25 @@ pub const render = struct {
 
 pub const map = struct {
     // 枚举名与 Tiled 地图的 target_map 配置一致。
-    pub const Id = enum { school, town, home_exterior, home_interior };
+    pub const Id = config.MapId;
+
+    pub const Marker = struct {
+        // 地图页按此顺序排列标记，默认选中玩家之后的第一个地点。
+        pub const Kind = enum { player, ready, objective, offer, shop, rest, npc };
+
+        pub const Description = union(enum) {
+            mapName,
+            text: zhu.i18n.Name,
+            progress: config.Quest.Id,
+        };
+
+        kind: Kind,
+        // 固定地点使用地图坐标，玩家使用实体当前位置和自定义名称。
+        position: ?Position = null,
+        title: ?zhu.i18n.Name = null,
+        category: zhu.i18n.Name,
+        description: Description,
+    };
 
     pub const Trigger = struct {
         rect: zhu.Rect,

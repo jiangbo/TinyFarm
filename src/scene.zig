@@ -65,7 +65,6 @@ pub fn deinit() void {
     render.deinit();
     loader.deinit(&world);
     save.deinit(allocator);
-    ui.deinit();
     world.deinit();
 }
 

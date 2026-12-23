@@ -27,6 +27,11 @@ pub fn player(world: *World, position: Position, facing: actor.Facing) void {
         .animations = comptime &actor.Animations.init(config.player.animations),
     }, config.player.offset);
     world.setCurrent(entity, actor.Player);
+    world.add(entity, component.map.Marker{
+        .kind = .player,
+        .category = .@"map.type.player",
+        .description = .mapName,
+    });
     world.add(entity, ui.Target{});
     world.add(entity, config.playerLight);
 }

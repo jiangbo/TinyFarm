@@ -569,6 +569,67 @@
         },
         .completedHeight = 36,
     },
+    .map = .{
+        .frame = .{
+            .min = .{ .x = 32, .y = 102 },
+            .size = .{ .x = 396, .y = 172 },
+        },
+        .markerSize = 22,
+        .focusColor = .{ .r = 252, .g = 233, .b = 127, .a = 204 },
+        .markers = .{
+            .player = .{
+                .image = .@"ui/map/player",
+                .color = .{ .r = 255, .g = 255, .b = 255, .a = 255 },
+            },
+            .ready = .{
+                .image = .@"ui/map/quest",
+                .color = .{ .r = 255, .g = 209, .b = 102, .a = 255 },
+            },
+            .objective = .{
+                .image = .@"ui/map/quest",
+                .color = .{ .r = 125, .g = 207, .b = 255, .a = 255 },
+            },
+            .offer = .{
+                .image = .@"ui/map/quest",
+                .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
+            },
+            .shop = .{
+                .image = .@"ui/map/shop",
+                .color = .{ .r = 158, .g = 206, .b = 106, .a = 255 },
+            },
+            .rest = .{
+                .image = .@"ui/map/rest",
+                .color = .{ .r = 125, .g = 207, .b = 255, .a = 255 },
+            },
+            .npc = .{
+                .image = .@"ui/map/npc",
+                .color = .{ .r = 192, .g = 202, .b = 245, .a = 255 },
+            },
+        },
+        .detail = .{ .x = 32, .y = 281 },
+        .title = .{
+            .option = .{
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
+        .category = .{
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0 },
+                .scale = .{ .x = 0.875, .y = 0.875 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .description = .{
+            .position = .{ .x = 0, .y = 18 },
+            .option = .{
+                .scale = .{ .x = 0.875, .y = 0.875 },
+                .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
+                .max = 396,
+            },
+        },
+    },
     .party = .{
         .position = .{ .x = 444, .y = 76 },
         .size = .{ .x = 164, .y = 58 },

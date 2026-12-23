@@ -3187,7 +3187,31 @@
             .{ .path = "textures/Elements/Interior.png" },
             .{ .path = "textures/Elements/chest.png" },
             .{ .path = "textures/UI/farm-rpg-logo.png" },
-            .{ .path = "textures/UI/pixel_style4.png" },
+            .{
+                .path = "textures/UI/pixel_style4.png",
+                .regions = .{
+                    .{
+                        .name = "ui/map/player",
+                        .rect = .{ .x = 48, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/map/quest",
+                        .rect = .{ .x = 128, .y = 0, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/map/shop",
+                        .rect = .{ .x = 48, .y = 32, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/map/rest",
+                        .rect = .{ .x = 0, .y = 16, .w = 16, .h = 16 },
+                    },
+                    .{
+                        .name = "ui/map/npc",
+                        .rect = .{ .x = 48, .y = 0, .w = 16, .h = 16 },
+                    },
+                },
+            },
             .{ .path = "textures/school-bg.png" },
             .{ .path = "textures/school-fg.png" },
         },
