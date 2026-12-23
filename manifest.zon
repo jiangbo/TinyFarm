@@ -2728,6 +2728,23 @@
                 .grid = .{ .w = 32, .h = 32 },
             },
             .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Tori/Idle.png",
+                .name = "tori/idle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Character/Pre-made/Tori/Walk.png",
+                .name = "tori/walk",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Character and Portrait/Portrait/Premade/2.png",
+                .regions = .{.{
+                    .name = "portrait/tori",
+                    .rect = .{ .x = 0, .y = 0, .w = 64, .h = 64 },
+                }},
+            },
+            .{
                 .path = "farm-rpg/Character and Portrait/Portrait/Premade/9.png",
                 .regions = .{.{
                     .name = "portrait/lyria",
@@ -3170,6 +3187,7 @@
             .{ .path = "textures/Elements/Interior.png" },
             .{ .path = "textures/Elements/chest.png" },
             .{ .path = "textures/UI/farm-rpg-logo.png" },
+            .{ .path = "textures/UI/pixel_style4.png" },
             .{ .path = "textures/school-bg.png" },
             .{ .path = "textures/school-fg.png" },
         },

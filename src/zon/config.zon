@@ -288,6 +288,40 @@
                 },
             },
         },
+        .tori = .{
+            .name = .@"actor.tori.name",
+            .portrait = .@"portrait/tori",
+            .speed = 20,
+            .wanderRadius = 48,
+            .dialog = .{
+                .@"dialogue.tori.intro.1",
+                .@"dialogue.tori.intro.2",
+            },
+            .offset = .{ .x = -16, .y = -24 },
+            .rows = .{ 1, 2, -3, 3 },
+            .animations = .{
+                .idle = .{
+                    .source = .{ .name = .@"tori/idle" },
+                    .clip = .{
+                        .{ .index = 0, .duration = 0.2 },
+                        .{ .index = 1, .duration = 0.2 },
+                        .{ .index = 2, .duration = 0.2 },
+                        .{ .index = 3, .duration = 0.2 },
+                    },
+                },
+                .walk = .{
+                    .source = .{ .name = .@"tori/walk" },
+                    .clip = .{
+                        .{ .index = 0 },
+                        .{ .index = 1 },
+                        .{ .index = 2 },
+                        .{ .index = 3 },
+                        .{ .index = 4 },
+                        .{ .index = 5 },
+                    },
+                },
+            },
+        },
     },
     .crops = .{
         .strawberry = .{
