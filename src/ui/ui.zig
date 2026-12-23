@@ -2,6 +2,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
+const Bag = @import("Bag.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
 const quest = @import("quest.zig");
@@ -40,6 +41,7 @@ pub const Request = pause.Request;
 const Popup = enum { rest, closet, shop, quest, inventory };
 
 var activePopup: ?Popup = null;
+var hotbar: Bag = inventory.defaultHotbar;
 var playPad: Gamepad = undefined;
 
 pub fn init() void {
@@ -48,15 +50,17 @@ pub fn init() void {
     playPad.buttons.set(.menu, bagButton);
     playPad.buttons.set(.action, interactButton);
 
-    inventory.reset();
     save.init();
     rest.init();
 }
 
 pub fn deinit() void {}
 
-pub fn resetInventory() void {
-    inventory.reset();
+pub fn reset() void {
+    pause.close();
+    activePopup = null;
+    hotbar = inventory.defaultHotbar;
+    playPad.reset();
 }
 
 pub fn update(world: *ecs.World, delta: f32) ?Request {
@@ -70,7 +74,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
             .shop => shop.update(world),
             .quest => quest.update(world, delta),
         };
-        if (closed) closePopup();
+        if (closed) activePopup = null;
         return .block;
     }
 
@@ -94,27 +98,18 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     playPad.updateButtons();
     if (!talking) {
         if (inventory.takeShortcut()) |tab| {
+            hotbar.view.drag.reset();
             inventory.open(tab);
             activePopup = .inventory;
             playPad.reset();
             zhu.touch.block();
             return .block;
         }
-        inventory.updateHud(world);
+        hotbar.updateBar(world);
     }
     time.update(world);
     playPad.updateStick();
     return null;
-}
-
-pub fn close() void {
-    pause.close();
-    closePopup();
-}
-
-fn closePopup() void {
-    if (activePopup == .inventory) inventory.close();
-    activePopup = null;
 }
 
 pub fn draw(world: *const ecs.World) void {
@@ -130,7 +125,7 @@ pub fn draw(world: *const ecs.World) void {
     if (world.current(Dialog)) |entity| {
         drawDialog(world, entity);
     } else {
-        inventory.drawHud(world);
+        hotbar.draw(world);
     }
     pause.draw(world);
 

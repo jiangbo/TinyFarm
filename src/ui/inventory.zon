@@ -246,21 +246,57 @@
         },
     },
     .bag = .{
-        .buttons = .{
-            .items = .{
-                .{
-                    .event = 0,
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 356, .y = 32 },
-                        .size = .{ .x = 32, .y = 32 },
-                    } },
+        .sort = .{
+            .shape = .{ .rect = .{
+                .min = .{ .x = 356, .y = 32 },
+                .size = .{ .x = 32, .y = 32 },
+            } },
+            .style = .{
+                .normal = .{
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/sort" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                    },
                 },
-                .{
-                    .event = 1,
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 396, .y = 32 },
-                        .size = .{ .x = 32, .y = 32 },
-                    } },
+                .hover = .{
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/sort" },
+                    },
+                },
+                .pressed = .{
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/sort/pressed" },
+                    },
+                },
+            },
+        },
+        .trash = .{
+            .shape = .{ .rect = .{
+                .min = .{ .x = 396, .y = 32 },
+                .size = .{ .x = 32, .y = 32 },
+            } },
+            .style = .{
+                .normal = .{
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/trash" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
+                    },
+                },
+                .hover = .{
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/trash/open" },
+                    },
+                },
+                .pressed = .{
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/trash/open" },
+                    },
                 },
             },
         },
@@ -275,7 +311,45 @@
                 .background = .{ .r = 217, .g = 168, .b = 138, .a = 68 },
             },
         },
-        .detailWidth = 264,
+        .message = .{
+            .position = .{ .x = 10, .y = 16 },
+            .option = .{
+                .anchor = .{ .x = 0, .y = 0.5 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
+                .max = 132,
+            },
+        },
+        .gold = .{
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .capacity = .{
+            .position = .{ .x = 0, .y = 20 },
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0 },
+                .color = .{ .r = 169, .g = 177, .b = 214, .a = 255 },
+            },
+        },
+        .name = .{
+            .option = .{
+                .color = .{ .r = 88, .g = 49, .b = 37, .a = 255 },
+            },
+        },
+        .category = .{
+            .position = .{ .x = 20, .y = 0 },
+            .option = .{
+                .color = .{ .r = 169, .g = 177, .b = 214, .a = 255 },
+            },
+        },
+        .description = .{
+            .position = .{ .x = 0, .y = 20 },
+            .option = .{
+                .max = 264,
+                .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
+            },
+        },
         .discard = .{
             .panel = .{ .size = .{ .x = 320, .y = 120 } },
             .title = .{

@@ -146,7 +146,7 @@ fn updateFade(delta: f32) bool {
 }
 
 fn enterTitle() void {
-    ui.close();
+    ui.reset();
     loader.unload(&world);
     title.enter(&world);
     current = .title;
@@ -160,11 +160,11 @@ fn startPlay() void {
     save.resetMaps(allocator);
 
     enterMap(.start);
+    ui.reset();
     const notice = world.getResource(resource.Notice);
     notice.normal().show(zhu.i18n.get(.@"dialogue.home_exterior.first_enter"));
     const inv = world.getResource(resource.Inventory);
     inv.reset();
-    ui.resetInventory();
     _ = inv.add(.hoe, 1);
     _ = inv.add(.water, 1);
     _ = inv.add(.pickaxe, 1);
@@ -192,8 +192,7 @@ fn restorePlay() void {
     world.getResource(resource.Settings).lightOn = false;
 
     enterMap(.{ .saved = player });
-    ui.resetInventory();
-    ui.close();
+    ui.reset();
 }
 
 fn enterMap(entry: Entry) void {

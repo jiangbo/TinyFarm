@@ -3,7 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const config = @import("../config.zig");
-const item = @import("item.zig");
+const Bag = @import("Bag.zig");
 const resource = @import("../resource.zig");
 
 const widget = zhu.extend.widget;
@@ -20,10 +20,16 @@ const layout: struct {
     toolbar: Rect,
     toolbarDivider: widget.Panel,
     bag: struct {
-        buttons: widget.ButtonGroup,
+        sort: widget.ClickButton,
+        trash: widget.ClickButton,
         footer: Rect,
         footerDivider: widget.Panel,
-        detailWidth: f32,
+        message: widget.Label,
+        gold: widget.Label,
+        capacity: widget.Label,
+        name: widget.Label,
+        category: widget.Label,
+        description: widget.Label,
         discard: widget.Menu,
         slots: zhu.extend.slot.Panel,
         bar: zhu.extend.slot.Panel,
@@ -46,31 +52,14 @@ const layout: struct {
 } = @import("inventory.zon");
 
 const toolbar = layout.toolbar;
-const closeRect = layout.menu.buttons.items[panel.closeEvent].shape.rect;
 const pageOrigin = layout.bag.bar.position;
 
-pub fn reset() void {
-    bag.savedBarVisible = true;
-    close();
-}
-
-pub fn close() void {
-    bag.resetView();
-    bag.view.barVisible = bag.savedBarVisible;
-    bag.view.bar = layout.bag.hud;
-}
+pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
 pub fn open(tab: Tab) void {
-    bag.savedBarVisible = bag.view.barVisible;
-    setTab(tab);
-}
-
-fn setTab(tab: Tab) void {
     panel.active = tab;
     panel.menu = layout.menu;
-    bag.resetView();
-    bag.view.bar = layout.bag.bar;
-    bag.view.bagVisible = tab == .bag;
+    backpack.reset();
 }
 
 /// 只消费页签快捷键，不处理面板指针输入。
@@ -79,36 +68,28 @@ pub fn takeShortcut() ?Tab {
     return panel.tabs[index];
 }
 
-pub fn updateHud(world: *const ecs.World) void {
-    bag.updateHud(world);
-}
-
 /// 返回本帧是否请求关闭菜单。
 pub fn update(world: *const ecs.World) bool {
     defer zhu.touch.block();
-    if (bag.discard.pending != null) {
-        bag.discard.update(world.getResource(Inventory));
+    if (backpack.discard.pending != null) {
+        backpack.discard.update(world.getResource(Inventory));
         return false;
     }
-    if (panel.update(bag.view.busy())) |event| {
+    if (panel.update(backpack.bag.view.busy())) |event| {
         if (event == panel.closeEvent) return true;
         const target = panel.tabs[event];
-        if (target != panel.active) setTab(target);
+        if (target != panel.active) open(target);
         return false;
     }
-    if (panel.active == .bag) bag.update(world);
+    if (panel.active == .bag) backpack.update(world);
     return false;
-}
-
-pub fn drawHud(world: *const ecs.World) void {
-    bag.drawSlots(world.getResource(Inventory));
 }
 
 pub fn draw(world: *const ecs.World) void {
     panel.draw();
     party.draw(world.getResource(resource.Avatar));
     switch (panel.active) {
-        .bag => bag.draw(world),
+        .bag => backpack.draw(world),
         .quest => quest.draw(world.getResource(resource.Quest)),
         .equipment, .map, .options => {},
     }
@@ -167,267 +148,86 @@ const panel = struct {
     }
 };
 
-const bag = struct {
+const backpack = struct {
     const ItemId = config.Item.Id;
-    const View = Inventory.Bag.View;
-    const Slot = zhu.extend.slot.Slot;
-    const dpad = [_]zhu.key.Code{ .PAD_LEFT, .PAD_RIGHT, .PAD_UP, .PAD_DOWN };
-    const footer = layout.bag.footer;
-    const trashRect = layout.bag.buttons.items[@backingInt(Action.trash)].shape.rect;
-    const Icons = struct {
-        pub fn icon(_: Icons, kind: ItemId) zhu.Image {
-            return zhu.image(config.Item.get(kind).icon);
-        }
-    };
+    const style = layout.bag;
+    const footer = style.footer;
+    const trashRect = style.trash.shape.rect;
+    const defaultBag = Bag.init(style.slots, style.bar);
 
-    const Action = enum { sort, trash };
-    var buttons = layout.bag.buttons;
-    var savedBarVisible = true;
-    var barFocus: ?usize = null;
-    var view: View = .{
-        .bag = layout.bag.slots,
-        .bar = layout.bag.hud,
-        .dragScale = 1.25,
-    };
+    var sort = style.sort;
+    var trash = style.trash;
+    var bag = defaultBag;
 
-    fn resetView() void {
-        barFocus = null;
+    fn reset() void {
         discard.pending = null;
-        buttons.reset();
-        view.reset();
-    }
-
-    fn updateHud(world: *const ecs.World) void {
-        if (zhu.action.pressed(.hotbar)) view.toggleBar();
-        const inv = world.getResource(Inventory);
-        if (!selectBarKey(inv)) {
-            const prev = zhu.action.pressed(.hotbar_prev);
-            const next = zhu.action.pressed(.hotbar_next);
-            if (prev != next) inv.bag.stepBar(next);
-        }
-        updateSlots(world, inv, false);
+        sort = style.sort;
+        trash = style.trash;
+        bag = defaultBag;
     }
 
     fn update(world: *const ecs.World) void {
         const inv = world.getResource(Inventory);
-        if (!view.busy()) {
-            if (buttons.updateEnum(Action, .zero, .{})) |action| {
-                switch (action) {
-                    .sort => {
-                        inv.sort();
-                        view.focus = null;
-                        barFocus = null;
-                    },
-                    .trash => if (view.focus) |index| discard.open(inv, index),
-                }
+        if (!bag.view.busy()) {
+            // 已按住的按钮优先处理松手，另一按钮不接收第二个触点。
+            if (trash.click.press == null and sort.update(.zero)) {
+                inv.sort();
+                bag.clearFocus();
                 return;
             }
-            view.stepFocus(buttonStep(dpad[0], dpad[1]), buttonStep(dpad[2], dpad[3]));
-            if (view.focus != null) barFocus = null;
+            if (!sort.click.pressed() and trash.update(.zero)) {
+                if (bag.view.focus) |index| discard.open(inv, index);
+                return;
+            }
         }
-        _ = selectBarKey(inv);
-        updateSlots(world, inv, zhu.action.takePressed(.use_item));
-    }
-
-    fn updateSlots(world: *const ecs.World, inv: *Inventory, use: bool) void {
-        const event = view.update(&inv.bag);
-        if (event) |ev| switch (ev) {
-            .left => |slot| switch (slot) {
-                .bag => |index| {
-                    view.focus = index;
-                    barFocus = null;
-                },
-                .bar => |index| {
-                    view.focus = null;
-                    barFocus = if (view.bagVisible) index else null;
-                },
-            },
-            .right => |slot| {
-                const index = slotToBagIndex(inv, slot) orelse return;
-                useItem(inv, world.getResource(resource.Notice).item(), index);
-            },
-            .drop => |drop| {
-                if (view.bagVisible and trashRect.contains(drop.pos)) {
-                    const index = slotToBagIndex(inv, drop.slot) orelse return;
-                    discard.open(inv, index);
-                } else if (drop.slot == .bar) {
-                    inv.bag.unbind(drop.slot.bar);
-                }
-            },
-            .button => unreachable,
-        };
-        if (view.busy() or event != null) return;
-        if (!zhu.mouse.blocked and zhu.key.pressed(.MOUSE_RIGHT)) {
-            inv.bag.select(null);
-            return;
-        }
-
-        if (use) {
-            const index = view.focus orelse return;
-            useItem(inv, world.getResource(resource.Notice).item(), index);
-        }
-    }
-
-    fn selectBarKey(inv: *Inventory) bool {
-        const keys = zhu.action.get(.hotbars);
-        std.debug.assert(keys.len == inv.bag.hotbar.len);
-        for (keys, 0..) |code, index| {
-            if (!zhu.key.pressed(code)) continue;
-            inv.bag.select(index);
-            return true;
-        }
-        return false;
-    }
-
-    fn buttonStep(before: zhu.key.Code, after: zhu.key.Code) i32 {
-        const back: i32 = @intFromBool(zhu.key.pressed(before));
-        return @as(i32, @intFromBool(zhu.key.pressed(after))) - back;
-    }
-
-    fn slotToBagIndex(inv: *const Inventory, slot: Slot) ?usize {
-        return switch (slot) {
-            .bag => |index| index,
-            .bar => inv.bag.first(inv.bag.slotItem(slot) orelse return null),
-        };
-    }
-
-    fn useItem(
-        inv: *Inventory,
-        notice: *resource.Notice.Message,
-        index: usize,
-    ) void {
-        switch (inv.useAt(index)) {
-            .none => {},
-            .full => notice.show(zhu.i18n.get(.@"inventory.full")),
-            .item => |value| {
-                const name = zhu.i18n.get(config.Item.get(value.item).name);
-                const args = .{ .item = name, .count = value.count };
-                notice.showI18n(.@"reward.item_gained", args);
-            },
-        }
+        if (bag.update(world, trashRect)) |index| discard.open(inv, index);
     }
 
     fn draw(world: *const ecs.World) void {
         const inv = world.getResource(Inventory);
-        drawInventory(inv);
+        const pos = bag.view.draggingPos(&inv.bag);
+        drawButton(&sort, false);
+        drawButton(&trash, pos != null and trashRect.contains(pos.?));
+        drawFooter(inv);
         const message = world.getResource(resource.Notice).item();
         if (message.timer > 0) {
-            const pos = toolbar.max().addXY(10, -toolbar.size.y / 2);
-            zhu.text.draw(message.text(), pos, .{
-                .anchor = .xy(0, 0.5),
-                .max = closeRect.min.x - pos.x - 6,
-                .scale = zhu.text.sizeToScale(12),
-            });
+            style.message.drawText(message.text(), toolbar.min.addX(toolbar.size.x));
         }
-        drawSlots(inv);
+        bag.draw(world);
+        if (discard.pending) |pending| discard.draw(pending);
     }
 
-    fn drawSlots(inv: *const Inventory) void {
-        if (view.barVisible) view.drawBar(&inv.bag, Icons{});
-        if (view.bagVisible) {
-            view.drawBag(&inv.bag, Icons{});
-            drawSelection(inv);
+    fn drawButton(button: *const widget.ClickButton, dragOver: bool) void {
+        if (!dragOver and zhu.input.lastDevice == .mouse) return button.draw(.zero);
+
+        // 触屏按下和拖拽经过只换图，不使用鼠标悬停的高亮。
+        var icon = button.style.normal;
+        if (dragOver or button.click.pressed()) {
+            icon.paint.image = button.style.pressed.paint.image;
         }
-        view.drawDrag(&inv.bag, Icons{});
-        if (discard.pending) |pending| return discard.draw(pending);
-        if (!zhu.window.isCursorShown()) return;
-        const hovered = view.hover() orelse return;
-        const kind = inv.bag.slotItem(hovered) orelse return;
-        item.drawTooltip(kind);
+        icon.drawImage(button.shape);
     }
 
-    fn drawIcon(action: Action, icon: zhu.Image.Name) void {
-        const index = @backingInt(action);
-        const hovered = buttons.hovered() == index;
-        const style = widget.Button.StateStyle{
-            .padding = 2,
-            .paint = .{
-                .image = .{ .name = icon },
-                .color = if (hovered) .white else .rgba(216, 222, 233, 208),
-            },
-        };
-        buttons.items[index].drawImage(.zero, style);
-    }
-
-    fn drawInventory(inv: *const Inventory) void {
-        const pressed = buttons.buttonState(@backingInt(Action.sort)) == .pressed;
-        if (pressed) {
-            drawIcon(.sort, .@"ui/button/sort/pressed");
-        } else {
-            drawIcon(.sort, .@"ui/button/sort");
-        }
-
-        const trashIndex = @backingInt(Action.trash);
-        const pos = view.draggingPos(&inv.bag);
-        const trashOpen = buttons.hovered() == trashIndex or
-            buttons.buttonState(trashIndex) == .pressed or
-            (pos != null and trashRect.contains(pos.?));
-        if (trashOpen) {
-            drawIcon(.trash, .@"ui/button/trash/open");
-        } else {
-            drawIcon(.trash, .@"ui/button/trash");
-        }
-
-        layout.bag.footerDivider.draw(footer.min);
+    fn drawFooter(inv: *const Inventory) void {
+        style.footerDivider.draw(footer.min);
         const right = footer.min.addX(footer.size.x);
         const amount = .{ .amount = inv.gold };
-        zhu.text.drawI18nFmt(.@"inventory.party.gold_label", amount, right, .{
-            .anchor = .xy(1, 0),
-            .color = gold,
-        });
+        style.gold.drawI18nFmt(.@"inventory.party.gold_label", amount, right);
         const args = .{ .used = inv.bag.usedSlots(), .total = Inventory.capacity };
-        zhu.text.drawI18nFmt(.@"inventory.capacity_label", args, right.addY(20), .{
-            .anchor = .xy(1, 0),
-            .color = .rgba(169, 177, 214, 255),
-        });
+        style.capacity.drawI18nFmt(.@"inventory.capacity_label", args, right);
 
-        const slot = focusedSlot() orelse return;
+        const slot = bag.focusedSlot() orelse return;
         if (inv.bag.slotItem(slot)) |kind| drawDetail(kind);
-    }
-
-    fn focusedSlot() ?Slot {
-        if (view.focus) |index| return .{ .bag = index };
-        if (barFocus) |index| return .{ .bar = index };
-        return null;
     }
 
     fn drawDetail(kind: ItemId) void {
         const data = config.Item.get(kind);
         const name = zhu.i18n.get(data.name);
-        const width = zhu.text.measure(name, .{}).x;
-        zhu.text.draw(name, footer.min, .{ .color = .rgb(88, 49, 37) });
-        zhu.text.drawI18n(data.category, footer.min.addX(width + 20), .{
-            .color = .rgba(169, 177, 214, 255),
-        });
-        zhu.text.drawI18n(data.description, footer.min.addY(20), .{
-            .max = layout.bag.detailWidth,
-            .color = .rgba(120, 136, 189, 255),
-        });
-    }
-
-    fn drawSelection(inv: *const Inventory) void {
-        if (focusedSlot()) |slot| {
-            const rect = switch (slot) {
-                .bag => |index| view.bag.rect(index),
-                .bar => |index| view.bar.rect(index),
-            };
-            const color = blue.withAlpha(0.8);
-            zhu.batch.drawRectBorder(rect.pad(.all(-1)), .{ .color = color });
-        }
-        if (inv.bag.selected) |bar| {
-            zhu.batch.drawRectBorder(view.bar.rect(bar).pad(.all(-1)), .{
-                .color = gold,
-            });
-        }
-        const option: zhu.text.Option = .{
-            .color = .gray(255, 170),
-            .shadow = .{ .color = .{ .a = 170 } },
-            .scale = zhu.text.sizeToScale(10),
-        };
-        for (view.bar.slots, 0..) |_, i| {
-            const pos = view.bar.rect(i).min.addXY(1, 0);
-            zhu.text.drawNumber((i + 1) % 10, pos, option);
-        }
+        const width = zhu.text.measure(name, style.name.option).x;
+        style.name.drawText(name, footer.min);
+        const nameEnd = footer.min.add(style.name.position).addX(width);
+        style.category.drawI18n(data.category, nameEnd);
+        style.description.drawI18n(data.description, footer.min);
     }
 
     const discard = struct {
@@ -437,7 +237,7 @@ const bag = struct {
         };
 
         var pending: ?Discard = null;
-        var dialog: widget.Menu = layout.bag.discard;
+        var dialog: widget.Menu = style.discard;
 
         fn open(inv: *const Inventory, index: usize) void {
             const stack = inv.bag.get(index) orelse return;
@@ -463,7 +263,7 @@ const bag = struct {
             const current = inv.bag.get(request.index) orelse return;
             if (!std.meta.eql(current, request.stack)) return;
             inv.bag.clearAt(request.index);
-            view.focus = null;
+            bag.view.focus = null;
         }
 
         fn draw(request: Discard) void {
