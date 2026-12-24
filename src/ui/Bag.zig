@@ -197,7 +197,7 @@ fn drawSelection(self: *const Bag, selected: ?usize) void {
     }
     const option: zhu.text.Option = .{
         .color = .gray(255, 170),
-        .shadow = .{ .color = .{ .a = 170 } },
+        .shadow = .{ .offset = .all(0.5), .color = .{ .a = 170 } },
         .scale = zhu.text.sizeToScale(10),
     };
     for (view.bar.slots, 0..) |_, i| {

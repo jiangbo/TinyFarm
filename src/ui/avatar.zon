@@ -15,7 +15,7 @@
         .position = .{ .x = 12, .y = 8 },
         .option = .{
             .color = .{ .r = 252, .g = 233, .b = 127 },
-            .shadow = .{ .color = .{ .a = 255 } },
+            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 255 } },
         },
     },
     .subtitle = .{

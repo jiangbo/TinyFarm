@@ -156,7 +156,10 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
         left += frame.size.x + 10;
     }
 
-    const shadow: zhu.text.Option.Shadow = .{ .color = .{ .a = 204 } };
+    const shadow: zhu.text.Option.Shadow = .{
+        .offset = .all(0.5),
+        .color = .{ .a = 204 },
+    };
     var textPos = origin.addXY(left, 16);
     if (npc.name) |name| {
         zhu.text.drawI18n(name, textPos, .{

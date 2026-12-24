@@ -6,7 +6,7 @@
             .{
                 .normal = .{
                     .text = .{
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                     .paint = .{
                         .image = .{ .name = .@"ui/button/title/normal" },
@@ -26,7 +26,7 @@
                         },
                     },
                     .text = .{
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .color = .{ .r = 252, .g = 232, .b = 135 },
                     },
                 },
@@ -40,7 +40,7 @@
                         },
                     },
                     .text = .{
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .color = .{ .r = 153, .g = 153, .b = 153 },
                     },
                 },

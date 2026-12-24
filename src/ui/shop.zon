@@ -14,7 +14,7 @@
     .title = .{
         .position = .{ .x = 10, .y = 19 },
         .option = .{
-            .shadow = .{ .color = .{ .a = 204 } },
+            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             .anchor = .{ .x = 0, .y = 0.5 },
         },
     },
@@ -22,7 +22,7 @@
         .position = .{ .x = 570, .y = 19 },
         .option = .{
             .color = .{ .r = 224, .g = 175, .b = 104 },
-            .shadow = .{ .color = .{ .a = 204 } },
+            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             .anchor = .{ .x = 1, .y = 0.5 },
         },
     },
@@ -40,27 +40,27 @@
                 .normal = .{
                     .text = .{
                         .color = .{ .r = 216, .g = 222, .b = 233 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .hover = .{
                     .offset = .{ .x = 0, .y = -1 },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .selected = .{
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .pressed = .{
                     .offset = .{ .x = 0, .y = 1 },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
             },
@@ -91,27 +91,27 @@
                 .normal = .{
                     .text = .{
                         .color = .{ .r = 216, .g = 222, .b = 233 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .hover = .{
                     .offset = .{ .x = 0, .y = -1 },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .selected = .{
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .pressed = .{
                     .offset = .{ .x = 0, .y = 1 },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
             },
@@ -168,7 +168,7 @@
                 .normal = .{
                     .text = .{
                         .color = .{ .r = 247, .g = 247, .b = 247 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .anchor = .{ .x = 0, .y = 0.5 },
                         .offset = .{ .x = -105, .y = 0 },
                     },
@@ -179,7 +179,7 @@
                     },
                     .text = .{
                         .color = .{ .r = 247, .g = 247, .b = 247 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .anchor = .{ .x = 0, .y = 0.5 },
                         .offset = .{ .x = -105, .y = 0 },
                     },
@@ -190,7 +190,7 @@
                     },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .anchor = .{ .x = 0, .y = 0.5 },
                         .offset = .{ .x = -105, .y = 0 },
                     },
@@ -201,7 +201,7 @@
                     },
                     .text = .{
                         .color = .{ .r = 255, .g = 255, .b = 255 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .anchor = .{ .x = 0, .y = 0.5 },
                         .offset = .{ .x = -105, .y = 0 },
                     },
@@ -209,7 +209,7 @@
                 .disabled = .{
                     .text = .{
                         .color = .{ .r = 177, .g = 188, .b = 207 },
-                        .shadow = .{ .color = .{ .a = 204 } },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         .anchor = .{ .x = 0, .y = 0.5 },
                         .offset = .{ .x = -105, .y = 0 },
                     },
@@ -231,7 +231,7 @@
             .position = .{ .x = 250, .y = 12 },
             .option = .{
                 .color = .{ .r = 224, .g = 175, .b = 104 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
         },
@@ -248,7 +248,7 @@
         .name = .{
             .position = .{ .x = 0, .y = 9 },
             .option = .{
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
         },
@@ -301,35 +301,35 @@
         .price = .{
             .position = .{ .x = -10, .y = 77 },
             .option = .{
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
         },
         .owned = .{
             .position = .{ .x = -10, .y = 95 },
             .option = .{
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
         },
         .total = .{
             .position = .{ .x = -10, .y = 113 },
             .option = .{
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
         },
         .balance = .{
             .position = .{ .x = -10, .y = 131 },
             .option = .{
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
         },
         .quantity = .{
             .position = .{ .x = -95, .y = 166 },
             .option = .{
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 0.5, .y = 0.5 },
             },
         },

@@ -50,14 +50,14 @@
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
                 .color = .{ .r = 252, .g = 233, .b = 127 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .offer = .{
             .position = .{ .x = 16, .y = 40 },
             .option = .{
                 .max = 384,
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .card = .{
@@ -68,7 +68,7 @@
             .position = .{ .x = 26, .y = 104 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .description = .{
@@ -90,7 +90,7 @@
             .position = .{ .x = 108, .y = 171 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .rewardTitle = .{
@@ -105,7 +105,7 @@
             .position = .{ .x = 108, .y = 201 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .actions = .{
@@ -134,7 +134,7 @@
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
                 .color = .{ .r = 252, .g = 233, .b = 127 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .card = .{
@@ -149,14 +149,14 @@
             .position = .{ .x = 102, .y = 65 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .line = .{
             .position = .{ .x = 102, .y = 84 },
             .option = .{
                 .max = 222,
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
         },
         .actions = .{
@@ -188,7 +188,7 @@
         .title = .{
             .option = .{
                 .anchor = .{ .x = 0.5, .y = 0.5 },
-                .shadow = .{ .color = .{ .a = 204 } },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
             .text = .{ .name = .@"rest.title" },
             .position = .{ .x = 140, .y = 34 },
@@ -241,7 +241,7 @@
                 .{
                     .normal = .{
                         .text = .{
-                            .shadow = .{ .color = .{ .a = 204 } },
+                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                         },
                         .paint = .{
                             .image = .{ .name = .@"ui/button/normal" },
@@ -261,7 +261,7 @@
                             },
                         },
                         .text = .{
-                            .shadow = .{ .color = .{ .a = 204 } },
+                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                             .color = .{ .r = 252, .g = 232, .b = 135 },
                         },
                     },
@@ -275,7 +275,7 @@
                             },
                         },
                         .text = .{
-                            .shadow = .{ .color = .{ .a = 204 } },
+                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                             .color = .{ .r = 153, .g = 153, .b = 153 },
                         },
                     },
