@@ -32,19 +32,21 @@ stats: std.EnumArray(ActorId, Stats),
 
 pub fn init() Self {
     var party: Self = .{ .record = .{}, .stats = undefined };
-    for (std.enums.values(ActorId)) |id| {
-        const actor = config.Actor.get(id);
-        const progress = actor.initialProgress();
-        const params = actor.paramsAt(progress.level);
-        party.stats.set(id, .{ .progress = progress, .params = params });
-        const class = config.Class.get(actor.class);
-        party.record.members.set(id, .{
-            .hp = params.mhp,
-            .mp = params.mmp,
-            .totalExp = class.expForLevel(progress.level),
-        });
-    }
+    for (std.enums.values(ActorId)) |id| party.initMember(id);
     return party;
+}
+
+fn initMember(self: *Self, id: ActorId) void {
+    const actor = config.Actor.get(id);
+    const progress = actor.initialProgress();
+    const params = actor.paramsAt(progress.level);
+    self.stats.set(id, .{ .progress = progress, .params = params });
+    const class = config.Class.get(actor.class);
+    self.record.members.set(id, .{
+        .hp = params.mhp,
+        .mp = params.mmp,
+        .totalExp = class.expForLevel(progress.level),
+    });
 }
 
 pub fn reset(self: *Self) void {
@@ -57,6 +59,17 @@ pub fn activeMembers(self: *const Self) []const ActorId {
 
 pub fn isRecruited(self: *const Self, id: ActorId) bool {
     return self.record.recruited.contains(id);
+}
+
+pub fn recruit(self: *Self, id: ActorId) bool {
+    if (self.record.recruited.contains(id)) return false;
+    self.record.recruited.insert(id);
+    if (self.record.activeCount < self.record.maxActive) {
+        self.record.active[self.record.activeCount] = id;
+        self.record.activeCount += 1;
+    }
+    self.initMember(id);
+    return true;
 }
 
 pub fn member(self: *const Self, id: ActorId) Member {

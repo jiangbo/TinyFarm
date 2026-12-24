@@ -145,12 +145,9 @@ fn capture(gpa: std.mem.Allocator, world: *const World) Record {
     };
 }
 
-pub fn restoreCached(gpa: std.mem.Allocator, world: *World) Player {
-    var loaded = cached.?;
-    cached = null;
-    defer loaded.deinit();
-
-    const record = &loaded.value;
+/// 创建地图实体前恢复全局状态，保留缓存直到 takePlayer。
+pub fn restoreGlobals(gpa: std.mem.Allocator, world: *World) void {
+    const record = &cached.?.value;
     world.getResource(resource.Clock).* = record.clock;
     world.getResource(resource.Settings).timeScale = record.timeScale;
     restoreMaps(gpa, record.maps);
@@ -158,7 +155,13 @@ pub fn restoreCached(gpa: std.mem.Allocator, world: *World) Player {
     world.getResource(resource.Party).restore(record.party);
     world.getResource(resource.Quest).* = record.quest;
     world.getResource(resource.Avatar).* = record.player.avatar;
-    return record.player;
+}
+
+pub fn takePlayer() Player {
+    const player = cached.?.value.player;
+    cached.?.deinit();
+    cached = null;
+    return player;
 }
 
 pub fn resetMaps(gpa: std.mem.Allocator) void {

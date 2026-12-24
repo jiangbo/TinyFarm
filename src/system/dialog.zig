@@ -75,6 +75,9 @@ fn advanceDialog(world: *World, target: Entity) void {
         .shop => |id| world.addEvent(OpenPopup{ .shop = id }),
         .offer => |id| offerQuest(world, target, id),
         .turnIn => |id| turnIn(world, id),
+        .recruit => |id| world.addEvent(OpenPopup{
+            .recruit = .{ .actor = id, .target = target },
+        }),
     }
     close(world, target);
 }

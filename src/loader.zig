@@ -351,6 +351,11 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
     // TODO 接入地图战斗遭遇。
     if (object.getProperty("battle_troop_id", []const u8) != null) return;
 
+    const recruit = recruitId(object);
+    if (recruit) |actorId| {
+        if (ctx.world.getResource(resource.Party).isRecruited(actorId)) return;
+    }
+
     const key = if (object.getProperty("actor_id", []const u8)) |id|
         std.mem.cutPrefix(u8, id, "npc.").?
     else
@@ -358,40 +363,52 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
     const id = zhu.enums.fromTag(actor.Character, key);
     const entity = spawn.character(ctx.world, id, object.position);
 
-    const shop = object.getProperty("shop_id", []const u8);
-    if (shop) |value| {
-        const shopId = zhu.enums.fromTag(actor.Shop, value);
-        ctx.world.add(entity, shopId);
-        const data = config.Shop.get(shopId);
-        ctx.world.add(entity, Marker{
+    if (object.getProperty("shop_id", actor.Shop)) |shop| {
+        ctx.world.add(entity, shop);
+    }
+    if (object.getProperty("quest_offer_id", actor.Quest)) |quest| {
+        ctx.world.add(entity, quest);
+        ctx.world.add(entity, actor.Interact{});
+    }
+    if (recruit) |actorId| ctx.world.add(entity, actorId);
+
+    addActorMarker(ctx.world, entity, object.position);
+}
+
+fn recruitId(object: tiled.Object) ?actor.Recruit {
+    const value = object.getProperty("recruit_actor_id", []const u8);
+    const key = std.mem.cutPrefix(u8, value orelse return null, "actor.").?;
+    return zhu.enums.fromTag(actor.Recruit, key);
+}
+
+fn addActorMarker(world: *World, entity: Entity, position: Position) void {
+    if (world.get(entity, ?actor.Shop)) |id| {
+        const data = config.Shop.get(id);
+        world.add(entity, Marker{
             .kind = .shop,
-            .position = object.position,
+            .position = position,
             .title = data.title,
             .category = .@"map.type.shop",
             .description = .{ .text = data.greeting },
         });
+        return;
     }
-    if (object.getProperty("quest_offer_id", []const u8)) |value| {
-        const questId = zhu.enums.fromTag(actor.Quest, value);
-        ctx.world.add(entity, questId);
-        ctx.world.add(entity, actor.Interact{});
-        // 同时提供商店和任务时，地图优先显示商店。
-        if (shop != null) return;
-        const data = config.Quest.get(questId);
-        ctx.world.add(entity, Marker{
+    if (world.get(entity, ?actor.Quest)) |id| {
+        const data = config.Quest.get(id);
+        world.add(entity, Marker{
             .kind = .offer,
-            .position = object.position,
+            .position = position,
             .title = data.title,
             .category = .@"map.quest.available",
             .description = .{ .text = data.description },
         });
         return;
     }
-    if (shop == null and object.getProperty("recruit_actor_id", []const u8) != null) {
-        const npc = ctx.world.get(entity, actor.Npc);
-        ctx.world.add(entity, Marker{
+    if (world.has(entity, actor.Recruit)) {
+        const npc = world.get(entity, actor.Npc);
+        world.add(entity, Marker{
             .kind = .npc,
-            .position = object.position,
+            .position = position,
             .title = npc.name.?,
             .category = .@"map.type.npc",
             .description = .{ .text = .@"map.npc.default_description" },

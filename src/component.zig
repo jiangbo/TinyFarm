@@ -1,5 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
+const ecs = @import("ecs");
 
 const config = @import("config.zig");
 const Vector2 = zhu.Vector2;
@@ -94,6 +95,7 @@ pub const actor = struct {
     pub const Character = config.CharacterId;
     pub const Shop = config.Shop.Id;
     pub const Quest = config.Quest.Id;
+    pub const Recruit = config.Actor.Id;
     pub const Facing = enum { down, up, left, right };
     pub const Actor = struct {
         action: Action = .idle,
@@ -158,6 +160,7 @@ pub const actor = struct {
             shop: Shop,
             offer: Quest,
             turnIn: Quest,
+            recruit: Recruit,
         } = .none,
         progress: ?Progress = null,
         index: usize = 0, // 当前显示到第几行
@@ -269,10 +272,16 @@ pub const event = struct {
         closet,
         shop: actor.Shop,
         quest: QuestOffer,
+        recruit: RecruitOffer,
 
         pub const QuestOffer = struct {
             id: actor.Quest,
             speaker: zhu.i18n.Name,
+        };
+
+        pub const RecruitOffer = struct {
+            actor: actor.Recruit,
+            target: ecs.Entity,
         };
     };
 

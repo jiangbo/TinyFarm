@@ -124,11 +124,26 @@ fn updateFade(delta: f32) bool {
     if (event == .covered) {
         if (next == .trigger) save.captureMap(allocator, &world);
         loader.unload(&world);
+        switch (next) {
+            .start => startPlay(),
+            .load => save.restoreGlobals(allocator, &world),
+            .trigger => {},
+        }
     }
-    const map = loader.load(&world, next.mapId()) orelse return true;
 
+    const map = loader.load(&world, next.mapId()) orelse return true;
     pending = null;
     world.addResource(map);
+
+    const entry: Entry = switch (next) {
+        .start => .start,
+        .load => .{ .saved = save.takePlayer() },
+        .trigger => |trigger| .{ .trigger = trigger },
+    };
+    if (entry != .trigger) {
+        world.getResource(resource.Settings).lightOn = false;
+        ui.reset();
+    }
 
     if (current == .title) {
         title.exit();
@@ -136,10 +151,10 @@ fn updateFade(delta: f32) bool {
         zhu.music.play(.farm, .{ .fadeIn = 0.2 });
         current = .play;
     }
-    switch (next) {
-        .start => startPlay(),
-        .load => restorePlay(),
-        .trigger => |trigger| enterMap(.{ .trigger = trigger }),
+    enterMap(entry);
+    if (entry == .start) {
+        const notice = world.getResource(resource.Notice);
+        notice.normal().show(zhu.i18n.get(.@"dialogue.home_exterior.first_enter"));
     }
     fade.fadeIn();
     return true;
@@ -157,13 +172,8 @@ fn startPlay() void {
     world.getResource(resource.Clock).reset();
     world.getResource(resource.Party).reset();
     world.getResource(resource.Quest).reset();
-    world.getResource(resource.Settings).lightOn = false;
     save.resetMaps(allocator);
 
-    enterMap(.start);
-    ui.reset();
-    const notice = world.getResource(resource.Notice);
-    notice.normal().show(zhu.i18n.get(.@"dialogue.home_exterior.first_enter"));
     const inv = world.getResource(resource.Inventory);
     inv.reset();
     _ = inv.add(.hoe, 1);
@@ -186,14 +196,6 @@ fn updateZoom() void {
     zhu.camera.main.scale = .all(zoom);
     zhu.camera.main.position = center.sub(halfView.div(zhu.camera.main.scale));
     zhu.camera.clampBound();
-}
-
-fn restorePlay() void {
-    const player = save.restoreCached(allocator, &world);
-    world.getResource(resource.Settings).lightOn = false;
-
-    enterMap(.{ .saved = player });
-    ui.reset();
 }
 
 fn enterMap(entry: Entry) void {

@@ -23,6 +23,11 @@ pub fn interact(world: *const ecs.World, target: ecs.Entity) ?Dialog {
             else => npc.dialog,
         };
     }
+    if (world.get(target, ?actor.Recruit)) |id| {
+        if (!world.getResource(resource.Party).isRecruited(id)) {
+            dialog.onFinish = .{ .recruit = id };
+        }
+    }
     if (dialog.lines.len == 0) return null;
     return dialog;
 }

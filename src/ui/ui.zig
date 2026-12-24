@@ -5,9 +5,8 @@ const component = @import("../component.zig");
 const Bag = @import("Bag.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
-const quest = @import("quest.zig");
+const popup = @import("popup.zig");
 const avatar = @import("avatar.zig");
-const rest = @import("rest.zig");
 const shop = @import("shop.zig");
 const time = @import("time.zig");
 const pause = @import("pause.zig");
@@ -38,7 +37,7 @@ const bagButton: Gamepad.Option = .{
 };
 
 pub const Request = pause.Request;
-const Popup = enum { rest, closet, shop, quest, inventory };
+const Popup = enum { rest, closet, shop, quest, recruit, inventory };
 
 var activePopup: ?Popup = null;
 var hotbar: Bag = inventory.defaultHotbar;
@@ -51,7 +50,7 @@ pub fn init() void {
     playPad.buttons.set(.action, interactButton);
 
     save.init();
-    rest.init();
+    popup.rest.init();
 }
 
 pub fn reset() void {
@@ -67,23 +66,25 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (activePopup) |active| {
         const closed = switch (active) {
             .inventory => inventory.update(world, delta),
-            .rest => rest.update(world),
+            .rest => popup.rest.update(world),
             .closet => avatar.update(world, delta) != null,
             .shop => shop.update(world),
-            .quest => quest.update(world, delta),
+            .quest => popup.quest.update(world, delta),
+            .recruit => popup.recruit.update(world, delta),
         };
         if (closed) activePopup = null;
         return .block;
     }
 
-    if (world.takeEvent(OpenPopup)) |popup| {
-        switch (popup) {
-            .rest => rest.open(),
+    if (world.takeEvent(OpenPopup)) |request| {
+        switch (request) {
+            .rest => popup.rest.open(),
             .closet => avatar.open(world, .closet),
             .shop => |id| shop.open(world, id),
-            .quest => |offer| quest.open(offer),
+            .quest => |offer| popup.quest.open(offer),
+            .recruit => |offer| popup.recruit.open(offer),
         }
-        activePopup = zhu.enums.fromTag(Popup, popup);
+        activePopup = zhu.enums.fromTag(Popup, request);
         return .block;
     }
 
@@ -114,7 +115,8 @@ pub fn draw(world: *const ecs.World) void {
     if (activePopup) |active| switch (active) {
         .inventory => return inventory.draw(world),
         .closet => return avatar.draw(),
-        .quest => return quest.draw(),
+        .quest => return popup.quest.draw(),
+        .recruit => return popup.recruit.draw(world),
         .shop => return shop.draw(world),
         .rest => {},
     };
@@ -127,7 +129,7 @@ pub fn draw(world: *const ecs.World) void {
     }
     pause.draw(world);
 
-    if (activePopup == .rest) rest.draw();
+    if (activePopup == .rest) popup.rest.draw();
 
     notice.draw(world);
     playPad.draw();
@@ -154,10 +156,12 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
         left += frame.size.x + 10;
     }
 
+    const shadow: zhu.text.Option.Shadow = .{ .color = .{ .a = 204 } };
     var textPos = origin.addXY(left, 16);
     if (npc.name) |name| {
         zhu.text.drawI18n(name, textPos, .{
             .color = .rgb(252, 233, 127),
+            .shadow = shadow,
         });
         textPos = textPos.addY(20);
     }
@@ -171,6 +175,7 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
     zhu.text.draw(text, textPos, .{
         .max = size.x - left - 26,
         .color = .rgb(247, 247, 247),
+        .shadow = shadow,
     });
 
     const alpha = zhu.time.pingPong(0.6);
