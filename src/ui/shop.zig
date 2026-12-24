@@ -405,7 +405,7 @@ fn drawFocus(area: zhu.Rect) void {
     zhu.batch.drawShape(rect.pad(.all(-3)), .{ .color = fill });
     zhu.batch.drawRectBorder(rect.pad(.all(-2)), .{
         .color = view.focusBorder,
-        .width = 2,
+        .width = 0.5,
     });
 }
 
@@ -433,7 +433,7 @@ fn drawList(inv: *const Inventory) void {
             const args = .{ .amount = amount };
             view.row.price.drawI18nNamed(.@"shop.gold_value", args, pos);
         } else {
-            button.drawText(start, style.disabled);
+            button.drawText(start, style.get(.disabled));
             view.row.price.drawText("--", pos);
         }
     }

@@ -46,20 +46,27 @@
                 .hover = .{
                     .offset = .{ .x = 0, .y = -1 },
                     .text = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255 },
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
                         .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .selected = .{
                     .text = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255 },
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
+                    },
+                },
+                .selectedHover = .{
+                    .offset = .{ .x = 0, .y = -1 },
+                    .text = .{
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
                         .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .pressed = .{
                     .offset = .{ .x = 0, .y = 1 },
                     .text = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255 },
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
                         .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
@@ -97,20 +104,27 @@
                 .hover = .{
                     .offset = .{ .x = 0, .y = -1 },
                     .text = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255 },
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
                         .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .selected = .{
                     .text = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255 },
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
+                    },
+                },
+                .selectedHover = .{
+                    .offset = .{ .x = 0, .y = -1 },
+                    .text = .{
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
                         .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
                 .pressed = .{
                     .offset = .{ .x = 0, .y = 1 },
                     .text = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255 },
+                        .color = .{ .r = 252, .g = 233, .b = 127 },
                         .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                     },
                 },
@@ -471,7 +485,7 @@
     .hint = .{
         .position = .{ .x = 10, .y = 291 },
         .option = .{
-            .color = .{ .r = 205, .g = 224, .b = 250 },
+            .color = .{ .r = 120, .g = 136, .b = 189 },
             .anchor = .{ .x = 0, .y = 0.5 },
         },
     },

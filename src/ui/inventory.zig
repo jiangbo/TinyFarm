@@ -248,7 +248,7 @@ const bagPage = struct {
         // 触屏按下和拖拽经过只换图，不使用鼠标悬停的高亮。
         var icon = button.style.normal;
         if (dragOver or button.click.pressed()) {
-            icon.paint.image = button.style.pressed.paint.image;
+            icon.paint.image = button.style.get(.pressed).paint.image;
         }
         icon.drawImage(button.shape);
     }

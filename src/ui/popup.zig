@@ -54,7 +54,7 @@ const ActionButtons = struct {
     fn init(items: []const widget.Button) ActionButtons {
         var result: ActionButtons = .{
             .group = .{
-                .selected = 0,
+                .showSelected = zhu.input.lastDevice != .mouse,
                 .columns = 2,
                 .hoverSound = .{ .name = .hover },
                 .clickSound = .{ .name = .click },
@@ -74,12 +74,7 @@ const ActionButtons = struct {
 
     fn style(self: *const ActionButtons, index: usize) widget.Button.StateStyle {
         const button = self.group.buttonStyle(index);
-        const state = self.group.buttonState(index);
-        if (state == .pressed) return button.pressed;
-        if (zhu.input.lastDevice == .mouse) {
-            return if (self.group.hovered() == index) button.hover else button.normal;
-        }
-        return if (state == .selected) button.hover else button.normal;
+        return button.get(self.group.buttonState(index));
     }
 
     fn update(self: *ActionButtons, origin: zhu.Vector2, delta: f32) ?Decision {
@@ -88,6 +83,7 @@ const ActionButtons = struct {
             .right = zhu.action.pressed(.right),
             .confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH }),
         };
+        self.group.showSelected = zhu.input.lastDevice != .mouse;
         if (self.group.updateEnum(Decision, origin, .{ .nav = nav })) |event| {
             return event;
         }
