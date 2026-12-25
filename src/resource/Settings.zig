@@ -38,7 +38,7 @@ timeScale: f32 = 1,
 lightOn: bool = false,
 
 pub fn load() Settings {
-    const global = zhu.storage.readValue(Global, "settings.bin") catch Global{};
+    const global = zhu.save.readValue(Global, "settings.bin") catch Global{};
     if (std.meta.stringToEnum(Language, &global.language)) |saved| {
         zhu.i18n.language = saved;
     }
@@ -87,7 +87,7 @@ fn save(self: *const Settings) void {
         .sound = self.sound,
         .language = @tagName(zhu.i18n.language)[0..2].*,
     };
-    zhu.storage.writeValue("settings.bin", global) catch |err| {
+    zhu.save.write("settings.bin", global, .{}) catch |err| {
         std.log.err("save settings failed: {}", .{err});
     };
 }

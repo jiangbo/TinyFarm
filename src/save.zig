@@ -67,12 +67,12 @@ const Record = struct {
 const slotsPath = "saves/slots.bin";
 
 var slots: ?[10]Slot = null;
-var cached: ?zhu.storage.Loaded(Record) = null;
+var cached: ?zhu.save.Loaded(Record) = null;
 var states: std.EnumArray(MapId, Map) = .initFill(.{});
 
 pub fn getSlots() *const [10]Slot {
     if (slots) |*loaded| return loaded;
-    slots = zhu.storage.readValue([10]Slot, slotsPath) catch @splat(.empty);
+    slots = zhu.save.readValue([10]Slot, slotsPath) catch @splat(.empty);
     return &slots.?;
 }
 
@@ -80,7 +80,7 @@ pub fn readToCache(slot: u8) !void {
     std.debug.assert(cached == null);
     var buffer: [32]u8 = undefined;
     const path = zhu.formatZ(&buffer, "saves/slot{d}.bin", .{slot});
-    cached = zhu.storage.readArena(Record, path) catch |err| {
+    cached = zhu.save.readArena(Record, path) catch |err| {
         std.log.err("load slot {} failed: {}", .{ slot, err });
         return err;
     };
@@ -104,11 +104,11 @@ pub fn write(world: *const World, slot: u8) bool {
         .day = record.clock.day,
         .timestamp = record.timestamp,
     } };
-    zhu.storage.writeValue(path, record) catch |err| {
+    zhu.save.write(path, record, .{}) catch |err| {
         std.log.err("write {s} failed: {}", .{ path, err });
         return false;
     };
-    zhu.storage.writeValue(slotsPath, nextSlots) catch |err| {
+    zhu.save.write(slotsPath, nextSlots, .{}) catch |err| {
         std.log.err("write {s} failed: {}", .{ slotsPath, err });
         return false;
     };
