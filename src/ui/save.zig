@@ -33,7 +33,7 @@ pub fn open(next: Mode) void {
     menu.reset();
 }
 
-pub fn update(world: *const ecs.World) ?Request {
+pub fn update(world: *ecs.World) ?Request {
     if (popup.slot != null) {
         if (popup.update()) |slot| write(world, slot);
         return null;

@@ -211,7 +211,7 @@ const bagPage = struct {
         bag = defaultBag;
     }
 
-    fn update(world: *const ecs.World) void {
+    fn update(world: *ecs.World) void {
         const inv = world.getResource(Inventory);
         if (!bag.view.busy()) {
             // 已按住的按钮优先处理松手，另一按钮不接收第二个触点。
@@ -598,7 +598,7 @@ const mapPage = struct {
         return zhu.mouse.moved;
     }
 
-    fn update(world: *const ecs.World, delta: f32) void {
+    fn update(world: *ecs.World, delta: f32) void {
         world.getResource(resource.Map).advanceAnimations(delta);
         _, const views = world.slice(MarkerView);
         defer {

@@ -55,7 +55,7 @@ pub fn focusedSlot(self: *const Bag) ?Slot {
     return null;
 }
 
-pub fn updateBar(self: *Bag, world: *const ecs.World) void {
+pub fn updateBar(self: *Bag, world: *ecs.World) void {
     std.debug.assert(!self.view.bagVisible);
     if (zhu.action.pressed(.hotbar)) self.view.toggleBar();
     const inv = world.getResource(Inventory);
@@ -73,7 +73,7 @@ pub fn updateBar(self: *Bag, world: *const ecs.World) void {
 }
 
 /// 返回拖到垃圾箱的背包索引，由调用方确认丢弃。
-pub fn update(self: *Bag, world: *const ecs.World, trash: zhu.Rect) ?usize {
+pub fn update(self: *Bag, world: *ecs.World, trash: zhu.Rect) ?usize {
     const view = &self.view;
     std.debug.assert(view.bagVisible);
     if (!view.busy()) {
@@ -117,7 +117,7 @@ fn rightClickedOutside() bool {
     return !zhu.mouse.blocked and zhu.key.pressed(.MOUSE_RIGHT);
 }
 
-fn handleSlotEvent(world: *const ecs.World, inv: *Inventory, event: Event) void {
+fn handleSlotEvent(world: *ecs.World, inv: *Inventory, event: Event) void {
     switch (event) {
         .left => {},
         .right => |slot| {

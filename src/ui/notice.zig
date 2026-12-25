@@ -12,7 +12,7 @@ const panel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
     .max = .xy(3, 3),
 });
 
-pub fn update(world: *const World, delta: f32) void {
+pub fn update(world: *World, delta: f32) void {
     const notice = world.getResource(Notice);
     notice.normal().update(delta);
     notice.item().update(delta);
