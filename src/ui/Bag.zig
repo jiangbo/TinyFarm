@@ -13,7 +13,6 @@ const Panel = zhu.extend.slot.Panel;
 const Event = zhu.extend.slot.Event;
 
 view: Inventory.Bag.View,
-barFocus: ?usize = null,
 
 const tooltip: zhu.extend.widget.Tooltip = .{
     .paint = .{
@@ -45,17 +44,6 @@ pub fn init(slots: Panel, bar: Panel) Bag {
     return bag;
 }
 
-pub fn clearFocus(self: *Bag) void {
-    self.view.focus = null;
-    self.barFocus = null;
-}
-
-pub fn focusedSlot(self: *const Bag) ?Slot {
-    if (self.view.focus) |index| return .{ .bag = index };
-    if (self.barFocus) |index| return .{ .bar = index };
-    return null;
-}
-
 pub fn updateBar(self: *Bag, world: *ecs.World) void {
     std.debug.assert(!self.view.bagVisible);
     if (zhu.action.pressed(.hotbar)) self.view.toggleBar();
@@ -67,50 +55,66 @@ pub fn updateBar(self: *Bag, world: *ecs.World) void {
     }
 
     if (self.view.update(&inv.bag)) |event| {
-        handleSlotEvent(world, inv, event);
+        switch (event) {
+            .left => {},
+            .right => |slot| useSlot(world, inv, slot),
+            .drop => |drop| {
+                if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
+            },
+            .button => unreachable,
+        }
     } else if (!self.view.busy() and rightClickedOutside()) {
         inv.bag.select(null);
     }
 }
 
+/// 推进已开始的槽位按住或拖拽；落在垃圾箱时返回背包索引。
+pub fn updateBusy(self: *Bag, world: *ecs.World, trash: zhu.Rect) ?usize {
+    std.debug.assert(self.view.bagVisible and self.view.busy());
+    const inv = world.getResource(Inventory);
+    const event = self.view.update(&inv.bag) orelse return null;
+    switch (event) {
+        .left => {},
+        .drop => |drop| return dropSlot(inv, drop, trash),
+        .right, .button => unreachable,
+    }
+    return null;
+}
+
 /// 返回拖到垃圾箱的背包索引，由调用方确认丢弃。
 pub fn update(self: *Bag, world: *ecs.World, trash: zhu.Rect) ?usize {
     const view = &self.view;
-    std.debug.assert(view.bagVisible);
-    if (!view.busy()) {
-        const dx = buttonStep(.PAD_LEFT, .PAD_RIGHT);
-        const dy = buttonStep(.PAD_UP, .PAD_DOWN);
-        view.stepFocus(dx, dy);
-        if (view.focus != null) self.barFocus = null;
-    }
+    std.debug.assert(view.bagVisible and !view.busy());
     const inv = world.getResource(Inventory);
-    _ = selectBarKey(inv);
-    const use = zhu.action.takePressed(.use_item);
     if (view.update(&inv.bag)) |event| {
         switch (event) {
-            .left => |slot| {
-                self.clearFocus();
-                switch (slot) {
-                    .bag => |index| view.focus = index,
-                    .bar => |index| self.barFocus = index,
-                }
-                return null;
-            },
-            .drop => |drop| {
-                if (trash.contains(drop.pos))
-                    return slotToBagIndex(inv, drop.slot);
-            },
-            else => {},
+            .left => {},
+            .right => |slot| useSlot(world, inv, slot),
+            .drop => |drop| return dropSlot(inv, drop, trash),
+            .button => unreachable,
         }
-        handleSlotEvent(world, inv, event);
-    } else if (!view.busy()) {
-        if (rightClickedOutside()) {
-            inv.bag.select(null);
-        } else if (use) {
-            const index = view.focus orelse return null;
-            useItem(inv, world.getResource(Notice).item(), index);
-        }
+        return null;
     }
+    if (view.busy()) return null;
+    if (rightClickedOutside()) {
+        inv.bag.select(null);
+        return null;
+    }
+    if (selectBarKey(inv)) return null;
+    if (zhu.action.takePressed(.use_item)) {
+        const slot = view.focus orelse return null;
+        if (slot == .bag) useItem(inv, world.getResource(Notice).item(), slot.bag);
+        return null;
+    }
+    const dx = buttonStep(.PAD_LEFT, .PAD_RIGHT);
+    const dy = buttonStep(.PAD_UP, .PAD_DOWN);
+    _ = view.stepFocus(dx, dy);
+    return null;
+}
+
+fn dropSlot(inv: *Inventory, drop: Event.Drop, trash: zhu.Rect) ?usize {
+    if (trash.contains(drop.pos)) return inv.bag.slotIndex(drop.slot);
+    if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
     return null;
 }
 
@@ -118,18 +122,9 @@ fn rightClickedOutside() bool {
     return !zhu.mouse.blocked and zhu.key.pressed(.MOUSE_RIGHT);
 }
 
-fn handleSlotEvent(world: *ecs.World, inv: *Inventory, event: Event) void {
-    switch (event) {
-        .left => {},
-        .right => |slot| {
-            const index = slotToBagIndex(inv, slot) orelse return;
-            useItem(inv, world.getResource(Notice).item(), index);
-        },
-        .drop => |drop| {
-            if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
-        },
-        .button => unreachable,
-    }
+fn useSlot(world: *ecs.World, inv: *Inventory, slot: Slot) void {
+    const index = inv.bag.slotIndex(slot) orelse return;
+    useItem(inv, world.getResource(Notice).item(), index);
 }
 
 fn buttonStep(before: zhu.key.Code, after: zhu.key.Code) i32 {
@@ -146,13 +141,6 @@ fn selectBarKey(inv: *Inventory) bool {
         return true;
     }
     return false;
-}
-
-fn slotToBagIndex(inv: *const Inventory, slot: Slot) ?usize {
-    return switch (slot) {
-        .bag => |index| index,
-        .bar => inv.bag.first(inv.bag.slotItem(slot) orelse return null),
-    };
 }
 
 fn useItem(inv: *Inventory, notice: *Notice.Message, index: usize) void {
@@ -183,7 +171,7 @@ pub fn draw(self: *const Bag, world: *const ecs.World) void {
 
 fn drawSelection(self: *const Bag, selected: ?usize) void {
     const view = &self.view;
-    if (self.focusedSlot()) |slot| {
+    if (view.focus) |slot| {
         const rect = switch (slot) {
             .bag => |index| view.bag.rect(index),
             .bar => |index| view.bar.rect(index),

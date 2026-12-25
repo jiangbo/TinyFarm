@@ -24,7 +24,7 @@ pub const Record = struct {
 
 pub const Stats = struct {
     progress: config.Actor.Progress,
-    params: config.Class.Params,
+    params: config.Stats,
 };
 
 record: Record,
@@ -39,7 +39,7 @@ pub fn init() Self {
 fn initMember(self: *Self, id: ActorId) void {
     const actor = config.Actor.get(id);
     const progress = actor.initialProgress();
-    const params = actor.paramsAt(progress.level);
+    const params = actor.statsAt(progress.level);
     self.stats.set(id, .{ .progress = progress, .params = params });
     const class = config.Class.get(actor.class);
     self.record.members.set(id, .{
@@ -89,7 +89,7 @@ pub fn gainExp(self: *Self, id: ActorId, amount: u32) void {
     memberState.totalExp = progress.advance(actor, memberState.totalExp);
 
     const old = current.params;
-    const params = actor.paramsAt(progress.level);
+    const params = actor.statsAt(progress.level);
     current.params = params;
 
     const hpGain = @max(0, params.mhp - old.mhp);
@@ -127,7 +127,7 @@ pub fn restore(self: *Self, saved: Record) void {
         const minExp = class.expForLevel(progress.level);
         const totalExp = @max(minExp, savedMember.totalExp);
         savedMember.totalExp = progress.advance(actor, totalExp);
-        const params = actor.paramsAt(progress.level);
+        const params = actor.statsAt(progress.level);
         self.stats.set(id, .{ .progress = progress, .params = params });
         savedMember.hp = std.math.clamp(savedMember.hp, 0, params.mhp);
         savedMember.mp = std.math.clamp(savedMember.mp, 0, params.mmp);

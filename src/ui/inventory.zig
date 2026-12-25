@@ -113,7 +113,14 @@ pub fn update(world: *ecs.World, delta: f32) bool {
         bagPage.discard.update(world.getResource(Inventory));
         return false;
     }
-    if (panel.update(bagPage.bag.view.busy())) |event| {
+    if (zhu.action.takePressed(.cancel)) return true;
+    if (panel.active == .bag and bagPage.busy()) {
+        if (zhu.action.takePressed(.inventory)) return true;
+        bagPage.updateBusy(world);
+        return false;
+    }
+
+    if (panel.update()) |event| {
         if (event == panel.closeEvent) return true;
         const target = panel.tabs[event];
         if (target != panel.active) open(world, target);
@@ -148,12 +155,10 @@ const panel = struct {
     var active: Tab = .bag;
     var menu: widget.Menu = layout.menu;
 
-    fn update(busy: bool) ?u16 {
-        if (zhu.action.takePressed(.cancel)) return closeEvent;
+    fn update() ?u16 {
         if (takeShortcut()) |tab| {
             return if (tab == active) closeEvent else @backingInt(tab);
         }
-        if (busy) return null;
 
         if (menu.update(.{ .nav = .none, .selectOnHover = false })) |event| {
             return event;
@@ -204,6 +209,10 @@ const bagPage = struct {
     var trash = style.trash;
     var bag = defaultBag;
 
+    fn busy() bool {
+        return bag.view.busy();
+    }
+
     fn reset() void {
         discard.pending = null;
         sort = style.sort;
@@ -211,19 +220,25 @@ const bagPage = struct {
         bag = defaultBag;
     }
 
+    fn updateBusy(world: *ecs.World) void {
+        if (bag.updateBusy(world, trashRect)) |index| {
+            discard.open(world.getResource(Inventory), index);
+        }
+    }
+
     fn update(world: *ecs.World) void {
+        std.debug.assert(!busy());
         const inv = world.getResource(Inventory);
-        if (!bag.view.busy()) {
-            // 已按住的按钮优先处理松手，另一按钮不接收第二个触点。
-            if (trash.click.press == null and sort.update(.zero)) {
-                inv.sort();
-                bag.clearFocus();
-                return;
-            }
-            if (!sort.click.pressed() and trash.update(.zero)) {
-                if (bag.view.focus) |index| discard.open(inv, index);
-                return;
-            }
+        // 已按住的按钮优先处理松手，另一按钮不接收第二个触点。
+        if (trash.click.press == null and sort.update(.zero)) {
+            inv.sort();
+            bag.view.focus = null;
+            return;
+        }
+        if (!sort.click.pressed() and trash.update(.zero)) {
+            const slot = bag.view.focus orelse return;
+            if (slot == .bag) discard.open(inv, slot.bag);
+            return;
         }
         if (bag.update(world, trashRect)) |index| discard.open(inv, index);
     }
@@ -261,7 +276,7 @@ const bagPage = struct {
         const args = .{ .used = inv.bag.usedSlots(), .total = Inventory.capacity };
         style.capacity.drawI18nNamed(.@"inventory.capacity_label", args, right);
 
-        const slot = bag.focusedSlot() orelse return;
+        const slot = bag.view.focus orelse return;
         if (inv.bag.slotItem(slot)) |kind| drawDetail(kind);
     }
 
