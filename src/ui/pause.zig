@@ -58,10 +58,7 @@ fn updateButton(mode: Mode) ?Request {
     }
 
     page = .menu;
-    menu.buttons.disabled = switch (mode) {
-        .title => &.{ 1, 2, 3 },
-        .play => &.{},
-    };
+    for (1..4) |index| menu.buttons.setDisabled(index, mode == .title);
     menu.centerInWindow();
     menu.reset();
     debugClick = .{};

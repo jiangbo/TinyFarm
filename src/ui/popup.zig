@@ -78,7 +78,7 @@ const ActionButtons = struct {
     }
 
     fn update(self: *ActionButtons, origin: zhu.Vector2, delta: f32) ?Decision {
-        const nav: widget.ButtonGroup.Nav = .{
+        const nav: widget.Nav = .{
             .left = zhu.action.pressed(.left),
             .right = zhu.action.pressed(.right),
             .confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH }),

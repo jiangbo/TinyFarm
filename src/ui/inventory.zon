@@ -364,7 +364,7 @@
             },
             .cancelEvent = 1,
             .buttons = .{
-                .columns = 2,
+                .wrap = false,
                 .styles = .{.{}},
                 .items = .{
                     .{
@@ -550,8 +550,10 @@
             .size = .{ .x = 396, .y = 80 },
             .paint = .{
                 .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+                .border = .{
+                    .color = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
+                },
             },
-            .border = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
             .padding = .{ .x = 10, .y = 9 },
             .spacing = 5,
             .option = .{
@@ -672,7 +674,6 @@
             .border = .{ .r = 86, .g = 95, .b = 137, .a = 255 },
         },
         .buttons = .{
-            .columns = 1,
             .hoverSound = .{ .name = .hover },
             .clickSound = .{ .name = .click },
             .styles = .{

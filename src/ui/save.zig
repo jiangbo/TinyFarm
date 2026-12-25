@@ -12,8 +12,6 @@ pub const Mode = enum { load, save };
 pub const Request = enum { close, load };
 
 var mode: Mode = .load;
-var disabledBuffer: [menus[0].buttons.items.len]usize = undefined;
-var disabled: std.ArrayList(usize) = .initBuffer(&disabledBuffer);
 var menu: widget.Menu = menus[0];
 var loadError: ?anyerror = null;
 
@@ -28,8 +26,12 @@ pub fn open(next: Mode) void {
     loadError = null;
     menu.title = menus[0].title;
 
-    menu.buttons.disabled = &.{};
-    if (mode == .load) openLoad();
+    menu.buttons.disabled = .empty;
+    if (mode == .load) {
+        for (save.getSlots(), 0..) |slot, index| {
+            menu.buttons.setDisabled(index, slot == .empty);
+        }
+    }
     menu.reset();
 }
 
@@ -105,15 +107,6 @@ fn slotLabel(buffer: []u8, summary: save.Summary) []const u8 {
     const key = Name.@"save_slot.status.day_with_timestamp";
     const args = .{ .day = summary.day, .timestamp = timestamp };
     return zhu.i18n.format(buffer, key, args);
-}
-
-fn openLoad() void {
-    disabled.clearRetainingCapacity();
-    for (save.getSlots(), 0..) |slot, index| switch (slot) {
-        .valid => {},
-        .empty => disabled.appendAssumeCapacity(index),
-    };
-    menu.buttons.disabled = disabled.items;
 }
 
 const popup = struct {

@@ -674,7 +674,7 @@ const optionsPage = struct {
 
     fn update(world: *ecs.World) void {
         // 最后一行的两个箭头左右切换，向上都回到光标记忆。
-        var nav = widget.ButtonGroup.Nav.read(.press);
+        var nav = widget.Nav.read(.press);
         const selected = buttons.selected.?;
         nav.left = nav.left and selected == 4;
         nav.right = nav.right and selected == 3;

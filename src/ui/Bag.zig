@@ -23,7 +23,8 @@ const tooltip: zhu.extend.widget.Tooltip = .{
     .minSize = .xy(120, 24),
     .offset = .xy(12, 16),
     .padding = .all(8),
-    .lines = .{ .spacing = 3, .max = 240 },
+    .spacing = 3,
+    .maxWidth = 240,
     .option = .{ .color = .black },
 };
 

@@ -66,7 +66,6 @@ var otherMode: Selection = undefined;
 var quantity: u32 = undefined;
 var balanceAfter: ?u32 = null;
 var rows: [maxRows]widget.Button = undefined;
-var disabled: [3]usize = undefined;
 var hintBuffer: [128]u8 = undefined;
 
 fn selling() bool {
@@ -195,7 +194,7 @@ fn refresh(inv: *const Inventory, requested: u32) void {
     };
     const row = view.list.selected orelse {
         quantity = 0;
-        view.actions.disabled = &.{ 0, 1, 2 };
+        for (0..3) |index| view.actions.setDisabled(index, true);
         const hint = if (focus == .leave) .@"shop.leave" else emptyText();
         view.hint.text = .{ .name = hint };
         return;
@@ -209,32 +208,29 @@ fn refresh(inv: *const Inventory, requested: u32) void {
         break :failed null;
     };
 
-    const blocked = [_]bool{ quantity == 1, quantity == limit, balanceAfter == null };
-    var count: usize = 0;
-    for (blocked, 0..) |block, i| {
-        if (!block) continue;
-        disabled[count] = i;
-        count += 1;
-    }
-    view.actions.disabled = disabled[0..count];
+    view.actions.setDisabled(0, quantity == 1);
+    view.actions.setDisabled(1, quantity == limit);
+    view.actions.setDisabled(2, balanceAfter == null);
 }
 
 pub fn update(world: *ecs.World) bool {
     if (zhu.action.released(.cancel)) return true;
     const inv = world.getResource(Inventory);
-    const horizontal: widget.ButtonGroup.Nav = .{
+    const horizontal: widget.Nav = .{
         .left = zhu.action.pressed(.left),
         .right = zhu.action.pressed(.right),
     };
-    const vertical: widget.ButtonGroup.Nav = .{
+    const vertical: widget.Nav = .{
         .up = zhu.action.pressed(.up),
         .down = zhu.action.pressed(.down),
     };
     const confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH });
 
-    const mode = view.mode.selected;
-    _ = view.mode.update(origin, .{ .nav = if (focus == .mode) horizontal else .none });
-    if (mode != view.mode.selected) {
+    const previousMode = view.mode.selected;
+    _ = view.mode.update(origin, .{
+        .nav = horizontal.when(focus == .mode),
+    });
+    if (view.mode.selected != previousMode) {
         const row = view.list.selected orelse 0;
         const previous = Selection{ .row = row, .count = quantity };
         if (focus != .mode) focus = .list;
@@ -243,26 +239,28 @@ pub fn update(world: *ecs.World) bool {
         return false;
     }
 
-    const category = view.category.selected;
-    const tabs = if (focus == .category) horizontal else widget.ButtonGroup.Nav.none;
-    _ = view.category.update(origin, .{ .nav = tabs });
-    if (category != view.category.selected) {
+    const previousCategory = view.category.selected;
+    _ = view.category.update(origin, .{
+        .nav = horizontal.when(focus == .category),
+    });
+    if (view.category.selected != previousCategory) {
         rebuild(inv, .{});
         return false;
     }
 
     const list = &view.list;
-    const previous = list.selected;
     _ = view.scroll.update(origin);
-    const clicked = list.update(view.scroll.contentOrigin(origin), .{
+    const previousRow = list.selected;
+    const listEvent = list.update(view.scroll.contentOrigin(origin), .{
         .press = view.scroll.press(),
-        .nav = if (focus == .list) vertical else .none,
+        .nav = vertical.when(focus == .list),
         .clip = view.scroll.rect.offset(origin),
     });
-    if (clicked != null) focus = .list;
-    if (previous != list.selected or clicked != null) {
-        if (clicked == null) revealSelection();
-        refresh(inv, if (previous != list.selected) 1 else quantity);
+    const rowChanged = list.selected != previousRow;
+    if (listEvent != null) focus = .list;
+    if (rowChanged or listEvent != null) {
+        if (listEvent == null) revealSelection();
+        refresh(inv, if (rowChanged) 1 else quantity);
         return false;
     }
 
@@ -353,10 +351,7 @@ fn trade(inv: *Inventory) void {
 
 fn revealSelection() void {
     const i = view.list.selected orelse return;
-    const scroll = &view.scroll;
-    const row = rows[i].shape.toRect();
-    const min = row.max().y - scroll.rect.size.y;
-    scroll.offset = std.math.clamp(scroll.offset, min, row.min.y);
+    view.scroll.reveal(rows[i].shape.toRect());
 }
 
 pub fn draw(world: *const ecs.World) void {

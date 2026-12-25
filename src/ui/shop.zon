@@ -176,6 +176,8 @@
         },
     },
     .list = .{
+        .columns = 1,
+        .wrap = true,
         .hoverSound = .{ .name = .hover },
         .styles = .{
             .{

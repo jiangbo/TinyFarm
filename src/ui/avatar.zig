@@ -71,7 +71,7 @@ pub fn open(world: *const ecs.World, entry: Mode) void {
     if (entry == .create) {
         nameInput = layout.name.input;
         nameInput.style.option = layout.small;
-        nameInput.style.border = layout.border;
+        nameInput.style.paint.border = .{ .color = layout.border };
         nameInput.setValue(zhu.i18n.get(.@"actor.player.name"));
     }
     preview.reset();
@@ -108,9 +108,9 @@ pub fn open(world: *const ecs.World, entry: Mode) void {
 
 pub fn update(world: *ecs.World, delta: f32) ?Result {
     _ = preview.update(delta);
-    const Nav = widget.ButtonGroup.Nav;
+    const Nav = widget.Nav;
     if (mode == .create) {
-        if (nameInput.update(origin)) return null;
+        _ = nameInput.update(origin);
         if (zhu.key.pressed(.TAB)) {
             if (nameInput.focused()) nameInput.blur() else nameInput.focus();
             return null;
