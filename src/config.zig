@@ -67,6 +67,7 @@ pub const Item = struct {
     product: ?Stack = null,
     hit: ?Product = null,
     battleUse: ?struct { recoverHp: u32 } = null,
+    equipment: ?Equipment = null,
 
     pub const Stack = zhu.extend.slot.StackT(Id);
     pub const Product = struct { drop: Stack, health: u8 };
@@ -76,15 +77,34 @@ pub const Item = struct {
     }
 };
 
+pub const Equipment = struct {
+    pub const Part = enum { weapon, head, body, boot, accessory };
+
+    part: Part,
+    bonuses: Stats,
+    // 两个列表都须满足。null 表示不限，空列表表示无人可穿戴。
+    allowedClasses: ?[]const Class.Id = null,
+    allowedActors: ?[]const Actor.Id = null,
+
+    pub fn canEquip(self: Equipment, actorId: Actor.Id) bool {
+        if (self.allowedClasses) |classes| {
+            const class = Actor.get(actorId).class;
+            if (std.mem.findScalar(Class.Id, classes, class) == null) return false;
+        }
+        const actors = self.allowedActors orelse return true;
+        return std.mem.findScalar(Actor.Id, actors, actorId) != null;
+    }
+};
+
 pub const Stats = struct {
-    maxHp: i32,
-    maxMp: i32,
-    attack: i32,
-    defense: i32,
-    magicAttack: i32,
-    magicDefense: i32,
-    agility: i32,
-    luck: i32,
+    mhp: i32 = 0,
+    mmp: i32 = 0,
+    atk: i32 = 0,
+    def: i32 = 0,
+    mat: i32 = 0,
+    mdf: i32 = 0,
+    agi: i32 = 0,
+    luk: i32 = 0,
 };
 
 pub const Enemy = struct {
@@ -253,16 +273,6 @@ pub const Class = struct {
         agi: ParamCurve,
         luk: ParamCurve,
     };
-    pub const Params = struct {
-        mhp: i32 = 1,
-        mmp: i32 = 1,
-        atk: i32 = 1,
-        def: i32 = 1,
-        mat: i32 = 1,
-        mdf: i32 = 1,
-        agi: i32 = 1,
-        luk: i32 = 1,
-    };
 
     name: zhu.i18n.Name,
     expCurve: ExpCurve = .{},
@@ -322,7 +332,7 @@ pub const Actor = struct {
         return data.get(id);
     }
 
-    pub fn paramsAt(self: Actor, level: u16) Class.Params {
+    pub fn statsAt(self: Actor, level: u16) Stats {
         const curves = Class.get(self.class).curves;
         return .{
             .mhp = curves.mhp.at(level, self.maxLevel),

@@ -58,7 +58,7 @@ const Record = struct {
     clock: resource.Clock = .{},
     player: Player = .{},
     inventory: resource.Inventory = .{},
-    party: resource.Party.Record,
+    party: resource.Party.Record = .{},
     quest: resource.Quest = .{},
     maps: MapRecord = .{},
     timeScale: f32 = 1,

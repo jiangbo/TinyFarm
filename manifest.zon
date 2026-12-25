@@ -30,6 +30,7 @@
         .inventory_quests = .{.J},
         .inventory_map = .{.M},
         .inventory_options = .{.O},
+        .unequip = .{ .R, .PAD_WEST },
         .hotbar = .{ .TAB, .PAD_NORTH },
         .hotbar_prev = .{.PAD_LB},
         .hotbar_next = .{.PAD_RB},
@@ -3086,6 +3087,31 @@
                     .{
                         .name = "ui/inventory/selected",
                         .rect = .{ .x = 119, .y = 6, .w = 18, .h = 18 },
+                    },
+                },
+            },
+            .{
+                .path = "farm-rpg/UI/Inventory/Slot Armor.png",
+                .regions = .{
+                    .{
+                        .name = "ui/equipment/weapon",
+                        .rect = .{ .x = 106, .y = 41, .w = 14, .h = 15 },
+                    },
+                    .{
+                        .name = "ui/equipment/head",
+                        .rect = .{ .x = 11, .y = 41, .w = 12, .h = 12 },
+                    },
+                    .{
+                        .name = "ui/equipment/body",
+                        .rect = .{ .x = 41, .y = 42, .w = 16, .h = 11 },
+                    },
+                    .{
+                        .name = "ui/equipment/boot",
+                        .rect = .{ .x = 137, .y = 41, .w = 14, .h = 14 },
+                    },
+                    .{
+                        .name = "ui/equipment/accessory",
+                        .rect = .{ .x = 170, .y = 42, .w = 12, .h = 11 },
                     },
                 },
             },

@@ -94,6 +94,11 @@
         .description = .@"item.equip_wooden_sword.description",
         .limit = 1,
         .icon = .@"item/equip_wooden_sword",
+        .equipment = .{
+            .part = .weapon,
+            .bonuses = .{ .atk = 2 },
+            .allowedClasses = .{ .swordsman, .monk },
+        },
     },
     .equip_wooden_staff = .{
         .name = .@"item.equip_wooden_staff.name",
@@ -101,6 +106,11 @@
         .description = .@"item.equip_wooden_staff.description",
         .limit = 1,
         .icon = .@"item/equip_wooden_staff",
+        .equipment = .{
+            .part = .weapon,
+            .bonuses = .{ .mmp = 4, .mat = 2 },
+            .allowedClasses = .{.mage},
+        },
     },
     .equip_wooden_helmet = .{
         .name = .@"item.equip_wooden_helmet.name",
@@ -108,6 +118,10 @@
         .description = .@"item.equip_wooden_helmet.description",
         .limit = 1,
         .icon = .@"item/equip_wooden_helmet",
+        .equipment = .{
+            .part = .head,
+            .bonuses = .{ .def = 1 },
+        },
     },
     .equip_wooden_armor = .{
         .name = .@"item.equip_wooden_armor.name",
@@ -115,6 +129,10 @@
         .description = .@"item.equip_wooden_armor.description",
         .limit = 1,
         .icon = .@"item/equip_wooden_armor",
+        .equipment = .{
+            .part = .body,
+            .bonuses = .{ .def = 2 },
+        },
     },
     .equip_wooden_boots = .{
         .name = .@"item.equip_wooden_boots.name",
@@ -122,6 +140,10 @@
         .description = .@"item.equip_wooden_boots.description",
         .limit = 1,
         .icon = .@"item/equip_wooden_boots",
+        .equipment = .{
+            .part = .boot,
+            .bonuses = .{ .agi = 1 },
+        },
     },
     .equip_wooden_accessory = .{
         .name = .@"item.equip_wooden_accessory.name",
@@ -129,6 +151,10 @@
         .description = .@"item.equip_wooden_accessory.description",
         .limit = 1,
         .icon = .@"item/equip_wooden_accessory",
+        .equipment = .{
+            .part = .accessory,
+            .bonuses = .{ .luk = 1 },
+        },
     },
     .equip_iron_sword = .{
         .name = .@"item.equip_iron_sword.name",
@@ -136,6 +162,11 @@
         .description = .@"item.equip_iron_sword.description",
         .limit = 1,
         .icon = .@"item/equip_iron_sword",
+        .equipment = .{
+            .part = .weapon,
+            .bonuses = .{ .atk = 5 },
+            .allowedClasses = .{ .swordsman, .monk },
+        },
     },
     .equip_iron_staff = .{
         .name = .@"item.equip_iron_staff.name",
@@ -143,6 +174,11 @@
         .description = .@"item.equip_iron_staff.description",
         .limit = 1,
         .icon = .@"item/equip_iron_staff",
+        .equipment = .{
+            .part = .weapon,
+            .bonuses = .{ .mmp = 8, .mat = 5 },
+            .allowedClasses = .{.mage},
+        },
     },
     .equip_iron_helmet = .{
         .name = .@"item.equip_iron_helmet.name",
@@ -150,6 +186,11 @@
         .description = .@"item.equip_iron_helmet.description",
         .limit = 1,
         .icon = .@"item/equip_iron_helmet",
+        .equipment = .{
+            .part = .head,
+            .bonuses = .{ .def = 3, .mdf = 1 },
+            .allowedClasses = .{ .swordsman, .monk },
+        },
     },
     .equip_iron_armor = .{
         .name = .@"item.equip_iron_armor.name",
@@ -157,6 +198,11 @@
         .description = .@"item.equip_iron_armor.description",
         .limit = 1,
         .icon = .@"item/equip_iron_armor",
+        .equipment = .{
+            .part = .body,
+            .bonuses = .{ .def = 5, .mdf = 2 },
+            .allowedClasses = .{ .swordsman, .monk },
+        },
     },
     .equip_iron_boots = .{
         .name = .@"item.equip_iron_boots.name",
@@ -164,6 +210,11 @@
         .description = .@"item.equip_iron_boots.description",
         .limit = 1,
         .icon = .@"item/equip_iron_boots",
+        .equipment = .{
+            .part = .boot,
+            .bonuses = .{ .def = 1, .agi = 3 },
+            .allowedClasses = .{ .swordsman, .monk },
+        },
     },
     .equip_iron_accessory = .{
         .name = .@"item.equip_iron_accessory.name",
@@ -171,5 +222,9 @@
         .description = .@"item.equip_iron_accessory.description",
         .limit = 1,
         .icon = .@"item/equip_iron_accessory",
+        .equipment = .{
+            .part = .accessory,
+            .bonuses = .{ .luk = 3, .agi = 1 },
+        },
     },
 }

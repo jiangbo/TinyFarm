@@ -176,6 +176,7 @@ fn startPlay() void {
 
     const inv = world.getResource(resource.Inventory);
     inv.reset();
+    inv.gold = 300;
     _ = inv.add(.hoe, 1);
     _ = inv.add(.water, 1);
     _ = inv.add(.pickaxe, 1);

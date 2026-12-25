@@ -1,0 +1,255 @@
+.{
+    .quest = .{
+        .title = .{
+            .option = .{
+                .shadow = .{
+                    .offset = .{ .x = 0.5, .y = 0.5 },
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
+        .empty = .{
+            .option = .{
+                .color = .{ .r = 169, .g = 177, .b = 214, .a = 255 },
+            },
+        },
+        .status = .{
+            .position = .{ .x = -10, .y = 11 },
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0 },
+                .scale = .{ .x = 0.875, .y = 0.875 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .card = .{
+            .size = .{ .x = 396, .y = 80 },
+            .paint = .{
+                .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+                .border = .{
+                    .color = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
+                },
+            },
+            .padding = .{ .x = 10, .y = 9 },
+            .spacing = 5,
+            .option = .{
+                .offset = .{ .x = 0, .y = 1 },
+                .color = .{ .r = 247, .g = 247, .b = 247, .a = 255 },
+                .shadow = .{
+                    .offset = .{ .x = 0.5, .y = 0.5 },
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 170 },
+                },
+            },
+        },
+        .description = .{
+            .offset = .{ .x = 0, .y = 1 },
+            .scale = .{ .x = 0.875, .y = 0.875 },
+            .color = .{ .r = 169, .g = 177, .b = 214, .a = 255 },
+        },
+        .progress = .{
+            .offset = .{ .x = 0, .y = 3.125 },
+            .scale = .{ .x = 0.875, .y = 0.875 },
+            .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
+        },
+        .titleHeight = 24,
+        .cardGap = 6,
+        .emptyHeight = 20,
+        .divider = .{
+            .position = .{ .x = 0, .y = 8 },
+            .size = .{ .x = 396, .y = 1 },
+            .paint = .{
+                .background = .{ .r = 217, .g = 168, .b = 138, .a = 68 },
+            },
+        },
+        .sectionGap = 22,
+        .completedHeight = 36,
+        .completedColor = .{ .r = 125, .g = 207, .b = 255, .a = 255 },
+    },
+    .map = .{
+        .frame = .{
+            .min = .{ .x = 32, .y = 102 },
+            .size = .{ .x = 396, .y = 172 },
+        },
+        .background = .{ .r = 36, .g = 40, .b = 59, .a = 153 },
+        .border = .{ .r = 217, .g = 168, .b = 138, .a = 102 },
+        .markerSize = 22,
+        .outlinePadding = -1,
+        .highlightAlpha = 0.25,
+        .readyBorderAlpha = 0.4,
+        .focusColor = .{ .r = 252, .g = 233, .b = 127, .a = 204 },
+        .markers = .{
+            .player = .{
+                .image = .@"ui/map/player",
+                .color = .{ .r = 255, .g = 255, .b = 255, .a = 255 },
+            },
+            .ready = .{
+                .image = .@"ui/map/quest",
+                .color = .{ .r = 255, .g = 209, .b = 102, .a = 255 },
+            },
+            .objective = .{
+                .image = .@"ui/map/quest",
+                .color = .{ .r = 125, .g = 207, .b = 255, .a = 255 },
+            },
+            .offer = .{
+                .image = .@"ui/map/quest",
+                .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
+            },
+            .shop = .{
+                .image = .@"ui/map/shop",
+                .color = .{ .r = 158, .g = 206, .b = 106, .a = 255 },
+            },
+            .rest = .{
+                .image = .@"ui/map/rest",
+                .color = .{ .r = 125, .g = 207, .b = 255, .a = 255 },
+            },
+            .npc = .{
+                .image = .@"ui/map/npc",
+                .color = .{ .r = 192, .g = 202, .b = 245, .a = 255 },
+            },
+        },
+        .detail = .{ .x = 32, .y = 281 },
+        .title = .{
+            .option = .{
+                .shadow = .{
+                    .offset = .{ .x = 0.5, .y = 0.5 },
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
+        .category = .{
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0 },
+                .scale = .{ .x = 0.875, .y = 0.875 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .description = .{
+            .position = .{ .x = 0, .y = 18 },
+            .option = .{
+                .scale = .{ .x = 0.875, .y = 0.875 },
+                .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
+                .max = 396,
+            },
+        },
+    },
+    .options = .{
+        .label = .{
+            .option = .{
+                .anchor = .{ .x = 0, .y = 0.5 },
+                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+            },
+        },
+        .speed = .{},
+        .selectedBorder = .{ .r = 122, .g = 162, .b = 247, .a = 255 },
+        .on = .{
+            .background = .{ .r = 158, .g = 206, .b = 106, .a = 204 },
+            .hover = .{ .r = 180, .g = 215, .b = 124, .a = 255 },
+            .border = .{ .r = 158, .g = 206, .b = 106, .a = 255 },
+        },
+        .off = .{
+            .background = .{ .r = 47, .g = 54, .b = 80, .a = 204 },
+            .hover = .{ .r = 68, .g = 83, .b = 123, .a = 255 },
+            .border = .{ .r = 86, .g = 95, .b = 137, .a = 255 },
+        },
+        .buttons = .{
+            .hoverSound = .{ .name = .hover },
+            .clickSound = .{ .name = .click },
+            .styles = .{
+                .{
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .text = .{
+                            .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
+                        },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/left/normal" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
+                        },
+                    },
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/left/normal" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
+                        },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/left/pressed" },
+                        },
+                    },
+                },
+                .{
+                    .normal = .{
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/right/normal" },
+                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
+                        },
+                    },
+                    .hover = .{
+                        .offset = .{ .x = 0, .y = -1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/right/normal" },
+                            .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
+                        },
+                    },
+                    .pressed = .{
+                        .offset = .{ .x = 0, .y = 1 },
+                        .paint = .{
+                            .image = .{ .name = .@"ui/button/light/right/pressed" },
+                        },
+                    },
+                },
+            },
+            .items = .{
+                .{
+                    .event = 0,
+                    .style = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 6 },
+                        .size = .{ .x = 184, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 1,
+                    .style = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 54 },
+                        .size = .{ .x = 184, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 2,
+                    .style = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 102 },
+                        .size = .{ .x = 184, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 3,
+                    .style = 1,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 188, .y = 150 },
+                        .size = .{ .x = 36, .y = 36 },
+                    } },
+                },
+                .{
+                    .event = 4,
+                    .style = 2,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 336, .y = 150 },
+                        .size = .{ .x = 36, .y = 36 },
+                    } },
+                },
+            },
+        },
+    },
+}
