@@ -203,7 +203,7 @@ const bagPage = struct {
     const style = layout.bag;
     const footer = style.footer;
     const trashRect = style.trash.shape.rect;
-    const defaultBag = Bag.init(style.slots, style.bar);
+    const defaultBag = Bag.init(style.slots, style.bar, trashRect);
 
     var sort = style.sort;
     var trash = style.trash;
@@ -221,7 +221,7 @@ const bagPage = struct {
     }
 
     fn updateBusy(world: *ecs.World) void {
-        if (bag.updateBusy(world, trashRect)) |index| {
+        if (bag.updateBusy(world)) |index| {
             discard.open(world.getResource(Inventory), index);
         }
     }
@@ -240,7 +240,7 @@ const bagPage = struct {
             if (slot == .bag) discard.open(inv, slot.bag);
             return;
         }
-        if (bag.update(world, trashRect)) |index| discard.open(inv, index);
+        if (bag.update(world)) |index| discard.open(inv, index);
     }
 
     fn draw(world: *const ecs.World) void {

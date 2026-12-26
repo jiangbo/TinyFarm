@@ -13,6 +13,7 @@ const Panel = zhu.extend.slot.Panel;
 const Event = zhu.extend.slot.Event;
 
 view: Inventory.Bag.View,
+trash: ?zhu.Rect = null,
 
 const tooltip: zhu.extend.widget.Tooltip = .{
     .paint = .{
@@ -37,10 +38,11 @@ pub fn initBar(bar: Panel) Bag {
     return .{ .view = .{ .bar = bar, .dragScale = 1.25 } };
 }
 
-pub fn init(slots: Panel, bar: Panel) Bag {
+pub fn init(slots: Panel, bar: Panel, trash: zhu.Rect) Bag {
     var bag = initBar(bar);
     bag.view.bag = slots;
     bag.view.bagVisible = true;
+    bag.trash = trash;
     return bag;
 }
 
@@ -56,9 +58,9 @@ pub fn updateBar(self: *Bag, world: *ecs.World) void {
 
     if (self.view.update(&inv.bag)) |event| {
         switch (event) {
-            .left => {},
-            .right => |slot| useSlot(world, inv, slot),
-            .drop => |drop| {
+            .click, .placed => {},
+            .rightClick => |slot| useSlot(world, inv, slot),
+            .dropOutside => |drop| {
                 if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
             },
             .button => unreachable,
@@ -69,28 +71,28 @@ pub fn updateBar(self: *Bag, world: *ecs.World) void {
 }
 
 /// 推进已开始的槽位按住或拖拽；落在垃圾箱时返回背包索引。
-pub fn updateBusy(self: *Bag, world: *ecs.World, trash: zhu.Rect) ?usize {
+pub fn updateBusy(self: *Bag, world: *ecs.World) ?usize {
     std.debug.assert(self.view.bagVisible and self.view.busy());
     const inv = world.getResource(Inventory);
     const event = self.view.update(&inv.bag) orelse return null;
     switch (event) {
-        .left => {},
-        .drop => |drop| return dropSlot(inv, drop, trash),
-        .right, .button => unreachable,
+        .click, .placed => {},
+        .dropOutside => |drop| return self.dropSlot(inv, drop),
+        .rightClick, .button => unreachable,
     }
     return null;
 }
 
 /// 返回拖到垃圾箱的背包索引，由调用方确认丢弃。
-pub fn update(self: *Bag, world: *ecs.World, trash: zhu.Rect) ?usize {
+pub fn update(self: *Bag, world: *ecs.World) ?usize {
     const view = &self.view;
     std.debug.assert(view.bagVisible and !view.busy());
     const inv = world.getResource(Inventory);
     if (view.update(&inv.bag)) |event| {
         switch (event) {
-            .left => {},
-            .right => |slot| useSlot(world, inv, slot),
-            .drop => |drop| return dropSlot(inv, drop, trash),
+            .click, .placed => {},
+            .rightClick => |slot| useSlot(world, inv, slot),
+            .dropOutside => |drop| return self.dropSlot(inv, drop),
             .button => unreachable,
         }
         return null;
@@ -112,8 +114,8 @@ pub fn update(self: *Bag, world: *ecs.World, trash: zhu.Rect) ?usize {
     return null;
 }
 
-fn dropSlot(inv: *Inventory, drop: Event.Drop, trash: zhu.Rect) ?usize {
-    if (trash.contains(drop.pos)) return inv.bag.slotIndex(drop.slot);
+fn dropSlot(self: *const Bag, inv: *Inventory, drop: Event.Drop) ?usize {
+    if (self.trash.?.contains(drop.pos)) return inv.bag.slotIndex(drop.slot);
     if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
     return null;
 }
