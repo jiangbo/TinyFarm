@@ -15,6 +15,7 @@ const Direction = zhu.Direction;
 const Rect = zhu.Rect;
 const Inventory = resource.Inventory;
 const Party = resource.Party;
+const ActorId = Party.ActorId;
 const ItemId = config.Item.Id;
 const Part = config.Equipment.Part;
 const gold = zhu.Color.rgba(224, 175, 104, 255);
@@ -450,11 +451,12 @@ const partyPanel = struct {
         return if (nav.left) .leave else null;
     }
 
-    fn selectedActor(party: *const Party) Party.ActorId {
+    fn selectedActor(world: *const ecs.World) ActorId {
+        const party = world.getResource(Party);
         return party.activeMembers()[selected];
     }
 
-    fn name(avatar: *const resource.Avatar, id: Party.ActorId) []const u8 {
+    fn name(avatar: *const resource.Avatar, id: ActorId) []const u8 {
         if (id == .player) return std.mem.sliceTo(&avatar.name, 0);
         return zhu.i18n.get(config.Actor.get(id).name);
     }
@@ -494,7 +496,7 @@ const partyPanel = struct {
         pos: zhu.Vector2,
         avatar: *const resource.Avatar,
         party: *const Party,
-        id: Party.ActorId,
+        id: ActorId,
     ) void {
         const actor = config.Actor.get(id);
         const portrait = style.portrait.offset(pos);
@@ -546,14 +548,46 @@ const equipmentPage = struct {
     var focus: Focus = .parts;
     var unequip = style.unequip;
     var partButtons: widget.ButtonGroup = .{};
+    var rows: [Inventory.capacity]widget.Button = undefined;
     var candidates: widget.ButtonGroup = .{};
     var scroll = style.scroll;
 
-    fn selectedEquipmentPart() Part {
+    fn open(world: *const ecs.World) void {
+        focus = .parts;
+        partButtons = .{
+            .items = &style.partButtons,
+            .columns = parts.len,
+            .selected = partButtons.selected,
+        };
+        unequip = style.unequip;
+        rebuild(world);
+    }
+
+    fn selectedPart() Part {
         return parts[partButtons.selected.?];
     }
 
-    fn finishChange(world: *ecs.World, result: error{BagFull}!bool) void {
+    fn rebuild(world: *const ecs.World) void {
+        const part = selectedPart();
+        const id = partyPanel.selectedActor(world);
+        const bag = &world.getResource(Inventory).bag;
+        scroll = style.scroll;
+        var count: usize = 0;
+        var rect = Rect.init(.zero, .xy(scroll.rect.size.x, style.rowHeight));
+        for (0..Inventory.capacity) |index| {
+            const stack = bag.get(index) orelse continue;
+            if (!config.Item.canEquip(stack.item, id, part)) continue;
+            rows[count] = .{ .shape = .{ .rect = rect }, .event = @intCast(index) };
+            count += 1;
+            rect.min.y += step;
+        }
+        candidates = .init(rows[0..count], .{ .columns = 1 });
+        if (count == 0) {
+            focus = .parts;
+        } else scroll.content = rect.min.y - style.rowGap;
+    }
+
+    fn finishChange(world: *ecs.World, result: resource.EquipResult) void {
         const changed = result catch {
             const message = world.getResource(resource.Notice).item();
             message.show(zhu.i18n.get(.@"inventory.full"));
@@ -562,9 +596,71 @@ const equipmentPage = struct {
         if (changed) rebuild(world);
     }
 
+    fn updateParts(world: *const ecs.World, nav: widget.Nav) bool {
+        const previous = partButtons.selected;
+        const event = partButtons.update(.zero, .{ .nav = nav });
+        const changed = partButtons.selected != previous;
+        if (event == null and !changed) return false;
+
+        focus = .parts;
+        if (changed) rebuild(world);
+        return true;
+    }
+
+    fn updateCandidates(world: *ecs.World, nav: widget.Nav) bool {
+        const previous = candidates.selected;
+        if (scroll.update(.zero) and focus == .candidates) {
+            const selected = scroll.itemRect(.zero, rows[previous.?].shape.rect);
+            if (!scroll.rect.intersect(selected)) {
+                focus = .parts;
+                return true;
+            }
+        }
+
+        const event = candidates.update(scroll.contentOrigin(.zero), .{
+            .press = scroll.press(),
+            .clip = scroll.rect,
+            .nav = nav,
+        });
+        if (event) |index| {
+            focus = .candidates;
+            const id = partyPanel.selectedActor(world);
+            const result = resource.equip(world, id, selectedPart(), index);
+            finishChange(world, result);
+            return true;
+        }
+
+        if (candidates.selected == previous) return false;
+        scroll.reveal(rows[candidates.selected.?].shape.rect);
+        return true;
+    }
+
+    fn update(world: *ecs.World, input: widget.Nav) ?Direction {
+        if (unequip.update(.zero)) {
+            focus = .parts;
+            const id = partyPanel.selectedActor(world);
+            finishChange(world, resource.unequip(world, id, selectedPart()));
+            return null;
+        }
+
+        const nav = input.focus(focus);
+        if (updateParts(world, nav.get(.parts))) return null;
+        if (updateCandidates(world, nav.get(.candidates))) return null;
+
+        const direction = input.direction() orelse return null;
+        if (focus == .parts and direction == .down) {
+            const row = candidates.selected orelse return direction;
+            focus = .candidates;
+            scroll.reveal(rows[row].shape.rect);
+        } else if (focus == .candidates and direction == .up) {
+            focus = .parts;
+        } else return direction;
+        return null;
+    }
+
     fn draw(world: *const ecs.World) void {
         const party = world.getResource(Party);
-        const id = partyPanel.selectedActor(party);
+        const id = partyPanel.selectedActor(world);
         drawSummary(world, id);
 
         const member = party.member(id);
@@ -573,7 +669,7 @@ const equipmentPage = struct {
         drawUnequip();
 
         const inv = world.getResource(Inventory);
-        const part = selectedEquipmentPart();
+        const part = selectedPart();
         const current = member.equipment.get(part);
         const preview = previewRow();
         drawCandidates(inv, current, preview);
@@ -599,7 +695,7 @@ const equipmentPage = struct {
         }
     }
 
-    fn drawSummary(world: *const ecs.World, id: Party.ActorId) void {
+    fn drawSummary(world: *const ecs.World, id: ActorId) void {
         const party = world.getResource(Party);
         const status = party.status.get(id);
         const class = config.Class.get(config.Actor.get(id).class);

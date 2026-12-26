@@ -75,6 +75,11 @@ pub const Item = struct {
     pub fn get(id: Id) Item {
         return data.get(id);
     }
+
+    pub fn canEquip(item: Id, actorId: Actor.Id, part: Equipment.Part) bool {
+        const equip = get(item).equipment orelse return false;
+        return equip.part == part and equip.canEquip(actorId);
+    }
 };
 
 pub const Equipment = struct {

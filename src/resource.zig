@@ -1,3 +1,8 @@
+const std = @import("std");
+const ecs = @import("ecs");
+
+const config = @import("config.zig");
+
 pub const Avatar = @import("resource/Avatar.zig");
 pub const Clock = @import("resource/Clock.zig");
 pub const Inventory = @import("resource/Inventory.zig");
@@ -6,3 +11,35 @@ pub const Notice = @import("resource/Notice.zig");
 pub const Party = @import("resource/Party.zig");
 pub const Quest = @import("resource/Quest.zig");
 pub const Settings = @import("resource/Settings.zig");
+
+const World = ecs.World;
+const ActorId = Party.ActorId;
+const Part = config.Equipment.Part;
+
+/// 成功时返回装备是否发生变化。
+pub const EquipResult = error{BagFull}!bool;
+
+pub fn equip(world: *World, id: ActorId, part: Part, index: usize) EquipResult {
+    const party = world.getResource(Party);
+    const bag = &world.getResource(Inventory).bag;
+    const item = bag.get(index).?.item;
+
+    if (party.member(id).equipment.get(part)) |old| {
+        if (old == item) return false;
+        if (!bag.useAt(index, .one(old))) return error.BagFull;
+    } else {
+        const removed = bag.subAt(index, 1);
+        std.debug.assert(removed);
+    }
+    party.setEquipment(id, part, item);
+    return true;
+}
+
+pub fn unequip(world: *World, id: ActorId, part: Part) EquipResult {
+    const party = world.getResource(Party);
+    const old = party.member(id).equipment.get(part) orelse return false;
+    const inventory = world.getResource(Inventory);
+    if (!inventory.bag.addAll(old, 1)) return error.BagFull;
+    party.setEquipment(id, part, null);
+    return true;
+}

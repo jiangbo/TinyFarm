@@ -2,6 +2,8 @@ const std = @import("std");
 
 const config = @import("../config.zig");
 
+const ItemId = config.Item.Id;
+const Part = config.Equipment.Part;
 const Self = @This();
 
 pub const defaultMaxActive: u8 = 4;
@@ -12,6 +14,30 @@ pub const Member = struct {
     hp: i32 = 1,
     mp: i32 = 0,
     totalExp: u32 = 0,
+    equipment: std.EnumArray(Part, ?ItemId) = .initFill(null),
+
+    fn statsAt(self: *const Member, id: ActorId, level: u16) config.Stats {
+        const actor = config.Actor.get(id);
+        const fields = comptime std.meta.fieldNames(config.Stats);
+        var stats = actor.statsAt(level);
+        for (self.equipment.values) |item| {
+            const itemId = item orelse continue;
+            const bonuses = config.Item.get(itemId).equipment.?.bonuses;
+            inline for (fields) |name| {
+                @field(stats, name) += @field(bonuses, name);
+            }
+        }
+        inline for (fields) |name| {
+            const value = &@field(stats, name);
+            value.* = @max(1, value.*);
+        }
+        return stats;
+    }
+
+    fn clampHpMp(self: *Member, stats: config.Stats) void {
+        self.hp = std.math.clamp(self.hp, 0, stats.mhp);
+        self.mp = std.math.clamp(self.mp, 0, stats.mmp);
+    }
 };
 
 pub const Record = struct {
@@ -22,16 +48,17 @@ pub const Record = struct {
     members: std.EnumArray(ActorId, Member) = .initFill(.{}),
 };
 
-pub const Stats = struct {
+/// 缓存队员的等级进度和含装备加成的战斗属性，读档时根据 Record 重新计算。
+pub const Status = struct {
     progress: config.Actor.Progress,
-    params: config.Stats,
+    stats: config.Stats,
 };
 
 record: Record,
-stats: std.EnumArray(ActorId, Stats),
+status: std.EnumArray(ActorId, Status),
 
 pub fn init() Self {
-    var party: Self = .{ .record = .{}, .stats = undefined };
+    var party: Self = .{ .record = .{}, .status = undefined };
     for (std.enums.values(ActorId)) |id| party.initMember(id);
     return party;
 }
@@ -39,14 +66,13 @@ pub fn init() Self {
 fn initMember(self: *Self, id: ActorId) void {
     const actor = config.Actor.get(id);
     const progress = actor.initialProgress();
-    const params = actor.statsAt(progress.level);
-    self.stats.set(id, .{ .progress = progress, .params = params });
     const class = config.Class.get(actor.class);
-    self.record.members.set(id, .{
-        .hp = params.mhp,
-        .mp = params.mmp,
-        .totalExp = class.expForLevel(progress.level),
-    });
+    const memberState = self.record.members.getPtr(id);
+    memberState.* = .{ .totalExp = class.expForLevel(progress.level) };
+    const stats = memberState.statsAt(id, progress.level);
+    self.status.set(id, .{ .progress = progress, .stats = stats });
+    memberState.hp = stats.mhp;
+    memberState.mp = stats.mmp;
 }
 
 pub fn reset(self: *Self) void {
@@ -76,9 +102,19 @@ pub fn member(self: *const Self, id: ActorId) Member {
     return self.record.members.get(id);
 }
 
+pub fn setEquipment(self: *Self, id: ActorId, part: Part, item: ?ItemId) void {
+    std.debug.assert(self.isRecruited(id));
+    if (item) |value| std.debug.assert(config.Item.canEquip(value, id, part));
+    const memberState = self.record.members.getPtr(id);
+    memberState.equipment.set(part, item);
+    const current = self.status.getPtr(id);
+    current.stats = memberState.statsAt(id, current.progress.level);
+    memberState.clampHpMp(current.stats);
+}
+
 pub fn gainExp(self: *Self, id: ActorId, amount: u32) void {
     const actor = config.Actor.get(id);
-    const current = self.stats.getPtr(id);
+    const current = self.status.getPtr(id);
     const progress = &current.progress;
     if (progress.level == actor.maxLevel) return;
 
@@ -88,14 +124,14 @@ pub fn gainExp(self: *Self, id: ActorId, amount: u32) void {
 
     memberState.totalExp = progress.advance(actor, memberState.totalExp);
 
-    const old = current.params;
-    const params = actor.statsAt(progress.level);
-    current.params = params;
+    const old = current.stats;
+    const stats = memberState.statsAt(id, progress.level);
+    current.stats = stats;
 
-    const hpGain = @max(0, params.mhp - old.mhp);
-    const mpGain = @max(0, params.mmp - old.mmp);
-    memberState.hp = @min(params.mhp, memberState.hp + hpGain);
-    memberState.mp = @min(params.mmp, memberState.mp + mpGain);
+    const hpGain = @max(0, stats.mhp - old.mhp);
+    const mpGain = @max(0, stats.mmp - old.mmp);
+    memberState.hp = @min(stats.mhp, memberState.hp + hpGain);
+    memberState.mp = @min(stats.mmp, memberState.mp + mpGain);
 }
 
 pub fn restore(self: *Self, saved: Record) void {
@@ -127,9 +163,13 @@ pub fn restore(self: *Self, saved: Record) void {
         const minExp = class.expForLevel(progress.level);
         const totalExp = @max(minExp, savedMember.totalExp);
         savedMember.totalExp = progress.advance(actor, totalExp);
-        const params = actor.statsAt(progress.level);
-        self.stats.set(id, .{ .progress = progress, .params = params });
-        savedMember.hp = std.math.clamp(savedMember.hp, 0, params.mhp);
-        savedMember.mp = std.math.clamp(savedMember.mp, 0, params.mmp);
+        for (std.enums.values(Part)) |part| {
+            const item = savedMember.equipment.getPtr(part);
+            const value = item.* orelse continue;
+            if (!config.Item.canEquip(value, id, part)) item.* = null;
+        }
+        const stats = savedMember.statsAt(id, progress.level);
+        self.status.set(id, .{ .progress = progress, .stats = stats });
+        savedMember.clampHpMp(stats);
     }
 }
