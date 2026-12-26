@@ -223,7 +223,7 @@ pub fn update(world: *ecs.World) ?widget.Close {
         .down = zhu.action.pressed(.down),
     };
     const nav = input.focus(focus);
-    const confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH });
+    const confirm = widget.Nav.triggered(.confirm, .press);
 
     const previousMode = view.mode.selected;
     _ = view.mode.update(origin, .{
