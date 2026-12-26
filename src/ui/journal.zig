@@ -7,7 +7,6 @@ const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
 const widget = zhu.extend.widget;
-const Nav = widget.Nav;
 const Direction = zhu.Direction;
 const spatial = zhu.extend.spatial;
 const Rect = zhu.Rect;
@@ -250,7 +249,7 @@ pub const map = struct {
         return zhu.mouse.moved;
     }
 
-    pub fn update(world: *World, delta: f32, nav: Nav) ?Direction {
+    pub fn update(world: *World, delta: f32, nav: widget.Nav) ?Direction {
         world.getResource(resource.Map).advanceAnimations(delta);
         var objects = world.query(.{ Preview, zhu.SheetAnimator, Sprite });
         while (objects.next()) |row| {
@@ -364,7 +363,7 @@ pub const options = struct {
         buttons.reset();
     }
 
-    pub fn update(world: *World, origin: zhu.Vector2, input: Nav) ?Direction {
+    pub fn update(world: *World, origin: zhu.Vector2, input: widget.Nav) ?Direction {
         // 最后一行的两个箭头左右切换，向上都回到光标记忆。
         const direction = input.direction();
         const selected = buttons.selected.?;

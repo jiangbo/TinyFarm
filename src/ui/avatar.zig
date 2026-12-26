@@ -108,7 +108,6 @@ pub fn open(world: *const ecs.World, entry: Mode) void {
 
 pub fn update(world: *ecs.World, delta: f32) ?Result {
     _ = preview.update(delta);
-    const Nav = widget.Nav;
     if (mode == .create) {
         _ = nameInput.update(origin);
         if (zhu.key.pressed(.TAB)) {
@@ -124,8 +123,8 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
         }
     }
     const editing = nameInput.focused();
-    const nav = if (editing) Nav.none else Nav.read(.press);
-    if (!editing and Nav.triggered(.cancel, .release)) return .cancel;
+    const nav = if (editing) widget.Nav.none else widget.Nav.read(.press);
+    if (!editing and widget.Nav.triggered(.cancel, .release)) return .cancel;
     const event = group.update(origin, .{ .nav = nav, .selectOnHover = true }) orelse
         return null;
     nameInput.blur();
