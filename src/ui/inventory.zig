@@ -6,6 +6,9 @@ const config = @import("../config.zig");
 const Bag = @import("Bag.zig");
 const resource = @import("../resource.zig");
 const journal = @import("journal.zig");
+const questPage = journal.quest;
+const mapPage = journal.map;
+const optionsPage = journal.options;
 
 const widget = zhu.extend.widget;
 const Direction = zhu.Direction;
@@ -62,7 +65,7 @@ const layout: struct {
         selected: zhu.Color,
     },
     party: struct {
-        cards: [resource.Party.maxSlots]widget.Button,
+        cards: [Party.maxSlots]widget.Button,
         cardPaint: widget.Paint,
         emptyAlpha: u8,
         portrait: Rect,
@@ -74,18 +77,24 @@ const layout: struct {
 } = @import("inventory.zon");
 
 const toolbar = layout.toolbar;
+const FocusArea = enum { page, party };
+var focusArea: FocusArea = .page;
 
 pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
 pub fn tryOpen(world: *ecs.World) bool {
     const tab = takeShortcut() orelse return false;
+    party.open(world.getResource(Party));
+    equipmentPage.partButtons.selected = @backingInt(Part.weapon);
     selectTab(world, tab);
     return true;
 }
 
 fn selectTab(world: *ecs.World, tab: Tab) void {
-    if (tab == .map) journal.map.open(world, layout.pageOrigin);
-    if (tab == .options) journal.options.open();
+    if (tab == .equipment) equipmentPage.open(world);
+    if (tab == .map) mapPage.open(world, layout.pageOrigin);
+    if (tab == .options) optionsPage.open();
+    focusArea = .page;
     panel.active = tab;
     panel.menu = layout.menu;
     bagPage.reset();
@@ -93,14 +102,13 @@ fn selectTab(world: *ecs.World, tab: Tab) void {
 
 /// 只消费页签快捷键，不处理面板指针输入。
 fn takeShortcut() ?Tab {
-    const index = layout.menu.buttons.takeShortcut() orelse return null;
-    return panel.tabs[index];
+    const index = layout.menu.buttons.takeShortcut();
+    return panel.tabs[index orelse return null];
 }
 
 pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
-    defer zhu.touch.block();
     if (bagPage.discard.pending != null) {
-        bagPage.discard.update(world.getResource(Inventory));
+        bagPage.discard.update(world);
         return null;
     }
     if (zhu.action.takePressed(.cancel)) return .close;
@@ -116,26 +124,59 @@ pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
         if (target != panel.active) selectTab(world, target);
         return null;
     }
-    switch (panel.active) {
-        .bag => bagPage.update(world),
-        .map => _ = journal.map.update(world, delta, .read(.press)),
-        .options => _ = journal.options.update(world, layout.pageOrigin, .read(.press)),
-        .quest, .equipment => {},
+
+    const page = Rect.fromMax(toolbar.min, layout.bag.footer.max());
+    if (zhu.touch.query(page).pressed) {
+        focusArea = .page;
+        if (panel.active == .bag) bagPage.focus = .slot;
     }
+
+    const nav = widget.Nav.read(.press).focus(focusArea);
+    if (party.update(nav.get(.party))) |request| {
+        switch (request) {
+            .focus => focusArea = .party,
+            .refresh => {
+                focusArea = .party;
+                if (panel.active == .equipment) equipmentPage.rebuild(world);
+            },
+            .leave => focusArea = .page,
+        }
+        return null;
+    }
+
+    // 页面先处理内部导航，向右越过边界时才交给队伍。
+    const pageNav = nav.get(.page);
+    const direction = switch (panel.active) {
+        .bag => bagPage.update(world, pageNav),
+        .map => mapPage.update(world, delta, pageNav),
+        .options => optionsPage.update(world, layout.pageOrigin, pageNav),
+        .equipment => equipmentPage.update(world, pageNav),
+        .quest => pageNav.direction(),
+    };
+    if (direction == .right) focusArea = .party;
     return null;
 }
 
 pub fn draw(world: *const ecs.World) void {
     panel.draw();
     party.draw(world);
+    const focusPage = focusArea == .page;
     switch (panel.active) {
-        .bag => bagPage.draw(world, !partyFocused),
-        .quest => journal.quest.draw(world, layout.pageOrigin),
-        .map => journal.map.draw(world, layout.pageOrigin),
-        .options => journal.options.draw(world, layout.pageOrigin, true),
-        .equipment => {},
+        .bag => bagPage.draw(world, focusPage),
+        .quest => questPage.draw(world, layout.pageOrigin),
+        .map => mapPage.draw(world, layout.pageOrigin),
+        .options => optionsPage.draw(world, layout.pageOrigin, focusPage),
+        .equipment => equipmentPage.draw(world),
+    }
+    if (panel.active == .bag or panel.active == .equipment) {
+        const message = world.getResource(resource.Notice).item();
+        if (message.timer > 0) {
+            const right = toolbar.min.addX(toolbar.size.x);
+            layout.bag.message.drawText(message.text(), right);
+        }
     }
     panel.drawTabHint();
+    if (bagPage.discard.pending) |pending| bagPage.discard.draw(pending);
 }
 
 const panel = struct {
@@ -175,8 +216,11 @@ const panel = struct {
         const index = menu.buttons.hovered() orelse return;
         const button = menu.buttons.items[index];
         const shortcut = button.shortcut orelse return;
-        const name = button.hint.toText();
-        const keys = zhu.action.get(shortcut.action);
+        drawShortcutHint(button.hint.toText(), shortcut.action);
+    }
+
+    fn drawShortcutHint(name: []const u8, action: zhu.action.Action) void {
+        const keys = zhu.action.get(action);
         var buffer: [128]u8 = undefined;
         var label = name;
         if (keys.len > 0) {
@@ -184,6 +228,28 @@ const panel = struct {
         }
 
         layout.tabTooltip.draw(label, zhu.mouse.pos);
+    }
+};
+
+const detail = struct {
+    const Name = zhu.i18n.Name;
+    const style = layout.bag;
+    const footer = style.footer;
+
+    fn drawItem(kind: ItemId) void {
+        const data = config.Item.get(kind);
+        drawInfo(data.name, data.category, data.description);
+    }
+
+    fn drawInfo(title: Name, category: Name, desc: Name) void {
+        const name = zhu.i18n.get(title);
+        const width = zhu.text.measure(name, style.name.option).x;
+        style.name.drawText(name, footer.min);
+        const nameEnd = footer.min.add(style.name.position).addX(width);
+        style.category.drawI18n(category, nameEnd);
+        var description = style.description;
+        if (panel.active == .equipment) description.option.max = footer.size.x;
+        description.drawI18n(desc, footer.min);
     }
 };
 
@@ -218,12 +284,13 @@ const bagPage = struct {
         }
     }
 
-    fn update(world: *ecs.World, nav: widget.Nav) ?Direction {
+    fn update(world: *ecs.World, input: widget.Nav) ?Direction {
         std.debug.assert(!busy());
         const inv = world.getResource(Inventory);
 
+        const nav = input.focus(focus);
         const sorted = sort.update(.zero);
-        if (sorted or (focus == .sort and nav.confirm)) {
+        if (sorted or nav.get(.sort).confirm) {
             inv.sort();
             bag.view.focus = null;
             if (sorted) focus = .slot;
@@ -231,14 +298,14 @@ const bagPage = struct {
         }
 
         const discarded = trash.update(.zero);
-        if (discarded or (focus == .trash and nav.confirm)) {
+        if (discarded or nav.get(.trash).confirm) {
             if (discarded) focus = .slot;
             const slot = bag.view.focus orelse return null;
             if (slot == .bag) discard.open(inv, slot.bag);
             return null;
         }
 
-        if (bag.update(world, nav.when(focus == .slot))) |request| {
+        if (bag.update(world, nav.get(.slot))) |request| {
             switch (request) {
                 .discard => |index| discard.open(inv, index),
                 .navigate => |direction| {
@@ -250,7 +317,7 @@ const bagPage = struct {
             return null;
         }
         if (focus == .slot) return null;
-        const direction = nav.direction() orelse return null;
+        const direction = input.direction() orelse return null;
         return navigateToolbar(direction);
     }
 
@@ -286,7 +353,6 @@ const bagPage = struct {
         }
         drawFooter(inv);
         bag.draw(world);
-        if (discard.pending) |pending| discard.draw(pending);
     }
 
     fn drawButton(button: *const widget.ClickButton, dragOver: bool) void {
@@ -332,7 +398,7 @@ const bagPage = struct {
             dialog.buttons.selected = 1; // 默认选中取消。
         }
 
-        fn update(inv: *Inventory) void {
+        fn update(world: *ecs.World) void {
             if (zhu.action.takePressed(.inventory)) {
                 pending = null;
                 return;
@@ -342,6 +408,7 @@ const bagPage = struct {
             pending = null;
             if (event != 0) return;
 
+            const inv = world.getResource(Inventory);
             const current = inv.bag.get(request.index) orelse return;
             if (!std.meta.eql(current, request.stack)) return;
             inv.bag.clearAt(request.index);
@@ -365,8 +432,9 @@ const party = struct {
 
     fn draw(world: *const ecs.World) void {
         const avatar = world.getResource(resource.Avatar);
-        const roster = world.getResource(resource.Party);
+        const roster = world.getResource(Party);
         const active = roster.activeMembers();
+        const hovered = buttons.hovered();
 
         for (active, 0..) |id, i| {
             const shape = style.cards[i].shape;
@@ -398,14 +466,12 @@ const party = struct {
             });
         } else avatar.drawPortrait(portrait.min, portrait.size.x);
 
-        if (id == .player) {
-            style.name.drawText(std.mem.sliceTo(&avatar.name, 0), pos);
-        } else style.name.drawI18n(actor.name, pos);
+        style.name.drawText(name(avatar, id), pos);
 
-        const state = roster.member(id);
-        const stats = roster.stats.get(id);
-        const progress = stats.progress;
-        const expToNext = progress.nextLevelExp - state.totalExp;
+        const member = roster.member(id);
+        const status = roster.status.get(id);
+        const progress = status.progress;
+        const expToNext = progress.nextLevelExp - member.totalExp;
         var levelBuffer: [32]u8 = undefined;
         var expBuffer: [32]u8 = undefined;
         const level = zhu.i18n.format(&levelBuffer, .@"inventory.party.level", .{
@@ -421,12 +487,12 @@ const party = struct {
         }
         style.progress.drawFmt("{s} {s}", .{ level, exp }, pos);
         style.hp.drawI18nNamed(.@"inventory.party.hp", .{
-            .current = state.hp,
-            .max = stats.params.mhp,
+            .current = member.hp,
+            .max = status.stats.mhp,
         }, pos);
         style.mp.drawI18nNamed(.@"inventory.party.mp", .{
-            .current = state.mp,
-            .max = stats.params.mmp,
+            .current = member.mp,
+            .max = status.stats.mmp,
         }, pos);
     }
 };

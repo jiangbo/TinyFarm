@@ -78,7 +78,8 @@ pub fn update(delta: f32) void {
             pending = if (req == .start) .start else .load;
         },
         .play => if (ui.update(&world, delta)) |req| switch (req) {
-            .block => return,
+            // 阻止界面上的新触点触发游戏镜头的双指缩放。
+            .block => return zhu.touch.block(),
             .title => return enterTitle(),
             .load => pending = .load,
         } else {

@@ -216,19 +216,18 @@ fn refresh(inv: *const Inventory, requested: u32) void {
 pub fn update(world: *ecs.World) ?widget.Close {
     if (zhu.action.released(.cancel)) return .close;
     const inv = world.getResource(Inventory);
-    const horizontal: widget.Nav = .{
+    const input: widget.Nav = .{
         .left = zhu.action.pressed(.left),
         .right = zhu.action.pressed(.right),
-    };
-    const vertical: widget.Nav = .{
         .up = zhu.action.pressed(.up),
         .down = zhu.action.pressed(.down),
     };
+    const nav = input.focus(focus);
     const confirm = zhu.key.anyPressed(&.{ .ENTER, .SPACE, .PAD_SOUTH });
 
     const previousMode = view.mode.selected;
     _ = view.mode.update(origin, .{
-        .nav = horizontal.when(focus == .mode),
+        .nav = nav.get(.mode).horizontal(),
     });
     if (view.mode.selected != previousMode) {
         const row = view.list.selected orelse 0;
@@ -241,7 +240,7 @@ pub fn update(world: *ecs.World) ?widget.Close {
 
     const previousCategory = view.category.selected;
     _ = view.category.update(origin, .{
-        .nav = horizontal.when(focus == .category),
+        .nav = nav.get(.category).horizontal(),
     });
     if (view.category.selected != previousCategory) {
         rebuild(inv, .{});
@@ -253,7 +252,7 @@ pub fn update(world: *ecs.World) ?widget.Close {
     const previousRow = list.selected;
     const listEvent = list.update(view.scroll.contentOrigin(origin), .{
         .press = view.scroll.press(),
-        .nav = vertical.when(focus == .list),
+        .nav = nav.get(.list).vertical(),
         .clip = view.scroll.rect.offset(origin),
     });
     const rowChanged = list.selected != previousRow;
@@ -282,33 +281,33 @@ pub fn update(world: *ecs.World) ?widget.Close {
 
     const before = focus;
     switch (focus) {
-        .mode => if (vertical.down or confirm) {
+        .mode => if (input.down or confirm) {
             focus = .category;
         },
         .category => {
-            if (vertical.up) focus = .mode;
-            if (vertical.down or confirm) {
+            if (input.up) focus = .mode;
+            if (input.down or confirm) {
                 focus = if (list.selected == null) .leave else .list;
             }
         },
         .list => {
-            if (horizontal.left) focus = .category;
-            if (horizontal.right) focus = .quantity;
+            if (input.left) focus = .category;
+            if (input.right) focus = .quantity;
             if (confirm) focus = .trade;
         },
         .quantity => {
-            if (vertical.up) focus = .list;
-            if (vertical.down or confirm) focus = .trade;
-            if (horizontal.left != horizontal.right) adjust(inv, horizontal.right);
+            if (input.up) focus = .list;
+            if (input.down or confirm) focus = .trade;
+            if (input.left != input.right) adjust(inv, input.right);
         },
         .trade => {
-            if (vertical.up) focus = .quantity;
-            if (horizontal.left) focus = .list;
-            if (horizontal.right) focus = .leave;
+            if (input.up) focus = .quantity;
+            if (input.left) focus = .list;
+            if (input.right) focus = .leave;
         },
         .leave => {
-            if (vertical.up or horizontal.left) {
-                focus = if (vertical.up) .quantity else .trade;
+            if (input.up or input.left) {
+                focus = if (input.up) .quantity else .trade;
                 if (list.selected == null) focus = .category;
             }
         },

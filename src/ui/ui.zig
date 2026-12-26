@@ -100,7 +100,6 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
             hotbar.view.drag.reset();
             activePopup = .inventory;
             playPad.reset();
-            zhu.touch.block();
             return .block;
         }
         hotbar.updateBar(world);
