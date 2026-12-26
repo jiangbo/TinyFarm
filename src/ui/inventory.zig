@@ -534,3 +534,171 @@ const partyPanel = struct {
         }, pos);
     }
 };
+
+const equipmentPage = struct {
+    const Stats = config.Stats;
+    const style = layout.equipment;
+    const parts = std.enums.values(Part);
+    const hints = zhu.enums.array.fromFields(Part, zhu.Image.Name, style.hints);
+    const Focus = enum { parts, candidates };
+    const step = style.rowHeight + style.rowGap;
+
+    var focus: Focus = .parts;
+    var unequip = style.unequip;
+    var partButtons: widget.ButtonGroup = .{};
+    var candidates: widget.ButtonGroup = .{};
+    var scroll = style.scroll;
+
+    fn selectedEquipmentPart() Part {
+        return parts[partButtons.selected.?];
+    }
+
+    fn draw(world: *const ecs.World) void {
+        const party = world.getResource(Party);
+        const id = partyPanel.selectedActor(party);
+        drawSummary(world, id);
+
+        const member = party.member(id);
+        for (parts) |part| drawPart(part, member.equipment.get(part));
+
+        drawUnequip();
+
+        const inv = world.getResource(Inventory);
+        const part = selectedEquipmentPart();
+        const current = member.equipment.get(part);
+        const preview = previewRow();
+        drawCandidates(inv, current, preview);
+        layout.bag.footerDivider.draw(layout.bag.footer.min);
+        if (preview) |row| {
+            const index = candidates.items[row].event;
+            detail.drawItem(inv.bag.get(index).?.item);
+        } else if (current) |item| {
+            detail.drawItem(item);
+        } else {
+            const names = [_]zhu.i18n.Name{
+                .@"inventory.equipment.slot.weapon",
+                .@"inventory.equipment.slot.head",
+                .@"inventory.equipment.slot.body",
+                .@"inventory.equipment.slot.boot",
+                .@"inventory.equipment.slot.accessory",
+            };
+            detail.drawInfo(
+                names[@backingInt(part)],
+                .@"inventory.equipment.slot",
+                .@"inventory.equipment.no_equipped",
+            );
+        }
+    }
+
+    fn drawSummary(world: *const ecs.World, id: Party.ActorId) void {
+        const party = world.getResource(Party);
+        const status = party.status.get(id);
+        const class = config.Class.get(config.Actor.get(id).class);
+        const origin = layout.pageOrigin;
+
+        const name = partyPanel.name(world.getResource(resource.Avatar), id);
+        style.name.drawText(name, origin);
+        style.summary.drawI18nNamed(.@"inventory.equipment.actor_summary", .{
+            .class = zhu.i18n.get(class.name),
+            .level = status.progress.level,
+            .hp = status.stats.mhp,
+            .mp = status.stats.mmp,
+            .atk = status.stats.atk,
+            .def = status.stats.def,
+        }, origin);
+        style.divider.draw(origin);
+    }
+
+    fn drawPart(part: Part, item: ?ItemId) void {
+        const index = @backingInt(part);
+        const shape = style.partButtons[index].shape;
+        const rect = shape.rect;
+        var paint = style.partPaint;
+        if (item == null) paint.color = paint.color.scaleAlpha(0.78);
+        paint.draw(shape, null);
+
+        if (item) |kind| {
+            const icon = rect.place(.all(style.iconSize), .center);
+            const image = zhu.image(config.Item.get(kind).icon);
+            zhu.batch.drawImage(image, icon.min, .{ .size = icon.size });
+        } else {
+            const hint = rect.place(.all(style.hintSize), .center);
+            zhu.batch.drawImage(zhu.image(hints.get(part)), hint.min, .{
+                .size = hint.size,
+                .color = zhu.Color.white.scaleAlpha(0.3),
+            });
+        }
+
+        if (partButtons.selected == index) {
+            zhu.batch.drawRectBorder(rect, .{
+                .color = style.selected,
+                .width = 2,
+            });
+        }
+        const focused = focusArea == .page and focus == .parts and
+            partButtons.selected == index;
+        if (partButtons.hovered() == index or focused) {
+            zhu.batch.drawRectBorder(rect.pad(.all(-2)), .{ .color = gold });
+        }
+    }
+
+    fn drawUnequip() void {
+        unequip.draw(.zero);
+        if (!unequip.hovered()) return;
+
+        const rect = unequip.shape.rect.pad(.all(-2));
+        zhu.batch.drawRectBorder(rect, .{ .color = gold });
+        panel.drawShortcutHint(unequip.hint.toText(), unequip.shortcut.?.action);
+    }
+
+    fn previewRow() ?usize {
+        if (candidates.hovered()) |row| return row;
+        if (focusArea == .party or focus != .candidates) return null;
+        return switch (zhu.input.lastDevice) {
+            .keyboard, .gamepad => candidates.selected,
+            .mouse, .touch => null,
+        };
+    }
+
+    fn drawCandidates(inv: *const Inventory, current: ?ItemId, preview: ?usize) void {
+        if (candidates.items.len == 0) {
+            const center = scroll.rect.center();
+            style.empty.drawI18n(.@"inventory.equipment.no_candidates", center);
+            return;
+        }
+        var base: Stats = .{};
+        if (current) |id| base = config.Item.get(id).equipment.?.bonuses;
+        scroll.drawBar(.zero);
+        const clip = scroll.begin(.zero) orelse return;
+        defer clip.end();
+        for (candidates.items, 0..) |row, i| {
+            const rect = scroll.itemRect(.zero, row.shape.rect);
+            if (!scroll.rect.intersect(rect)) continue;
+            const border = if (preview == i) gold else style.rowBorder;
+            zhu.batch.drawRectBorder(rect, .{ .color = border });
+            const item = config.Item.get(inv.bag.get(row.event).?.item);
+            const icon = style.rowIcon.offset(rect.min);
+            zhu.batch.drawImage(zhu.image(item.icon), icon.min, .{ .size = icon.size });
+            style.item.drawI18n(item.name, rect.min);
+            var buffer: [160]u8 = undefined;
+            const delta = deltaText(&buffer, item.equipment.?.bonuses, base);
+            style.delta.drawText(delta, rect.min.addX(rect.size.x));
+        }
+    }
+
+    fn deltaText(buffer: []u8, bonuses: Stats, base: Stats) []const u8 {
+        const labels = .{ "HP", "MP", "ATK", "DEF", "MAT", "MDF", "AGI", "LUK" };
+        const fields = comptime std.meta.fieldNames(Stats);
+        var len: usize = 0;
+        inline for (fields, labels) |name, label| {
+            const diff = @field(bonuses, name) - @field(base, name);
+            if (diff != 0) {
+                const space: []const u8 = if (len == 0) "" else "  ";
+                const sign: []const u8 = if (diff > 0) "+" else "";
+                const args = .{ space, sign, diff, label };
+                len += zhu.format(buffer[len..], "{s}{s}{d}{s}", args).len;
+            }
+        }
+        return buffer[0..len];
+    }
+};
