@@ -8,14 +8,15 @@ const resource = @import("../resource.zig");
 const Bag = @This();
 const Inventory = resource.Inventory;
 const Notice = resource.Notice;
+const widget = zhu.extend.widget;
+const Direction = zhu.Direction;
 const Slot = zhu.extend.slot.Slot;
 const Panel = zhu.extend.slot.Panel;
-const Event = zhu.extend.slot.Event;
 
 view: Inventory.Bag.View,
 trash: ?zhu.Rect = null,
 
-const tooltip: zhu.extend.widget.Tooltip = .{
+const tooltip: widget.Tooltip = .{
     .paint = .{
         .image = .{ .name = .@"ui/tooltip" },
         .patch = .{ .min = .all(9), .max = .all(9) },
@@ -39,6 +40,7 @@ pub fn initBar(bar: Panel) Bag {
 }
 
 pub fn init(slots: Panel, bar: Panel, trash: zhu.Rect) Bag {
+    std.debug.assert(slots.columns == bar.slots.len and slots.columns > 0);
     var bag = initBar(bar);
     bag.view.bag = slots;
     bag.view.bagVisible = true;
@@ -56,51 +58,27 @@ pub fn updateBar(self: *Bag, world: *ecs.World) void {
         if (prev != next) inv.bag.stepBar(next);
     }
 
-    if (self.view.update(&inv.bag)) |event| {
-        switch (event) {
-            .click, .placed => {},
-            .rightClick => |slot| useSlot(world, inv, slot),
-            .dropOutside => |drop| {
-                if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
-            },
-            .button => unreachable,
-        }
-    } else if (!self.view.busy() and rightClickedOutside()) {
-        inv.bag.select(null);
-    }
+    _ = self.updatePointer(world, inv);
 }
+
+pub const Request = union(enum) { navigate: Direction, discard: usize };
 
 /// 推进已开始的槽位按住或拖拽；落在垃圾箱时返回背包索引。
 pub fn updateBusy(self: *Bag, world: *ecs.World) ?usize {
     std.debug.assert(self.view.bagVisible and self.view.busy());
-    const inv = world.getResource(Inventory);
-    const event = self.view.update(&inv.bag) orelse return null;
-    switch (event) {
-        .click, .placed => {},
-        .dropOutside => |drop| return self.dropSlot(inv, drop),
-        .rightClick, .button => unreachable,
-    }
-    return null;
+    const result = self.updatePointer(world, world.getResource(Inventory));
+    return if (result == .discard) result.discard else null;
 }
 
-/// 返回拖到垃圾箱的背包索引，由调用方确认丢弃。
-pub fn update(self: *Bag, world: *ecs.World) ?usize {
+/// 上报槽位区未消费的方向或请求丢弃的背包槽位索引。
+pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     const view = &self.view;
     std.debug.assert(view.bagVisible and !view.busy());
     const inv = world.getResource(Inventory);
-    if (view.update(&inv.bag)) |event| {
-        switch (event) {
-            .click, .placed => {},
-            .rightClick => |slot| useSlot(world, inv, slot),
-            .dropOutside => |drop| return self.dropSlot(inv, drop),
-            .button => unreachable,
-        }
-        return null;
-    }
-    if (view.busy()) return null;
-    if (rightClickedOutside()) {
-        inv.bag.select(null);
-        return null;
+    switch (self.updatePointer(world, inv)) {
+        .idle => {},
+        .consumed => return null,
+        .discard => |index| return .{ .discard = index },
     }
     if (selectBarKey(inv)) return null;
     if (zhu.action.takePressed(.use_item)) {
@@ -108,30 +86,56 @@ pub fn update(self: *Bag, world: *ecs.World) ?usize {
         if (slot == .bag) useItem(inv, world.getResource(Notice).item(), slot.bag);
         return null;
     }
-    const dx = buttonStep(.PAD_LEFT, .PAD_RIGHT);
-    const dy = buttonStep(.PAD_UP, .PAD_DOWN);
-    _ = view.stepFocus(dx, dy);
-    return null;
+    const direction = nav.direction() orelse return null;
+    return .{ .navigate = self.navigate(direction) orelse return null };
 }
 
-fn dropSlot(self: *const Bag, inv: *Inventory, drop: Event.Drop) ?usize {
-    if (self.trash.?.contains(drop.pos)) return inv.bag.slotIndex(drop.slot);
-    if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
-    return null;
+const PointerResult = union(enum) { idle, consumed, discard: usize };
+
+fn updatePointer(self: *Bag, world: *ecs.World, inv: *Inventory) PointerResult {
+    const event = self.view.update(&inv.bag) orelse {
+        if (self.view.busy()) return .consumed;
+        if (!zhu.key.pressed(.MOUSE_RIGHT)) return .idle;
+        inv.bag.select(null);
+        return .consumed;
+    };
+    switch (event) {
+        .click, .placed => {},
+        .rightClick => |slot| useSlot(world, inv, slot),
+        .dropOutside => |drop| {
+            if (self.trash) |trash| if (trash.contains(drop.pos)) {
+                const index = inv.bag.slotIndex(drop.slot);
+                return .{ .discard = index orelse return .consumed };
+            };
+            if (drop.slot == .bar) inv.bag.unbind(drop.slot.bar);
+        },
+        .button => unreachable,
+    }
+    return .consumed;
 }
 
-fn rightClickedOutside() bool {
-    return !zhu.mouse.blocked and zhu.key.pressed(.MOUSE_RIGHT);
+/// 快捷栏与背包首行按列相接，返回越过整个槽位区的方向。
+fn navigate(self: *Bag, direction: Direction) ?Direction {
+    const view = &self.view;
+    if (view.stepFocus(direction)) return null;
+
+    const slot = view.focus orelse return direction;
+    switch (slot) {
+        .bag => |index| {
+            if (direction != .up) return direction;
+            view.focus = .{ .bar = index };
+        },
+        .bar => |index| {
+            if (direction != .down) return direction;
+            view.focus = .{ .bag = index };
+        },
+    }
+    return null;
 }
 
 fn useSlot(world: *ecs.World, inv: *Inventory, slot: Slot) void {
     const index = inv.bag.slotIndex(slot) orelse return;
     useItem(inv, world.getResource(Notice).item(), index);
-}
-
-fn buttonStep(before: zhu.key.Code, after: zhu.key.Code) i32 {
-    const back: i32 = @intFromBool(zhu.key.pressed(before));
-    return @as(i32, @intFromBool(zhu.key.pressed(after))) - back;
 }
 
 fn selectBarKey(inv: *Inventory) bool {
@@ -165,7 +169,6 @@ pub fn draw(self: *const Bag, world: *const ecs.World) void {
         self.drawSelection(inv.bag.selected);
     }
     self.view.drawDrag(&inv.bag, Icons{});
-    if (!zhu.window.isCursorShown()) return;
     const hovered = self.view.hover() orelse return;
     const kind = inv.bag.slotItem(hovered) orelse return;
     drawTooltip(kind);

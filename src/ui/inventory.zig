@@ -11,6 +11,7 @@ const widget = zhu.extend.widget;
 const spatial = zhu.extend.spatial;
 const Rect = zhu.Rect;
 const Inventory = resource.Inventory;
+const Part = config.Equipment.Part;
 const gold = zhu.Color.rgba(224, 175, 104, 255);
 
 pub const Tab = enum { bag, equipment, quest, map, options };
@@ -38,6 +39,39 @@ const layout: struct {
         bar: zhu.extend.slot.Panel,
         hud: zhu.extend.slot.Panel,
     },
+    equipment: struct {
+        name: widget.Label,
+        summary: widget.Label,
+        divider: widget.Panel,
+        partButtons: [std.enums.values(Part).len]widget.Button,
+        partPaint: widget.Paint,
+        iconSize: f32,
+        hintSize: f32,
+        hints: zhu.enums.FieldStruct(Part, zhu.Image.Name),
+        unequip: widget.ClickButton,
+        scroll: widget.Scroll,
+        rowHeight: f32,
+        rowGap: f32,
+        rowBorder: zhu.Color,
+        rowIcon: Rect,
+        item: widget.Label,
+        delta: widget.Label,
+        empty: widget.Label,
+        selected: zhu.Color,
+    },
+    party: struct {
+        card: widget.Panel,
+        gap: f32,
+        emptyAlpha: u8,
+        portrait: Rect,
+        name: widget.Label,
+        progress: widget.Label,
+        hp: widget.Label,
+        mp: widget.Label,
+    },
+} = @import("inventory.zon");
+
+const journal: struct {
     quest: struct {
         title: widget.Label,
         empty: widget.Label,
@@ -76,17 +110,7 @@ const layout: struct {
         on: optionsPage.Toggle,
         off: optionsPage.Toggle,
     },
-    party: struct {
-        card: widget.Panel,
-        gap: f32,
-        emptyAlpha: u8,
-        portrait: Rect,
-        name: widget.Label,
-        progress: widget.Label,
-        hp: widget.Label,
-        mp: widget.Label,
-    },
-} = @import("inventory.zon");
+} = @import("journal.zon");
 
 const toolbar = layout.toolbar;
 
@@ -182,7 +206,6 @@ const panel = struct {
     }
 
     fn drawTabHint() void {
-        if (!zhu.window.isCursorShown()) return;
         const index = menu.buttons.hovered() orelse return;
         const button = menu.buttons.items[index];
         const shortcut = button.shortcut orelse return;
@@ -240,7 +263,8 @@ const bagPage = struct {
             if (slot == .bag) discard.open(inv, slot.bag);
             return;
         }
-        if (bag.update(world)) |index| discard.open(inv, index);
+        const request = bag.update(world, widget.Nav.read(.press)) orelse return;
+        if (request == .discard) discard.open(inv, request.discard);
     }
 
     fn draw(world: *const ecs.World) void {
@@ -352,7 +376,7 @@ const bagPage = struct {
 const questPage = struct {
     const Quest = config.Quest;
     const Entry = resource.Quest.Entry;
-    const style = layout.quest;
+    const style = journal.quest;
 
     fn draw(world: *const ecs.World) void {
         const quests = world.getResource(resource.Quest);
@@ -504,7 +528,7 @@ const party = struct {
 
 const mapPage = struct {
     const Vector = zhu.Vector2;
-    const style = layout.map;
+    const style = journal.map;
     const frame = style.frame;
     const MarkerStyle = struct { image: zhu.Image.Name, color: zhu.Color };
     const markerStyles = zhu.enums.array.fromFields(Kind, MarkerStyle, style.markers);
@@ -684,7 +708,7 @@ const optionsPage = struct {
         hover: zhu.Color,
         border: zhu.Color,
     };
-    const style = layout.options;
+    const style = journal.options;
     var buttons = style.buttons;
 
     fn update(world: *ecs.World) void {

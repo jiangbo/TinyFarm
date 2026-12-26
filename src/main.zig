@@ -57,6 +57,7 @@ fn frame(delta: f32) void {
         .keyboard => keyboardTime < 3,
         .touch, .gamepad => false,
     });
+    if (!zhu.window.isCursorShown()) zhu.mouse.blockHover();
     scene.update(delta);
 
     scene.draw();
