@@ -120,15 +120,15 @@ pub const quest = struct {
         actions = .init(&view.actions);
     }
 
-    pub fn update(world: *ecs.World, delta: f32) bool {
-        if (zhu.action.released(.cancel)) return true;
+    pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
+        if (zhu.action.released(.cancel)) return .close;
         if (actions.update(origin, delta)) |event| {
             if (event == .accept) {
                 _ = world.getResource(resource.Quest).accept(offer.id);
             }
-            return true;
+            return .close;
         }
-        return false;
+        return null;
     }
 
     pub fn draw() void {
@@ -188,13 +188,13 @@ pub const recruit = struct {
         actions = .init(&view.actions);
     }
 
-    pub fn update(world: *ecs.World, delta: f32) bool {
-        if (zhu.action.released(.cancel)) return true;
+    pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
+        if (zhu.action.released(.cancel)) return .close;
         if (actions.update(origin, delta)) |event| {
             if (event == .accept) accept(world);
-            return true;
+            return .close;
         }
-        return false;
+        return null;
     }
 
     fn accept(world: *ecs.World) void {
@@ -257,18 +257,18 @@ pub const rest = struct {
         hours = 8;
     }
 
-    pub fn update(world: *ecs.World) bool {
-        switch (menu.updateEnum(MenuEvent, .{}) orelse return false) {
+    pub fn update(world: *ecs.World) ?widget.Close {
+        switch (menu.updateEnum(MenuEvent, .{}) orelse return null) {
             .minus => hours -= 1,
             .plus => hours += 1,
             .ok => {
                 world.addEvent(component.event.Rest{ .hours = hours });
-                return true;
+                return .close;
             },
-            .cancel => return true,
+            .cancel => return .close,
         }
         hours = std.math.clamp(hours, 1, 24);
-        return false;
+        return null;
     }
 
     pub fn draw() void {

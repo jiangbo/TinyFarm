@@ -64,15 +64,15 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     notice.update(world, delta);
 
     if (activePopup) |active| {
-        const closed = switch (active) {
+        const request: ?zhu.extend.widget.Close = switch (active) {
             .inventory => inventory.update(world, delta),
             .rest => popup.rest.update(world),
-            .closet => avatar.update(world, delta) != null,
+            .closet => if (avatar.update(world, delta) != null) .close else null,
             .shop => shop.update(world),
             .quest => popup.quest.update(world, delta),
             .recruit => popup.recruit.update(world, delta),
         };
-        if (closed) activePopup = null;
+        if (request == .close) activePopup = null;
         return .block;
     }
 

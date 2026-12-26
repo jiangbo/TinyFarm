@@ -213,8 +213,8 @@ fn refresh(inv: *const Inventory, requested: u32) void {
     view.actions.setDisabled(2, balanceAfter == null);
 }
 
-pub fn update(world: *ecs.World) bool {
-    if (zhu.action.released(.cancel)) return true;
+pub fn update(world: *ecs.World) ?widget.Close {
+    if (zhu.action.released(.cancel)) return .close;
     const inv = world.getResource(Inventory);
     const horizontal: widget.Nav = .{
         .left = zhu.action.pressed(.left),
@@ -236,7 +236,7 @@ pub fn update(world: *ecs.World) bool {
         if (focus != .mode) focus = .list;
         rebuild(inv, otherMode);
         otherMode = previous;
-        return false;
+        return null;
     }
 
     const previousCategory = view.category.selected;
@@ -245,7 +245,7 @@ pub fn update(world: *ecs.World) bool {
     });
     if (view.category.selected != previousCategory) {
         rebuild(inv, .{});
-        return false;
+        return null;
     }
 
     const list = &view.list;
@@ -261,7 +261,7 @@ pub fn update(world: *ecs.World) bool {
     if (rowChanged or listEvent != null) {
         if (listEvent == null) revealSelection();
         refresh(inv, if (rowChanged) 1 else quantity);
-        return false;
+        return null;
     }
 
     const action = view.actions.update(origin, .{
@@ -269,7 +269,7 @@ pub fn update(world: *ecs.World) bool {
     });
     if (action) |event| {
         switch (event) {
-            0 => return true,
+            0 => return .close,
             1, 2 => {
                 focus = .quantity;
                 adjust(inv, event == 2);
@@ -277,7 +277,7 @@ pub fn update(world: *ecs.World) bool {
             3 => trade(inv),
             else => unreachable,
         }
-        return false;
+        return null;
     }
 
     const before = focus;
@@ -314,7 +314,7 @@ pub fn update(world: *ecs.World) bool {
         },
     }
     if (before != focus) refresh(inv, quantity);
-    return false;
+    return null;
 }
 
 fn adjust(inv: *const Inventory, more: bool) void {

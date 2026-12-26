@@ -94,25 +94,24 @@ fn takeShortcut() ?Tab {
     return panel.tabs[index];
 }
 
-/// 返回本帧是否请求关闭菜单。
-pub fn update(world: *ecs.World, delta: f32) bool {
+pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
     defer zhu.touch.block();
     if (bagPage.discard.pending != null) {
         bagPage.discard.update(world.getResource(Inventory));
-        return false;
+        return null;
     }
-    if (zhu.action.takePressed(.cancel)) return true;
+    if (zhu.action.takePressed(.cancel)) return .close;
     if (panel.active == .bag and bagPage.busy()) {
-        if (zhu.action.takePressed(.inventory)) return true;
+        if (zhu.action.takePressed(.inventory)) return .close;
         bagPage.updateBusy(world);
-        return false;
+        return null;
     }
 
     if (panel.update()) |event| {
-        if (event == panel.closeEvent) return true;
+        if (event == panel.closeEvent) return .close;
         const target = panel.tabs[event];
         if (target != panel.active) selectTab(world, target);
-        return false;
+        return null;
     }
     switch (panel.active) {
         .bag => bagPage.update(world),
@@ -120,7 +119,7 @@ pub fn update(world: *ecs.World, delta: f32) bool {
         .options => _ = journal.options.update(world, layout.pageOrigin, .read(.press)),
         .quest, .equipment => {},
     }
-    return false;
+    return null;
 }
 
 pub fn draw(world: *const ecs.World) void {
