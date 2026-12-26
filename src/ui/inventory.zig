@@ -553,6 +553,15 @@ const equipmentPage = struct {
         return parts[partButtons.selected.?];
     }
 
+    fn finishChange(world: *ecs.World, result: error{BagFull}!bool) void {
+        const changed = result catch {
+            const message = world.getResource(resource.Notice).item();
+            message.show(zhu.i18n.get(.@"inventory.full"));
+            return;
+        };
+        if (changed) rebuild(world);
+    }
+
     fn draw(world: *const ecs.World) void {
         const party = world.getResource(Party);
         const id = partyPanel.selectedActor(party);
