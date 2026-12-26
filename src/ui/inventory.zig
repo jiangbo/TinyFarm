@@ -8,8 +8,11 @@ const resource = @import("../resource.zig");
 const journal = @import("journal.zig");
 
 const widget = zhu.extend.widget;
+const Direction = zhu.Direction;
 const Rect = zhu.Rect;
 const Inventory = resource.Inventory;
+const Party = resource.Party;
+const ItemId = config.Item.Id;
 const Part = config.Equipment.Part;
 const gold = zhu.Color.rgba(224, 175, 104, 255);
 
@@ -126,7 +129,7 @@ pub fn draw(world: *const ecs.World) void {
     panel.draw();
     party.draw(world);
     switch (panel.active) {
-        .bag => bagPage.draw(world),
+        .bag => bagPage.draw(world, !partyFocused),
         .quest => journal.quest.draw(world, layout.pageOrigin),
         .map => journal.map.draw(world, layout.pageOrigin),
         .options => journal.options.draw(world, layout.pageOrigin, true),
@@ -185,15 +188,17 @@ const panel = struct {
 };
 
 const bagPage = struct {
-    const ItemId = config.Item.Id;
     const style = layout.bag;
     const footer = style.footer;
     const trashRect = style.trash.shape.rect;
     const defaultBag = Bag.init(style.slots, style.bar, trashRect);
 
+    const Focus = enum { slot, sort, trash };
+
     var sort = style.sort;
     var trash = style.trash;
     var bag = defaultBag;
+    var focus: Focus = .slot;
 
     fn busy() bool {
         return bag.view.busy();
@@ -204,6 +209,7 @@ const bagPage = struct {
         sort = style.sort;
         trash = style.trash;
         bag = defaultBag;
+        focus = .slot;
     }
 
     fn updateBusy(world: *ecs.World) void {
@@ -212,34 +218,73 @@ const bagPage = struct {
         }
     }
 
-    fn update(world: *ecs.World) void {
+    fn update(world: *ecs.World, nav: widget.Nav) ?Direction {
         std.debug.assert(!busy());
         const inv = world.getResource(Inventory);
-        // 已按住的按钮优先处理松手，另一按钮不接收第二个触点。
-        if (trash.click.press == null and sort.update(.zero)) {
+
+        const sorted = sort.update(.zero);
+        if (sorted or (focus == .sort and nav.confirm)) {
             inv.sort();
             bag.view.focus = null;
-            return;
+            if (sorted) focus = .slot;
+            return null;
         }
-        if (!sort.click.pressed() and trash.update(.zero)) {
-            const slot = bag.view.focus orelse return;
+
+        const discarded = trash.update(.zero);
+        if (discarded or (focus == .trash and nav.confirm)) {
+            if (discarded) focus = .slot;
+            const slot = bag.view.focus orelse return null;
             if (slot == .bag) discard.open(inv, slot.bag);
-            return;
+            return null;
         }
-        const request = bag.update(world, widget.Nav.read(.press)) orelse return;
-        if (request == .discard) discard.open(inv, request.discard);
+
+        if (bag.update(world, nav.when(focus == .slot))) |request| {
+            switch (request) {
+                .discard => |index| discard.open(inv, index),
+                .navigate => |direction| {
+                    if (direction != .up) return direction;
+                    const last = style.bar.slots.len - 1;
+                    focus = if (bag.view.focus.?.bar == last) .trash else .sort;
+                },
+            }
+            return null;
+        }
+        if (focus == .slot) return null;
+        const direction = nav.direction() orelse return null;
+        return navigateToolbar(direction);
     }
 
-    fn draw(world: *const ecs.World) void {
+    fn navigateToolbar(direction: Direction) ?Direction {
+        switch (direction) {
+            .down => {
+                const last = style.bar.slots.len - 1;
+                const index = if (focus == .trash) last else last - 1;
+                bag.view.focus = .{ .bar = index };
+                focus = .slot;
+            },
+            .right => {
+                if (focus == .trash) return direction;
+                focus = .trash;
+            },
+            .left => {
+                if (focus == .sort) return direction;
+                focus = .sort;
+            },
+            .up => return direction,
+        }
+        return null;
+    }
+
+    fn draw(world: *const ecs.World, focused: bool) void {
         const inv = world.getResource(Inventory);
         const pos = bag.view.draggingPos(&inv.bag);
         drawButton(&sort, false);
         drawButton(&trash, pos != null and trashRect.contains(pos.?));
-        drawFooter(inv);
-        const message = world.getResource(resource.Notice).item();
-        if (message.timer > 0) {
-            style.message.drawText(message.text(), toolbar.min.addX(toolbar.size.x));
+        if (focused and focus != .slot and discard.pending == null) {
+            const rect = if (focus == .trash) trashRect else sort.shape.rect;
+            zhu.batch.drawRectBorder(rect.pad(.all(-2)), .{ .color = gold });
         }
+        drawFooter(inv);
         bag.draw(world);
         if (discard.pending) |pending| discard.draw(pending);
     }
@@ -264,17 +309,7 @@ const bagPage = struct {
         style.capacity.drawI18nNamed(.@"inventory.capacity_label", args, right);
 
         const slot = bag.view.focus orelse return;
-        if (inv.bag.slotItem(slot)) |kind| drawDetail(kind);
-    }
-
-    fn drawDetail(kind: ItemId) void {
-        const data = config.Item.get(kind);
-        const name = zhu.i18n.get(data.name);
-        const width = zhu.text.measure(name, style.name.option).x;
-        style.name.drawText(name, footer.min);
-        const nameEnd = footer.min.add(style.name.position).addX(width);
-        style.category.drawI18n(data.category, nameEnd);
-        style.description.drawI18n(data.description, footer.min);
+        if (inv.bag.slotItem(slot)) |kind| detail.drawItem(kind);
     }
 
     const discard = struct {
@@ -320,18 +355,7 @@ const bagPage = struct {
             const args = .{ .item = name, .count = stack.count };
             const title = zhu.i18n.Name.@"inventory.action.discard_item_count";
             dialog.title.drawI18nNamed(title, args, dialog.position);
-
-            const group = &dialog.buttons;
-            for (group.items, 0..) |button, index| {
-                const rect = button.shape.rect.offset(dialog.position);
-                const color = if (group.selected == index) gold else zhu.Color.white;
-                zhu.batch.drawRectBorder(rect, .{ .color = color });
-                zhu.text.draw(button.label.toText(), rect.center(), .{
-                    .anchor = .center,
-                    .color = color,
-                    .scale = zhu.text.sizeToScale(14),
-                });
-            }
+            dialog.buttons.drawText(dialog.position);
         }
     };
 };
