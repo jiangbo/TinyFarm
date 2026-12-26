@@ -13,7 +13,7 @@ const Inventory = resource.Inventory;
 const Part = config.Equipment.Part;
 const gold = zhu.Color.rgba(224, 175, 104, 255);
 
-pub const Tab = enum { bag, equipment, quest, map, options };
+const Tab = enum { bag, equipment, quest, map, options };
 
 const layout: struct {
     menu: widget.Menu,
@@ -74,7 +74,13 @@ const toolbar = layout.toolbar;
 
 pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
-pub fn open(world: *ecs.World, tab: Tab) void {
+pub fn tryOpen(world: *ecs.World) bool {
+    const tab = takeShortcut() orelse return false;
+    selectTab(world, tab);
+    return true;
+}
+
+fn selectTab(world: *ecs.World, tab: Tab) void {
     if (tab == .map) journal.map.open(world, layout.pageOrigin);
     if (tab == .options) journal.options.open();
     panel.active = tab;
@@ -83,7 +89,7 @@ pub fn open(world: *ecs.World, tab: Tab) void {
 }
 
 /// 只消费页签快捷键，不处理面板指针输入。
-pub fn takeShortcut() ?Tab {
+fn takeShortcut() ?Tab {
     const index = layout.menu.buttons.takeShortcut() orelse return null;
     return panel.tabs[index];
 }
@@ -105,7 +111,7 @@ pub fn update(world: *ecs.World, delta: f32) bool {
     if (panel.update()) |event| {
         if (event == panel.closeEvent) return true;
         const target = panel.tabs[event];
-        if (target != panel.active) open(world, target);
+        if (target != panel.active) selectTab(world, target);
         return false;
     }
     switch (panel.active) {

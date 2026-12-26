@@ -96,9 +96,8 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     playPad.buttons.set(.menu, menu);
     playPad.updateButtons();
     if (!talking) {
-        if (inventory.takeShortcut()) |tab| {
+        if (inventory.tryOpen(world)) {
             hotbar.view.drag.reset();
-            inventory.open(world, tab);
             activePopup = .inventory;
             playPad.reset();
             zhu.touch.block();
