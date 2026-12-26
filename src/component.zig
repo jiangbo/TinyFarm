@@ -41,6 +41,8 @@ pub const map = struct {
     // 枚举名与 Tiled 地图的 target_map 配置一致。
     pub const Id = config.MapId;
 
+    pub const Preview = struct {};
+
     pub const Marker = struct {
         // 地图页按此顺序排列标记，默认选中玩家之后的第一个地点。
         pub const Kind = enum { player, ready, objective, offer, shop, rest, npc };

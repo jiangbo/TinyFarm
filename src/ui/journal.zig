@@ -142,6 +142,8 @@ pub const map = struct {
     const MarkerStyle = struct { image: zhu.Image.Name, color: zhu.Color };
     const markerStyles = zhu.enums.array.fromFields(Kind, MarkerStyle, style.markers);
 
+    const Preview = component.map.Preview;
+    const Sprite = component.render.Sprite;
     const Marker = component.map.Marker;
     const Kind = Marker.Kind;
     const MarkerView = struct {
@@ -250,6 +252,15 @@ pub const map = struct {
 
     pub fn update(world: *World, delta: f32, nav: Nav) ?Direction {
         world.getResource(resource.Map).advanceAnimations(delta);
+        var objects = world.query(.{ Preview, zhu.SheetAnimator, Sprite });
+        while (objects.next()) |row| {
+            const animator = row.getPtr(zhu.SheetAnimator);
+            // 只推进循环的环境动画，受击和开箱动画随世界暂停。
+            if (!animator.loop) continue;
+            if (animator.update(delta))
+                row.getPtr(Sprite).image = animator.image();
+        }
+
         _, const views = world.slice(MarkerView);
         defer {
             const step = delta / 0.08;
@@ -279,14 +290,7 @@ pub const map = struct {
         const area = world.getResource(resource.Map);
         style.title.drawI18n(area.id.name(), origin);
         zhu.batch.drawShape(frame, .{ .color = style.background });
-        {
-            const old = zhu.batch.useScissor(preview);
-            defer _ = zhu.batch.useScissor(old);
-            if (area.props.backgroundColor) |color| {
-                zhu.batch.drawShape(preview, .{ .color = color });
-            }
-            area.drawPreview(preview.min, scale);
-        }
+        drawPreview(world, area);
         zhu.batch.drawRectBorder(frame, .{ .color = style.border });
         _, const views = world.slice(MarkerView);
         const active = &views[selected];
@@ -309,6 +313,39 @@ pub const map = struct {
                 style.description.drawText(text, pos);
             },
         }
+    }
+
+    fn drawPreview(world: *const World, area: *const resource.Map) void {
+        const old = zhu.batch.useScissor(preview);
+        defer _ = zhu.batch.useScissor(old);
+        if (area.props.backgroundColor) |color| {
+            zhu.batch.drawShape(preview, .{ .color = color });
+        }
+
+        const transform: zhu.batch.ModifyOption = .{
+            .offset = preview.min,
+            .scale = scale,
+        };
+        // 学校的背景和前景是图片层，预览只显示阻挡瓦片。
+        if (area.id == .school) return area.drawSolid(transform);
+        area.drawBack(transform);
+        area.drawSolid(transform);
+
+        const render = component.render;
+        const visible = .{ component.Position, Sprite, Preview };
+        var query = world.queryBy(render.Render, visible, .{render.Hidden});
+        while (query.next()) |row| {
+            const sprite = row.get(Sprite);
+            const position = row.get(component.Position).add(sprite.offset);
+            const size = sprite.size orelse sprite.image.size;
+            const pos = preview.min.add(position.scale(scale));
+            zhu.batch.drawImage(sprite.image, pos, .{
+                .size = size.scale(scale),
+                .color = row.get(render.Render).color,
+                .flip = .{ .x = sprite.flip },
+            });
+        }
+        area.drawFront(transform);
     }
 };
 

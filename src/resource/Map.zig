@@ -5,17 +5,14 @@ const ecs = @import("ecs");
 const component = @import("../component.zig");
 
 const Map = @This();
+const mapImage = zhu.assets.staticAtlas();
 const Allocator = std.mem.Allocator;
 const Entity = ecs.Entity;
 const spatial = zhu.extend.spatial;
 const tiled = zhu.extend.tiled;
 const farm = component.farm;
 const SolidRange = component.map.SolidRange;
-const AnimatedTile = struct {
-    vertex: usize,
-    animator: zhu.SheetAnimator,
-    preview: bool = false,
-};
+const AnimatedTile = struct { vertex: usize, animator: zhu.SheetAnimator };
 
 const Soil = struct {
     rules: *const tiled.WangSet,
@@ -66,8 +63,7 @@ tiles: []Tile = &.{},
 collision: spatial.Static = .{},
 areas: std.ArrayList(zhu.Rect) = .empty,
 vertexes: std.ArrayList(zhu.Vertex) = .empty,
-// 预览复用场景顶点，只补充碰撞层、石头和地图物件。
-preview: std.ArrayList(zhu.Vertex) = .empty,
+solidVertexes: std.ArrayList(zhu.Vertex) = .empty,
 animatedTiles: std.ArrayList(AnimatedTile) = .empty,
 frontStart: usize = 0,
 soil: ?Soil = null,
@@ -98,7 +94,7 @@ pub fn deinit(self: *Map, gpa: Allocator) void {
     self.collision.deinit(gpa);
     self.areas.clearAndFree(gpa);
     self.vertexes.clearAndFree(gpa);
-    self.preview.deinit(gpa);
+    self.solidVertexes.deinit(gpa);
     self.groundVertexes.clearAndFree(gpa);
     self.animatedTiles.clearAndFree(gpa);
 }
@@ -133,16 +129,19 @@ pub fn updateGround(self: *Map, gpa: Allocator) void {
 pub fn advanceAnimations(self: *Map, delta: f32) void {
     for (self.animatedTiles.items) |*tile| {
         if (!tile.animator.update(delta)) continue;
-        const vertices = if (tile.preview) self.preview.items else self.vertexes.items;
-        const vertex = &vertices[tile.vertex];
+        const vertex = &self.vertexes.items[tile.vertex];
         vertex.* = .fromImage(vertex.position, tile.animator.image());
     }
 }
 
-pub fn drawBack(self: *const Map, image: zhu.Image) void {
-    const vertexes = self.vertexes.items;
-    if (vertexes.len == 0) return;
-    zhu.batch.drawVertices(image, vertexes[0..self.frontStart], .{});
+pub fn drawBack(self: *const Map, options: zhu.batch.ModifyOption) void {
+    const back = self.vertexes.items[0..self.frontStart];
+    if (back.len != 0) zhu.batch.drawVertices(mapImage, back, options);
+}
+
+pub fn drawSolid(self: *const Map, options: zhu.batch.ModifyOption) void {
+    const solid = self.solidVertexes.items;
+    if (solid.len != 0) zhu.batch.drawVertices(mapImage, solid, options);
 }
 
 pub fn drawGround(self: *const Map) void {
@@ -151,23 +150,9 @@ pub fn drawGround(self: *const Map) void {
     zhu.batch.drawVertices(self.soil.?.image, self.groundVertexes.items, .{});
 }
 
-pub fn drawFront(self: *const Map, image: zhu.Image) void {
+pub fn drawFront(self: *const Map, options: zhu.batch.ModifyOption) void {
     const front = self.vertexes.items[self.frontStart..];
-    if (front.len != 0) zhu.batch.drawVertices(image, front, .{});
-}
-
-pub fn drawPreview(self: *const Map, offset: zhu.Vector2, scale: f32) void {
-    const image = zhu.assets.staticAtlas();
-    const options = zhu.batch.ModifyOption{ .offset = offset, .scale = scale };
-    // 学校的场景顶点只有背景和前景图片，预览只画阻挡瓦片。
-    if (self.id == .school) {
-        zhu.batch.drawVertices(image, self.preview.items, options);
-        return;
-    }
-    const vertices = self.vertexes.items;
-    zhu.batch.drawVertices(image, vertices[0..self.frontStart], options);
-    zhu.batch.drawVertices(image, self.preview.items, options);
-    zhu.batch.drawVertices(image, vertices[self.frontStart..], options);
+    if (front.len != 0) zhu.batch.drawVertices(mapImage, front, options);
 }
 
 pub fn getTile(self: *const Map, position: zhu.Vector2) ?*Tile {

@@ -179,18 +179,18 @@ fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
         if (globalId == 0) continue; // 0 表示空瓦片，跳过
 
         std.debug.assert(globalId & 0xF0000000 == 0);
+        if (rockLayer) {
+            loadRockTile(ctx, globalId, index);
+            continue;
+        }
         const position = grid.indexToWorld(index);
-        if (solidLayer or rockLayer) {
-            if (solidLayer) {
-                ctx.loaded.collision.setCellsInRect(grid.indexToRect(index));
-            } else {
-                loadRockTile(ctx, globalId, index);
-            }
+        if (solidLayer) {
+            ctx.loaded.collision.setCellsInRect(grid.indexToRect(index));
             if (!layer.visible) continue;
             const image = map.getImage(globalId) orelse continue;
             if (!image.size.equal(grid.cellSize())) continue;
             const vertex = zhu.Vertex.fromImage(position, image);
-            ctx.loaded.preview.append(ctx.gpa, vertex) catch zhu.oom();
+            ctx.loaded.solidVertexes.append(ctx.gpa, vertex) catch zhu.oom();
             continue;
         }
         if (map.getSheetAnimator(globalId)) |animator| {
@@ -299,29 +299,7 @@ fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
         return;
     }
 
-    for (layer.objects) |object| {
-        loadObject(ctx, object);
-        if (object.gid == 0) continue;
-        var image = ctx.source.getImage(object.gid) orelse continue;
-        const size = object.size.round();
-        if (ctx.source.getSheetAnimator(object.gid)) |animator| {
-            const tile = ctx.source.getTile(object.gid).?;
-            // 预览只播放环境动画，交互物件保留初始外观。
-            if (tile.getProperty("anim_id", []const u8) == null) {
-                image = animator.image();
-                // 换帧时按原图尺寸重建顶点，暂不支持缩放动画物件。
-                std.debug.assert(size.equal(image.size));
-                ctx.loaded.animatedTiles.append(ctx.gpa, .{
-                    .vertex = ctx.loaded.preview.items.len,
-                    .animator = animator,
-                    .preview = true,
-                }) catch zhu.oom();
-            }
-        }
-        var vertex = zhu.Vertex.fromImage(object.topLeft().floor(), image);
-        vertex.size = vertex.size.mul(size.div(image.size));
-        ctx.loaded.preview.append(ctx.gpa, vertex) catch zhu.oom();
-    }
+    for (layer.objects) |object| loadObject(ctx, object);
 }
 
 fn loadObject(ctx: *const Context, object: tiled.Object) void {
@@ -485,6 +463,7 @@ fn createProp(world: *World) Entity {
     const entity = world.createEntity();
     world.add(entity, render.Render{ .layer = .actor });
     world.add(entity, render.YSort{});
+    world.add(entity, component.map.Preview{});
     return entity;
 }
 

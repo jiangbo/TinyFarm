@@ -22,7 +22,6 @@ var lightCanvas: zhu.graphics.RenderTarget = .{};
 const gradientImage = zhu.image(.@"custom/gradient.png").withFilter(.linear);
 const glowImage = zhu.image(.@"custom/light.png").withFilter(.linear);
 const spotImage = zhu.image(.@"custom/spot.png").withFilter(.linear);
-const mapImage = zhu.assets.staticAtlas();
 
 pub fn init() void {
     const size = zhu.camera.size();
@@ -69,10 +68,10 @@ pub fn draw(world: *const World) void {
     const defaultBackground = zhu.Color.rgb(64, 144, 215);
     const clearColor = current.props.backgroundColor orelse defaultBackground;
     zhu.batch.beginTarget(clearColor, .{ .target = &canvas });
-    current.drawBack(mapImage);
+    current.drawBack(.{});
     current.drawGround();
     drawSprites(world);
-    current.drawFront(mapImage);
+    current.drawFront(.{});
     drawTarget(world, current.grid.cellSize());
     zhu.batch.drawCamera(lightCanvas.image, .zero, .window, .{});
     drawEmissive(world);
