@@ -59,8 +59,8 @@ const layout: struct {
         selected: zhu.Color,
     },
     party: struct {
-        card: widget.Panel,
-        gap: f32,
+        cards: [resource.Party.maxSlots]widget.Button,
+        cardPaint: widget.Paint,
         emptyAlpha: u8,
         portrait: Rect,
         name: widget.Label,
@@ -343,19 +343,20 @@ const party = struct {
         const avatar = world.getResource(resource.Avatar);
         const roster = world.getResource(resource.Party);
         const active = roster.activeMembers();
-        var card = style.card;
-        for (0..resource.Party.maxSlots) |i| {
-            if (i < active.len) {
-                card.draw(.zero);
-                drawMember(card.position, avatar, roster, active[i]);
-            } else {
-                card.paint.color.a = style.emptyAlpha;
-                card.draw(.zero);
-                var name = style.name;
-                name.option.color.a = style.emptyAlpha;
-                name.drawText("---", card.position);
-            }
-            card.position.y += card.size.y + style.gap;
+
+        for (active, 0..) |id, i| {
+            const shape = style.cards[i].shape;
+            style.cardPaint.draw(shape, null);
+            drawMember(shape.rect.min, avatar, roster, id);
+        }
+
+        var emptyPaint = style.cardPaint;
+        emptyPaint.color.a = style.emptyAlpha;
+        var emptyName = style.name;
+        emptyName.option.color.a = style.emptyAlpha;
+        for (style.cards[active.len..]) |slot| {
+            emptyPaint.draw(slot.shape, null);
+            emptyName.drawText("---", slot.shape.rect.min);
         }
     }
 

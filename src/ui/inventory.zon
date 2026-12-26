@@ -701,18 +701,43 @@
         .selected = .{ .r = 122, .g = 162, .b = 247 },
     },
     .party = .{
-        .card = .{
-            .position = .{ .x = 444, .y = 76 },
-            .size = .{ .x = 164, .y = 58 },
-            .paint = .{
-                .image = .{ .name = .@"ui/portrait/frame" },
-                .patch = .{
-                    .min = .{ .x = 9, .y = 9 },
-                    .max = .{ .x = 9, .y = 9 },
-                },
+        .cards = .{
+            .{
+                .event = 0,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 444, .y = 76 },
+                    .size = .{ .x = 164, .y = 58 },
+                } },
+            },
+            .{
+                .event = 1,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 444, .y = 140 },
+                    .size = .{ .x = 164, .y = 58 },
+                } },
+            },
+            .{
+                .event = 2,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 444, .y = 204 },
+                    .size = .{ .x = 164, .y = 58 },
+                } },
+            },
+            .{
+                .event = 3,
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 444, .y = 268 },
+                    .size = .{ .x = 164, .y = 58 },
+                } },
             },
         },
-        .gap = 6,
+        .cardPaint = .{
+            .image = .{ .name = .@"ui/portrait/frame" },
+            .patch = .{
+                .min = .{ .x = 9, .y = 9 },
+                .max = .{ .x = 9, .y = 9 },
+            },
+        },
         .emptyAlpha = 115,
         .portrait = .{
             .min = .{ .x = 6, .y = 5 },
