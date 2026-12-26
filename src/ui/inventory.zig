@@ -84,7 +84,7 @@ pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
 pub fn tryOpen(world: *ecs.World) bool {
     const tab = takeShortcut() orelse return false;
-    party.open(world.getResource(Party));
+    partyPanel.open(world.getResource(Party));
     equipmentPage.partButtons.selected = @backingInt(Part.weapon);
     selectTab(world, tab);
     return true;
@@ -132,7 +132,7 @@ pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
     }
 
     const nav = widget.Nav.read(.press).focus(focusArea);
-    if (party.update(nav.get(.party))) |request| {
+    if (partyPanel.update(nav.get(.party))) |request| {
         switch (request) {
             .focus => focusArea = .party,
             .refresh => {
@@ -159,7 +159,7 @@ pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
 
 pub fn draw(world: *const ecs.World) void {
     panel.draw();
-    party.draw(world);
+    partyPanel.draw(world, focusArea == .party);
     const focusPage = focusArea == .page;
     switch (panel.active) {
         .bag => bagPage.draw(world, focusPage),
@@ -427,19 +427,57 @@ const bagPage = struct {
     };
 };
 
-const party = struct {
+const partyPanel = struct {
+    const Request = enum { focus, refresh, leave };
     const style = layout.party;
 
-    fn draw(world: *const ecs.World) void {
+    var selected: usize = 0;
+    var buttons: widget.ButtonGroup = .{};
+
+    fn open(party: *const Party) void {
+        selected = 0;
+        const cards = style.cards[0..party.activeMembers().len];
+        buttons = .init(cards, .{ .columns = 1, .wrap = true });
+    }
+
+    // 上下键只移动按钮焦点，确认或点击才更换选中队员。
+    fn update(nav: widget.Nav) ?Request {
+        if (buttons.update(.zero, .{ .nav = nav })) |index| {
+            if (index == selected) return .focus;
+            selected = index;
+            return .refresh;
+        }
+        return if (nav.left) .leave else null;
+    }
+
+    fn selectedActor(party: *const Party) Party.ActorId {
+        return party.activeMembers()[selected];
+    }
+
+    fn name(avatar: *const resource.Avatar, id: Party.ActorId) []const u8 {
+        if (id == .player) return std.mem.sliceTo(&avatar.name, 0);
+        return zhu.i18n.get(config.Actor.get(id).name);
+    }
+
+    fn draw(world: *const ecs.World, focused: bool) void {
         const avatar = world.getResource(resource.Avatar);
-        const roster = world.getResource(Party);
-        const active = roster.activeMembers();
+        const party = world.getResource(Party);
+        const active = party.activeMembers();
         const hovered = buttons.hovered();
 
         for (active, 0..) |id, i| {
             const shape = style.cards[i].shape;
+            const rect = shape.rect;
             style.cardPaint.draw(shape, null);
-            drawMember(shape.rect.min, avatar, roster, id);
+            drawMember(rect.min, avatar, party, id);
+
+            if (selected == i) {
+                const color = layout.equipment.selected;
+                zhu.batch.drawRectBorder(rect, .{ .color = color });
+            }
+            if (hovered == i or (focused and buttons.selected == i)) {
+                zhu.batch.drawRectBorder(rect.pad(.all(-2)), .{ .color = gold });
+            }
         }
 
         var emptyPaint = style.cardPaint;
@@ -455,8 +493,8 @@ const party = struct {
     fn drawMember(
         pos: zhu.Vector2,
         avatar: *const resource.Avatar,
-        roster: *const resource.Party,
-        id: resource.Party.ActorId,
+        party: *const Party,
+        id: Party.ActorId,
     ) void {
         const actor = config.Actor.get(id);
         const portrait = style.portrait.offset(pos);
@@ -468,8 +506,8 @@ const party = struct {
 
         style.name.drawText(name(avatar, id), pos);
 
-        const member = roster.member(id);
-        const status = roster.status.get(id);
+        const member = party.member(id);
+        const status = party.status.get(id);
         const progress = status.progress;
         const expToNext = progress.nextLevelExp - member.totalExp;
         var levelBuffer: [32]u8 = undefined;
