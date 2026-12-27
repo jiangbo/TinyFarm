@@ -13,6 +13,7 @@ const optionsPage = journal.options;
 const widget = zhu.extend.widget;
 const Direction = zhu.Direction;
 const Rect = zhu.Rect;
+const Slot = zhu.extend.slot.Slot;
 const Inventory = resource.Inventory;
 const Party = resource.Party;
 const ActorId = Party.ActorId;
@@ -40,7 +41,12 @@ const layout: struct {
         name: widget.Label,
         category: widget.Label,
         description: widget.Label,
-        discard: widget.Menu,
+        actions: struct {
+            menu: widget.Menu,
+            rowHeight: f32,
+            gap: f32,
+            danger: zhu.Color,
+        },
         slots: zhu.extend.slot.Panel,
         bar: zhu.extend.slot.Panel,
         hud: zhu.extend.slot.Panel,
@@ -108,10 +114,7 @@ fn takeShortcut() ?Tab {
 }
 
 pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
-    if (bagPage.discard.pending != null) {
-        bagPage.discard.update(world);
-        return null;
-    }
+    if (bagPage.actions.update(world)) return null;
     if (zhu.action.takePressed(.cancel)) return .close;
     if (panel.active == .bag and bagPage.busy()) {
         if (zhu.action.takePressed(.inventory)) return .close;
@@ -177,7 +180,7 @@ pub fn draw(world: *const ecs.World) void {
         }
     }
     panel.drawTabHint();
-    if (bagPage.discard.pending) |pending| bagPage.discard.draw(pending);
+    bagPage.actions.draw();
 }
 
 const panel = struct {
@@ -270,7 +273,7 @@ const bagPage = struct {
     }
 
     fn reset() void {
-        discard.pending = null;
+        actions.pending = null;
         sort = style.sort;
         trash = style.trash;
         bag = defaultBag;
@@ -279,7 +282,7 @@ const bagPage = struct {
 
     fn updateBusy(world: *ecs.World) void {
         if (bag.updateBusy(world)) |index| {
-            discard.open(world.getResource(Inventory), index);
+            actions.confirm(world.getResource(Inventory), index);
         }
     }
 
@@ -300,13 +303,14 @@ const bagPage = struct {
         if (discarded or nav.get(.trash).confirm) {
             if (discarded) focus = .slot;
             const slot = bag.view.focus orelse return null;
-            if (slot == .bag) discard.open(inv, slot.bag);
+            if (slot == .bag) actions.confirm(inv, slot.bag);
             return null;
         }
 
         if (bag.update(world, nav.get(.slot))) |request| {
             switch (request) {
-                .discard => |index| discard.open(inv, index),
+                .context => |slot| actions.open(inv, slot, .choose),
+                .discard => |index| actions.confirm(inv, index),
                 .navigate => |direction| {
                     if (direction != .up) return direction;
                     const last = style.bar.slots.len - 1;
@@ -346,12 +350,13 @@ const bagPage = struct {
         const pos = bag.view.draggingPos(&inv.bag);
         drawButton(&sort, false);
         drawButton(&trash, pos != null and trashRect.contains(pos.?));
-        if (focused and focus != .slot and discard.pending == null) {
+        if (focused and focus != .slot) {
             const rect = if (focus == .trash) trashRect else sort.shape.rect;
             zhu.batch.drawRectBorder(rect.pad(.all(-2)), .{ .color = gold });
         }
         drawFooter(inv);
         bag.draw(world);
+        if (actions.pending == null) bag.drawTooltip(inv);
     }
 
     fn drawButton(button: *const widget.ClickButton, dragOver: bool) void {
@@ -377,51 +382,156 @@ const bagPage = struct {
         if (inv.bag.slotItem(slot)) |kind| detail.drawItem(kind);
     }
 
-    const discard = struct {
-        const Discard = struct {
-            index: usize,
-            stack: Inventory.Stack,
+    const actions = struct {
+        const spec = style.actions;
+        const Mode = enum { choose, confirmDiscard };
+        const Action = enum(u16) {
+            cancel,
+            activate,
+            use,
+            unbind,
+            discard,
+            confirmDiscard,
+
+            fn label(self: Action) zhu.i18n.Name {
+                return switch (self) {
+                    .cancel => .@"common.cancel",
+                    .activate => .@"inventory.action.activate",
+                    .use => .@"inventory.action.use",
+                    .unbind => .@"inventory.action.unbind",
+                    .discard, .confirmDiscard => .@"inventory.action.discard",
+                };
+            }
         };
 
-        var pending: ?Discard = null;
-        var dialog: widget.Menu = style.discard;
+        // 打开期间槽位焦点固定，确认丢弃时复核标题中的物品和数量。
+        var pending: ?Inventory.Stack = null;
+        var menu: widget.Menu = undefined;
+        var items: [4]widget.Button = undefined;
+        var titleBuffer: [256]u8 = undefined;
 
-        fn open(inv: *const Inventory, index: usize) void {
-            const stack = inv.bag.get(index) orelse return;
-            pending = .{ .index = index, .stack = stack };
-            dialog.overlay = layout.menu.overlay;
-            dialog.panel.paint = layout.menu.panel.paint;
-            dialog.title.option.scale = zhu.text.sizeToScale(16);
-            dialog.centerInWindow();
-            dialog.reset();
-            dialog.buttons.selected = 1; // 默认选中取消。
+        fn confirm(inv: *const Inventory, index: usize) void {
+            open(inv, .{ .bag = index }, .confirmDiscard);
         }
 
-        fn update(world: *ecs.World) void {
+        fn open(inv: *const Inventory, slot: Slot, mode: Mode) void {
+            focusArea = .page;
+            focus = .slot;
+            bag.view.focus = slot;
+            const index = inv.bag.slotIndex(slot) orelse return;
+            const stack = inv.bag.get(index) orelse return;
+            pending = stack;
+            const item = config.Item.get(stack.item);
+            const name = zhu.i18n.get(item.name);
+            menu = spec.menu;
+            const entries: []const Action = switch (mode) {
+                .choose => switch (slot) {
+                    .bag => &.{ .use, .discard, .cancel },
+                    .bar => &.{ .activate, .use, .unbind, .cancel },
+                },
+                .confirmDiscard => &.{ .confirmDiscard, .cancel },
+            };
+            if (mode == .confirmDiscard) {
+                const fmt = zhu.i18n.get(.@"inventory.action.discard_item_count");
+                const args = .{ .item = name, .count = stack.count };
+                menu.title.text = .{ .text = zhu.formatNamed(&titleBuffer, fmt, args) };
+                menu.buttons.selected = entries.len - 1;
+            } else {
+                menu.title.text = .{ .text = name };
+            }
+
+            const padding = menu.title.position;
+            const width = menu.panel.size.x - 2 * padding.x;
+            menu.title.option.max = width;
+            const title = menu.title.text.toText();
+            const height = zhu.text.measure(title, menu.title.option).y;
+            var y = padding.y + height + spec.gap * 2;
+            var rows = std.ArrayList(widget.Button).initBuffer(&items);
+            for (entries) |entry| {
+                if (entry == .use and item.product == null) continue;
+                const rect = Rect.init(.xy(padding.x, y), .xy(width, spec.rowHeight));
+                rows.appendAssumeCapacity(.{
+                    .event = @backingInt(entry),
+                    .shape = .{ .rect = rect },
+                    .label = .{ .name = entry.label() },
+                });
+                y += spec.rowHeight + spec.gap;
+            }
+            menu.buttons.items = rows.items;
+            menu.panel.size.y = y - spec.gap + padding.y;
+            menu.position = position(slot, menu.panel.size);
+        }
+
+        fn position(slot: Slot, size: zhu.Vector2) zhu.Vector2 {
+            // 贴着槽位右侧展开，右侧不足时翻到左侧，始终留在槽位区域内。
+            const grid, const index = switch (slot) {
+                .bag => |i| .{ &bag.view.bag, i },
+                .bar => |i| .{ &bag.view.bar, i },
+            };
+            const anchor = grid.rect(index);
+            const gap = grid.slots[1].x - grid.slots[0].x - grid.slotSize.x;
+            const limit = bag.view.bag.bounds().max().sub(size);
+            var x = anchor.max().x + gap;
+            if (x > limit.x) x = anchor.min.x - gap - size.x;
+            return zhu.Vector2.xy(x, anchor.min.y).clamp(bag.view.bar.position, limit);
+        }
+
+        fn update(world: *ecs.World) bool {
+            const stack = pending orelse return false;
+            const bounds = Rect.init(menu.position, menu.panel.size);
+            if (zhu.key.pressed(.MOUSE_RIGHT)) {
+                pending = null;
+                // 只把菜单外的槽位右键交回背包，避免取消快捷栏激活。
+                const pos = zhu.mouse.pos;
+                if (bounds.contains(pos)) return true;
+                return bag.view.bag.hitSlot(pos) == null and
+                    bag.view.bar.hitSlot(pos) == null;
+            }
             if (zhu.action.takePressed(.inventory)) {
                 pending = null;
-                return;
+                return true;
             }
-            const event = dialog.update(.{}) orelse return;
-            const request = pending.?;
+            const event = menu.updateEnum(Action, .{}) orelse {
+                if (zhu.touch.query(zhu.camera.windowRect()).pressed and
+                    !zhu.touch.query(bounds).pressed)
+                {
+                    pending = null;
+                }
+                return true;
+            };
             pending = null;
-            if (event != 0) return;
-
+            const slot = bag.view.focus.?;
             const inv = world.getResource(Inventory);
-            const current = inv.bag.get(request.index) orelse return;
-            if (!std.meta.eql(current, request.stack)) return;
-            inv.bag.clearAt(request.index);
-            bag.view.focus = null;
+            switch (event) {
+                .cancel => {},
+                .activate => inv.bag.select(slot.bar),
+                .unbind => inv.bag.unbind(slot.bar),
+                .use => Bag.useSlot(world, slot),
+                .discard => confirm(inv, slot.bag),
+                .confirmDiscard => {
+                    const current = inv.bag.get(slot.bag) orelse return true;
+                    if (!std.meta.eql(current, stack)) return true;
+                    inv.bag.clearAt(slot.bag);
+                    bag.view.focus = null;
+                },
+            }
+            return true;
         }
 
-        fn draw(request: Discard) void {
-            dialog.drawImage();
-            const stack = request.stack;
-            const name = zhu.i18n.get(config.Item.get(stack.item).name);
-            const args = .{ .item = name, .count = stack.count };
-            const title = zhu.i18n.Name.@"inventory.action.discard_item_count";
-            dialog.title.drawI18nNamed(title, args, dialog.position);
-            dialog.buttons.drawText(dialog.position);
+        fn draw() void {
+            if (pending == null) return;
+            menu.drawImage();
+            menu.title.draw(menu.position);
+            for (menu.buttons.items, 0..) |button, i| {
+                const state = menu.buttons.buttonState(i);
+                var entry = menu.buttons.buttonStyle(i).get(state);
+                const action: Action = @fromBackingInt(button.event);
+                const danger = action == .discard or action == .confirmDiscard;
+                if (state == .normal and danger) entry.text.color = spec.danger;
+                const halfWidth = button.shape.rect.size.x / 2;
+                entry.text.offset.x = menu.title.position.x - halfWidth;
+                button.drawText(menu.position, entry);
+            }
         }
     };
 };

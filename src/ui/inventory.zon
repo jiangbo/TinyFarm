@@ -356,59 +356,66 @@
                 .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
             },
         },
-        .discard = .{
-            .panel = .{ .size = .{ .x = 320, .y = 120 } },
-            .title = .{
-                .position = .{ .x = 160, .y = 33 },
-                .option = .{ .anchor = .{ .x = 0.5, .y = 0.5 }, .max = 288 },
-            },
-            .cancelEvent = 1,
-            .buttons = .{
-                .styles = .{.{
-                    .normal = .{
-                        .paint = .{ .border = .{} },
-                        .text = .{ .scale = .{ .x = 0.875, .y = 0.875 } },
+        .actions = .{
+            .rowHeight = 28,
+            .gap = 3,
+            .danger = .{ .r = 247, .g = 118, .b = 142, .a = 255 },
+            .menu = .{
+                .panel = .{
+                    .size = .{ .x = 160, .y = 0 },
+                    .paint = .{
+                        .background = .{ .r = 31, .g = 35, .b = 53, .a = 240 },
+                        .border = .{
+                            .color = .{ .r = 122, .g = 162, .b = 247, .a = 255 },
+                        },
                     },
-                    .selected = .{
-                        .paint = .{
-                            .border = .{
-                                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+                },
+                .title = .{
+                    .position = .{ .x = 8, .y = 8 },
+                    .option = .{
+                        .scale = .{ .x = 0.875, .y = 0.875 },
+                        .color = .{ .r = 120, .g = 136, .b = 189, .a = 255 },
+                        .shadow = .{ .offset = .{ .x = 1, .y = 1 }, .color = .{ .a = 204 } },
+                    },
+                },
+                .cancelEvent = 0,
+                .buttons = .{
+                    .columns = 1,
+                    .showSelected = .navigation,
+                    .styles = .{.{
+                        .normal = .{
+                            .paint = .{
+                                .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+                            },
+                            .text = .{
+                                .anchor = .{ .x = 0, .y = 0.5 },
+                                .scale = .{ .x = 0.875, .y = 0.875 },
+                                .color = .{ .r = 247, .g = 247, .b = 247, .a = 255 },
                             },
                         },
-                        .text = .{
-                            .scale = .{ .x = 0.875, .y = 0.875 },
-                            .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
-                        },
-                    },
-                    .pressed = .{
-                        .paint = .{
-                            .border = .{
-                                .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+                        .hover = .{
+                            .offset = .{ .x = 0, .y = -1 },
+                            .paint = .{
+                                .background = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
+                            },
+                            .text = .{
+                                .anchor = .{ .x = 0, .y = 0.5 },
+                                .scale = .{ .x = 0.875, .y = 0.875 },
+                                .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
                             },
                         },
-                        .text = .{
-                            .scale = .{ .x = 0.875, .y = 0.875 },
-                            .color = .{ .r = 224, .g = 175, .b = 104, .a = 255 },
+                        .pressed = .{
+                            .offset = .{ .x = 0, .y = 1 },
+                            .paint = .{
+                                .background = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
+                            },
+                            .text = .{
+                                .anchor = .{ .x = 0, .y = 0.5 },
+                                .scale = .{ .x = 0.875, .y = 0.875 },
+                                .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
+                            },
                         },
-                    },
-                }},
-                .items = .{
-                    .{
-                        .event = 0,
-                        .label = .{ .name = .@"inventory.action.discard" },
-                        .shape = .{ .rect = .{
-                            .min = .{ .x = 44, .y = 66 },
-                            .size = .{ .x = 108, .y = 36 },
-                        } },
-                    },
-                    .{
-                        .event = 1,
-                        .label = .{ .name = .@"common.cancel" },
-                        .shape = .{ .rect = .{
-                            .min = .{ .x = 168, .y = 66 },
-                            .size = .{ .x = 108, .y = 36 },
-                        } },
-                    },
+                    }},
                 },
             },
         },

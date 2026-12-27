@@ -58,41 +58,47 @@ pub fn updateBar(self: *Bag, world: *ecs.World) void {
         if (prev != next) inv.bag.stepBar(next);
     }
 
-    _ = self.updatePointer(world, inv);
+    const result = self.updatePointer(inv);
+    if (result == .rightClick) useSlot(world, result.rightClick);
 }
 
-pub const Request = union(enum) { navigate: Direction, discard: usize };
+pub const Request = union(enum) {
+    navigate: Direction,
+    context: Slot,
+    discard: usize,
+};
 
 /// 推进已开始的槽位按住或拖拽；落在垃圾箱时返回背包索引。
 pub fn updateBusy(self: *Bag, world: *ecs.World) ?usize {
     std.debug.assert(self.view.bagVisible and self.view.busy());
-    const result = self.updatePointer(world, world.getResource(Inventory));
+    const result = self.updatePointer(world.getResource(Inventory));
     return if (result == .discard) result.discard else null;
 }
 
-/// 上报槽位区未消费的方向或请求丢弃的背包槽位索引。
+/// 上报槽位区未消费的方向、右键菜单或丢弃请求。
 pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     const view = &self.view;
     std.debug.assert(view.bagVisible and !view.busy());
     const inv = world.getResource(Inventory);
-    switch (self.updatePointer(world, inv)) {
+    switch (self.updatePointer(inv)) {
         .idle => {},
         .consumed => return null,
+        .rightClick => |slot| return .{ .context = slot },
         .discard => |index| return .{ .discard = index },
     }
     if (selectBarKey(inv)) return null;
     if (zhu.action.takePressed(.use_item)) {
         const slot = view.focus orelse return null;
-        if (slot == .bag) useItem(inv, world.getResource(Notice).item(), slot.bag);
+        if (slot == .bag) useSlot(world, slot);
         return null;
     }
     const direction = nav.direction() orelse return null;
     return .{ .navigate = self.navigate(direction) orelse return null };
 }
 
-const PointerResult = union(enum) { idle, consumed, discard: usize };
+const PointerResult = union(enum) { idle, consumed, rightClick: Slot, discard: usize };
 
-fn updatePointer(self: *Bag, world: *ecs.World, inv: *Inventory) PointerResult {
+fn updatePointer(self: *Bag, inv: *Inventory) PointerResult {
     const event = self.view.update(&inv.bag) orelse {
         if (self.view.busy()) return .consumed;
         if (!zhu.key.pressed(.MOUSE_RIGHT)) return .idle;
@@ -101,7 +107,7 @@ fn updatePointer(self: *Bag, world: *ecs.World, inv: *Inventory) PointerResult {
     };
     switch (event) {
         .click, .placed => {},
-        .rightClick => |slot| useSlot(world, inv, slot),
+        .rightClick => |slot| return .{ .rightClick = slot },
         .dropOutside => |drop| {
             if (self.trash) |trash| if (trash.contains(drop.pos)) {
                 const index = inv.bag.slotIndex(drop.slot);
@@ -133,11 +139,6 @@ fn navigate(self: *Bag, direction: Direction) ?Direction {
     return null;
 }
 
-fn useSlot(world: *ecs.World, inv: *Inventory, slot: Slot) void {
-    const index = inv.bag.slotIndex(slot) orelse return;
-    useItem(inv, world.getResource(Notice).item(), index);
-}
-
 fn selectBarKey(inv: *Inventory) bool {
     const keys = zhu.action.get(.hotbars);
     std.debug.assert(keys.len == inv.bag.hotbar.len);
@@ -149,7 +150,10 @@ fn selectBarKey(inv: *Inventory) bool {
     return false;
 }
 
-fn useItem(inv: *Inventory, notice: *Notice.Message, index: usize) void {
+pub fn useSlot(world: *ecs.World, slot: Slot) void {
+    const inv = world.getResource(Inventory);
+    const index = inv.bag.slotIndex(slot) orelse return;
+    const notice = world.getResource(Notice).item();
     switch (inv.useAt(index)) {
         .none => {},
         .full => notice.show(zhu.i18n.get(.@"inventory.full")),
@@ -169,9 +173,7 @@ pub fn draw(self: *const Bag, world: *const ecs.World) void {
         self.drawSelection(inv.bag.selected);
     }
     self.view.drawDrag(&inv.bag, Icons{});
-    const hovered = self.view.hover() orelse return;
-    const kind = inv.bag.slotItem(hovered) orelse return;
-    drawTooltip(kind);
+    if (!self.view.bagVisible) self.drawTooltip(inv);
 }
 
 fn drawSelection(self: *const Bag, selected: ?usize) void {
@@ -200,7 +202,9 @@ fn drawSelection(self: *const Bag, selected: ?usize) void {
     }
 }
 
-fn drawTooltip(itemId: config.Item.Id) void {
+pub fn drawTooltip(self: *const Bag, inv: *const Inventory) void {
+    const hovered = self.view.hover() orelse return;
+    const itemId = inv.bag.slotItem(hovered) orelse return;
     const item = config.Item.get(itemId);
     const option = tooltip.option;
     const categoryColor = zhu.Color.gray(51, 255).toSrgb();
