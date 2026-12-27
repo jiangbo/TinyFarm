@@ -118,7 +118,7 @@ pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
     if (zhu.action.takePressed(.cancel)) return .close;
     if (panel.active == .bag and bagPage.busy()) {
         if (zhu.action.takePressed(.inventory)) return .close;
-        bagPage.updateBusy(world);
+        _ = bagPage.updateSlots(world, .none);
         return null;
     }
 
@@ -280,12 +280,6 @@ const bagPage = struct {
         focus = .slot;
     }
 
-    fn updateBusy(world: *ecs.World) void {
-        if (bag.updateBusy(world)) |index| {
-            actions.confirm(world.getResource(Inventory), index);
-        }
-    }
-
     fn update(world: *ecs.World, input: widget.Nav) ?Direction {
         std.debug.assert(!busy());
         const inv = world.getResource(Inventory);
@@ -307,7 +301,13 @@ const bagPage = struct {
             return null;
         }
 
+        return updateSlots(world, input);
+    }
+
+    fn updateSlots(world: *ecs.World, input: widget.Nav) ?Direction {
+        const nav = input.focus(focus);
         if (bag.update(world, nav.get(.slot))) |request| {
+            const inv = world.getResource(Inventory);
             switch (request) {
                 .context => |slot| actions.open(inv, slot, .choose),
                 .discard => |index| actions.confirm(inv, index),

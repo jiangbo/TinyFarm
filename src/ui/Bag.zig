@@ -68,21 +68,15 @@ pub const Request = union(enum) {
     discard: usize,
 };
 
-/// 推进已开始的槽位按住或拖拽；落在垃圾箱时返回背包索引。
-pub fn updateBusy(self: *Bag, world: *ecs.World) ?usize {
-    std.debug.assert(self.view.bagVisible and self.view.busy());
-    const result = self.updatePointer(world.getResource(Inventory));
-    return if (result == .discard) result.discard else null;
-}
-
-/// 上报槽位区未消费的方向、右键菜单或丢弃请求。
+/// 已按住槽位时只处理本次按压，避免松手当帧触发快捷键。
 pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     const view = &self.view;
-    std.debug.assert(view.bagVisible and !view.busy());
+    std.debug.assert(view.bagVisible);
+    const busy = view.busy();
     const inv = world.getResource(Inventory);
     switch (self.updatePointer(inv)) {
-        .idle => {},
-        .consumed => return null,
+        .idle => if (busy) return null,
+        .consumed => return self.longPress(),
         .rightClick => |slot| return .{ .context = slot },
         .discard => |index| return .{ .discard = index },
     }
@@ -94,6 +88,25 @@ pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     }
     const direction = nav.direction() orelse return null;
     return .{ .navigate = self.navigate(direction) orelse return null };
+}
+
+// 槽位已认领触点，全局手势不会再处理它。先让 View 判定拖拽，再判断长按。
+fn longPress(self: *Bag) ?Request {
+    const view = &self.view;
+    const press = view.drag.press orelse return null;
+    if (view.drag.started) return null;
+    const points = zhu.touch.points();
+    // 最后一个槽位留给鼠标左键，真实触点的 ID 也可能是 0。
+    if (press.index == points.len - 1) return null;
+    const point = points[press.index].?;
+    if (zhu.time.sec(zhu.time.since(point.startTime)) < 0.6) return null;
+
+    const state = view.dragState.?;
+    if (state != .slot or state.slot.item == null) return null;
+    // 停止槽位跟踪，触点仍被认领到松手，不会点击快捷栏或菜单。
+    view.drag.reset();
+    view.dragState = null;
+    return .{ .context = state.slot.source };
 }
 
 const PointerResult = union(enum) { idle, consumed, rightClick: Slot, discard: usize };
