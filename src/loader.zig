@@ -326,9 +326,6 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         return;
     }
 
-    // TODO 接入地图战斗遭遇。
-    if (object.getProperty("battle_troop_id", []const u8) != null) return;
-
     const recruit = recruitId(object);
     if (recruit) |actorId| {
         if (ctx.world.getResource(resource.Party).isRecruited(actorId)) return;
@@ -341,6 +338,9 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
     const id = zhu.enums.fromTag(actor.Character, key);
     const entity = spawn.character(ctx.world, id, object.position);
 
+    if (object.getProperty("wander_radius_override", f32)) |radius| {
+        ctx.world.getPtr(entity, actor.Wander).radius = @max(0, radius);
+    }
     if (object.getProperty("shop_id", actor.Shop)) |shop| {
         ctx.world.add(entity, shop);
     }

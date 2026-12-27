@@ -2700,6 +2700,26 @@
                 }},
             },
             .{
+                .path = "farm-rpg/Enemy/Slimes/Blue/Slime/Idle.png",
+                .name = "slime/idle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Enemy/Slimes/Blue/Slime/Walk.png",
+                .name = "slime/walk",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Enemy/Goblins/Spear Goblin/Idle.png",
+                .name = "goblin/idle",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
+                .path = "farm-rpg/Enemy/Goblins/Spear Goblin/Walk.png",
+                .name = "goblin/walk",
+                .grid = .{ .w = 32, .h = 32 },
+            },
+            .{
                 .path = "farm-rpg/Character and Portrait/Character/Pre-made/Josh/Idle.png",
                 .name = "josh/idle",
                 .grid = .{ .w = 32, .h = 32 },
