@@ -104,7 +104,7 @@ pub fn draw() void {
         zhu.batch.beginDraw(.black, .{});
         _ = zhu.batch.useCamera(.window);
         const pos = zhu.camera.windowRect().center();
-        zhu.text.draw("Loading...", pos, .{ .anchor = .center });
+        zhu.text.drawI18n(.@"scene.loading", pos, .{ .anchor = .center });
         return;
     }
 

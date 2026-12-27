@@ -1,6 +1,7 @@
 .{
     .{ .key = "action.backpack", .value = "Bag" },
     .{ .key = "action.interact", .value = "Act" },
+    .{ .key = "scene.loading", .value = "Loading..." },
     .{ .key = "notice.gold_gained", .value = "Gained Gold {amount}" },
     .{ .key = "shop.failure.gold_overflow", .value = "Gold limit reached." },
 }
