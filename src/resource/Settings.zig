@@ -22,6 +22,7 @@ pub const Battle = struct {
     }
 };
 
+const version = 0;
 const Global = struct {
     battle: Battle = .{},
     music: f32 = 1,
@@ -37,8 +38,15 @@ timeScale: f32 = 1,
 /// 随身灯的手动开关，实际亮灭由灯光系统决定。
 lightOn: bool = false,
 
+fn readGlobal() !Global {
+    var file = try zhu.save.open("settings.bin");
+    defer file.deinit();
+    if (file.version != version) return error.UnsupportedVersion;
+    return file.read(Global);
+}
+
 pub fn load() Settings {
-    const global = zhu.save.readValue(Global, "settings.bin") catch Global{};
+    const global = readGlobal() catch Global{};
     if (std.meta.stringToEnum(Language, &global.language)) |saved| {
         zhu.i18n.language = saved;
     }
@@ -87,7 +95,7 @@ fn save(self: *const Settings) void {
         .sound = self.sound,
         .language = @tagName(zhu.i18n.language)[0..2].*,
     };
-    zhu.save.write("settings.bin", global, .{}) catch |err| {
+    zhu.save.write("settings.bin", global, .{ .version = version }) catch |err| {
         std.log.err("save settings failed: {}", .{err});
     };
 }
