@@ -1,3 +1,4 @@
+const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -41,6 +42,7 @@ const Popup = enum { rest, closet, shop, quest, recruit, inventory };
 
 var activePopup: ?Popup = null;
 var hotbar: Bag = inventory.defaultHotbar;
+var barToggle: zhu.extend.widget.Click = .{};
 var playPad: Gamepad = undefined;
 
 pub fn init() void {
@@ -56,6 +58,7 @@ pub fn reset() void {
     pause.close();
     activePopup = null;
     hotbar = inventory.defaultHotbar;
+    barToggle = .{};
     playPad.reset();
 }
 
@@ -105,6 +108,9 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
             playPad.reset();
             return .block;
         }
+        const tapped = playPad.enabled and !hotbar.view.busy() and
+            barToggle.update(barToggleRect(), .release);
+        if (tapped or zhu.action.pressed(.hotbar)) hotbar.view.toggleBar();
         hotbar.updateBar(world);
     }
     time.update(world);
@@ -126,6 +132,7 @@ pub fn draw(world: *const ecs.World) void {
     if (world.current(Dialog)) |entity| {
         drawDialog(world, entity);
     } else {
+        if (playPad.enabled) drawBarToggle();
         hotbar.draw(world);
     }
     pause.draw(world);
@@ -134,6 +141,27 @@ pub fn draw(world: *const ecs.World) void {
 
     notice.draw(world);
     playPad.draw();
+}
+
+fn barToggleRect() zhu.Rect {
+    const bar = hotbar.view.bar;
+    const size = 32;
+    const x = bar.position.x - size - 4;
+    const y = bar.position.y + (bar.size.y - size) / 2;
+    return .init(.xy(x, y), .all(size));
+}
+
+fn drawBarToggle() void {
+    const rect = barToggleRect();
+    const image = if (barToggle.pressed())
+        zhu.image(.@"ui/button/next/pressed")
+    else
+        zhu.image(.@"ui/button/next/normal");
+    const angle = std.math.pi / 2.0;
+    zhu.batch.drawImage(image, rect.min, .{
+        .size = rect.size,
+        .radian = if (hotbar.view.barVisible) angle else -angle,
+    });
 }
 
 fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {

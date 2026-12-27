@@ -50,7 +50,6 @@ pub fn init(slots: Panel, bar: Panel, trash: zhu.Rect) Bag {
 
 pub fn updateBar(self: *Bag, world: *ecs.World) void {
     std.debug.assert(!self.view.bagVisible);
-    if (zhu.action.pressed(.hotbar)) self.view.toggleBar();
     const inv = world.getResource(Inventory);
     if (!selectBarKey(inv)) {
         const prev = zhu.action.pressed(.hotbar_prev);
