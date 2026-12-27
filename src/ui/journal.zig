@@ -188,8 +188,7 @@ pub const map = struct {
 
         world.clear(MarkerView);
         const quests = world.getResource(resource.Quest);
-        const avatar = world.getResource(resource.Avatar);
-        const playerName = std.mem.sliceTo(&avatar.name, 0);
+        const playerName = world.getResource(resource.Avatar).playerName();
         var query = world.query(.{Marker});
         while (query.next()) |row| {
             const marker = row.get(Marker);
@@ -373,10 +372,7 @@ pub const options = struct {
         nav.up = direction == .up;
         nav.down = direction == .down and selected < speedPrev;
         if (nav.up and selected == speedNext) buttons.selected = speedPrev;
-        const event = buttons.update(origin, .{
-            .nav = nav,
-            .selectOnHover = true,
-        }) orelse {
+        const event = buttons.update(origin, .{ .nav = nav }) orelse {
             if (buttons.selected != selected) return null;
             return direction;
         };
@@ -397,10 +393,7 @@ pub const options = struct {
 
     pub fn draw(world: *const World, origin: zhu.Vector2, focused: bool) void {
         const battle = world.getResource(resource.Settings).battle;
-        buttons.showSelected = switch (zhu.input.lastDevice) {
-            .keyboard, .gamepad => focused,
-            .mouse, .touch => false,
-        };
+        buttons.showSelected = if (focused) .navigation else .never;
         drawToggle(origin, 0, .@"options.damage_popups", battle.showDamagePopup);
         drawToggle(origin, 1, .@"options.enemy_hp_bar", battle.showEnemyHpBar);
         drawToggle(origin, 2, .@"options.cursor_memory", battle.cursorMemory);

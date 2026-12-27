@@ -192,9 +192,7 @@ const panel = struct {
             return if (tab == active) closeEvent else @backingInt(tab);
         }
 
-        if (menu.update(.{ .nav = .none, .selectOnHover = false })) |event| {
-            return event;
-        }
+        if (menu.update(.{ .nav = .none })) |event| return event;
         const prev = zhu.action.pressed(.hotbar_prev);
         const next = zhu.action.pressed(.hotbar_next);
         if (prev == next) return null;
@@ -438,7 +436,11 @@ const partyPanel = struct {
     fn open(party: *const Party) void {
         selected = 0;
         const cards = style.cards[0..party.activeMembers().len];
-        buttons = .init(cards, .{ .columns = 1, .wrap = true });
+        buttons = .init(cards, .{
+            .columns = 1,
+            .wrap = .cycle,
+            .selectOnHover = false,
+        });
     }
 
     // 上下键只移动按钮焦点，确认或点击才更换选中队员。
@@ -454,11 +456,6 @@ const partyPanel = struct {
     fn selectedActor(world: *const ecs.World) ActorId {
         const party = world.getResource(Party);
         return party.activeMembers()[selected];
-    }
-
-    fn name(avatar: *const resource.Avatar, id: ActorId) []const u8 {
-        if (id == .player) return std.mem.sliceTo(&avatar.name, 0);
-        return zhu.i18n.get(config.Actor.get(id).name);
     }
 
     fn draw(world: *const ecs.World, focused: bool) void {
@@ -506,7 +503,7 @@ const partyPanel = struct {
             });
         } else avatar.drawPortrait(portrait.min, portrait.size.x);
 
-        style.name.drawText(name(avatar, id), pos);
+        style.name.drawText(avatar.memberName(id), pos);
 
         const member = party.member(id);
         const status = party.status.get(id);
@@ -557,6 +554,7 @@ const equipmentPage = struct {
         partButtons = .{
             .items = &style.partButtons,
             .columns = parts.len,
+            .selectOnHover = false,
             .selected = partButtons.selected,
         };
         unequip = style.unequip;
@@ -581,7 +579,7 @@ const equipmentPage = struct {
             count += 1;
             rect.min.y += step;
         }
-        candidates = .init(rows[0..count], .{ .columns = 1 });
+        candidates = .init(rows[0..count], .{ .columns = 1, .selectOnHover = false });
         if (count == 0) {
             focus = .parts;
         } else scroll.content = rect.min.y - style.rowGap;
@@ -701,7 +699,7 @@ const equipmentPage = struct {
         const class = config.Class.get(config.Actor.get(id).class);
         const origin = layout.pageOrigin;
 
-        const name = partyPanel.name(world.getResource(resource.Avatar), id);
+        const name = world.getResource(resource.Avatar).memberName(id);
         style.name.drawText(name, origin);
         style.summary.drawI18nNamed(.@"inventory.equipment.actor_summary", .{
             .class = zhu.i18n.get(class.name),

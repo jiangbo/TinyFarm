@@ -1,4 +1,3 @@
-const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -39,10 +38,7 @@ fn bubbleTarget(world: *const World, message: *const Notice.Message) ?ecs.Entity
 
 fn speakerName(world: *const World, entity: ecs.Entity) []const u8 {
     if (entity == world.current(component.actor.Player)) {
-        const avatar = world.getResource(resource.Avatar);
-        const name = std.mem.sliceTo(&avatar.name, 0);
-        if (name.len != 0) return name;
-        return zhu.i18n.get(.@"actor.player.name");
+        return world.getResource(resource.Avatar).playerName();
     }
     const npc = world.get(entity, ?component.actor.Npc) orelse return "";
     return zhu.i18n.get(npc.name orelse return "");

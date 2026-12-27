@@ -179,21 +179,59 @@
         },
     },
     .rest = .{
-        .cancelEvent = 3,
-        .overlay = .{ .r = 0, .g = 0, .b = 0, .a = 71 },
+        // 教程的内容区为 400×244，外框包含四边各 12 的内边距。
         .panel = .{
-            .size = .{ .x = 280, .y = 152 },
-            .paint = .{ .background = .{ .r = 0, .g = 0, .b = 0, .a = 219 } },
+            .min = .{ .x = 120, .y = 58 },
+            .size = .{ .x = 424, .y = 268 },
         },
         .title = .{
+            .position = .{ .x = 212, .y = 22 },
+            .text = .{ .name = .@"rest.title" },
             .option = .{
                 .anchor = .{ .x = 0.5, .y = 0.5 },
                 .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
             },
-            .text = .{ .name = .@"rest.title" },
-            .position = .{ .x = 140, .y = 34 },
+        },
+        .hours = .{ .position = .{ .x = 212, .y = 56 } },
+        .summary = .{
+            .position = .{ .x = 212, .y = 88 },
+            .option = .{
+                .anchor = .{ .x = 0.5, .y = 0.5 },
+                .color = .{ .r = 169, .g = 177, .b = 214 },
+            },
+        },
+        .card = .{
+            .min = .{ .x = 24, .y = 104 },
+            .size = .{ .x = 376, .y = 102 },
+        },
+        .row = .{
+            .position = .{ .x = 32, .y = 120.5 },
+            .height = 17,
+            .name = .{
+                .option = .{
+                    .anchor = .{ .x = 0, .y = 0.5 },
+                    .max = 58,
+                    .overflow = .ellipsis,
+                    .scale = .{ .x = 0.625, .y = 0.625 },
+                    .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
+                },
+            },
+            .hp = 58,
+            .mp = 234,
+            .stat = .{
+                .anchor = .{ .x = 0, .y = 0.5 },
+                .scale = .{ .x = 0.5625, .y = 0.5625 },
+                .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
+            },
+            .current = .{ .r = 247, .g = 247, .b = 247 },
+            .after = .{ .r = 158, .g = 206, .b = 106 },
         },
         .buttons = .{
+            .selectOnHover = false,
+            .showSelected = .navigation,
+            .columns = 2,
+            .wrap = .none,
+            .selected = null,
             .hoverSound = .{ .name = .hover },
             .clickSound = .{ .name = .click },
             .styles = .{
@@ -240,43 +278,32 @@
                 // 2 确认与取消
                 .{
                     .normal = .{
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                        },
                         .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
+                            .image = .{ .name = .@"ui/button/light/normal" },
+                            .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
+                        },
+                        .text = .{
+                            .color = .{ .r = 42, .g = 31, .b = 23 },
                         },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
                         .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
+                            .image = .{ .name = .@"ui/button/light/normal" },
+                            .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
                         },
                         .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 252, .g = 232, .b = 135 },
+                            .color = .{ .r = 139, .g = 79, .b = 26 },
                         },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
                         .paint = .{
-                            .image = .{ .name = .@"ui/button/pressed" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
+                            .image = .{ .name = .@"ui/button/light/pressed" },
+                            .patch = .{ .min = .{ .x = 3, .y = 5 }, .max = .{ .x = 3, .y = 5 } },
                         },
                         .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 153, .g = 153, .b = 153 },
+                            .color = .{ .r = 107, .g = 85, .b = 68 },
                         },
                     },
                 },
@@ -285,14 +312,14 @@
                 .{
                     .event = 0,
                     .shape = .{ .rect = .{
-                        .min = .{ .x = 58, .y = 66 },
+                        .min = .{ .x = 24, .y = 40 },
                         .size = .{ .x = 32, .y = 32 },
                     } },
                 },
                 .{
                     .event = 1,
                     .shape = .{ .rect = .{
-                        .min = .{ .x = 190, .y = 66 },
+                        .min = .{ .x = 368, .y = 40 },
                         .size = .{ .x = 32, .y = 32 },
                     } },
                     .style = 1,
@@ -301,8 +328,8 @@
                     .label = .{ .name = .@"common.confirm" },
                     .event = 2,
                     .shape = .{ .rect = .{
-                        .min = .{ .x = 34, .y = 110 },
-                        .size = .{ .x = 100, .y = 32 },
+                        .min = .{ .x = 80, .y = 216 },
+                        .size = .{ .x = 126, .y = 32 },
                     } },
                     .style = 2,
                 },
@@ -310,8 +337,8 @@
                     .label = .{ .name = .@"common.cancel" },
                     .event = 3,
                     .shape = .{ .rect = .{
-                        .min = .{ .x = 146, .y = 110 },
-                        .size = .{ .x = 100, .y = 32 },
+                        .min = .{ .x = 218, .y = 216 },
+                        .size = .{ .x = 126, .y = 32 },
                     } },
                     .style = 2,
                 },

@@ -37,7 +37,24 @@ const layout: struct {
         line: widget.Label,
         actions: [2]widget.Button,
     },
-    rest: widget.Menu,
+    rest: struct {
+        panel: zhu.Rect,
+        title: widget.Label,
+        hours: widget.Label,
+        summary: widget.Label,
+        card: zhu.Rect,
+        row: struct {
+            position: zhu.Vector2,
+            height: f32,
+            name: widget.Label,
+            hp: f32,
+            mp: f32,
+            stat: zhu.text.Option,
+            current: zhu.Color,
+            after: zhu.Color,
+        },
+        buttons: widget.ButtonGroup,
+    },
 } = @import("popup.zon");
 
 fn drawBackdrop(origin: zhu.Vector2, size: zhu.Vector2, card: zhu.Rect) void {
@@ -54,7 +71,8 @@ const ActionButtons = struct {
     fn init(items: []const widget.Button) ActionButtons {
         var result: ActionButtons = .{
             .group = .{
-                .showSelected = zhu.input.lastDevice != .mouse,
+                .selectOnHover = false,
+                .showSelected = .navigation,
                 .columns = 2,
                 .hoverSound = .{ .name = .hover },
                 .clickSound = .{ .name = .click },
@@ -79,7 +97,6 @@ const ActionButtons = struct {
 
     fn update(self: *ActionButtons, origin: zhu.Vector2, delta: f32) ?Decision {
         const nav = widget.Nav.read(.press).horizontal();
-        self.group.showSelected = zhu.input.lastDevice != .mouse;
         if (self.group.updateEnum(Decision, origin, .{ .nav = nav })) |event| {
             return event;
         }
@@ -240,26 +257,29 @@ pub const recruit = struct {
 };
 
 pub const rest = struct {
-    const MenuEvent = enum(u8) { minus, plus, ok, cancel };
+    const view = layout.rest;
+    const MenuEvent = enum(u16) { minus, plus, ok, cancel };
+    const Request = enum { close, sync };
+    const Stat = struct { current: i32, after: i32, limit: i32 };
 
     var hours: u8 = undefined;
-    var menu: widget.Menu = layout.rest;
-
-    pub fn init() void {
-        menu.centerInWindow();
-    }
+    var buttons = view.buttons;
 
     pub fn open() void {
         hours = 8;
+        buttons = view.buttons;
     }
 
-    pub fn update(world: *ecs.World) ?widget.Close {
-        switch (menu.updateEnum(MenuEvent, .{}) orelse return null) {
+    pub fn update(world: *ecs.World) ?Request {
+        if (zhu.action.released(.cancel)) return .close;
+        const nav = widget.Nav.read(.press);
+        const event = buttons.updateEnum(MenuEvent, view.panel.min, .{ .nav = nav });
+        switch (event orelse return null) {
             .minus => hours -= 1,
             .plus => hours += 1,
             .ok => {
                 world.addEvent(component.event.Rest{ .hours = hours });
-                return .close;
+                return .sync;
             },
             .cancel => return .close,
         }
@@ -267,12 +287,64 @@ pub const rest = struct {
         return null;
     }
 
-    pub fn draw() void {
-        menu.draw();
+    pub fn draw(world: *const ecs.World) void {
+        const origin = view.panel.min;
+        drawBackdrop(origin, view.panel.size, view.card);
+        view.title.draw(origin);
+        view.hours.drawI18nNamed(.@"rest.hours", .{ .hours = hours }, origin);
+        buttons.draw(origin);
 
-        const position = menu.position.add(.xy(140, 82));
-        zhu.text.drawI18nNamed(.@"rest.hours", .{ .hours = hours }, position, .{
-            .anchor = .center,
-        });
+        const party = world.getResource(resource.Party);
+        const avatar = world.getResource(resource.Avatar);
+        var pos = origin.add(view.row.position);
+        var anyGain = false;
+        for (party.activeMembers()) |id| {
+            const current = party.member(id);
+            const after = party.previewRest(id, hours);
+            const stats = party.status.get(id).stats;
+            if (after.hp > current.hp or after.mp > current.mp) anyGain = true;
+
+            view.row.name.drawText(avatar.memberName(id), pos);
+            const hp = pos.addXY(view.row.hp, 0);
+            const mp = pos.addXY(view.row.mp, 0);
+            drawStat(hp, .@"common.hp", .{
+                .current = current.hp,
+                .after = after.hp,
+                .limit = stats.mhp,
+            });
+            drawStat(mp, .@"common.mp", .{
+                .current = current.mp,
+                .after = after.mp,
+                .limit = stats.mmp,
+            });
+            pos.y += view.row.height;
+        }
+
+        const percent = resource.Party.restPercent(hours);
+        if (!anyGain) {
+            view.summary.drawI18n(.@"rest.summary.already_rested", origin);
+        } else if (percent == 100) {
+            view.summary.drawI18n(.@"rest.summary.full_recovery", origin);
+        } else {
+            const args = .{ .percent = percent };
+            view.summary.drawI18nNamed(.@"rest.summary.recovery_percent", args, origin);
+        }
+    }
+
+    fn drawStat(pos: zhu.Vector2, label: zhu.i18n.Name, stat: Stat) void {
+        const option = view.row.stat;
+        zhu.text.drawI18n(label, pos, option);
+        var buffer: [24]u8 = undefined;
+        const text = zhu.format(&buffer, "{d}/{d}", .{ stat.current, stat.limit });
+        const value = pos.addXY(16, 0);
+        zhu.text.draw(text, value, option.with(.color, view.row.current));
+        if (stat.after == stat.current) return;
+
+        const arrow = value.addXY(zhu.text.measure(text, option).x + 9, 0);
+        const tint = view.summary.option.color;
+        zhu.text.draw(">", arrow, option.with(.color, tint).with(.anchor, .center));
+        const gain = option.with(.color, view.row.after);
+        const result = arrow.addXY(9, 0);
+        zhu.text.drawFmt("{d}/{d}", .{ stat.after, stat.limit }, result, gain);
     }
 };

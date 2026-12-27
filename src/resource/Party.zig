@@ -102,6 +102,31 @@ pub fn member(self: *const Self, id: ActorId) Member {
     return self.record.members.get(id);
 }
 
+pub fn restPercent(hours: u8) u8 {
+    return if (hours >= 10) 100 else hours * 10;
+}
+
+fn recovered(current: i32, limit: i32, percent: i32) i32 {
+    // 按整个休息时段向上取整一次。
+    const gain = @divTrunc(limit * percent + 99, 100);
+    return @min(current + gain, limit);
+}
+
+pub fn previewRest(self: *const Self, id: ActorId, hours: u8) Member {
+    const stats = self.status.get(id).stats;
+    const percent = restPercent(hours);
+    var result = self.member(id);
+    result.hp = recovered(result.hp, stats.mhp, percent);
+    result.mp = recovered(result.mp, stats.mmp, percent);
+    return result;
+}
+
+pub fn rest(self: *Self, hours: u8) void {
+    for (self.activeMembers()) |id| {
+        self.record.members.set(id, self.previewRest(id, hours));
+    }
+}
+
 pub fn setEquipment(self: *Self, id: ActorId, part: Part, item: ?ItemId) void {
     std.debug.assert(self.isRecruited(id));
     if (item) |value| std.debug.assert(config.Item.canEquip(value, id, part));

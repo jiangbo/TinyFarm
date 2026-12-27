@@ -16,6 +16,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
     world.clearEvent(event.PeriodChanged);
 
     if (world.takeEvent(event.Rest)) |rest| {
+        world.getResource(resource.Party).rest(rest.hours);
         for (0..rest.hours) |_| advanceOneHour(world, clock);
     }
 
@@ -105,6 +106,7 @@ test "休息跨天时保留分钟" {
         .minute = 37.0,
         .period = .deepNight,
     });
+    world.addResource(resource.Party.init());
     world.addResource(resource.Settings{});
     const clock = world.getResource(resource.Clock);
     world.addEvent(event.Rest{ .hours = 3 });
@@ -142,6 +144,7 @@ test "明暗变化事件覆盖自然推进和跨多个边界的休息" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     world.addResource(resource.Clock{ .hour = 17, .minute = 59 });
+    world.addResource(resource.Party.init());
     world.addResource(resource.Settings{});
 
     update(&world, 0.1);

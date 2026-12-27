@@ -2,6 +2,7 @@ const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
+const config = @import("../config.zig");
 const Avatar = @import("../resource.zig").Avatar;
 const widget = zhu.extend.widget;
 const Button = widget.Button;
@@ -44,7 +45,7 @@ var origin: zhu.Vector2 = undefined;
 var mode: Mode = undefined;
 // 创建角色和衣柜共用草稿，只有确认时才写回玩家数据。
 var draft: Avatar = .{};
-const player = @import("../config.zig").player;
+const player = config.player;
 // 标题页还没有玩家实体，预览独立播放待机动画。
 var preview = player.animations.idle.?.animator();
 var buttons: [maxButtons]Button = undefined;
@@ -72,7 +73,7 @@ pub fn open(world: *const ecs.World, entry: Mode) void {
         nameInput = layout.name.input;
         nameInput.style.option = layout.small;
         nameInput.style.paint.border = .{ .color = layout.border };
-        nameInput.setValue(zhu.i18n.get(.@"actor.player.name"));
+        nameInput.setValue(draft.playerName());
     }
     preview.reset();
     origin = zhu.camera.place(layout.panel.size, .center);
@@ -125,8 +126,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
     const editing = nameInput.focused();
     const nav = if (editing) widget.Nav.none else widget.Nav.read(.press);
     if (!editing and widget.Nav.triggered(.cancel, .release)) return .cancel;
-    const event = group.update(origin, .{ .nav = nav, .selectOnHover = true }) orelse
-        return null;
+    const event = group.update(origin, .{ .nav = nav }) orelse return null;
     nameInput.blur();
     // 每行的左右箭头占两个连续编号，之后的编号对应底部操作按钮。
     const start = slots().len * 2;

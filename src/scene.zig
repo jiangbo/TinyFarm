@@ -79,7 +79,10 @@ pub fn update(delta: f32) void {
         },
         .play => if (ui.update(&world, delta)) |req| switch (req) {
             // 阻止界面上的新触点触发游戏镜头的双指缩放。
-            .block => return zhu.touch.block(),
+            .block, .sync => {
+                if (req == .sync) syncWorld();
+                return zhu.touch.block();
+            },
             .title => return enterTitle(),
             .load => pending = .load,
         } else {
@@ -213,8 +216,11 @@ fn enterMap(entry: Entry) void {
     };
     spawn.player(&world, position, facing);
     zhu.camera.directFollow(position);
-    system.light.update(&world);
-    system.sort.update(&world);
+    syncWorld();
+}
+
+fn syncWorld() void {
+    system.sync(&world);
     render.update(&world, allocator);
 }
 

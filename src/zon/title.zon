@@ -1,5 +1,6 @@
 .{
     .buttons = .{
+        .wrap = .cycle,
         .hoverSound = .{ .name = .hover },
         .clickSound = .{ .name = .click },
         .styles = .{

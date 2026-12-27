@@ -15,6 +15,7 @@
             },
         },
         .buttons = .{
+            .wrap = .cycle,
             .hoverSound = .{ .name = .hover },
             .styles = .{
                 // 0 存档槽
@@ -225,6 +226,7 @@
             .position = .{ .x = 140, .y = 32 },
         },
         .buttons = .{
+            .wrap = .cycle,
             .hoverSound = .{ .name = .hover },
             .styles = .{
                 // 0 确认

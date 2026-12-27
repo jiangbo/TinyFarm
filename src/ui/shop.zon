@@ -34,6 +34,7 @@
         },
     },
     .mode = .{
+        .selectOnHover = false,
         .columns = 2,
         .styles = .{
             .{
@@ -92,6 +93,7 @@
         },
     },
     .category = .{
+        .selectOnHover = false,
         .columns = 2,
         .styles = .{
             .{
@@ -176,8 +178,9 @@
         },
     },
     .list = .{
+        .selectOnHover = false,
         .columns = 1,
-        .wrap = true,
+        .wrap = .cycle,
         .hoverSound = .{ .name = .hover },
         .styles = .{
             .{
@@ -355,6 +358,7 @@
         .size = .{ .x = 162, .y = 30 },
     },
     .actions = .{
+        .selectOnHover = false,
         .clickSound = .{ .name = .click },
         .styles = .{
             // 0 减少数量

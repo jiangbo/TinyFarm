@@ -41,6 +41,7 @@
             .paint = .{ .background = .{ .r = 0, .g = 0, .b = 0, .a = 191 } },
         },
         .buttons = .{
+            .wrap = .cycle,
             .hoverSound = .{ .name = .hover },
             .clickSound = .{ .name = .click },
             .styles = .{

@@ -1,20 +1,20 @@
 const ecs = @import("ecs");
 
-pub const animation = @import("animation.zig");
-pub const chest = @import("chest.zig");
-pub const control = @import("control.zig");
-pub const dialog = @import("dialog.zig");
-pub const farm = @import("farm.zig");
-pub const interact = @import("interact.zig");
-pub const life = @import("life.zig");
-pub const light = @import("light.zig");
-pub const movement = @import("movement.zig");
-pub const pickup = @import("pickup.zig");
-pub const sort = @import("sort.zig");
-pub const sound = @import("sound.zig");
-pub const time = @import("time.zig");
-pub const transition = @import("transition.zig");
-pub const wander = @import("wander.zig");
+const animation = @import("animation.zig");
+const chest = @import("chest.zig");
+const control = @import("control.zig");
+const dialog = @import("dialog.zig");
+const farm = @import("farm.zig");
+const interact = @import("interact.zig");
+const life = @import("life.zig");
+const light = @import("light.zig");
+const movement = @import("movement.zig");
+const pickup = @import("pickup.zig");
+const sort = @import("sort.zig");
+const sound = @import("sound.zig");
+const time = @import("time.zig");
+const transition = @import("transition.zig");
+const wander = @import("wander.zig");
 
 pub fn update(world: *ecs.World, delta: f32) void {
     // 时间先推进，地图跨天逻辑和灯光都依赖本帧最新时间事件。
@@ -43,4 +43,12 @@ pub fn update(world: *ecs.World, delta: f32) void {
 
     // 音效最后播放，统一消费本帧前面系统发出的 SoundPlay 事件。
     sound.update(world);
+}
+
+/// 按正常更新顺序结算世界变化，不处理输入或推进自然时间。
+pub fn sync(world: *ecs.World) void {
+    time.update(world, 0);
+    light.update(world);
+    farm.update(world);
+    sort.update(world);
 }

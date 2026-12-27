@@ -1,5 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
+const config = @import("../config.zig");
 const Pose = @import("../component.zig").actor.Pose;
 const Avatar = @This();
 
@@ -8,6 +9,17 @@ pub const Slot = enum { gender, skin, eyes, clothes, hair, acc };
 name: [64]u8 = @splat(0),
 /// 存档保存每个部位在 variants 中的下标，调整选项顺序会改变旧角色的外观。
 choices: std.EnumArray(Slot, u8) = .initFill(0),
+
+pub fn playerName(self: *const Avatar) []const u8 {
+    const value = std.mem.sliceTo(&self.name, 0);
+    if (value.len != 0) return value;
+    return zhu.i18n.get(.@"actor.player.name");
+}
+
+pub fn memberName(self: *const Avatar, id: config.Actor.Id) []const u8 {
+    if (id == .player) return self.playerName();
+    return zhu.i18n.get(config.Actor.get(id).name);
+}
 
 pub const variants = std.EnumArray(Slot, []const []const u8).init(.{
     .gender = &.{ "male", "female" },

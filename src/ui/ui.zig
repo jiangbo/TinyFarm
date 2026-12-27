@@ -36,7 +36,7 @@ const bagButton: Gamepad.Option = .{
     .label = .{ .name = .@"action.backpack" },
 };
 
-pub const Request = pause.Request;
+pub const Request = enum { block, sync, title, load };
 const Popup = enum { rest, closet, shop, quest, recruit, inventory };
 
 var activePopup: ?Popup = null;
@@ -50,7 +50,6 @@ pub fn init() void {
     playPad.buttons.set(.action, interactButton);
 
     save.init();
-    popup.rest.init();
 }
 
 pub fn reset() void {
@@ -66,7 +65,11 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     if (activePopup) |active| {
         const request: ?zhu.extend.widget.Close = switch (active) {
             .inventory => inventory.update(world, delta),
-            .rest => popup.rest.update(world),
+            .rest => {
+                const result = popup.rest.update(world) orelse return .block;
+                activePopup = null;
+                return if (result == .sync) .sync else .block;
+            },
             .closet => if (avatar.update(world, delta) != null) .close else null,
             .shop => shop.update(world),
             .quest => popup.quest.update(world, delta),
@@ -88,7 +91,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
         return .block;
     }
 
-    if (pause.update(world, .play)) |req| return req;
+    if (pause.update(world, .play)) |req| return zhu.enums.fromTag(Request, req);
 
     const talking = world.current(Dialog) != null;
     const menu: Gamepad.Option = if (talking) .hidden else bagButton;
@@ -127,7 +130,7 @@ pub fn draw(world: *const ecs.World) void {
     }
     pause.draw(world);
 
-    if (activePopup == .rest) popup.rest.draw();
+    if (activePopup == .rest) popup.rest.draw(world);
 
     notice.draw(world);
     playPad.draw();
