@@ -192,7 +192,7 @@
             },
         },
     },
-    .skillMenu = .{
+    .listMenu = .{
         .buttons = .{
             .wrap = .cycle,
             .showSelected = .navigation,
@@ -213,14 +213,16 @@
                 },
             },
         },
+        .noSkills = .@"battle.list.no_skills",
+        .noItems = .@"battle.list.no_items",
         .empty = .{
-            .position = .{ .x = 521, .y = 15 },
-            .text = .{ .name = .@"battle.list.no_skills" },
+            .position = .{ .x = 575, .y = 10 },
             .option = .{
-                .anchor = .{ .x = 0, .y = 0.5 },
-                .scale = .{ .x = 0.625, .y = 0.625 },
+                .anchor = .{ .x = 0.5, .y = 0 },
+                .max = 108,
+                .color = .{ .r = 111, .g = 79, .b = 55, .a = 204 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 68 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },

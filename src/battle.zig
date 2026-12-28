@@ -98,7 +98,7 @@ const StatStyle = struct {
     color: zhu.Color,
 };
 
-const Command = enum(u16) { fight, escape, attack, skill, guard, item, selectSkill };
+const Command = enum(u16) { fight, escape, attack, skill, guard, item, selectEntry };
 
 const layout: struct {
     panel: widget.Panel,
@@ -135,7 +135,9 @@ const layout: struct {
     },
     partyMenu: widget.ButtonGroup,
     actorMenu: widget.ButtonGroup,
-    skillMenu: struct {
+    listMenu: struct {
+        noSkills: zhu.i18n.Name,
+        noItems: zhu.i18n.Name,
         buttons: widget.ButtonGroup,
         empty: widget.Label,
     },
@@ -145,11 +147,14 @@ const panelOrigin = layout.panel.position;
 const maxCommands = @max(
     layout.partyMenu.items.len,
     layout.actorMenu.items.len,
-    layout.skillMenu.buttons.items.len,
+    layout.listMenu.buttons.items.len,
 );
 var partyMenu = layout.partyMenu;
 var actorMenu = layout.actorMenu;
-var skillMenu = layout.skillMenu.buttons;
+var skillMenu = layout.listMenu.buttons;
+var itemMenu = layout.listMenu.buttons;
+var battleItems: [layout.listMenu.buttons.items.len]config.Item.Stack = undefined;
+var lastItem: ?config.Item.Id = null;
 var lastSkillIndex: ?usize = null;
 var commands: *widget.ButtonGroup = undefined;
 var repeat: widget.Nav.Repeat = .{ .timer = layout.command.repeat };
@@ -172,6 +177,7 @@ pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
     clearColor = world.getResource(resource.Map).clearColor();
     showCommands(&partyMenu, null);
     lastSkillIndex = null;
+    lastItem = null;
 
     // 当前敌群只含一种怪物，全组同步播放待机动画。
     // 在角色副本上调整动作和朝向，保留地图上的巡逻状态。
@@ -203,7 +209,7 @@ pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
     }
 }
 
-// 回合系统接入前，先由首位参战角色选择技能。
+// 回合系统接入前，先由首位参战角色选择技能和物品。
 fn actingMember() *const Member {
     return &members[0];
 }
@@ -211,11 +217,30 @@ fn actingMember() *const Member {
 fn showSkills() void {
     const member = actingMember();
     const skills = config.Actor.get(member.id).skills;
-    skillMenu.items = layout.skillMenu.buttons.items[0..skills.len];
+    skillMenu.items = layout.listMenu.buttons.items[0..skills.len];
     for (skills, 0..) |id, i| {
         skillMenu.setDisabled(i, member.mp < config.Skill.get(id).mpCost);
     }
     showCommands(&skillMenu, lastSkillIndex);
+}
+
+fn showItems(inv: *const resource.Inventory) void {
+    var len: usize = 0;
+    var selected: ?usize = null;
+    for (std.enums.values(config.Item.Id)) |id| {
+        if (config.Item.get(id).battleUse == null) continue;
+        const count = inv.bag.count(id);
+        if (count == 0) continue;
+        if (id == lastItem) selected = len;
+        battleItems[len] = .init(id, @intCast(count));
+        len += 1;
+    }
+    itemMenu.items = layout.listMenu.buttons.items[0..len];
+    showCommands(&itemMenu, selected);
+}
+
+fn inList() bool {
+    return commands == &skillMenu or commands == &itemMenu;
 }
 
 pub fn update(world: *ecs.World, delta: f32) bool {
@@ -226,7 +251,7 @@ pub fn update(world: *ecs.World, delta: f32) bool {
 
     const nav = repeat.read(delta);
     if (nav.cancel) {
-        if (commands == &skillMenu) {
+        if (inList()) {
             showCommands(&actorMenu, actorMenu.selected);
         } else if (commands == &actorMenu) {
             showCommands(&partyMenu, null);
@@ -244,9 +269,16 @@ pub fn update(world: *ecs.World, delta: f32) bool {
         .fight => showCommands(&actorMenu, null),
         .escape => return tryEscape(world),
         .skill => showSkills(),
-        // 先记住已确认的技能，目标选择和行动结算随回合系统接入。
-        .selectSkill => lastSkillIndex = skillMenu.selected,
-        .attack, .guard, .item => {},
+        .item => showItems(world.getResource(resource.Inventory)),
+        // 先记住已确认的选择，目标选择和行动结算随回合系统接入。
+        .selectEntry => {
+            if (commands == &itemMenu) {
+                lastItem = battleItems[itemMenu.selected.?].item;
+            } else {
+                lastSkillIndex = skillMenu.selected;
+            }
+        },
+        .attack, .guard => {},
     }
     return false;
 }
@@ -308,11 +340,13 @@ fn commandFocused(state: widget.Button.State) bool {
 
 fn drawCommands() void {
     const style = layout.command;
-    const isSkill = commands == &skillMenu;
-    if (isSkill and skillMenu.items.len == 0) {
-        return layout.skillMenu.empty.draw(panelOrigin);
+    const isList = inList();
+    const list = layout.listMenu;
+    if (isList and commands.items.len == 0) {
+        const message = if (commands == &itemMenu) list.noItems else list.noSkills;
+        return list.empty.drawI18n(message, panelOrigin);
     }
-    const option = if (isSkill) style.listText else style.text;
+    const option = if (isList) style.listText else style.text;
     const gap = zhu.text.measure(">", option).x + style.cursorGap;
     for (commands.items, 0..) |button, i| {
         const rect = button.shape.rect.offset(panelOrigin);
@@ -331,22 +365,30 @@ fn drawCommands() void {
             zhu.text.draw(">", pos, option.with(.color, cursor));
         }
         const label = option.with(.color, color);
-        if (isSkill) {
+        const namePos = pos.addX(gap);
+        if (!isList) {
+            zhu.text.draw(button.label.toText(), namePos, label);
+            continue;
+        }
+
+        var sublabel = style.sublabel;
+        const tint = sublabel.option.color.mix(style.selected, progress);
+        sublabel.option.color = if (state == .disabled) style.disabled else tint;
+        if (commands == &itemMenu) {
+            const stack = battleItems[i];
+            zhu.text.drawI18n(config.Item.get(stack.item).name, namePos, label);
+            sublabel.drawFmt("x{d}", .{stack.count}, origin);
+        } else {
             const id = config.Actor.get(actingMember().id).skills[i];
             const skill = config.Skill.get(id);
-            zhu.text.drawI18n(skill.name, pos.addX(gap), label);
-            var cost = style.sublabel;
+            zhu.text.drawI18n(skill.name, namePos, label);
             if (state == .disabled) {
-                cost.option.color = style.disabled;
-                cost.drawI18nNamed(.@"battle.skill.low_mp", .{
+                sublabel.drawI18nNamed(.@"battle.skill.low_mp", .{
                     .cost = skill.mpCost,
                 }, origin);
             } else {
-                cost.option.color = cost.option.color.mix(style.selected, progress);
-                cost.drawFmt("MP {d}", .{skill.mpCost}, origin);
+                sublabel.drawFmt("MP {d}", .{skill.mpCost}, origin);
             }
-        } else {
-            zhu.text.draw(button.label.toText(), pos.addX(gap), label);
         }
     }
 }
