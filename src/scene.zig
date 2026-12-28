@@ -92,15 +92,16 @@ pub fn update(delta: f32) void {
             updateZoom();
             system.update(&world, delta);
             render.update(&world, allocator);
-            if (world.current(Encounter) != null) {
+            if (world.current(Encounter)) |enemy| {
                 current = .battle;
+                battle.enter(&world, enemy);
                 return;
             }
             const trigger = world.get(actor.Player, ?Transition);
             pending = .{ .trigger = trigger orelse return };
         },
         .battle => {
-            if (!battle.update(&world)) return;
+            if (!battle.update(&world, delta)) return;
             current = .play;
             syncWorld();
             return;

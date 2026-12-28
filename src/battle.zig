@@ -17,13 +17,25 @@ fn backRect() zhu.Rect {
 
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
+var monster: component.actor.Actor = undefined;
+var offset: zhu.Vector2 = undefined;
+var animator: zhu.FrameAnimator = undefined;
 
 pub fn init() void {
     ground = zhu.assets.loadImage(.battleGround, .{});
     backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
 }
 
-pub fn update(world: *ecs.World) bool {
+pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
+    monster = world.get(enemy, component.actor.Actor);
+    monster.action = .idle;
+    monster.facing = .right;
+    offset = world.get(enemy, component.render.Sprite).offset;
+    animator = monster.animation().frameAnimator();
+}
+
+pub fn update(world: *ecs.World, delta: f32) bool {
+    _ = animator.update(delta);
     const nav = widget.Nav.read(.press);
     if (!back.update(backRect(), .release) and !nav.confirm and !nav.cancel) {
         return false;
@@ -46,6 +58,14 @@ pub fn update(world: *ecs.World) bool {
 pub fn draw() void {
     drawLayer(ground, 1);
     drawLayer(backdrop, 0.4);
+
+    const position = zhu.Vector2.xy(160, 172);
+    const scale = 2;
+    const image = animator.imageRow(monster.frameRow());
+    zhu.batch.drawImage(image, position.add(offset.scale(scale)), .{
+        .size = image.size.scale(scale),
+        .flip = .{ .x = monster.flip() },
+    });
 
     const rect = backRect();
     const color: zhu.Color = if (back.pressed()) .rgb(25, 38, 44) else .rgb(42, 64, 70);
