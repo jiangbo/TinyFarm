@@ -508,7 +508,7 @@
         "Result: {status}",
         "Enemy",
         "Player",
-        "MP {cost} / Low MP",
+        "MP {cost} / Low",
         "No description",
         "{count} Turns",
         "Choose action",
