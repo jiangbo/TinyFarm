@@ -63,48 +63,6 @@ fn drawBackdrop(origin: zhu.Vector2, size: zhu.Vector2, card: zhu.Rect) void {
     layout.cardPaint.draw(.{ .rect = card.offset(origin) }, null);
 }
 
-// 临时遭遇预览，正式战斗界面接入后移除。
-pub const battle = struct {
-    const Encounter = component.map.Encounter;
-    const size = zhu.Vector2.xy(208, 112);
-    var back: widget.ClickButton = undefined;
-
-    pub fn open() void {
-        back = .{
-            .shape = .{ .rect = .init(.xy(48, 60), .xy(112, 32)) },
-            .label = .{ .name = .@"common.back" },
-            .style = layout.lightButton,
-        };
-    }
-
-    pub fn update(world: *ecs.World) bool {
-        const nav = widget.Nav.read(.press);
-        const origin = zhu.camera.place(size, .center);
-        if (!back.update(origin) and !nav.confirm and !nav.cancel) return false;
-
-        const enemy = world.takeCurrent(Encounter).?;
-        const encounter = world.getPtr(enemy, Encounter);
-        encounter.cooldown = 1;
-        const wander = world.getPtr(enemy, component.actor.Wander);
-        world.getPtr(enemy, component.Position).* = wander.home;
-        world.getPtr(enemy, component.motion.Velocity).value = .zero;
-        world.getPtr(enemy, component.actor.Actor).action = .idle;
-        wander.target = wander.home;
-        wander.moving = false;
-        wander.waitTimer = encounter.cooldown;
-        wander.stuckTimer = 0;
-        return true;
-    }
-
-    pub fn draw(name: zhu.i18n.Name) void {
-        const origin = zhu.camera.place(size, .center);
-        zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = layout.overlay });
-        layout.panelPaint.draw(.{ .rect = .init(origin, size) }, null);
-        zhu.text.drawI18n(name, origin.addXY(size.x / 2, 32), .{ .anchor = .center });
-        back.draw(origin);
-    }
-};
-
 const ActionButtons = struct {
     group: widget.ButtonGroup,
     offsets: [2]zhu.Tween(zhu.Vector2),

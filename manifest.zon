@@ -3295,6 +3295,17 @@
     .copy = .{
         .items = .{
             .{ .name = "titleBackground", .path = "textures/UI/farm-rpg-bg.png", .pngquant = .{} },
+            .{
+                .name = "battleGround",
+                .path = "textures/BattleBg/battlebacks1/Grassland.png",
+                .pngquant = .{},
+            },
+            .{
+                .name = "battleBackdrop",
+                .path = "textures/BattleBg/battlebacks2/Grassland.png",
+                .pngquant = .{},
+                .premul = true,
+            },
             .{ .name = "cursor", .path = "custom/cursor.png" },
             .{ .name = "cursorPointer", .path = "custom/cursor-pointer.png" },
             .{ .name = "cursorGrab", .path = "custom/cursor-grab.png" },

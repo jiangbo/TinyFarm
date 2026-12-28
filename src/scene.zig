@@ -9,6 +9,7 @@ const loader = @import("loader.zig");
 const render = @import("render.zig");
 const save = @import("save.zig");
 const system = @import("system/system.zig");
+const battle = @import("battle.zig");
 const title = @import("title.zig");
 const ui = @import("ui/ui.zig");
 
@@ -58,6 +59,7 @@ pub fn init(allocator_: std.mem.Allocator) void {
     loader.init(allocator);
     ui.init();
     title.init();
+    battle.init();
     render.init();
     title.enter(&world);
 }
@@ -92,14 +94,13 @@ pub fn update(delta: f32) void {
             render.update(&world, allocator);
             if (world.current(Encounter) != null) {
                 current = .battle;
-                ui.enterBattle();
                 return;
             }
             const trigger = world.get(actor.Player, ?Transition);
             pending = .{ .trigger = trigger orelse return };
         },
         .battle => {
-            if (!ui.battle.update(&world)) return;
+            if (!battle.update(&world)) return;
             current = .play;
             syncWorld();
             return;
@@ -130,10 +131,9 @@ pub fn draw() void {
             ui.draw(&world);
         },
         .battle => {
-            render.draw(&world);
-            const enemy = world.current(Encounter).?;
-            const encounter = world.get(enemy, Encounter);
-            ui.battle.draw(encounter.troop.name());
+            zhu.batch.beginDraw(.black, .{});
+            _ = zhu.batch.useCamera(.window);
+            battle.draw();
         },
     }
 

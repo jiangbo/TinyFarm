@@ -54,16 +54,6 @@ pub fn init() void {
     save.init();
 }
 
-pub const battle = popup.battle;
-
-pub fn enterBattle() void {
-    playPad.reset();
-    hotbar.view.drag.reset();
-    hotbar.view.dragState = null;
-    barToggle = .{};
-    battle.open();
-}
-
 pub fn reset() void {
     pause.close();
     activePopup = null;
@@ -113,9 +103,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     playPad.updateButtons();
     if (!talking) {
         if (inventory.tryOpen(world)) {
-            hotbar.view.drag.reset();
             activePopup = .inventory;
-            playPad.reset();
             return .block;
         }
         const tapped = playPad.enabled and !hotbar.view.busy() and

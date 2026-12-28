@@ -15835,6 +15835,16 @@
     },
     .files = .{
         .{
+            .name = "battleBackdrop",
+            .path = "copy/1e7472ff2b97ce96.png",
+            .size = .{ .x = 1000, .y = 740 },
+        },
+        .{
+            .name = "battleGround",
+            .path = "copy/3cb0bdb42227f855.png",
+            .size = .{ .x = 1000, .y = 740 },
+        },
+        .{
             .name = "cursor",
             .path = "copy/56e37e3453a3c601.png",
             .size = .{ .x = 32, .y = 32 },
