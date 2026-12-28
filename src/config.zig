@@ -116,6 +116,13 @@ pub const Troop = enum {
     @"troop.slime",
     @"troop.goblin_pair",
     @"troop.gnome_pair",
+
+    pub fn count(self: Troop) usize {
+        return switch (self) {
+            .@"troop.slime" => 3,
+            .@"troop.goblin_pair", .@"troop.gnome_pair" => 2,
+        };
+    }
 };
 
 pub const Enemy = struct {

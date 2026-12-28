@@ -1,3 +1,4 @@
+const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -18,6 +19,7 @@ fn backRect() zhu.Rect {
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
 var monster: component.actor.Actor = undefined;
+var monsterCount: usize = undefined;
 var offset: zhu.Vector2 = undefined;
 var animator: zhu.FrameAnimator = undefined;
 
@@ -27,6 +29,7 @@ pub fn init() void {
 }
 
 pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
+    monsterCount = world.get(enemy, Encounter).troop.count();
     monster = world.get(enemy, component.actor.Actor);
     monster.action = .idle;
     monster.facing = .right;
@@ -59,18 +62,29 @@ pub fn draw() void {
     drawLayer(ground, 1);
     drawLayer(backdrop, 0.4);
 
-    const position = zhu.Vector2.xy(160, 172);
-    const scale = 2;
-    const image = animator.imageRow(monster.frameRow());
-    zhu.batch.drawImage(image, position.add(offset.scale(scale)), .{
-        .size = image.size.scale(scale),
-        .flip = .{ .x = monster.flip() },
-    });
+    drawMonsters();
 
     const rect = backRect();
     const color: zhu.Color = if (back.pressed()) .rgb(25, 38, 44) else .rgb(42, 64, 70);
     zhu.batch.drawShape(rect, .{ .color = color, .border = .{ .width = 1 } });
     zhu.text.drawI18n(.@"common.back", rect.center(), .{ .anchor = .center });
+}
+
+fn drawMonsters() void {
+    const center = zhu.Vector2.xy(160, 172);
+    const step = zhu.Vector2.xy(-18, 30);
+    const middle = @as(f32, @floatFromInt(monsterCount - 1)) * 0.5;
+    const scale = 2;
+    const image = animator.imageRow(monster.frameRow());
+    for (0..monsterCount) |i| {
+        const index: f32 = @floatFromInt(i);
+        var position = center.add(step.scale(index - middle));
+        position.y = std.math.clamp(position.y, 96, 226);
+        zhu.batch.drawImage(image, position.add(offset.scale(scale)), .{
+            .size = image.size.scale(scale),
+            .flip = .{ .x = monster.flip() },
+        });
+    }
 }
 
 fn drawLayer(image: zhu.Image, vertical: f32) void {
