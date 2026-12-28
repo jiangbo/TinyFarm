@@ -8,8 +8,15 @@
 ## 模块边界
 
 - **单向分层依赖**：`config`、`component`、`resource` 为基础数据与状态层；
-  `system/` 只依赖基础层与 `spawn`，禁止反向导入 `ui/`、`scene`、`title`；
-  `ui/` 负责界面交互与展示，不反向驱动场景切换（通过返回值上报请求）。
+  `system/` 只依赖基础层与 `spawn`，禁止反向导入 `ui/`、`scene`、`title`。
+- **系统公开接口**：`system/` 下的具体系统只公开 `update(world)` 或
+  `update(world, delta)`，其余函数保持私有。系统之间通过 ECS 数据传递信息。
+  `system/system.zig` 统一调度各系统，只公开 `update(world, delta)` 和
+  `sync(world)`。`scene` 只通过这两个入口调度系统，禁止直接调用具体系统。
+- **请求处理**：`ui/` 是动作发起方，能自行处理的请求就地处理，可以直接修改
+  `world` 中的资源和组件。无法处理的请求通过返回值交给上一级调用方。
+  各级遵循同一规则，直到有一层能够处理，最终由 `scene` 处理剩余请求。
+  场景切换由 `scene` 执行。
 
 ## 素材与配置
 

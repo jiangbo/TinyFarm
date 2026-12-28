@@ -112,6 +112,18 @@ pub const Stats = struct {
     luk: i32 = 0,
 };
 
+pub const Troop = enum {
+    @"troop.slime",
+    @"troop.goblin_pair",
+    @"troop.gnome_pair",
+
+    pub fn name(self: Troop) zhu.i18n.Name {
+        return switch (self) {
+            inline else => |id| @field(zhu.i18n.Name, @tagName(id) ++ ".name"),
+        };
+    }
+};
+
 pub const Enemy = struct {
     pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/enemy.zon")));
     const data = array.fromFields(Id, Enemy, @import("zon/enemy.zon"));

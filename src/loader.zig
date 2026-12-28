@@ -341,6 +341,15 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
     if (object.getProperty("wander_radius_override", f32)) |radius| {
         ctx.world.getPtr(entity, actor.Wander).radius = @max(0, radius);
     }
+    if (object.getProperty("battle_troop_id", config.Troop)) |troop| {
+        const encounterId = object.getProperty("encounter_id", u32).?;
+        std.debug.assert(encounterId > 0);
+        ctx.world.add(entity, component.map.Encounter{
+            .id = encounterId,
+            .troop = troop,
+        });
+        return;
+    }
     if (object.getProperty("shop_id", actor.Shop)) |shop| {
         ctx.world.add(entity, shop);
     }

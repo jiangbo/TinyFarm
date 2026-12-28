@@ -38,8 +38,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
     farm.update(world);
     sort.update(world);
 
-    // 位置结算后生成切图请求。
-    transition.update(world);
+    transition.update(world, delta);
 
     // 音效最后播放，统一消费本帧前面系统发出的 SoundPlay 事件。
     sound.update(world);

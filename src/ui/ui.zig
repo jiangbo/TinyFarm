@@ -54,6 +54,16 @@ pub fn init() void {
     save.init();
 }
 
+pub const battle = popup.battle;
+
+pub fn enterBattle() void {
+    playPad.reset();
+    hotbar.view.drag.reset();
+    hotbar.view.dragState = null;
+    barToggle = .{};
+    battle.open();
+}
+
 pub fn reset() void {
     pause.close();
     activePopup = null;

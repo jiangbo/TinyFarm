@@ -61,6 +61,12 @@ pub const map = struct {
         description: Description,
     };
 
+    pub const Encounter = struct {
+        id: u32,
+        troop: config.Troop,
+        cooldown: f32 = 0,
+    };
+
     pub const Trigger = struct {
         rect: zhu.Rect,
         selfId: i32,

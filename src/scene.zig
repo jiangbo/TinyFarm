@@ -16,10 +16,11 @@ const World = ecs.World;
 const actor = component.actor;
 const MapId = component.map.Id;
 const Transition = component.map.Transition;
+const Encounter = component.map.Encounter;
 const Trigger = component.map.Trigger;
 const defaultZoom: f32 = 2;
 
-const Scene = enum { title, play };
+const Scene = enum { title, play, battle };
 const Entry = union(enum) { start, saved: save.Player, trigger: Transition };
 
 pub var world: World = undefined;
@@ -89,8 +90,19 @@ pub fn update(delta: f32) void {
             updateZoom();
             system.update(&world, delta);
             render.update(&world, allocator);
+            if (world.current(Encounter) != null) {
+                current = .battle;
+                ui.enterBattle();
+                return;
+            }
             const trigger = world.get(actor.Player, ?Transition);
             pending = .{ .trigger = trigger orelse return };
+        },
+        .battle => {
+            if (!ui.battle.update(&world)) return;
+            current = .play;
+            syncWorld();
+            return;
         },
     }
 
@@ -113,10 +125,18 @@ pub fn draw() void {
             zhu.batch.beginDraw(.black, .{});
             title.draw(&world);
         },
-        .play => render.draw(&world),
+        .play => {
+            render.draw(&world);
+            ui.draw(&world);
+        },
+        .battle => {
+            render.draw(&world);
+            const enemy = world.current(Encounter).?;
+            const encounter = world.get(enemy, Encounter);
+            ui.battle.draw(encounter.troop.name());
+        },
     }
 
-    if (current == .play) ui.draw(&world);
     fade.draw(zhu.camera.windowRect(), .black);
 }
 
