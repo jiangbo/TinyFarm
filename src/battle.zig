@@ -98,6 +98,8 @@ const StatStyle = struct {
     color: zhu.Color,
 };
 
+const Command = enum(u16) { fight, escape, attack, skill, guard, item };
+
 const layout: struct {
     panel: widget.Panel,
     party: struct {
@@ -115,11 +117,39 @@ const layout: struct {
             bar: widget.Panel,
         },
     },
-    back: widget.ClickButton,
+    commands: struct {
+        party: widget.ButtonGroup,
+        actor: widget.ButtonGroup,
+        repeat: zhu.input.Repeat,
+        highlightDuration: f32,
+        cursorPeriod: f64,
+        text: zhu.text.Option,
+        padding: f32,
+        selectedPadding: f32,
+        selected: zhu.Color,
+        pressed: zhu.Color,
+        cursor: zhu.Color,
+        cursorGap: f32,
+    },
 } = @import("zon/battle.zon");
 
-// 临时返回按钮占用右侧指令区，接入战斗菜单后移除。
-var back = layout.back;
+const panelOrigin = layout.panel.position;
+const maxCommands = @max(
+    layout.commands.party.items.len,
+    layout.commands.actor.items.len,
+);
+var partyCommands = layout.commands.party;
+var actorCommands = layout.commands.actor;
+var commands: *widget.ButtonGroup = undefined;
+var repeat: widget.Nav.Repeat = .{ .timer = layout.commands.repeat };
+var highlight: [maxCommands]f32 = undefined;
+
+fn showCommands(next: *widget.ButtonGroup) void {
+    commands = next;
+    commands.reset();
+    repeat.reset();
+    highlight = @splat(0);
+}
 
 pub fn init() void {
     ground = zhu.assets.loadImage(.battleGround, .{});
@@ -128,6 +158,7 @@ pub fn init() void {
 
 pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
     clearColor = world.getResource(resource.Map).clearColor();
+    showCommands(&partyCommands);
 
     // 当前敌群只含一种怪物，全组同步播放待机动画。
     // 在角色副本上调整动作和朝向，保留地图上的巡逻状态。
@@ -165,12 +196,39 @@ pub fn update(world: *ecs.World, delta: f32) bool {
         _ = member.sprite.animator.update(delta);
     }
 
-    const nav = widget.Nav.read(.press);
-    if (!back.update(layout.panel.position) and !nav.confirm and !nav.cancel) {
+    const nav = repeat.read(delta);
+    if (nav.cancel and commands == &actorCommands) {
+        showCommands(&partyCommands);
         return false;
     }
+    const event = commands.updateEnum(Command, panelOrigin, .{ .nav = nav });
+    const step = delta / layout.commands.highlightDuration;
+    for (commands.items, 0..) |_, i| {
+        const state = commands.buttonState(i);
+        const change = if (commandFocused(state)) step else -step;
+        highlight[i] = std.math.clamp(highlight[i] + change, 0, 1);
+    }
+    switch (event orelse return false) {
+        .fight => {
+            showCommands(&actorCommands);
+            return false;
+        },
+        .escape => return tryEscape(world),
+        // 当前只展示角色指令，行动结算随回合系统接入。
+        .attack, .skill, .guard, .item => return false,
+    }
+}
 
-    // 临时返回按逃跑结算，敌人归位后等待冷却结束再巡逻。
+fn escapeSucceeded() bool {
+    const forceEscape = true; // 临时必定成功，接入回合推进时移除。
+    if (forceEscape) return true;
+    return zhu.random.intMost(u8, 1, 100) <= 50;
+}
+
+fn tryEscape(world: *ecs.World) bool {
+    if (!escapeSucceeded()) return false;
+
+    // 敌人归位后等待冷却结束再巡逻。
     const enemy = world.takeCurrent(Encounter).?;
     const encounter = world.getPtr(enemy, Encounter);
     encounter.cooldown = 1;
@@ -204,12 +262,37 @@ pub fn draw() void {
 
 fn drawHud() void {
     layout.panel.draw(.zero);
-    const origin = layout.panel.position.add(layout.party.position);
+    const origin = panelOrigin.add(layout.party.position);
     for (members[0..memberCount], 0..) |*member, i| {
         const x = @as(f32, @floatFromInt(i)) * layout.party.step;
         drawMember(member, origin.addX(x));
     }
-    back.draw(layout.panel.position);
+    drawCommands();
+}
+
+fn commandFocused(state: widget.Button.State) bool {
+    return state != .normal and state != .disabled;
+}
+
+fn drawCommands() void {
+    const style = layout.commands;
+    const gap = zhu.text.measure(">", style.text).x + style.cursorGap;
+    for (commands.items, 0..) |button, i| {
+        const rect = button.shape.rect.offset(panelOrigin);
+        const progress = zhu.ease.cubeOut(highlight[i]);
+        const padding = std.math.lerp(style.padding, style.selectedPadding, progress);
+        const pos = zhu.Vector2.xy(rect.min.x + padding, rect.center().y);
+        var color = style.text.color.mix(style.selected, progress);
+        const state = commands.buttonState(i);
+        if (state == .pressed) color = style.pressed;
+        if (commandFocused(state)) {
+            const alpha = 1 - 0.65 * zhu.time.pingPong(style.cursorPeriod);
+            const cursor = style.cursor.withAlpha(alpha);
+            zhu.text.draw(">", pos, style.text.with(.color, cursor));
+        }
+        const text = button.label.toText();
+        zhu.text.draw(text, pos.addX(gap), style.text.with(.color, color));
+    }
 }
 
 fn drawMember(member: *const Member, pos: zhu.Vector2) void {

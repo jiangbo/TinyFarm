@@ -90,26 +90,85 @@
             },
         },
     },
-    .back = .{
-        .shape = .{ .rect = .{
-            .min = .{ .x = 520, .y = 32 },
-            .size = .{ .x = 112, .y = 32 },
-        } },
-        .cursor = .default,
-        .label = .{ .name = .@"common.back" },
-        .style = .{
-            .normal = .{
-                .paint = .{
-                    .background = .{ .r = 42, .g = 64, .b = 70 },
-                    .border = .{ .width = 1 },
+    .commands = .{
+        .party = .{
+            .wrap = .cycle,
+            .showSelected = .navigation,
+            .items = .{
+                .{
+                    .event = 0,
+                    .label = .{ .name = .@"battle.command.fight" },
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 516, .y = 4 },
+                        .size = .{ .x = 108, .y = 18 },
+                    } },
                 },
-            },
-            .pressed = .{
-                .paint = .{
-                    .background = .{ .r = 25, .g = 38, .b = 44 },
-                    .border = .{ .width = 1 },
+                .{
+                    .event = 1,
+                    .label = .{ .name = .@"battle.command.escape" },
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 516, .y = 24 },
+                        .size = .{ .x = 108, .y = 18 },
+                    } },
                 },
             },
         },
+        .actor = .{
+            .wrap = .cycle,
+            .showSelected = .navigation,
+            .items = .{
+                .{
+                    .event = 2,
+                    .label = .{ .name = .@"battle.command.attack" },
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 516, .y = 4 },
+                        .size = .{ .x = 108, .y = 18 },
+                    } },
+                },
+                .{
+                    .event = 3,
+                    .label = .{ .name = .@"battle.command.skill" },
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 516, .y = 24 },
+                        .size = .{ .x = 108, .y = 18 },
+                    } },
+                },
+                .{
+                    .event = 4,
+                    .label = .{ .name = .@"battle.command.guard" },
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 516, .y = 44 },
+                        .size = .{ .x = 108, .y = 18 },
+                    } },
+                },
+                .{
+                    .event = 5,
+                    .label = .{ .name = .@"battle.command.item" },
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 516, .y = 64 },
+                        .size = .{ .x = 108, .y = 18 },
+                    } },
+                },
+            },
+        },
+        .repeat = .{
+            .delay = 0.28,
+            .interval = 0.08,
+        },
+        .highlightDuration = 0.1,
+        .cursorPeriod = 0.8,
+        .text = .{
+            .anchor = .{ .x = 0, .y = 0.5 },
+            .color = .{ .r = 42, .g = 31, .b = 23 },
+            .shadow = .{
+                .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
+            },
+        },
+        .padding = 4,
+        .selectedPadding = 8,
+        .selected = .{ .r = 139, .g = 79, .b = 26 },
+        .pressed = .{ .r = 107, .g = 85, .b = 68 },
+        .cursor = .{ .r = 252, .g = 233, .b = 127 },
+        .cursorGap = 3,
     },
 }
