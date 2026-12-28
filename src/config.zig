@@ -133,6 +133,18 @@ pub const Troop = enum {
     }
 };
 
+pub const Skill = struct {
+    pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/skill.zon")));
+    const data = array.fromFields(Id, Skill, @import("zon/skill.zon"));
+
+    name: zhu.i18n.Name,
+    mpCost: i32,
+
+    pub fn get(id: Id) Skill {
+        return data.get(id);
+    }
+};
+
 pub const Enemy = struct {
     pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/enemy.zon")));
     const data = array.fromFields(Id, Enemy, @import("zon/enemy.zon"));
@@ -151,7 +163,7 @@ pub const Enemy = struct {
     };
 
     pub const Action = struct {
-        skill: []const u8,
+        skill: Skill.Id,
         rating: i32,
     };
 
@@ -349,6 +361,7 @@ pub const Actor = struct {
 
     name: zhu.i18n.Name,
     class: Class.Id,
+    skills: []const Skill.Id,
     initialLevel: u16 = 1,
     maxLevel: u16 = 99,
     portrait: ?zhu.Image.Name = null,

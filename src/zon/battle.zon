@@ -28,8 +28,8 @@
             },
         },
         .nameRect = .{
-            .min = .{ .x = 5, .y = 5 },
-            .size = .{ .x = 114, .y = 14 },
+            .min = .{ .x = 5, .y = 3 },
+            .size = .{ .x = 114, .y = 18 },
         },
         .name = .{
             .option = .{
@@ -90,73 +90,21 @@
             },
         },
     },
-    .commands = .{
-        .party = .{
-            .wrap = .cycle,
-            .showSelected = .navigation,
-            .items = .{
-                .{
-                    .event = 0,
-                    .label = .{ .name = .@"battle.command.fight" },
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 516, .y = 4 },
-                        .size = .{ .x = 108, .y = 18 },
-                    } },
-                },
-                .{
-                    .event = 1,
-                    .label = .{ .name = .@"battle.command.escape" },
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 516, .y = 24 },
-                        .size = .{ .x = 108, .y = 18 },
-                    } },
-                },
-            },
-        },
-        .actor = .{
-            .wrap = .cycle,
-            .showSelected = .navigation,
-            .items = .{
-                .{
-                    .event = 2,
-                    .label = .{ .name = .@"battle.command.attack" },
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 516, .y = 4 },
-                        .size = .{ .x = 108, .y = 18 },
-                    } },
-                },
-                .{
-                    .event = 3,
-                    .label = .{ .name = .@"battle.command.skill" },
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 516, .y = 24 },
-                        .size = .{ .x = 108, .y = 18 },
-                    } },
-                },
-                .{
-                    .event = 4,
-                    .label = .{ .name = .@"battle.command.guard" },
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 516, .y = 44 },
-                        .size = .{ .x = 108, .y = 18 },
-                    } },
-                },
-                .{
-                    .event = 5,
-                    .label = .{ .name = .@"battle.command.item" },
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 516, .y = 64 },
-                        .size = .{ .x = 108, .y = 18 },
-                    } },
-                },
-            },
-        },
+    .command = .{
         .repeat = .{
             .delay = 0.28,
             .interval = 0.08,
         },
         .highlightDuration = 0.1,
         .cursorPeriod = 0.8,
+        .cursorMinAlpha = 0.7,
+        .cursor = .{ .r = 42, .g = 31, .b = 23 },
+        .cursorGap = 3,
+        .padding = 4,
+        .selectedPadding = 8,
+        .selected = .{ .r = 139, .g = 79, .b = 26 },
+        .pressed = .{ .r = 107, .g = 85, .b = 68 },
+        .disabled = .{ .r = 133, .g = 112, .b = 90, .a = 153 },
         .text = .{
             .anchor = .{ .x = 0, .y = 0.5 },
             .color = .{ .r = 42, .g = 31, .b = 23 },
@@ -164,11 +112,118 @@
                 .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
             },
         },
-        .padding = 4,
-        .selectedPadding = 8,
-        .selected = .{ .r = 139, .g = 79, .b = 26 },
-        .pressed = .{ .r = 107, .g = 85, .b = 68 },
-        .cursor = .{ .r = 252, .g = 233, .b = 127 },
-        .cursorGap = 3,
+        .listText = .{
+            .anchor = .{ .x = 0, .y = 0.5 },
+            .scale = .{ .x = 0.625, .y = 0.625 },
+            .color = .{ .r = 42, .g = 31, .b = 23 },
+            .shadow = .{
+                .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
+            },
+        },
+        .sublabel = .{
+            .position = .{ .x = 100, .y = 8 },
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0.5 },
+                .spacing = -1,
+                .scale = .{ .x = 0.625, .y = 0.625 },
+                .color = .{ .r = 111, .g = 79, .b = 55, .a = 204 },
+                .shadow = .{
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
+                },
+            },
+        },
+    },
+    .partyMenu = .{
+        .wrap = .cycle,
+        .showSelected = .navigation,
+        .items = .{
+            .{
+                .event = 0,
+                .label = .{ .name = .@"battle.command.fight" },
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 521, .y = 7 },
+                    .size = .{ .x = 108, .y = 18 },
+                } },
+            },
+            .{
+                .event = 1,
+                .label = .{ .name = .@"battle.command.escape" },
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 521, .y = 27 },
+                    .size = .{ .x = 108, .y = 18 },
+                } },
+            },
+        },
+    },
+    .actorMenu = .{
+        .wrap = .cycle,
+        .showSelected = .navigation,
+        .items = .{
+            .{
+                .event = 2,
+                .label = .{ .name = .@"battle.command.attack" },
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 521, .y = 7 },
+                    .size = .{ .x = 108, .y = 18 },
+                } },
+            },
+            .{
+                .event = 3,
+                .label = .{ .name = .@"battle.command.skill" },
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 521, .y = 27 },
+                    .size = .{ .x = 108, .y = 18 },
+                } },
+            },
+            .{
+                .event = 4,
+                .label = .{ .name = .@"battle.command.guard" },
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 521, .y = 47 },
+                    .size = .{ .x = 108, .y = 18 },
+                } },
+            },
+            .{
+                .event = 5,
+                .label = .{ .name = .@"battle.command.item" },
+                .shape = .{ .rect = .{
+                    .min = .{ .x = 521, .y = 67 },
+                    .size = .{ .x = 108, .y = 18 },
+                } },
+            },
+        },
+    },
+    .skillMenu = .{
+        .buttons = .{
+            .wrap = .cycle,
+            .showSelected = .navigation,
+            .items = .{
+                .{
+                    .event = 6,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 521, .y = 7 },
+                        .size = .{ .x = 108, .y = 16 },
+                    } },
+                },
+                .{
+                    .event = 6,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 521, .y = 25 },
+                        .size = .{ .x = 108, .y = 16 },
+                    } },
+                },
+            },
+        },
+        .empty = .{
+            .position = .{ .x = 521, .y = 15 },
+            .text = .{ .name = .@"battle.list.no_skills" },
+            .option = .{
+                .anchor = .{ .x = 0, .y = 0.5 },
+                .scale = .{ .x = 0.625, .y = 0.625 },
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 68 },
+                },
+            },
+        },
     },
 }

@@ -98,7 +98,7 @@ const StatStyle = struct {
     color: zhu.Color,
 };
 
-const Command = enum(u16) { fight, escape, attack, skill, guard, item };
+const Command = enum(u16) { fight, escape, attack, skill, guard, item, selectSkill };
 
 const layout: struct {
     panel: widget.Panel,
@@ -117,36 +117,48 @@ const layout: struct {
             bar: widget.Panel,
         },
     },
-    commands: struct {
-        party: widget.ButtonGroup,
-        actor: widget.ButtonGroup,
+    command: struct {
         repeat: zhu.input.Repeat,
         highlightDuration: f32,
         cursorPeriod: f64,
-        text: zhu.text.Option,
+        cursorMinAlpha: f32,
+        cursor: zhu.Color,
+        cursorGap: f32,
         padding: f32,
         selectedPadding: f32,
         selected: zhu.Color,
         pressed: zhu.Color,
-        cursor: zhu.Color,
-        cursorGap: f32,
+        disabled: zhu.Color,
+        text: zhu.text.Option,
+        listText: zhu.text.Option,
+        sublabel: widget.Label,
+    },
+    partyMenu: widget.ButtonGroup,
+    actorMenu: widget.ButtonGroup,
+    skillMenu: struct {
+        buttons: widget.ButtonGroup,
+        empty: widget.Label,
     },
 } = @import("zon/battle.zon");
 
 const panelOrigin = layout.panel.position;
 const maxCommands = @max(
-    layout.commands.party.items.len,
-    layout.commands.actor.items.len,
+    layout.partyMenu.items.len,
+    layout.actorMenu.items.len,
+    layout.skillMenu.buttons.items.len,
 );
-var partyCommands = layout.commands.party;
-var actorCommands = layout.commands.actor;
+var partyMenu = layout.partyMenu;
+var actorMenu = layout.actorMenu;
+var skillMenu = layout.skillMenu.buttons;
+var lastSkillIndex: ?usize = null;
 var commands: *widget.ButtonGroup = undefined;
-var repeat: widget.Nav.Repeat = .{ .timer = layout.commands.repeat };
+var repeat: widget.Nav.Repeat = .{ .timer = layout.command.repeat };
 var highlight: [maxCommands]f32 = undefined;
 
-fn showCommands(next: *widget.ButtonGroup) void {
+fn showCommands(next: *widget.ButtonGroup, selected: ?usize) void {
     commands = next;
     commands.reset();
+    if (selected) |i| commands.selected = i;
     repeat.reset();
     highlight = @splat(0);
 }
@@ -158,7 +170,8 @@ pub fn init() void {
 
 pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
     clearColor = world.getResource(resource.Map).clearColor();
-    showCommands(&partyCommands);
+    showCommands(&partyMenu, null);
+    lastSkillIndex = null;
 
     // 当前敌群只含一种怪物，全组同步播放待机动画。
     // 在角色副本上调整动作和朝向，保留地图上的巡逻状态。
@@ -190,6 +203,21 @@ pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
     }
 }
 
+// 回合系统接入前，先由首位参战角色选择技能。
+fn actingMember() *const Member {
+    return &members[0];
+}
+
+fn showSkills() void {
+    const member = actingMember();
+    const skills = config.Actor.get(member.id).skills;
+    skillMenu.items = layout.skillMenu.buttons.items[0..skills.len];
+    for (skills, 0..) |id, i| {
+        skillMenu.setDisabled(i, member.mp < config.Skill.get(id).mpCost);
+    }
+    showCommands(&skillMenu, lastSkillIndex);
+}
+
 pub fn update(world: *ecs.World, delta: f32) bool {
     _ = monster.animator.update(delta);
     for (members[0..memberCount]) |*member| {
@@ -197,26 +225,30 @@ pub fn update(world: *ecs.World, delta: f32) bool {
     }
 
     const nav = repeat.read(delta);
-    if (nav.cancel and commands == &actorCommands) {
-        showCommands(&partyCommands);
+    if (nav.cancel) {
+        if (commands == &skillMenu) {
+            showCommands(&actorMenu, actorMenu.selected);
+        } else if (commands == &actorMenu) {
+            showCommands(&partyMenu, null);
+        }
         return false;
     }
     const event = commands.updateEnum(Command, panelOrigin, .{ .nav = nav });
-    const step = delta / layout.commands.highlightDuration;
+    const step = delta / layout.command.highlightDuration;
     for (commands.items, 0..) |_, i| {
         const state = commands.buttonState(i);
         const change = if (commandFocused(state)) step else -step;
         highlight[i] = std.math.clamp(highlight[i] + change, 0, 1);
     }
     switch (event orelse return false) {
-        .fight => {
-            showCommands(&actorCommands);
-            return false;
-        },
+        .fight => showCommands(&actorMenu, null),
         .escape => return tryEscape(world),
-        // 当前只展示角色指令，行动结算随回合系统接入。
-        .attack, .skill, .guard, .item => return false,
+        .skill => showSkills(),
+        // 先记住已确认的技能，目标选择和行动结算随回合系统接入。
+        .selectSkill => lastSkillIndex = skillMenu.selected,
+        .attack, .guard, .item => {},
     }
+    return false;
 }
 
 fn escapeSucceeded() bool {
@@ -275,23 +307,47 @@ fn commandFocused(state: widget.Button.State) bool {
 }
 
 fn drawCommands() void {
-    const style = layout.commands;
-    const gap = zhu.text.measure(">", style.text).x + style.cursorGap;
+    const style = layout.command;
+    const isSkill = commands == &skillMenu;
+    if (isSkill and skillMenu.items.len == 0) {
+        return layout.skillMenu.empty.draw(panelOrigin);
+    }
+    const option = if (isSkill) style.listText else style.text;
+    const gap = zhu.text.measure(">", option).x + style.cursorGap;
     for (commands.items, 0..) |button, i| {
         const rect = button.shape.rect.offset(panelOrigin);
         const progress = zhu.ease.cubeOut(highlight[i]);
         const padding = std.math.lerp(style.padding, style.selectedPadding, progress);
-        const pos = zhu.Vector2.xy(rect.min.x + padding, rect.center().y);
-        var color = style.text.color.mix(style.selected, progress);
+        const origin = rect.min.addX(padding);
+        const pos = origin.addY(rect.size.y * 0.5);
+        var color = option.color.mix(style.selected, progress);
         const state = commands.buttonState(i);
+        if (state == .disabled) color = style.disabled;
         if (state == .pressed) color = style.pressed;
         if (commandFocused(state)) {
-            const alpha = 1 - 0.65 * zhu.time.pingPong(style.cursorPeriod);
+            const blink = zhu.time.pingPong(style.cursorPeriod);
+            const alpha = std.math.lerp(1, style.cursorMinAlpha, blink);
             const cursor = style.cursor.withAlpha(alpha);
-            zhu.text.draw(">", pos, style.text.with(.color, cursor));
+            zhu.text.draw(">", pos, option.with(.color, cursor));
         }
-        const text = button.label.toText();
-        zhu.text.draw(text, pos.addX(gap), style.text.with(.color, color));
+        const label = option.with(.color, color);
+        if (isSkill) {
+            const id = config.Actor.get(actingMember().id).skills[i];
+            const skill = config.Skill.get(id);
+            zhu.text.drawI18n(skill.name, pos.addX(gap), label);
+            var cost = style.sublabel;
+            if (state == .disabled) {
+                cost.option.color = style.disabled;
+                cost.drawI18nNamed(.@"battle.skill.low_mp", .{
+                    .cost = skill.mpCost,
+                }, origin);
+            } else {
+                cost.option.color = cost.option.color.mix(style.selected, progress);
+                cost.drawFmt("MP {d}", .{skill.mpCost}, origin);
+            }
+        } else {
+            zhu.text.draw(button.label.toText(), pos.addX(gap), label);
+        }
     }
 }
 

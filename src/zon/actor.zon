@@ -2,6 +2,7 @@
     .player = .{
         .name = .@"actor.player.name",
         .class = .swordsman,
+        .skills = .{.bash},
         .initialLevel = 1,
         .maxLevel = 99,
         .portrait = null,
@@ -9,6 +10,7 @@
     .lyria = .{
         .name = .@"actor.lyria.name",
         .class = .mage,
+        .skills = .{ .fire_1, .thunder_1 },
         .initialLevel = 1,
         .maxLevel = 99,
         .portrait = .@"portrait/lyria",
@@ -16,6 +18,7 @@
     .tori = .{
         .name = .@"actor.tori.name",
         .class = .monk,
+        .skills = .{.heal_1},
         .initialLevel = 1,
         .maxLevel = 99,
         .portrait = .@"portrait/tori",

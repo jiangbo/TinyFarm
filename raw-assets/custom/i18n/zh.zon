@@ -1,6 +1,7 @@
 .{
     .{ .key = "action.backpack", .value = "背包" },
     .{ .key = "action.interact", .value = "交互" },
+    .{ .key = "battle.skill.low_mp", .value = "MP {cost} / 不足" },
     .{ .key = "scene.loading", .value = "加载中..." },
     .{ .key = "notice.gold_gained", .value = "获得 金币 {amount}" },
     .{ .key = "shop.failure.gold_overflow", .value = "金币已达上限。" },

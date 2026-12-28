@@ -1,0 +1,26 @@
+.{
+    .attack = .{
+        .name = .@"skill.attack.name",
+        .mpCost = 0,
+    },
+    .bash = .{
+        .name = .@"skill.bash.name",
+        .mpCost = 3,
+    },
+    .fire_1 = .{
+        .name = .@"skill.fire_1.name",
+        .mpCost = 4,
+    },
+    .thunder_1 = .{
+        .name = .@"skill.thunder_1.name",
+        .mpCost = 5,
+    },
+    .heal_1 = .{
+        .name = .@"skill.heal_1.name",
+        .mpCost = 4,
+    },
+    .poison_spit = .{
+        .name = .@"skill.poison_spit.name",
+        .mpCost = 0,
+    },
+}
