@@ -14,6 +14,41 @@
             },
         },
     },
+    .turnOrder = .{
+        .position = .{ .x = 6, .y = 6 },
+        .step = 33,
+        .frame = .{
+            .size = .{ .x = 30, .y = 30 },
+            .paint = .{
+                .background = .{ .r = 36, .g = 40, .b = 59, .a = 102 },
+                .border = .{
+                    .color = .{ .r = 65, .g = 72, .b = 104 },
+                },
+            },
+        },
+        .enemyBorder = .{ .r = 247, .g = 118, .b = 142 },
+        .currentBorder = .{ .r = 252, .g = 233, .b = 127 },
+        .currentOffset = .{ .x = 0, .y = -2 },
+        .badge = .{
+            .position = .{ .x = 20, .y = 20 },
+            .size = .{ .x = 11, .y = 11 },
+            .paint = .{
+                .background = .{ .r = 26, .g = 27, .b = 38, .a = 204 },
+                .border = .{
+                    .color = .{ .r = 252, .g = 233, .b = 127, .a = 238 },
+                },
+            },
+        },
+        .number = .{
+            .option = .{
+                .anchor = .{ .x = 0.5, .y = 0.5 },
+                .scale = .{ .x = 0.375, .y = 0.375 },
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 221 },
+                },
+            },
+        },
+    },
     .party = .{
         .position = .{ .x = 4, .y = 4 },
         .step = 128,
@@ -50,7 +85,7 @@
             .color = .{ .r = 247, .g = 118, .b = 142 },
         },
         .mp = .{
-            .position = .{ .x = 57, .y = 45 },
+            .position = .{ .x = 57, .y = 47 },
             .label = .@"common.mp",
             .color = .{ .r = 122, .g = 162, .b = 247 },
         },
@@ -79,7 +114,7 @@
             },
             .bar = .{
                 .position = .{ .x = 0, .y = 11 },
-                .size = .{ .x = 62, .y = 6 },
+                .size = .{ .x = 64, .y = 8 },
                 .paint = .{
                     .background = .{ .r = 26, .g = 27, .b = 38, .a = 204 },
                     .border = .{

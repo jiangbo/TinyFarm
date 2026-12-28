@@ -74,6 +74,22 @@ const Sprite = struct {
     }
 };
 
+const Turn = struct {
+    side: Side,
+    index: usize,
+    agi: i32,
+
+    fn faster(_: void, a: Turn, b: Turn) bool {
+        return a.agi > b.agi;
+    }
+};
+
+const maxMonsters = blk: {
+    var count: usize = 0;
+    for (std.enums.values(config.Troop)) |troop| count = @max(count, troop.count());
+    break :blk count;
+};
+
 const Member = struct {
     id: resource.Party.ActorId,
     sprite: Sprite,
@@ -87,6 +103,9 @@ var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
 var monster: Sprite = undefined;
+var monsterPortrait: zhu.Image = undefined;
+var turnOrder: [resource.Party.maxSlots + maxMonsters]Turn = undefined;
+var currentTurn: usize = undefined;
 var monsterCount: usize = undefined;
 var avatar: resource.Avatar = undefined;
 var members: [resource.Party.maxSlots]Member = undefined;
@@ -102,6 +121,16 @@ const Command = enum(u16) { fight, escape, attack, skill, guard, item, selectEnt
 
 const layout: struct {
     panel: widget.Panel,
+    turnOrder: struct {
+        position: zhu.Vector2,
+        step: f32,
+        frame: widget.Panel,
+        enemyBorder: zhu.Color,
+        currentBorder: zhu.Color,
+        currentOffset: zhu.Vector2,
+        badge: widget.Panel,
+        number: widget.Label,
+    },
     party: struct {
         position: zhu.Vector2,
         step: f32,
@@ -188,7 +217,10 @@ pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
     actor.facing = .right;
     const offset = world.get(enemy, component.render.Sprite).offset;
     monster = Sprite.init(actor, actor.animation(), offset);
-    monster.shadowOffset = troop.enemy().visual.shadowOffset;
+    const enemyConfig = troop.enemy();
+    monster.shadowOffset = enemyConfig.visual.shadowOffset;
+    actor.facing = .down;
+    monsterPortrait = monster.idle.image(actor.frameRow(), 0).?;
 
     // 按入战时已确认的外观和参战顺序展示队伍。
     avatar = world.getResource(resource.Avatar).*;
@@ -206,6 +238,23 @@ pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
             .mp = member.mp,
             .maxMp = stats.mmp,
         };
+        turnOrder[i] = .{ .side = .party, .index = i, .agi = @max(1, stats.agi) };
+    }
+
+    // 先填入队员再填入敌人，稳定排序使同敏捷单位保持入场顺序。
+    for (0..monsterCount) |i| {
+        turnOrder[memberCount + i] = .{
+            .side = .enemy,
+            .index = i,
+            .agi = @max(1, enemyConfig.stats.agi),
+        };
+    }
+    const order = turnOrder[0 .. memberCount + monsterCount];
+    std.mem.sort(Turn, order, {}, Turn.faster);
+    currentTurn = 0;
+    for (order) |turn| {
+        if (turn.side == .enemy or members[turn.index].hp > 0) break;
+        currentTurn += 1;
     }
 }
 
@@ -325,6 +374,7 @@ pub fn draw() void {
 }
 
 fn drawHud() void {
+    drawTurnOrder();
     layout.panel.draw(.zero);
     const origin = panelOrigin.add(layout.party.position);
     for (members[0..memberCount], 0..) |*member, i| {
@@ -332,6 +382,35 @@ fn drawHud() void {
         drawMember(member, origin.addX(x));
     }
     drawCommands();
+}
+
+fn drawTurnOrder() void {
+    const style = layout.turnOrder;
+    var pos = style.position;
+    for (turnOrder[0 .. memberCount + monsterCount], 0..) |turn, i| {
+        var frame = style.frame;
+        const current = i == currentTurn;
+        const origin = if (current) pos.add(style.currentOffset) else pos;
+        if (current) {
+            frame.paint.border.?.color = style.currentBorder;
+        } else if (turn.side == .enemy) {
+            frame.paint.border.?.color = style.enemyBorder;
+        }
+        frame.draw(origin);
+        const rect = zhu.Rect.init(origin.add(frame.position), frame.size);
+        const portrait = rect.pad(.all(frame.paint.border.?.width));
+        switch (turn.side) {
+            .party => drawPortrait(members[turn.index].id, portrait),
+            .enemy => {
+                zhu.batch.drawImageRect(monsterPortrait, portrait, .{});
+                const badge = style.badge;
+                badge.draw(origin);
+                const center = origin.add(badge.position).add(badge.size.scale(0.5));
+                style.number.drawFmt("{d}", .{turn.index + 1}, center);
+            },
+        }
+        pos = pos.addX(style.step);
+    }
 }
 
 fn commandFocused(state: widget.Button.State) bool {
@@ -403,14 +482,16 @@ fn drawMember(member: *const Member, pos: zhu.Vector2) void {
         style.name.drawText(avatar.memberName(member.id), rect.center());
     }
 
-    // 与背包一样缩放完整头像，保留高帽和发饰。
-    const portrait = style.portrait.offset(pos);
-    if (config.Actor.get(member.id).portrait) |image| {
-        zhu.batch.drawImageRect(zhu.image(image), portrait, .{});
-    } else avatar.drawPortrait(portrait.min, portrait.size.x);
-
+    drawPortrait(member.id, style.portrait.offset(pos));
     drawStat(pos, style.hp, member.hp, member.maxHp);
     drawStat(pos, style.mp, member.mp, member.maxMp);
+}
+
+// 与背包一样缩放完整头像，保留高帽和发饰。
+fn drawPortrait(id: resource.Party.ActorId, portrait: zhu.Rect) void {
+    if (config.Actor.get(id).portrait) |image| {
+        zhu.batch.drawImageRect(zhu.image(image), portrait, .{});
+    } else avatar.drawPortrait(portrait.min, portrait.size.x);
 }
 
 fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32) void {
