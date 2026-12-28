@@ -3269,6 +3269,7 @@
         .items = .{
             .{ .name = "farm", .path = "01_spring_journey.ogg" },
             .{ .name = "title", .path = "02_spring_fairy_tale.ogg" },
+            .{ .name = "battle", .path = "BATTLE BOSS 2.mp3" },
             .{ .name = "hover", .path = "Fantasy_UI (1).wav" },
             .{ .name = "click", .path = "Fantasy_UI (10).wav" },
             .{ .name = "hoe", .path = "shovel-stab.wav" },

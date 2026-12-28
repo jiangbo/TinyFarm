@@ -74,23 +74,52 @@ const Sprite = struct {
     }
 };
 
+const Member = struct {
+    id: resource.Party.ActorId,
+    sprite: Sprite,
+    hp: i32,
+    maxHp: i32,
+    mp: i32,
+    maxMp: i32,
+};
+
 var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
 var monster: Sprite = undefined;
 var monsterCount: usize = undefined;
 var avatar: resource.Avatar = undefined;
-var members: [resource.Party.maxSlots]Sprite = undefined;
+var members: [resource.Party.maxSlots]Member = undefined;
 var memberCount: usize = undefined;
 
-// 临时返回按钮，正式战斗界面接入后移除。
-var back: widget.Click = .{};
+const StatStyle = struct {
+    position: zhu.Vector2,
+    label: zhu.i18n.Name,
+    color: zhu.Color,
+};
 
-fn backRect() zhu.Rect {
-    const size = zhu.Vector2.xy(112, 32);
-    const origin = zhu.camera.place(size, .xy(0.5, 1));
-    return .init(origin.addXY(0, -16), size);
-}
+const layout: struct {
+    panel: widget.Panel,
+    party: struct {
+        position: zhu.Vector2,
+        step: f32,
+        card: widget.Panel,
+        nameRect: zhu.Rect,
+        name: widget.Label,
+        portrait: zhu.Rect,
+        hp: StatStyle,
+        mp: StatStyle,
+        stat: struct {
+            title: widget.Label,
+            value: widget.Label,
+            bar: widget.Panel,
+        },
+    },
+    back: widget.ClickButton,
+} = @import("zon/battle.zon");
+
+// 临时返回按钮占用右侧指令区，接入战斗菜单后移除。
+var back = layout.back;
 
 pub fn init() void {
     ground = zhu.assets.loadImage(.battleGround, .{});
@@ -113,17 +142,31 @@ pub fn enter(world: *const ecs.World, enemy: ecs.Entity) void {
 
     // 按入战时已确认的外观和参战顺序展示队伍。
     avatar = world.getResource(resource.Avatar).*;
-    const active = world.getResource(resource.Party).activeMembers();
+    const party = world.getResource(resource.Party);
+    const active = party.activeMembers();
     memberCount = active.len;
-    for (active, 0..) |id, i| members[i] = Sprite.member(id);
+    for (active, 0..) |id, i| {
+        const member = party.member(id);
+        const stats = party.status.get(id).stats;
+        members[i] = .{
+            .id = id,
+            .sprite = Sprite.member(id),
+            .hp = member.hp,
+            .maxHp = stats.mhp,
+            .mp = member.mp,
+            .maxMp = stats.mmp,
+        };
+    }
 }
 
 pub fn update(world: *ecs.World, delta: f32) bool {
     _ = monster.animator.update(delta);
-    for (members[0..memberCount]) |*member| _ = member.animator.update(delta);
+    for (members[0..memberCount]) |*member| {
+        _ = member.sprite.animator.update(delta);
+    }
 
     const nav = widget.Nav.read(.press);
-    if (!back.update(backRect(), .release) and !nav.confirm and !nav.cancel) {
+    if (!back.update(layout.panel.position) and !nav.confirm and !nav.cancel) {
         return false;
     }
 
@@ -153,13 +196,55 @@ pub fn draw() void {
         monster.draw(formationPosition(.enemy, i, monsterCount));
     }
     for (members[0..memberCount], 0..) |*member, i| {
-        member.draw(formationPosition(.party, i, memberCount));
+        member.sprite.draw(formationPosition(.party, i, memberCount));
     }
 
-    const rect = backRect();
-    const color: zhu.Color = if (back.pressed()) .rgb(25, 38, 44) else .rgb(42, 64, 70);
-    zhu.batch.drawShape(rect, .{ .color = color, .border = .{ .width = 1 } });
-    zhu.text.drawI18n(.@"common.back", rect.center(), .{ .anchor = .center });
+    drawHud();
+}
+
+fn drawHud() void {
+    layout.panel.draw(.zero);
+    const origin = layout.panel.position.add(layout.party.position);
+    for (members[0..memberCount], 0..) |*member, i| {
+        const x = @as(f32, @floatFromInt(i)) * layout.party.step;
+        drawMember(member, origin.addX(x));
+    }
+    back.draw(layout.panel.position);
+}
+
+fn drawMember(member: *const Member, pos: zhu.Vector2) void {
+    const style = layout.party;
+    style.card.draw(pos);
+    {
+        const rect = style.nameRect.offset(pos);
+        const previous = zhu.batch.useScissor(rect);
+        defer _ = zhu.batch.useScissor(previous);
+        style.name.drawText(avatar.memberName(member.id), rect.center());
+    }
+
+    // 与背包一样缩放完整头像，保留高帽和发饰。
+    const portrait = style.portrait.offset(pos);
+    if (config.Actor.get(member.id).portrait) |image| {
+        zhu.batch.drawImageRect(zhu.image(image), portrait, .{});
+    } else avatar.drawPortrait(portrait.min, portrait.size.x);
+
+    drawStat(pos, style.hp, member.hp, member.maxHp);
+    drawStat(pos, style.mp, member.mp, member.maxMp);
+}
+
+fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32) void {
+    const style = layout.party.stat;
+    const origin = pos.add(stat.position);
+    style.title.drawI18n(stat.label, origin);
+    style.value.drawFmt("{d}/{d}", .{ current, max }, origin);
+
+    const bar = style.bar;
+    bar.draw(origin);
+    const rect = zhu.Rect.init(origin.add(bar.position), bar.size);
+    var fill = rect.pad(.all(bar.paint.border.?.width));
+    const ratio = @as(f32, @floatFromInt(current)) / @as(f32, @floatFromInt(max));
+    fill.size.x *= @round(ratio * 100) / 100;
+    zhu.batch.drawShape(fill, .{ .color = stat.color });
 }
 
 fn formationPosition(side: Side, index: usize, count: usize) zhu.Vector2 {

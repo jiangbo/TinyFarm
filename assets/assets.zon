@@ -15820,6 +15820,7 @@
     },
     .audio = .{
         .{ .name = "axe", .path = "audio/1758d4d5161f2ca5.ogg" },
+        .{ .name = "battle", .path = "audio/7b1b38f06b17f4ae.ogg" },
         .{ .name = "click", .path = "audio/e0412866c46b2fe5.ogg" },
         .{ .name = "cow", .path = "audio/2172718f1af7a2b1.ogg" },
         .{ .name = "farm", .path = "audio/edb10c785a6d6f89.ogg" },

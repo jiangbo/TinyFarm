@@ -1,0 +1,115 @@
+.{
+    .panel = .{
+        .position = .{ .x = 0, .y = 256 },
+        .size = .{ .x = 640, .y = 104 },
+        .paint = .{
+            .image = .{ .name = .@"farm-rpg/UI/Inventory/inventory.png" },
+            .source = .{
+                .min = .{ .x = 0, .y = 64 },
+                .size = .{ .x = 48, .y = 48 },
+            },
+            .patch = .{
+                .min = .{ .x = 10, .y = 10 },
+                .max = .{ .x = 10, .y = 10 },
+            },
+        },
+    },
+    .party = .{
+        .position = .{ .x = 4, .y = 4 },
+        .step = 128,
+        .card = .{
+            .size = .{ .x = 124, .y = 88 },
+            .paint = .{
+                .image = .{ .name = .@"ui/portrait/frame" },
+                .patch = .{
+                    .min = .{ .x = 9, .y = 9 },
+                    .max = .{ .x = 9, .y = 9 },
+                },
+            },
+        },
+        .nameRect = .{
+            .min = .{ .x = 5, .y = 5 },
+            .size = .{ .x = 114, .y = 14 },
+        },
+        .name = .{
+            .option = .{
+                .anchor = .{ .x = 0.5, .y = 0.5 },
+                .color = .{ .r = 42, .g = 31, .b = 23 },
+                .shadow = .{
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
+                },
+            },
+        },
+        .portrait = .{
+            .min = .{ .x = 5, .y = 24 },
+            .size = .{ .x = 48, .y = 48 },
+        },
+        .hp = .{
+            .position = .{ .x = 57, .y = 24 },
+            .label = .@"common.hp",
+            .color = .{ .r = 247, .g = 118, .b = 142 },
+        },
+        .mp = .{
+            .position = .{ .x = 57, .y = 45 },
+            .label = .@"common.mp",
+            .color = .{ .r = 122, .g = 162, .b = 247 },
+        },
+        .stat = .{
+            .title = .{
+                .position = .{ .x = 0, .y = 5.5 },
+                .option = .{
+                    .anchor = .{ .x = 0, .y = 0.5 },
+                    .scale = .{ .x = 0.5, .y = 0.5 },
+                    .color = .{ .r = 111, .g = 79, .b = 55, .a = 204 },
+                    .shadow = .{
+                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
+                    },
+                },
+            },
+            .value = .{
+                .position = .{ .x = 62, .y = 5.5 },
+                .option = .{
+                    .anchor = .{ .x = 1, .y = 0.5 },
+                    .scale = .{ .x = 0.4375, .y = 0.4375 },
+                    .color = .{ .r = 42, .g = 31, .b = 23 },
+                    .shadow = .{
+                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
+                    },
+                },
+            },
+            .bar = .{
+                .position = .{ .x = 0, .y = 11 },
+                .size = .{ .x = 62, .y = 6 },
+                .paint = .{
+                    .background = .{ .r = 26, .g = 27, .b = 38, .a = 204 },
+                    .border = .{
+                        .width = 1,
+                        .color = .{ .r = 65, .g = 72, .b = 104 },
+                    },
+                },
+            },
+        },
+    },
+    .back = .{
+        .shape = .{ .rect = .{
+            .min = .{ .x = 520, .y = 32 },
+            .size = .{ .x = 112, .y = 32 },
+        } },
+        .cursor = .default,
+        .label = .{ .name = .@"common.back" },
+        .style = .{
+            .normal = .{
+                .paint = .{
+                    .background = .{ .r = 42, .g = 64, .b = 70 },
+                    .border = .{ .width = 1 },
+                },
+            },
+            .pressed = .{
+                .paint = .{
+                    .background = .{ .r = 25, .g = 38, .b = 44 },
+                    .border = .{ .width = 1 },
+                },
+            },
+        },
+    },
+}

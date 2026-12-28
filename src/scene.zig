@@ -94,6 +94,7 @@ pub fn update(delta: f32) void {
             render.update(&world, allocator);
             if (world.current(Encounter)) |enemy| {
                 current = .battle;
+                zhu.music.play(.battle, .{ .fadeIn = 0.2 });
                 battle.enter(&world, enemy);
                 return;
             }
@@ -103,6 +104,7 @@ pub fn update(delta: f32) void {
         .battle => {
             if (!battle.update(&world, delta)) return;
             current = .play;
+            zhu.music.play(.farm, .{ .fadeIn = 0.2 });
             syncWorld();
             return;
         },
