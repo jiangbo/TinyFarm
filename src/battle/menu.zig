@@ -1,0 +1,445 @@
+const std = @import("std");
+const zhu = @import("zhu");
+
+const config = @import("../config.zig");
+const resource = @import("../resource.zig");
+const State = @import("State.zig");
+const widget = zhu.extend.widget;
+
+const ButtonGroup = widget.ButtonGroup;
+const ActorId = resource.Party.ActorId;
+const Avatar = resource.Avatar;
+const Item = config.Item;
+const ItemId = Item.Id;
+
+pub const Request = enum { escape };
+
+var monsterPortrait: zhu.Image = undefined;
+
+const StatStyle = struct {
+    position: zhu.Vector2,
+    label: zhu.i18n.Name,
+    color: zhu.Color,
+};
+
+const layout: struct {
+    panel: widget.Panel,
+    turnOrder: struct {
+        position: zhu.Vector2,
+        step: f32,
+        frame: widget.Panel,
+        enemyBorder: zhu.Color,
+        currentBorder: zhu.Color,
+        currentOffset: zhu.Vector2,
+        badge: widget.Panel,
+        number: widget.Label,
+    },
+    party: struct {
+        position: zhu.Vector2,
+        step: f32,
+        card: widget.Panel,
+        nameRect: zhu.Rect,
+        name: widget.Label,
+        portrait: zhu.Rect,
+        hp: StatStyle,
+        mp: StatStyle,
+        stat: struct {
+            title: widget.Label,
+            value: widget.Label,
+            bar: widget.Panel,
+        },
+    },
+    command: struct {
+        highlightDuration: f32,
+        cursorPeriod: f64,
+        cursorMinAlpha: f32,
+        cursor: zhu.Color,
+        cursorGap: f32,
+        padding: f32,
+        selectedPadding: f32,
+        selected: zhu.Color,
+        pressed: zhu.Color,
+        disabled: zhu.Color,
+        text: zhu.text.Option,
+        listText: zhu.text.Option,
+        sublabel: widget.Label,
+    },
+    partyMenu: ButtonGroup,
+    actorMenu: ButtonGroup,
+    listMenu: struct {
+        noSkills: zhu.i18n.Name,
+        noItems: zhu.i18n.Name,
+        buttons: ButtonGroup,
+        empty: widget.Label,
+    },
+} = @import("menu.zon");
+
+const panelOrigin = layout.panel.position;
+
+const Menu = enum { party, actor, enemy, skill, item };
+const maxCommands = @max(
+    layout.partyMenu.items.len,
+    layout.actorMenu.items.len,
+    layout.listMenu.buttons.items.len,
+);
+
+// 队伍指令 → 角色指令 → 技能或物品 → 目标。
+var menuStack: [4]Menu = undefined;
+var depth: usize = 0;
+var highlight: [maxCommands]f32 = undefined;
+
+pub fn enter(portrait: zhu.Image) void {
+    monsterPortrait = portrait;
+    partyMenu.buttons.reset();
+    actorMenu.buttons.reset();
+    enemyMenu.lastIndex = null;
+    skillMenu.lastIndex = null;
+    itemMenu.lastItem = null;
+    depth = 0;
+    push(.party);
+}
+
+pub fn update(state: *const State, delta: f32) ?Request {
+    if (zhu.action.pressed(.cancel)) {
+        pop();
+        return null;
+    }
+    switch (currentMenu()) {
+        .party => return partyMenu.update(delta),
+        .actor => actorMenu.update(state, delta),
+        .enemy => enemyMenu.update(delta),
+        .skill => skillMenu.update(delta),
+        .item => itemMenu.update(delta),
+    }
+    return null;
+}
+
+pub fn draw(state: *const State) void {
+    drawTurnOrder(state);
+    layout.panel.draw(.zero);
+    const origin = panelOrigin.add(layout.party.position);
+    for (state.party.activeMembers(), 0..) |id, i| {
+        const x = @as(f32, @floatFromInt(i)) * layout.party.step;
+        drawMember(state, id, origin.addX(x));
+    }
+    switch (currentMenu()) {
+        .party => partyMenu.draw(),
+        .actor => actorMenu.draw(),
+        .enemy => enemyMenu.draw(state),
+        .skill => skillMenu.draw(state),
+        .item => itemMenu.draw(),
+    }
+}
+
+fn currentMenu() Menu {
+    return menuStack[depth - 1];
+}
+
+fn push(menu: Menu) void {
+    menuStack[depth] = menu;
+    depth += 1;
+    highlight = @splat(0);
+}
+
+// 重新打开列表时恢复上次确认的选择，出栈时保留父菜单的光标。
+fn pushList(menu: Menu, buttons: *ButtonGroup, selected: ?usize) void {
+    buttons.reset();
+    if (selected) |i| {
+        if (i < buttons.items.len and !buttons.isDisabled(i)) buttons.selected = i;
+    }
+    push(menu);
+}
+
+fn pop() void {
+    if (depth == 1) return;
+    depth -= 1;
+    highlight = @splat(0);
+}
+
+fn focused(state: widget.Button.State) bool {
+    return state != .normal and state != .disabled;
+}
+
+fn select(buttons: *ButtonGroup) ?usize {
+    const nav = widget.Nav.read(.press);
+    const event = buttons.update(panelOrigin, .{ .nav = nav });
+    return if (event != null) buttons.selected else null;
+}
+
+fn updateHighlight(buttons: *const ButtonGroup, delta: f32) void {
+    const step = delta / layout.command.highlightDuration;
+    for (buttons.items, 0..) |_, i| {
+        const change = if (focused(buttons.buttonState(i))) step else -step;
+        highlight[i] = std.math.clamp(highlight[i] + change, 0, 1);
+    }
+}
+
+fn drawButtons(buttons: *const ButtonGroup) void {
+    for (buttons.items, 0..) |button, i| {
+        const row = beginRow(buttons, i, layout.command.text);
+        row.name.drawText(button.label.toText(), row.origin);
+    }
+}
+
+const Row = struct {
+    origin: zhu.Vector2,
+    name: widget.Label,
+    value: widget.Label,
+};
+
+fn beginRow(group: *const ButtonGroup, i: usize, text: zhu.text.Option) Row {
+    const style = layout.command;
+    const rect = group.items[i].shape.rect.offset(panelOrigin);
+    const progress = zhu.ease.cubeOut(highlight[i]);
+    const padding = std.math.lerp(style.padding, style.selectedPadding, progress);
+    const origin = rect.min.addX(padding);
+    const y = rect.size.y * 0.5;
+    const state = group.buttonState(i);
+    var color = text.color.mix(style.selected, progress);
+    if (state == .disabled) color = style.disabled;
+    if (state == .pressed) color = style.pressed;
+    if (focused(state)) {
+        const blink = zhu.time.pingPong(style.cursorPeriod);
+        const alpha = std.math.lerp(1, style.cursorMinAlpha, blink);
+        const cursor = style.cursor.withAlpha(alpha);
+        zhu.text.draw(">", origin.addY(y), text.with(.color, cursor));
+    }
+    const gap = zhu.text.measure(">", text).x + style.cursorGap;
+    var value = style.sublabel;
+    const tint = value.option.color.mix(style.selected, progress);
+    value.option.color = if (state == .disabled) style.disabled else tint;
+    return .{
+        .origin = origin,
+        .name = .{ .position = .xy(gap, y), .option = text.with(.color, color) },
+        .value = value,
+    };
+}
+
+const partyMenu = struct {
+    const Command = enum(u16) { fight, escape };
+
+    var buttons = layout.partyMenu;
+
+    fn update(delta: f32) ?Request {
+        const nav = widget.Nav.read(.press);
+        const event = buttons.updateEnum(Command, panelOrigin, .{ .nav = nav });
+        updateHighlight(&buttons, delta);
+        switch (event orelse return null) {
+            .fight => push(.actor),
+            .escape => return .escape,
+        }
+        return null;
+    }
+
+    fn draw() void {
+        drawButtons(&buttons);
+    }
+};
+
+const actorMenu = struct {
+    const Command = enum(u16) { attack, skill, guard, item };
+
+    var buttons = layout.actorMenu;
+
+    fn update(state: *const State, delta: f32) void {
+        const nav = widget.Nav.read(.press);
+        const event = buttons.updateEnum(Command, panelOrigin, .{ .nav = nav });
+        updateHighlight(&buttons, delta);
+        switch (event orelse return) {
+            .attack => enemyMenu.enter(state),
+            .skill => skillMenu.enter(state),
+            .item => itemMenu.enter(state),
+            .guard => {},
+        }
+    }
+
+    fn draw() void {
+        drawButtons(&buttons);
+    }
+};
+
+const enemyMenu = struct {
+    var buttons = layout.listMenu.buttons;
+    var lastIndex: ?usize = null;
+
+    fn enter(state: *const State) void {
+        buttons.items = layout.listMenu.buttons.items[0..state.enemyTroop.count()];
+        for (state.monsterHp[0..buttons.items.len], 0..) |hp, i| {
+            buttons.setDisabled(i, hp <= 0);
+        }
+        pushList(.enemy, &buttons, lastIndex);
+    }
+
+    fn update(delta: f32) void {
+        const selected = select(&buttons);
+        updateHighlight(&buttons, delta);
+        if (selected) |i| lastIndex = i;
+    }
+
+    fn draw(state: *const State) void {
+        const enemy = state.enemyTroop.enemy();
+        const name = zhu.i18n.get(enemy.name);
+        for (buttons.items, 0..) |_, i| {
+            const row = beginRow(&buttons, i, layout.command.listText);
+            if (i == 0) {
+                row.name.drawText(name, row.origin);
+            } else {
+                row.name.drawFmt("{s} {d}", .{ name, i + 1 }, row.origin);
+            }
+            if (buttons.isDisabled(i)) {
+                row.value.drawI18n(.@"battle.target.ko", row.origin);
+            } else {
+                const hp = state.monsterHp[i];
+                row.value.drawFmt("{d}/{d}", .{ hp, enemy.stats.mhp }, row.origin);
+            }
+        }
+    }
+};
+
+const skillMenu = struct {
+    var buttons = layout.listMenu.buttons;
+    var lastIndex: ?usize = null;
+
+    fn enter(state: *const State) void {
+        const actor = state.actingMemberId();
+        const mp = state.party.member(actor).mp;
+        const skills = config.Actor.get(actor).skills;
+        buttons.items = layout.listMenu.buttons.items[0..skills.len];
+        for (skills, 0..) |id, i| {
+            buttons.setDisabled(i, mp < config.Skill.get(id).mpCost);
+        }
+        pushList(.skill, &buttons, lastIndex);
+    }
+
+    fn update(delta: f32) void {
+        const selected = select(&buttons);
+        updateHighlight(&buttons, delta);
+        if (selected) |i| lastIndex = i;
+    }
+
+    fn draw(state: *const State) void {
+        const list = layout.listMenu;
+        const skills = config.Actor.get(state.actingMemberId()).skills;
+        if (skills.len == 0) return list.empty.drawI18n(list.noSkills, panelOrigin);
+        for (skills, 0..) |id, i| {
+            const row = beginRow(&buttons, i, layout.command.listText);
+            const skill = config.Skill.get(id);
+            row.name.drawI18n(skill.name, row.origin);
+            if (buttons.isDisabled(i)) {
+                row.value.drawI18nNamed(.@"battle.skill.low_mp", .{
+                    .cost = skill.mpCost,
+                }, row.origin);
+            } else {
+                row.value.drawFmt("MP {d}", .{skill.mpCost}, row.origin);
+            }
+        }
+    }
+};
+
+const itemMenu = struct {
+    var buttons = layout.listMenu.buttons;
+    var items: [layout.listMenu.buttons.items.len]Item.Stack = undefined;
+    var lastItem: ?ItemId = null;
+
+    fn enter(state: *const State) void {
+        var len: usize = 0;
+        var selected: ?usize = null;
+        for (std.enums.values(ItemId)) |id| {
+            if (Item.get(id).battleUse == null) continue;
+            const count = state.inventory.bag.count(id);
+            if (count == 0) continue;
+            if (id == lastItem) selected = len;
+            items[len] = .init(id, @intCast(count));
+            len += 1;
+        }
+        buttons.items = layout.listMenu.buttons.items[0..len];
+        pushList(.item, &buttons, selected);
+    }
+
+    fn update(delta: f32) void {
+        const selected = select(&buttons);
+        updateHighlight(&buttons, delta);
+        if (selected) |i| lastItem = items[i].item;
+    }
+
+    fn draw() void {
+        const list = layout.listMenu;
+        const visible = items[0..buttons.items.len];
+        if (visible.len == 0) return list.empty.drawI18n(list.noItems, panelOrigin);
+        for (visible, 0..) |stack, i| {
+            const row = beginRow(&buttons, i, layout.command.listText);
+            row.name.drawI18n(Item.get(stack.item).name, row.origin);
+            row.value.drawFmt("x{d}", .{stack.count}, row.origin);
+        }
+    }
+};
+
+fn drawTurnOrder(state: *const State) void {
+    const style = layout.turnOrder;
+    var pos = style.position;
+    const active = state.party.activeMembers();
+    const count = active.len + state.enemyTroop.count();
+    for (state.turnOrder[0..count], 0..) |turn, i| {
+        var frame = style.frame;
+        const current = i == state.currentTurn;
+        const origin = if (current) pos.add(style.currentOffset) else pos;
+        if (current) {
+            frame.paint.border.?.color = style.currentBorder;
+        } else if (turn.side == .enemy) {
+            frame.paint.border.?.color = style.enemyBorder;
+        }
+        frame.draw(origin);
+        const rect = zhu.Rect.init(origin.add(frame.position), frame.size);
+        const portrait = rect.pad(.all(frame.paint.border.?.width));
+        switch (turn.side) {
+            .party => drawPortrait(&state.avatar, active[turn.index], portrait),
+            .enemy => {
+                zhu.batch.drawImageRect(monsterPortrait, portrait, .{});
+                const badge = style.badge;
+                badge.draw(origin);
+                const center = origin.add(badge.position).add(badge.size.scale(0.5));
+                style.number.drawFmt("{d}", .{turn.index + 1}, center);
+            },
+        }
+        pos = pos.addX(style.step);
+    }
+}
+
+fn drawMember(state: *const State, id: ActorId, pos: zhu.Vector2) void {
+    const style = layout.party;
+    style.card.draw(pos);
+    {
+        const rect = style.nameRect.offset(pos);
+        const previous = zhu.batch.useScissor(rect);
+        defer _ = zhu.batch.useScissor(previous);
+        style.name.drawText(state.avatar.memberName(id), rect.center());
+    }
+
+    drawPortrait(&state.avatar, id, style.portrait.offset(pos));
+    const member = state.party.member(id);
+    const stats = state.party.status.get(id).stats;
+    drawStat(pos, style.hp, member.hp, stats.mhp);
+    drawStat(pos, style.mp, member.mp, stats.mmp);
+}
+
+// 与背包一样缩放完整头像，保留高帽和发饰。
+fn drawPortrait(avatar: *const Avatar, id: ActorId, portrait: zhu.Rect) void {
+    if (config.Actor.get(id).portrait) |image| {
+        zhu.batch.drawImageRect(zhu.image(image), portrait, .{});
+    } else avatar.drawPortrait(portrait.min, portrait.size.x);
+}
+
+fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32) void {
+    const style = layout.party.stat;
+    const origin = pos.add(stat.position);
+    style.title.drawI18n(stat.label, origin);
+    style.value.drawFmt("{d}/{d}", .{ current, max }, origin);
+
+    const bar = style.bar;
+    bar.draw(origin);
+    const rect = zhu.Rect.init(origin.add(bar.position), bar.size);
+    var fill = rect.pad(.all(bar.paint.border.?.width));
+    const ratio = @as(f32, @floatFromInt(current)) / @as(f32, @floatFromInt(max));
+    fill.size.x *= @round(ratio * 100) / 100;
+    zhu.batch.drawShape(fill, .{ .color = stat.color });
+}

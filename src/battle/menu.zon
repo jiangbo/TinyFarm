@@ -126,10 +126,6 @@
         },
     },
     .command = .{
-        .repeat = .{
-            .delay = 0.28,
-            .interval = 0.08,
-        },
         .highlightDuration = 0.1,
         .cursorPeriod = 0.8,
         .cursorMinAlpha = 0.7,
@@ -194,7 +190,7 @@
         .showSelected = .navigation,
         .items = .{
             .{
-                .event = 2,
+                .event = 0,
                 .label = .{ .name = .@"battle.command.attack" },
                 .shape = .{ .rect = .{
                     .min = .{ .x = 521, .y = 7 },
@@ -202,7 +198,7 @@
                 } },
             },
             .{
-                .event = 3,
+                .event = 1,
                 .label = .{ .name = .@"battle.command.skill" },
                 .shape = .{ .rect = .{
                     .min = .{ .x = 521, .y = 27 },
@@ -210,7 +206,7 @@
                 } },
             },
             .{
-                .event = 4,
+                .event = 2,
                 .label = .{ .name = .@"battle.command.guard" },
                 .shape = .{ .rect = .{
                     .min = .{ .x = 521, .y = 47 },
@@ -218,7 +214,7 @@
                 } },
             },
             .{
-                .event = 5,
+                .event = 3,
                 .label = .{ .name = .@"battle.command.item" },
                 .shape = .{ .rect = .{
                     .min = .{ .x = 521, .y = 67 },
@@ -233,16 +229,23 @@
             .showSelected = .navigation,
             .items = .{
                 .{
-                    .event = 6,
+                    .event = 0,
                     .shape = .{ .rect = .{
                         .min = .{ .x = 521, .y = 7 },
                         .size = .{ .x = 108, .y = 16 },
                     } },
                 },
                 .{
-                    .event = 6,
+                    .event = 0,
                     .shape = .{ .rect = .{
                         .min = .{ .x = 521, .y = 25 },
+                        .size = .{ .x = 108, .y = 16 },
+                    } },
+                },
+                .{
+                    .event = 0,
+                    .shape = .{ .rect = .{
+                        .min = .{ .x = 521, .y = 43 },
                         .size = .{ .x = 108, .y = 16 },
                     } },
                 },
