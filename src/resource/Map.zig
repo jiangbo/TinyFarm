@@ -76,6 +76,10 @@ pub fn init(gpa: Allocator, id: component.map.Id, grid: spatial.Grid) Map {
     return .{ .id = id, .grid = grid, .tiles = tiles };
 }
 
+pub fn clearColor(self: *const Map) zhu.Color {
+    return self.props.backgroundColor orelse .rgb(64, 144, 215);
+}
+
 pub fn bindSoil(self: *Map, sets: []const tiled.TileSet) void {
     std.debug.assert(self.soil == null);
     for (sets) |*set| {

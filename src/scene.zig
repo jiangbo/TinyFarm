@@ -123,19 +123,12 @@ pub fn draw() void {
     }
 
     switch (current) {
-        .title => {
-            zhu.batch.beginDraw(.black, .{});
-            title.draw(&world);
-        },
+        .title => title.draw(&world),
         .play => {
             render.draw(&world);
             ui.draw(&world);
         },
-        .battle => {
-            zhu.batch.beginDraw(.black, .{});
-            _ = zhu.batch.useCamera(.window);
-            battle.draw();
-        },
+        .battle => battle.draw(),
     }
 
     fade.draw(zhu.camera.windowRect(), .black);

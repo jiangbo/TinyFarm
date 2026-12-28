@@ -70,6 +70,8 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 }
 
 pub fn draw(world: *const ecs.World) void {
+    zhu.batch.beginDraw(.black, .{});
+
     // 创建角色占满整个画面，读档窗口则叠在主菜单上。
     if (page == .create) return avatar.draw();
     zhu.batch.drawImage(background, .zero, .{

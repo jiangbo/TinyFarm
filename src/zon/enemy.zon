@@ -23,7 +23,6 @@
         .visual = .{
             .sprite = "goblin",
             .idle = "idle_right",
-            .scale = 2.0,
         },
     },
     .gnome = .{
@@ -47,7 +46,6 @@
         .visual = .{
             .sprite = "gnome",
             .idle = "idle_right",
-            .scale = 2.0,
         },
     },
     .slime = .{
@@ -71,7 +69,6 @@
         .visual = .{
             .sprite = "slime",
             .idle = "idle_right",
-            .scale = 2.0,
             .shadowOffset = .{ .x = 0.0, .y = -8.0 },
         },
     },

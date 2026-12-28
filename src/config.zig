@@ -117,6 +117,14 @@ pub const Troop = enum {
     @"troop.goblin_pair",
     @"troop.gnome_pair",
 
+    pub fn enemy(self: Troop) Enemy {
+        return Enemy.get(switch (self) {
+            .@"troop.slime" => .slime,
+            .@"troop.goblin_pair" => .goblin,
+            .@"troop.gnome_pair" => .gnome,
+        });
+    }
+
     pub fn count(self: Troop) usize {
         return switch (self) {
             .@"troop.slime" => 3,
@@ -150,7 +158,6 @@ pub const Enemy = struct {
     pub const Visual = struct {
         sprite: []const u8,
         idle: []const u8,
-        scale: f32 = 1,
         shadowOffset: zhu.Vector2 = .zero,
     };
 
