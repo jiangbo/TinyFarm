@@ -145,6 +145,9 @@ pub fn update(world: *World, delta: f32) State.Outcome {
             .skill => |skill| {
                 if (!state.useSkill(skill.id, skill.target)) return .ongoing;
             },
+            .item => |item| {
+                if (!state.useItem(item.id, item.target)) return .ongoing;
+            },
             .guard => state.guarding.insert(id),
             .escape => {
                 if (zhu.random.intMost(u8, 1, 100) <= 50) {

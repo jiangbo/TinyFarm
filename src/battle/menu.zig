@@ -14,6 +14,7 @@ const ItemId = Item.Id;
 pub const Request = union(enum) {
     attack: usize,
     skill: struct { id: config.Skill.Id, target: usize },
+    item: struct { id: ItemId, target: usize },
     guard,
     escape,
 };
@@ -340,7 +341,7 @@ const targetMenu = struct {
                 const id = config.Actor.get(actor).skills[cursor.skill.?];
                 return .{ .skill = .{ .id = id, .target = index } };
             },
-            .item => return null,
+            .item => return .{ .item = .{ .id = cursor.item.?, .target = index } },
             else => unreachable,
         }
     }

@@ -49,7 +49,7 @@ monsters: [maxMonsters]struct {
 partyStatuses: [Party.maxSlots]Statuses = @splat(.{}),
 avatar: Avatar,
 party: *Party,
-inventory: *const Inventory,
+inventory: *Inventory,
 turnOrder: [Party.maxSlots + maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
 round: u32 = 1,
@@ -243,6 +243,18 @@ pub fn useSkill(self: *Self, id: Skill.Id, target: usize) bool {
             statuses.insert(effect.status);
         }
     }
+    return true;
+}
+
+pub fn useItem(self: *Self, id: config.Item.Id, target: usize) bool {
+    const use = config.Item.get(id).battleUse orelse return false;
+    std.debug.assert(use.scope == .oneAlly);
+    const members = self.party.activeMembers();
+    if (target >= members.len) return false;
+    const member = members[target];
+    if (self.party.member(member).hp <= 0) return false;
+    if (!self.inventory.use(id, 1)) return false;
+    self.party.recoverHp(member, @intCast(use.recoverHp));
     return true;
 }
 
