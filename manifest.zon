@@ -49,6 +49,7 @@
     .icon = "raw-assets/custom/icon.png",
     .atlas = .{
         .circle = 16,
+        .reserved = .{ .w = 128, .h = 64 },
         .include = .{"custom/"},
         .exclude = .{
             "custom/cursor.png",

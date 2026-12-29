@@ -25,7 +25,9 @@
 | `raw-assets/custom/cursor.png` | 鼠标光标 |
 | `raw-assets/custom/icon.png` | 窗口、网页和打包图标的原图 |
 
-图集工具按 `manifest.zon` 中的 `.atlas.circle = 16` 生成白色圆图，供基础绘制使用。
+图集工具按 `manifest.zon` 中的 `.atlas.circle = 16` 生成白色圆图 `ZhuYuCircle`，
+供基础绘制使用。`.atlas.reserved` 为战斗头像和待机帧预留 128×64 的
+`ZhuYuReserved` 区域。
 
 重新生成资产需要将这些工具放到 `PATH` 中：
 

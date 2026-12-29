@@ -17,6 +17,14 @@ const Actor = component.actor.Actor;
 const scale = 2;
 const spriteSize = zhu.Vector2.all(32 * scale);
 
+// 预留区左半边放头像，右半边按两行两列放朝左的待机帧。
+const playerAtlas = zhu.image(.ZhuYuReserved);
+const playerParts = zhu.Sheet.init(playerAtlas, .all(64));
+const playerPortrait = playerParts.get(0);
+const playerFrames = zhu.Sheet.init(playerParts.get(1), .all(32));
+const playerActor: Actor = .{ .facing = .left, .rows = config.player.rows };
+const playerIdle = config.player.animations.idle.?;
+
 const Sprite = struct {
     idle: zhu.Animation,
     animator: zhu.Animator,
@@ -38,9 +46,7 @@ const Sprite = struct {
     fn member(id: ActorId) Sprite {
         const npc = switch (id) {
             .player => {
-                const player = config.player;
-                const actor: Actor = .{ .facing = .left, .rows = player.rows };
-                return Sprite.init(actor, player.animations.idle.?, player.offset);
+                return Sprite.init(playerActor, playerIdle, config.player.offset);
             },
             .lyria => config.characters.lyria,
             .tori => config.characters.tori,
@@ -73,22 +79,13 @@ const Sprite = struct {
         }
 
         const tint: zhu.Color = if (targeted) style.tint else .white;
-        // 主角的动画只提供帧号，各外观图层由 Avatar 取图。
         const frame = self.animator.frameIndex();
-        if (self.idle.image(self.row, frame)) |image| {
-            zhu.batch.drawImage(image, origin, .{
-                .size = spriteSize,
-                .color = tint,
-                .flip = .{ .x = self.flip },
-            });
-        } else {
-            state.avatar.draw(origin, .{
-                .pose = .{ .row = self.row },
-                .frame = frame,
-                .size = spriteSize,
-                .color = tint,
-            });
-        }
+        const image = self.idle.image(self.row, frame);
+        zhu.batch.drawImage(image orelse playerFrames.get(frame), origin, .{
+            .size = spriteSize,
+            .color = tint,
+            .flip = .{ .x = self.flip },
+        });
     }
 };
 
@@ -99,17 +96,17 @@ var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
 var monster: Sprite = undefined;
-var portraitCanvas: zhu.graphics.RenderTarget = .{};
-var portraitPending = false;
+var playerCanvas: zhu.graphics.RenderTarget = .{};
+var playerPending = false;
 
 pub fn init() void {
     ground = zhu.assets.loadImage(.battleGround, .{});
     backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
-    portraitCanvas = zhu.graphics.createRenderTarget(.all(64), .nearest);
+    playerCanvas = zhu.graphics.createRenderTarget(playerAtlas.size, .nearest);
 }
 
 pub fn deinit() void {
-    portraitCanvas.deinit();
+    playerCanvas.deinit();
 }
 
 pub fn enter(world: *const World, enemy: ecs.Entity) void {
@@ -129,8 +126,8 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     monster = Sprite.init(actor, actor.animation(), offset);
     monster.shadowOffset = troop.enemy().visual.shadowOffset;
     actor.facing = .down;
-    portraitPending = true;
-    menu.enter(portraitCanvas.image, monster.idle.image(actor.frameRow(), 0).?);
+    playerPending = true;
+    menu.enter(playerPortrait, monster.idle.image(actor.frameRow(), 0).?);
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
 }
@@ -190,13 +187,20 @@ fn leave(world: *World) State.Outcome {
 
 pub fn draw() void {
     // 战斗期间外观固定，图集加载完成后只合成一次。
-    if (portraitPending) {
-        zhu.batch.beginDraw(.all(0), .{ .target = &portraitCanvas });
+    if (playerPending and playerAtlas.isReady()) {
+        zhu.batch.beginDraw(.all(0), .{ .target = &playerCanvas });
         _ = zhu.batch.useCamera(.window);
-        if (zhu.assets.staticAtlas().isReady()) {
-            state.avatar.drawPortrait(.zero, portraitCanvas.image.size.x);
-            portraitPending = false;
+        state.avatar.drawPortrait(.zero, playerPortrait.size.x);
+        for (playerIdle.clip) |frame| {
+            const image = playerFrames.get(frame.index);
+            state.avatar.draw(image.offset.sub(playerAtlas.offset), .{
+                .pose = .{ .row = playerActor.frameRow() },
+                .frame = frame.index,
+                .size = image.size,
+            });
         }
+        zhu.batch.copyImage(playerCanvas.image, playerAtlas);
+        playerPending = false;
         zhu.batch.beginTarget(clearColor, .{});
     } else {
         zhu.batch.beginDraw(clearColor, .{});

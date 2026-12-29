@@ -13,7 +13,7 @@ fn init(allocator: std.mem.Allocator) void {
             zhu.panic("invalid assets pack: {}", .{err});
     }
     zhu.camera.main.snap = true;
-    zhu.batch.init(&commandBuffer, zhu.image(.circle));
+    zhu.batch.init(&commandBuffer, zhu.image(.ZhuYuCircle));
     zhu.audio.init(&soundBuffer, .{ .sampleRate = 11025 });
 
     zhu.text.static.loadBitmap(zhu.path(.font), .{});
