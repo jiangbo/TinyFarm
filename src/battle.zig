@@ -141,7 +141,10 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     if (state.actingMemberId()) |id| {
         focusTimer.update(delta);
         switch (menu.update(&state, delta) orelse return .ongoing) {
-            .attack => |target| state.playerAttack(target),
+            .attack => |target| state.attack(target),
+            .skill => |skill| {
+                if (!state.useSkill(skill.id, skill.target)) return .ongoing;
+            },
             .guard => state.guarding.insert(id),
             .escape => {
                 if (zhu.random.intMost(u8, 1, 100) <= 50) {
@@ -151,7 +154,7 @@ pub fn update(world: *World, delta: f32) State.Outcome {
             },
         }
     } else {
-        state.enemyAttack();
+        state.enemyAction();
     }
     state.advanceTurn();
     if (state.outcome != .ongoing) return leave(world);

@@ -11,7 +11,12 @@ const ActorId = resource.Party.ActorId;
 const Item = config.Item;
 const ItemId = Item.Id;
 
-pub const Request = union(enum) { attack: usize, guard, escape };
+pub const Request = union(enum) {
+    attack: usize,
+    skill: struct { id: config.Skill.Id, target: usize },
+    guard,
+    escape,
+};
 
 var playerPortrait: zhu.Image = undefined;
 var monsterPortrait: zhu.Image = undefined;
@@ -310,10 +315,7 @@ const targetMenu = struct {
             .oneEnemy => .enemy,
             .oneAlly => .party,
         };
-        const count = switch (side) {
-            .enemy => state.enemyTroop.count(),
-            .party => state.party.activeMembers().len,
-        };
+        const count = state.unitCount(side);
         buttons.items = layout.listMenu.buttons.items[0..count];
         for (0..count) |i| buttons.setDisabled(i, state.hp(side, i) <= 0);
 
@@ -329,10 +331,18 @@ const targetMenu = struct {
         const selected = select(&buttons);
         updateHighlight(&buttons, delta);
         const index = selected orelse return null;
-        const cursor = cursors.getPtr(state.actingMemberId().?);
+        const actor = state.actingMemberId().?;
+        const cursor = cursors.getPtr(actor);
         cursor.target = .{ .side = side, .index = index };
-        if (menuStack[depth - 2] != .actor) return null;
-        return .{ .attack = index };
+        switch (menuStack[depth - 2]) {
+            .actor => return .{ .attack = index },
+            .skill => {
+                const id = config.Actor.get(actor).skills[cursor.skill.?];
+                return .{ .skill = .{ .id = id, .target = index } };
+            },
+            .item => return null,
+            else => unreachable,
+        }
     }
 
     fn draw(state: *const State) void {

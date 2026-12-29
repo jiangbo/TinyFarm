@@ -145,10 +145,18 @@ pub const Skill = struct {
     name: zhu.i18n.Name,
     mpCost: i32,
     scope: Scope,
-    physical: ?struct {
-        atkFactor: i32,
-        defFactor: i32,
+    effect: union(enum) {
+        physical,
+        magical: i32,
+        heal,
+        none,
+    },
+    addStatus: ?struct {
+        status: Status,
+        chancePercent: u8,
     } = null,
+
+    pub const Status = enum { stun, poison };
 
     pub fn get(id: Id) Skill {
         return data.get(id);

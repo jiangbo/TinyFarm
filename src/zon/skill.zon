@@ -3,34 +3,44 @@
         .name = .@"skill.attack.name",
         .scope = .oneEnemy,
         .mpCost = 0,
-        .physical = .{
-            .atkFactor = 4,
-            .defFactor = 2,
-        },
+        .effect = .physical,
     },
     .bash = .{
         .name = .@"skill.bash.name",
         .scope = .oneEnemy,
         .mpCost = 3,
+        .effect = .physical,
+        .addStatus = .{
+            .status = .stun,
+            .chancePercent = 50,
+        },
     },
     .fire_1 = .{
         .name = .@"skill.fire_1.name",
         .scope = .oneEnemy,
         .mpCost = 4,
+        .effect = .{ .magical = 0 },
     },
     .thunder_1 = .{
         .name = .@"skill.thunder_1.name",
         .scope = .oneEnemy,
         .mpCost = 5,
+        .effect = .{ .magical = 8 },
     },
     .heal_1 = .{
         .name = .@"skill.heal_1.name",
         .scope = .oneAlly,
         .mpCost = 4,
+        .effect = .heal,
     },
     .poison_spit = .{
         .name = .@"skill.poison_spit.name",
         .scope = .oneEnemy,
         .mpCost = 0,
+        .effect = .none,
+        .addStatus = .{
+            .status = .poison,
+            .chancePercent = 50,
+        },
     },
 }

@@ -108,6 +108,20 @@ pub fn takeDamage(self: *Self, id: ActorId, damage: i32) void {
     target.hp = @max(0, target.hp - damage);
 }
 
+pub fn recoverHp(self: *Self, id: ActorId, amount: i32) void {
+    std.debug.assert(amount >= 0);
+    const target = self.record.members.getPtr(id);
+    target.hp = @min(self.status.get(id).stats.mhp, target.hp + amount);
+}
+
+pub fn spendMp(self: *Self, id: ActorId, cost: i32) bool {
+    std.debug.assert(cost >= 0);
+    const actor = self.record.members.getPtr(id);
+    if (actor.mp < cost) return false;
+    actor.mp -= cost;
+    return true;
+}
+
 pub fn restPercent(hours: u8) u8 {
     return if (hours >= 10) 100 else hours * 10;
 }
