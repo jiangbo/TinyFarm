@@ -97,9 +97,8 @@ const ActionButtons = struct {
 
     fn update(self: *ActionButtons, origin: zhu.Vector2, delta: f32) ?Decision {
         const nav = widget.Nav.read(.press).horizontal();
-        if (self.group.updateEnum(Decision, origin, .{ .nav = nav })) |event| {
-            return event;
-        }
+        const result = self.group.update(origin, .{ .nav = nav });
+        if (result.to(Decision)) |event| return event;
         for (self.group.items, 0..) |_, i| {
             const current = self.style(i);
             self.offsets[i].retarget(current.offset);
@@ -273,8 +272,8 @@ pub const rest = struct {
     pub fn update(world: *ecs.World) ?Request {
         if (zhu.action.released(.cancel)) return .close;
         const nav = widget.Nav.read(.press);
-        const event = buttons.updateEnum(MenuEvent, view.panel.min, .{ .nav = nav });
-        switch (event orelse return null) {
+        const result = buttons.update(view.panel.min, .{ .nav = nav });
+        switch (result.to(MenuEvent) orelse return null) {
             .minus => hours -= 1,
             .plus => hours += 1,
             .ok => {

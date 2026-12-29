@@ -225,11 +225,10 @@ pub fn update(world: *ecs.World) ?widget.Close {
     const nav = input.focus(focus);
     const confirm = widget.Nav.triggered(.confirm, .press);
 
-    const previousMode = view.mode.selected;
-    _ = view.mode.update(origin, .{
+    const mode = view.mode.update(origin, .{
         .nav = nav.get(.mode).horizontal(),
     });
-    if (view.mode.selected != previousMode) {
+    if (mode.changed) {
         const row = view.list.selected orelse 0;
         const previous = Selection{ .row = row, .count = quantity };
         if (focus != .mode) focus = .list;
@@ -238,35 +237,30 @@ pub fn update(world: *ecs.World) ?widget.Close {
         return null;
     }
 
-    const previousCategory = view.category.selected;
-    _ = view.category.update(origin, .{
+    const category = view.category.update(origin, .{
         .nav = nav.get(.category).horizontal(),
     });
-    if (view.category.selected != previousCategory) {
+    if (category.changed) {
         rebuild(inv, .{});
         return null;
     }
 
-    const list = &view.list;
     _ = view.scroll.update(origin);
-    const previousRow = list.selected;
-    const listEvent = list.update(view.scroll.contentOrigin(origin), .{
+    const list = view.list.update(view.scroll.contentOrigin(origin), .{
         .press = view.scroll.press(),
         .nav = nav.get(.list).vertical(),
         .clip = view.scroll.rect.offset(origin),
     });
-    const rowChanged = list.selected != previousRow;
-    if (listEvent != null) focus = .list;
-    if (rowChanged or listEvent != null) {
-        if (listEvent == null) revealSelection();
-        refresh(inv, if (rowChanged) 1 else quantity);
+    if (list.changed or list.clicked != null) {
+        if (list.clicked != null) focus = .list else revealSelection();
+        refresh(inv, if (list.changed) 1 else quantity);
         return null;
     }
 
     const action = view.actions.update(origin, .{
         .nav = .{ .confirm = confirm },
     });
-    if (action) |event| {
+    if (action.event) |event| {
         switch (event) {
             0 => return .close,
             1, 2 => {
@@ -287,7 +281,7 @@ pub fn update(world: *ecs.World) ?widget.Close {
         .category => {
             if (input.up) focus = .mode;
             if (input.down or confirm) {
-                focus = if (list.selected == null) .leave else .list;
+                focus = if (view.list.selected == null) .leave else .list;
             }
         },
         .list => {
@@ -308,7 +302,7 @@ pub fn update(world: *ecs.World) ?widget.Close {
         .leave => {
             if (input.up or input.left) {
                 focus = if (input.up) .quantity else .trade;
-                if (list.selected == null) focus = .category;
+                if (view.list.selected == null) focus = .category;
             }
         },
     }

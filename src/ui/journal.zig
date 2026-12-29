@@ -372,7 +372,7 @@ pub const options = struct {
         nav.up = direction == .up;
         nav.down = direction == .down and selected < speedPrev;
         if (nav.up and selected == speedNext) buttons.selected = speedPrev;
-        const event = buttons.update(origin, .{ .nav = nav }) orelse {
+        const event = buttons.update(origin, .{ .nav = nav }).event orelse {
             if (buttons.selected != selected) return null;
             return direction;
         };

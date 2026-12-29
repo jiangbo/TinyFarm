@@ -63,7 +63,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
             save.open(.load);
             page = .load;
         },
-        .exit => zhu.window.exit(),
+        .exit => zhu.window.requestQuit(),
     };
 
     return null;

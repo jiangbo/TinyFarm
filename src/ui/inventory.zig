@@ -555,7 +555,7 @@ const partyPanel = struct {
 
     // 上下键只移动按钮焦点，确认或点击才更换选中队员。
     fn update(nav: widget.Nav) ?Request {
-        if (buttons.update(.zero, .{ .nav = nav })) |index| {
+        if (buttons.update(.zero, .{ .nav = nav }).event) |index| {
             if (index == selected) return .focus;
             selected = index;
             return .refresh;
@@ -705,32 +705,30 @@ const equipmentPage = struct {
     }
 
     fn updateParts(world: *const ecs.World, nav: widget.Nav) bool {
-        const previous = partButtons.selected;
-        const event = partButtons.update(.zero, .{ .nav = nav });
-        const changed = partButtons.selected != previous;
-        if (event == null and !changed) return false;
+        const result = partButtons.update(.zero, .{ .nav = nav });
+        if (result.clicked == null and !result.changed) return false;
 
         focus = .parts;
-        if (changed) rebuild(world);
+        if (result.changed) rebuild(world);
         return true;
     }
 
     fn updateCandidates(world: *ecs.World, nav: widget.Nav) bool {
-        const previous = candidates.selected;
         if (scroll.update(.zero) and focus == .candidates) {
-            const selected = scroll.itemRect(.zero, rows[previous.?].shape.rect);
+            const row = rows[candidates.selected.?].shape.rect;
+            const selected = scroll.itemRect(.zero, row);
             if (!scroll.rect.intersect(selected)) {
                 focus = .parts;
                 return true;
             }
         }
 
-        const event = candidates.update(scroll.contentOrigin(.zero), .{
+        const selection = candidates.update(scroll.contentOrigin(.zero), .{
             .press = scroll.press(),
             .clip = scroll.rect,
             .nav = nav,
         });
-        if (event) |index| {
+        if (selection.event) |index| {
             focus = .candidates;
             const id = partyPanel.selectedActor(world);
             const result = resource.equip(world, id, selectedPart(), index);
@@ -738,7 +736,7 @@ const equipmentPage = struct {
             return true;
         }
 
-        if (candidates.selected == previous) return false;
+        if (!selection.changed) return false;
         scroll.reveal(rows[candidates.selected.?].shape.rect);
         return true;
     }

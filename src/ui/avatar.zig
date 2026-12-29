@@ -126,7 +126,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
     const editing = nameInput.focused();
     const nav = if (editing) widget.Nav.none else widget.Nav.read(.press);
     if (!editing and widget.Nav.triggered(.cancel, .release)) return .cancel;
-    const event = group.update(origin, .{ .nav = nav }) orelse return null;
+    const event = group.update(origin, .{ .nav = nav }).event orelse return null;
     nameInput.blur();
     // 每行的左右箭头占两个连续编号，之后的编号对应底部操作按钮。
     const start = slots().len * 2;

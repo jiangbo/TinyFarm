@@ -162,8 +162,7 @@ fn focused(state: widget.Button.State) bool {
 
 fn select(buttons: *ButtonGroup) ?usize {
     const nav = widget.Nav.read(.press);
-    const event = buttons.update(panelOrigin, .{ .nav = nav });
-    return if (event != null) buttons.selected else null;
+    return buttons.update(panelOrigin, .{ .nav = nav }).clicked;
 }
 
 fn updateHighlight(buttons: *const ButtonGroup, delta: f32) void {
@@ -222,9 +221,9 @@ const partyMenu = struct {
 
     fn update(delta: f32) ?Request {
         const nav = widget.Nav.read(.press);
-        const event = buttons.updateEnum(Command, panelOrigin, .{ .nav = nav });
+        const result = buttons.update(panelOrigin, .{ .nav = nav });
         updateHighlight(&buttons, delta);
-        switch (event orelse return null) {
+        switch (result.to(Command) orelse return null) {
             .fight => push(.actor),
             .escape => return .escape,
         }
@@ -243,9 +242,9 @@ const actorMenu = struct {
 
     fn update(state: *const State, delta: f32) void {
         const nav = widget.Nav.read(.press);
-        const event = buttons.updateEnum(Command, panelOrigin, .{ .nav = nav });
+        const result = buttons.update(panelOrigin, .{ .nav = nav });
         updateHighlight(&buttons, delta);
-        switch (event orelse return) {
+        switch (result.to(Command) orelse return) {
             .attack => enemyMenu.enter(state),
             .skill => skillMenu.enter(state),
             .item => itemMenu.enter(state),
