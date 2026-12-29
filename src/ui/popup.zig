@@ -64,11 +64,12 @@ fn drawBackdrop(origin: zhu.Vector2, size: zhu.Vector2, card: zhu.Rect) void {
 }
 
 const ActionButtons = struct {
-    group: widget.ButtonGroup,
-    offsets: [2]zhu.Tween(zhu.Vector2),
-    colors: [2]zhu.Tween(zhu.Color),
+    const Transition = struct { offset: zhu.Vector2, color: zhu.Color };
 
-    fn init(items: []const widget.Button) ActionButtons {
+    group: widget.ButtonGroup,
+    transitions: [2]zhu.Tween(Transition),
+
+    fn init(items: *const [2]widget.Button) ActionButtons {
         var result: ActionButtons = .{
             .group = .{
                 .selectOnHover = false,
@@ -79,41 +80,36 @@ const ActionButtons = struct {
                 .styles = &.{layout.lightButton},
                 .items = items,
             },
-            .offsets = undefined,
-            .colors = undefined,
+            .transitions = undefined,
         };
-        for (items, 0..) |_, i| {
-            const current = result.style(i);
-            result.offsets[i] = .initAt(current.offset, 0.08, .cubeOut);
-            result.colors[i] = .initAt(current.text.color, 0.08, .cubeOut);
+        for (&result.transitions, 0..) |*transition, i| {
+            transition.* = .initAt(result.target(i), 0.08, .cubeOut);
         }
         return result;
     }
 
-    fn style(self: *const ActionButtons, index: usize) widget.Button.StateStyle {
-        const button = self.group.buttonStyle(index);
-        return button.get(self.group.buttonState(index));
+    fn target(self: *const ActionButtons, index: usize) Transition {
+        const current = self.group.stateStyle(index);
+        return .{ .offset = current.offset, .color = current.text.color };
     }
 
     fn update(self: *ActionButtons, origin: zhu.Vector2, delta: f32) ?Decision {
         const nav = widget.Nav.read(.press).horizontal();
         const result = self.group.update(origin, .{ .nav = nav });
         if (result.to(Decision)) |event| return event;
-        for (self.group.items, 0..) |_, i| {
-            const current = self.style(i);
-            self.offsets[i].retarget(current.offset);
-            self.colors[i].retarget(current.text.color);
-            _ = self.offsets[i].update(delta);
-            _ = self.colors[i].update(delta);
+        for (&self.transitions, 0..) |*transition, i| {
+            transition.retarget(self.target(i));
+            _ = transition.update(delta);
         }
         return null;
     }
 
     fn draw(self: *const ActionButtons, origin: zhu.Vector2) void {
         for (self.group.items, 0..) |button, i| {
-            var current = self.style(i);
-            current.offset = self.offsets[i].value();
-            current.text.color = self.colors[i].value();
+            var current = self.group.stateStyle(i);
+            const value = self.transitions[i].value();
+            current.offset = value.offset;
+            current.text.color = value.color;
             button.draw(origin, current);
         }
     }

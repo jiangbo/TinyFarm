@@ -8,6 +8,7 @@ const resource = @import("resource.zig");
 
 const State = @import("battle/State.zig");
 const animation = @import("battle/animation.zig");
+const effect = @import("battle/effect.zig");
 const menu = @import("battle/menu.zig");
 
 const World = ecs.World;
@@ -88,10 +89,9 @@ var monster: Sprite = undefined;
 var monsterFrames: [State.maxMonsters]u32 = undefined;
 var playerCanvas: zhu.graphics.RenderTarget = .{};
 var playerPending = false;
-var additive: zhu.graphics.Pipeline = undefined;
 
 pub fn init() void {
-    additive = zhu.graphics.createQuadPipeline(.add);
+    effect.init();
     ground = zhu.assets.loadImage(.battleGround, .{});
     backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
     playerCanvas = zhu.graphics.createRenderTarget(playerAtlas.size, .nearest);
@@ -120,6 +120,7 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     monster.shadowOffset = troop.enemy().visual.shadowOffset;
     actor.facing = .down;
     playerPending = true;
+    effect.enter();
     animation.enter();
     menu.enter(playerPortrait, monster.idle.image(actor.frameRow(), 0).?);
     std.debug.assert(state.outcome == .ongoing);
@@ -132,7 +133,8 @@ fn beginTurn() void {
 }
 
 pub fn update(world: *World, delta: f32) State.Outcome {
-    const finished = animation.update(delta);
+    effect.update(delta);
+    const finished = animation.update(&state, delta);
     _ = monster.animator.update(delta);
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();
@@ -214,6 +216,7 @@ pub fn draw() void {
     const count = state.unitCount(.enemy);
     for (0..count) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
+    effect.draw();
     for (0..count) |i| {
         const pos = animation.position(&state, .enemy, i);
         const top = pos.addY(monster.offset.y);
@@ -237,22 +240,14 @@ fn drawUnit(side: State.Side, i: usize) void {
     const targeted = menu.isTarget(side, i);
     if (animation.hp(&state, side, i) > 0) sprite.drawShadow(pos, targeted);
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
-    const origin = pos.add(sprite.offset);
-    var option: zhu.batch.Option = .{
-        .size = spriteSize,
-        .scale = .all(pose.scale),
-        .flip = .{ .x = sprite.flip },
-        .radian = pose.rotation,
-        .color = if (targeted) .rgb(255, 209, 107) else pose.color,
-    };
-    zhu.batch.drawImage(image, origin, option);
-    // 教程乘色超过 1 的部分仍需乘贴图原色，不能用固定加色代替。
-    if (pose.extraTint) |tint| {
-        const previous = zhu.batch.usePipeline(additive);
-        defer _ = zhu.batch.usePipeline(previous);
-        option.color = tint;
-        zhu.batch.drawImage(image, origin, option);
+    var option = pose.option;
+    option.size = spriteSize;
+    option.flip.x = sprite.flip;
+    if (targeted) {
+        option.color = .rgb(255, 209, 107);
+        option.colorScale = 1;
     }
+    zhu.batch.drawImage(image, pos.add(sprite.offset), option);
 }
 
 fn drawLayer(image: zhu.Image, vertical: f32) void {

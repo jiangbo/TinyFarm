@@ -60,6 +60,27 @@
         },
         .items = .{
             .{
+                .path = "vfx/effects/Texture/Particle100.png",
+                .name = "battle/particle",
+            },
+            .{
+                .path = "vfx/effects/Texture/Fog.png",
+                .name = "battle/fog",
+            },
+            .{
+                .path = "vfx/effects/Texture/Star.png",
+                .name = "battle/star",
+            },
+            .{
+                .path = "vfx/effects/Texture/ParticleAlpha.png",
+                .name = "battle/shock",
+            },
+            .{
+                .path = "vfx/effects/Texture/ThunderH.png",
+                .name = "battle/bolt",
+                .grid = .{ .w = 128, .h = 128 },
+            },
+            .{
                 .path = "farm-rpg/Character and Portrait/Character/PNG/1. Idle/Acc/Beard/Black.png",
                 .name = "idle/acc/beard/black",
                 .grid = .{ .w = 32, .h = 32 },
@@ -3271,6 +3292,10 @@
             .{ .name = "farm", .path = "01_spring_journey.ogg" },
             .{ .name = "title", .path = "02_spring_fairy_tale.ogg" },
             .{ .name = "battle", .path = "BATTLE BOSS 2.mp3" },
+            .{ .name = "battleHit", .path = "Damage1.ogg" },
+            .{ .name = "battleFire", .path = "Fire1.ogg" },
+            .{ .name = "battleThunder", .path = "Thunder1.ogg" },
+            .{ .name = "battleHeal", .path = "Heal1.ogg" },
             .{ .name = "hover", .path = "Fantasy_UI (1).wav" },
             .{ .name = "click", .path = "Fantasy_UI (10).wav" },
             .{ .name = "hoe", .path = "shovel-stab.wav" },

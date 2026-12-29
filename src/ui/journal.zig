@@ -161,7 +161,7 @@ pub const map = struct {
             zhu.batch.drawImage(icon, self.rect.min, .{
                 .size = self.rect.size,
                 .color = color,
-                .addColor = color.withAlpha(style.highlightAlpha * intensity),
+                .colorAdd = color.withAlpha(style.highlightAlpha * intensity),
             });
             const outline = self.rect.pad(.all(style.outlinePadding));
             if (active) {

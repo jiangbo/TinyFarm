@@ -60,7 +60,7 @@ pub fn draw(world: *const World) void {
         .size = lightCanvas.image.size,
         .flip = .{ .x = !morning },
         .color = .all(0),
-        .addColor = ambient.scaleAlpha(sun),
+        .colorAdd = ambient.scaleAlpha(sun),
     });
 
     drawLights(world);
@@ -143,7 +143,7 @@ fn drawLights(world: *const World) void {
             .pivot = .center,
             .radian = spot.direction.atan2(),
             .color = .all(0),
-            .addColor = spot.color.scaleAlpha(alpha),
+            .colorAdd = spot.color.scaleAlpha(alpha),
         });
     }
 }
@@ -159,7 +159,7 @@ fn drawEmissive(world: *const World) void {
         zhu.batch.drawImage(white, pos, .{
             .size = em.size,
             .color = .all(0),
-            .addColor = em.color.scaleAlpha(alpha),
+            .colorAdd = em.color.scaleAlpha(alpha),
         });
         const center = pos.add(.xy(em.size.x * 0.5, em.size.y * 0.5));
         const glowSize = @max(em.size.x, em.size.y) + 22;
@@ -172,6 +172,6 @@ fn drawGlow(center: zhu.Vector2, size: f32, color: zhu.Color) void {
     zhu.batch.drawImage(glowImage, position, .{
         .size = .all(size),
         .color = .all(0),
-        .addColor = color,
+        .colorAdd = color,
     });
 }

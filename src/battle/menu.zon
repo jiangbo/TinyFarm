@@ -58,12 +58,11 @@
         .currentOffset = .{ .x = 0, .y = -1 },
         .currentBorder = .{ .r = 252, .g = 233, .b = 127 },
         .currentName = .{
-            .option = .{
-                .anchor = .{ .x = 0.5, .y = 0.5 },
-                .color = .{ .r = 252, .g = 233, .b = 127 },
-                .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
-                },
+            .overflow = .char,
+            .anchor = .{ .x = 0.5, .y = 0.5 },
+            .color = .{ .r = 252, .g = 233, .b = 127 },
+            .shadow = .{
+                .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
             },
         },
         .card = .{
@@ -81,12 +80,11 @@
             .size = .{ .x = 114, .y = 18 },
         },
         .name = .{
-            .option = .{
-                .anchor = .{ .x = 0.5, .y = 0.5 },
-                .color = .{ .r = 42, .g = 31, .b = 23 },
-                .shadow = .{
-                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
-                },
+            .overflow = .char,
+            .anchor = .{ .x = 0.5, .y = 0.5 },
+            .color = .{ .r = 42, .g = 31, .b = 23 },
+            .shadow = .{
+                .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
             },
         },
         .portrait = .{

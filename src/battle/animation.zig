@@ -1,19 +1,26 @@
 const std = @import("std");
 const zhu = @import("zhu");
 const State = @import("State.zig");
+const effect = @import("effect.zig");
 
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
 const pi = std.math.pi;
-const Motion = enum { attack, cast, item, escape };
 
 const Timing = struct {
-    motion: Motion,
+    const windup = 0.08;
+    const lunge = 0.14;
+
+    motion: enum { attack, cast, item, escape },
     impact: f32,
     duration: f32,
 
     fn forAction(action: State.Action) Timing {
-        const attack: Timing = .{ .motion = .attack, .impact = 0.22, .duration = 0.72 };
+        const attack: Timing = .{
+            .motion = .attack,
+            .impact = windup + lunge,
+            .duration = 0.72,
+        };
         const cast: Timing = .{
             .motion = .cast,
             .impact = 0.92 * 0.55,
@@ -94,13 +101,15 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
 }
 
 // 只在动作结束的那一帧交回行动结果。
-pub fn update(delta: f32) ?State.Result {
+pub fn update(state: *const State, delta: f32) ?State.Result {
     const timeline = if (current) |*value| value else return null;
     const impact = timeline.timing.impact;
     const before = timeline.elapsed;
     timeline.elapsed += delta;
     if (before < impact and timeline.elapsed >= impact) {
         if (timeline.result.target) |target| {
+            const anchor = position(state, target.side, target.index);
+            effect.play(timeline.result, anchor, timeline.elapsed - impact);
             if (target.side == .enemy and target.hpChange != 0) {
                 barTime[target.index] = 2 + fadeTime;
             }
@@ -123,48 +132,52 @@ pub fn hp(state: *const State, side: State.Side, index: usize) i32 {
 
 const Pose = struct {
     offset: Vector2 = .zero,
-    scale: f32 = 1,
-    rotation: f32 = 0,
-    color: Color = .white,
-    extraTint: ?Color = null,
+    option: zhu.batch.Option = .{},
 
     fn move(self: *Pose, timeline: Timeline) void {
         const elapsed = timeline.elapsed;
-        const t = elapsed / timeline.timing.duration;
-        const pulse = @sin(t * pi);
         const forward = timeline.forward;
+        const duration = timeline.timing.duration;
         switch (timeline.timing.motion) {
             .attack => {
-                const impact = timeline.timing.impact;
-                const windup = impact - 0.14;
-                if (elapsed <= windup) {
-                    const amount = zhu.ease.smoothstep(elapsed / windup);
-                    self.offset = forward.scale(-0.2 * amount);
-                    self.scale += 0.015 * amount;
-                } else if (elapsed <= impact) {
-                    const amount = zhu.ease.smoothstep((elapsed - windup) / 0.14);
-                    const jump = @sin(amount * pi);
-                    self.offset = forward.scale(1.2 * amount - 0.2).addY(-8 * jump);
-                    self.scale += 0.03 * jump;
-                } else if (elapsed < impact + 0.2) {
-                    const amount = zhu.ease.smoothstep((elapsed - impact) / 0.2);
-                    self.offset = forward.scale(1 - amount);
+                var seq = zhu.Sequence.init(elapsed);
+                if (seq.step(Timing.windup)) |p| {
+                    const prepare = p.ease(.smoothstep);
+                    self.offset = forward.scale(prepare.scale(-0.2));
+                    self.option.scale = .all(prepare.mix(1, 1.015));
+                } else if (seq.step(Timing.lunge)) |p| {
+                    const lunge = p.ease(.smoothstep);
+                    const jump = lunge.pulse();
+                    const distance = lunge.mix(-0.2, 1);
+                    self.offset = forward.scale(distance).addY(jump.scale(-8));
+                    self.option.scale = .all(jump.mix(1, 1.03));
+                } else if (seq.step(0.20)) |p| {
+                    self.offset = forward.scale(p.ease(.smoothstep).mix(1, 0));
                 }
             },
             .cast => {
+                const t = elapsed / duration;
                 const step = @min(t / 0.30, (1 - t) / 0.24);
+                const pulse = zhu.Progress.init(t).pulse();
                 self.offset = forward.scale(zhu.applyEase(.smoothstep, step));
-                self.offset.y -= 2 * pulse;
-                self.scale += 0.018 * pulse;
-                self.extraTint = .rgb(20, 13, 46);
+                self.offset.y += pulse.scale(-2);
+                self.option.scale = .all(pulse.mix(1, 1.018));
+                self.option = self.option.withFloatColor(1.08, 1.05, 1.18, 1);
             },
             .item => {
-                self.offset.y = -4 * pulse;
-                self.scale += 0.035 * pulse;
+                const pulse = zhu.Progress.init(elapsed / duration).pulse();
+                self.offset.y = pulse.scale(-4);
+                self.option.scale = .all(pulse.mix(1, 1.035));
             },
             .escape => {
-                self.offset.x = if (timeline.result.escaped) 36 * t else 16 * pulse;
-                self.scale += 0.035 * pulse;
+                const time = zhu.Progress.init(elapsed / duration);
+                const pulse = time.pulse();
+                if (timeline.result.escaped) {
+                    self.offset.x = time.scale(36);
+                } else {
+                    self.offset.x = pulse.scale(16);
+                }
+                self.option.scale = .all(pulse.mix(1, 1.035));
             },
         }
     }
@@ -172,7 +185,7 @@ const Pose = struct {
 
 pub fn pose(state: *const State, side: State.Side, index: usize) Pose {
     var result: Pose = .{};
-    var fall: f32 = 1;
+    var fall = zhu.Progress.init(1);
     var flash = false;
     if (current) |timeline| {
         const actor = state.order()[state.currentTurn];
@@ -180,26 +193,25 @@ pub fn pose(state: *const State, side: State.Side, index: usize) Pose {
             result.move(timeline);
         }
         if (timeline.targetFor(side, index)) |target| {
-            const impact = timeline.timing.impact;
-            const t = (timeline.elapsed - impact) / 0.30;
+            const timing = timeline.timing;
+            const t = (timeline.elapsed - timing.impact) / 0.30;
             if (t >= 0 and t <= 1 and (target.hpChange < 0 or target.addedStatus)) {
                 const direction: f32 = if (@sin(t * pi * 10) >= 0) 1 else -1;
                 result.offset.x += direction * (1 - t) * 7;
                 flash = true;
             }
-            const start = @max(0.36, impact);
-            const duration = timeline.timing.duration - start;
-            fall = zhu.applyEase(.smoothstep, (timeline.elapsed - start) / duration);
+            const start = @max(0.36, timing.impact);
+            fall = zhu.Progress.range(start, timing.duration, timeline.elapsed)
+                .ease(.smoothstep);
         }
     }
     if (hp(state, side, index) <= 0) {
-        result.offset.y += 10 * fall;
-        result.rotation = pi / 2.0 * fall;
+        result.offset.y += fall.scale(10);
+        result.option.radian = fall.scale(pi / 2.0);
         const base = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
-        result.color = base.scaleAlpha(0.65 * (1 - 0.62 * fall));
+        result.option.color = base.scaleAlpha(0.65 * fall.mix(1, 0.38));
     } else if (flash) {
-        result.color = .rgb(255, 133, 133);
-        result.extraTint = .rgb(82, 0, 0);
+        result.option = result.option.withFloatColor(1.32, 0.52, 0.52, 1);
     }
     return result;
 }
@@ -247,17 +259,15 @@ pub fn drawPopup(state: *const State) void {
     const t = elapsed / duration;
     const rise: f32 = if (heal) 28 else 36;
     const fade: f32 = if (heal) 0.60 else 0.65;
-    const alpha = 1 - zhu.applyEase(.smoothstep, (t - fade) / (1 - fade));
+    const alpha = zhu.Progress.range(fade, 1, t).ease(.smoothstep).mix(1, 0);
     const peak: f32 = if (heal) 1.14 else 1.24;
-    var scale: f32 = undefined;
-    if (elapsed < 0.12) {
-        scale = std.math.lerp(0.78, peak, zhu.ease.smoothstep(elapsed / 0.12));
-    } else {
-        const settle = (elapsed - 0.12) / (duration - 0.12);
-        scale = std.math.lerp(peak, 1, zhu.ease.smoothstep(settle));
-    }
+    const scale = zhu.sampleKeys(f32, &.{
+        .{ .at = 0, .value = 0.78 },
+        .{ .at = 0.12, .value = peak, .ease = .smoothstep },
+        .{ .at = duration, .value = 1, .ease = .smoothstep },
+    }, elapsed);
     const anchor = position(state, target.side, target.index);
-    const pos = anchor.addY(-52 - rise * zhu.ease.cubeOut(t));
+    const pos = anchor.addY(-52 - zhu.Progress.init(t).ease(.cubeOut).scale(rise));
     const color = if (heal) Color.rgb(77, 255, 107) else Color.rgb(255, 46, 41);
     const option: zhu.text.Option = .{
         .anchor = .center,

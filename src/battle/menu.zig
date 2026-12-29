@@ -41,10 +41,10 @@ const layout: struct {
         focusDuration: f32,
         currentOffset: zhu.Vector2,
         currentBorder: zhu.Color,
-        currentName: widget.Label,
+        currentName: zhu.text.Option,
         card: widget.Panel,
         nameRect: zhu.Rect,
-        name: widget.Label,
+        name: zhu.text.Option,
         portrait: zhu.Rect,
         hp: StatStyle,
         mp: StatStyle,
@@ -509,7 +509,7 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
     var portraitColor: zhu.Color = .white;
     if (ko) {
         card.paint.color = card.paint.color.scaleAlpha(koOpacity);
-        name.option.color = zhu.Color.rgb(102, 102, 102).scaleAlpha(koOpacity);
+        name.color = zhu.Color.rgb(102, 102, 102).scaleAlpha(koOpacity);
         portraitColor = portraitColor.scaleAlpha(koOpacity);
     } else if (state.actingMemberId() == id) {
         const progress = focusTimer.ease(.cubeOut);
@@ -518,12 +518,8 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
         name = style.currentName;
     }
     card.draw(pos);
-    {
-        const rect = style.nameRect.offset(pos);
-        const previous = zhu.batch.useScissor(rect);
-        defer _ = zhu.batch.useScissor(previous);
-        name.drawText(state.avatar.memberName(id), rect.center());
-    }
+    const rect = style.nameRect.offset(pos);
+    _ = zhu.text.drawIn(state.avatar.memberName(id), rect, name);
 
     const portrait = style.portrait.offset(pos);
     zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
