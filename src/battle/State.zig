@@ -51,7 +51,7 @@ pub fn init(world: *const World, troop: Troop) Self {
         self.turnOrder[i] = .{
             .side = .party,
             .index = i,
-            .agi = @max(1, stats.agi),
+            .agi = stats.agi,
         };
     }
 
@@ -74,7 +74,8 @@ pub fn init(world: *const World, troop: Troop) Self {
     return self;
 }
 
-// 回合系统接入前，先由首位参战角色选择技能和物品。
-pub fn actingMemberId(self: *const Self) ActorId {
-    return self.party.activeMembers()[0];
+pub fn actingMemberId(self: *const Self) ?ActorId {
+    const turn = self.turnOrder[self.currentTurn];
+    if (turn.side == .enemy) return null;
+    return self.party.activeMembers()[turn.index];
 }

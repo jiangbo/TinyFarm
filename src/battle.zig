@@ -79,6 +79,7 @@ const Sprite = struct {
 };
 
 var state: State = undefined;
+var focusTimer: zhu.Timer = .init(menu.battleFocus.duration);
 var sprites: [Party.maxSlots]Sprite = undefined;
 var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
@@ -94,6 +95,7 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     clearColor = world.getResource(resource.Map).clearColor();
     const troop = world.get(enemy, Encounter).troop;
     state = State.init(world, troop);
+    focusTimer.restart();
     for (state.party.activeMembers(), 0..) |id, i| {
         sprites[i] = Sprite.member(id);
     }
@@ -116,6 +118,8 @@ pub fn update(world: *World, delta: f32) bool {
         _ = sprite.animator.update(delta);
     }
 
+    if (state.actingMemberId() == null) return false;
+    focusTimer.update(delta);
     switch (menu.update(&state, delta) orelse return false) {
         .escape => return tryEscape(world),
     }
@@ -157,8 +161,12 @@ pub fn draw() void {
         monster.draw(formationPosition(.enemy, i, count));
     }
     const active = sprites[0..state.party.activeMembers().len];
-    for (active, 0..) |*sprite, i| {
-        sprite.draw(formationPosition(.party, i, active.len));
+    const acting = state.actingMemberId();
+    const offset = menu.battleFocus.offset.scale(focusTimer.ease(.quadOut));
+    for (active, state.party.activeMembers(), 0..) |*sprite, id, i| {
+        var pos = formationPosition(.party, i, active.len);
+        if (id == acting) pos = pos.add(offset);
+        sprite.draw(pos);
     }
 
     menu.draw(&state);

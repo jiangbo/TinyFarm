@@ -1,4 +1,8 @@
 .{
+    .battleFocus = .{
+        .duration = 0.18,
+        .offset = .{ .x = -12, .y = -2 },
+    },
     .panel = .{
         .position = .{ .x = 0, .y = 256 },
         .size = .{ .x = 640, .y = 104 },
@@ -52,6 +56,18 @@
     .party = .{
         .position = .{ .x = 4, .y = 4 },
         .step = 128,
+        .focusDuration = 0.08,
+        .currentOffset = .{ .x = 0, .y = -1 },
+        .currentBorder = .{ .r = 252, .g = 233, .b = 127 },
+        .currentName = .{
+            .option = .{
+                .anchor = .{ .x = 0.5, .y = 0.5 },
+                .color = .{ .r = 252, .g = 233, .b = 127 },
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
         .card = .{
             .size = .{ .x = 124, .y = 88 },
             .paint = .{

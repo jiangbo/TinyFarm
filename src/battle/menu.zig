@@ -23,6 +23,10 @@ const StatStyle = struct {
 };
 
 const layout: struct {
+    battleFocus: struct {
+        duration: f32,
+        offset: zhu.Vector2,
+    },
     panel: widget.Panel,
     turnOrder: struct {
         position: zhu.Vector2,
@@ -37,6 +41,10 @@ const layout: struct {
     party: struct {
         position: zhu.Vector2,
         step: f32,
+        focusDuration: f32,
+        currentOffset: zhu.Vector2,
+        currentBorder: zhu.Color,
+        currentName: widget.Label,
         card: widget.Panel,
         nameRect: zhu.Rect,
         name: widget.Label,
@@ -74,6 +82,7 @@ const layout: struct {
     },
 } = @import("menu.zon");
 
+pub const battleFocus = layout.battleFocus;
 const panelOrigin = layout.panel.position;
 
 const Menu = enum { party, actor, enemy, skill, item };
@@ -87,8 +96,10 @@ const maxCommands = @max(
 var menuStack: [4]Menu = undefined;
 var depth: usize = 0;
 var highlight: [maxCommands]f32 = undefined;
+var focusTimer: zhu.Timer = .init(layout.party.focusDuration);
 
 pub fn enter(portrait: zhu.Image) void {
+    focusTimer.restart();
     monsterPortrait = portrait;
     partyMenu.buttons.reset();
     actorMenu.buttons.reset();
@@ -100,6 +111,7 @@ pub fn enter(portrait: zhu.Image) void {
 }
 
 pub fn update(state: *const State, delta: f32) ?Request {
+    focusTimer.update(delta);
     if (zhu.action.pressed(.cancel)) {
         pop();
         return null;
@@ -117,11 +129,13 @@ pub fn update(state: *const State, delta: f32) ?Request {
 pub fn draw(state: *const State) void {
     drawTurnOrder(state);
     layout.panel.draw(.zero);
-    const origin = panelOrigin.add(layout.party.position);
+    const style = layout.party;
+    const origin = panelOrigin.add(style.position);
     for (state.party.activeMembers(), 0..) |id, i| {
-        const x = @as(f32, @floatFromInt(i)) * layout.party.step;
+        const x = @as(f32, @floatFromInt(i)) * style.step;
         drawMember(state, id, origin.addX(x));
     }
+    if (state.actingMemberId() == null) return;
     switch (currentMenu()) {
         .party => partyMenu.draw(),
         .actor => actorMenu.draw(),
@@ -300,7 +314,7 @@ const skillMenu = struct {
     var lastIndex: ?usize = null;
 
     fn enter(state: *const State) void {
-        const actor = state.actingMemberId();
+        const actor = state.actingMemberId().?;
         const mp = state.party.member(actor).mp;
         const skills = config.Actor.get(actor).skills;
         buttons.items = layout.listMenu.buttons.items[0..skills.len];
@@ -317,8 +331,9 @@ const skillMenu = struct {
     }
 
     fn draw(state: *const State) void {
+        const actor = state.actingMemberId().?;
         const list = layout.listMenu;
-        const skills = config.Actor.get(state.actingMemberId()).skills;
+        const skills = config.Actor.get(actor).skills;
         if (skills.len == 0) return list.empty.drawI18n(list.noSkills, panelOrigin);
         for (skills, 0..) |id, i| {
             const row = beginRow(&buttons, i, layout.command.listText);
@@ -404,14 +419,23 @@ fn drawTurnOrder(state: *const State) void {
     }
 }
 
-fn drawMember(state: *const State, id: ActorId, pos: zhu.Vector2) void {
+fn drawMember(state: *const State, id: ActorId, base: zhu.Vector2) void {
     const style = layout.party;
-    style.card.draw(pos);
+    var pos = base;
+    var card = style.card;
+    var name = style.name;
+    if (state.actingMemberId() == id) {
+        const progress = focusTimer.ease(.cubeOut);
+        pos = pos.add(style.currentOffset.scale(progress));
+        card.paint.border = .{ .color = style.currentBorder.scaleAlpha(progress) };
+        name = style.currentName;
+    }
+    card.draw(pos);
     {
         const rect = style.nameRect.offset(pos);
         const previous = zhu.batch.useScissor(rect);
         defer _ = zhu.batch.useScissor(previous);
-        style.name.drawText(state.avatar.memberName(id), rect.center());
+        name.drawText(state.avatar.memberName(id), rect.center());
     }
 
     drawPortrait(&state.avatar, id, style.portrait.offset(pos));
