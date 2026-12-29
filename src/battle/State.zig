@@ -24,6 +24,27 @@ pub const Side = enum {
 };
 pub const Outcome = enum { ongoing, victory, defeat, escaped };
 
+pub const Action = union(enum) {
+    attack: usize,
+    skill: struct { id: config.Skill.Id, target: usize },
+    item: struct { id: config.Item.Id, target: usize },
+    guard,
+    escape,
+};
+
+pub const Result = struct {
+    action: Action,
+    target: ?Target = null,
+    escaped: bool = false,
+
+    pub const Target = struct {
+        side: Side,
+        index: usize,
+        hpChange: i32 = 0,
+        addedStatus: bool = false,
+    };
+};
+
 const Turn = struct {
     side: Side,
     index: usize,
@@ -138,15 +159,52 @@ fn selectTurn(self: *Self, start: usize) void {
     }
 }
 
-pub fn attack(self: *Self, target: usize) void {
+pub fn resolve(self: *Self, action: Action) ?Result {
     const actor = self.turnOrder[self.currentTurn];
-    const side = actor.side.opponent();
-    std.debug.assert(target < self.unitCount(side) and self.hp(side, target) > 0);
-    const damage = @max(1, self.stats(actor.side, actor.index).atk);
-    self.dealDamage(side, target, damage);
+    var target: Result.Target = switch (action) {
+        .attack => |i| .{ .side = actor.side.opponent(), .index = i },
+        .skill => |skill| .{
+            .side = switch (Skill.get(skill.id).scope) {
+                .oneAlly => actor.side,
+                .oneEnemy => actor.side.opponent(),
+            },
+            .index = skill.target,
+        },
+        .item => |item| .{ .side = .party, .index = item.target },
+        .guard => {
+            self.guarding.insert(self.actingMemberId().?);
+            return .{ .action = action };
+        },
+        .escape => return .{
+            .action = action,
+            .escaped = zhu.random.intMost(u8, 1, 100) <= 50,
+        },
+    };
+    if (target.index >= self.unitCount(target.side)) return null;
+    const before = self.hp(target.side, target.index);
+    if (before <= 0) return null;
+    switch (action) {
+        .attack => {
+            const damage = @max(1, self.stats(actor.side, actor.index).atk);
+            self.dealDamage(target.side, target.index, damage);
+        },
+        .skill => |skill| {
+            if (!self.useSkill(skill.id, &target)) return null;
+        },
+        .item => |item| {
+            const use = config.Item.get(item.id).battleUse orelse return null;
+            std.debug.assert(use.scope == .oneAlly);
+            if (!self.inventory.use(item.id, 1)) return null;
+            const member = self.party.activeMembers()[target.index];
+            self.party.recoverHp(member, @intCast(use.recoverHp));
+        },
+        .guard, .escape => unreachable,
+    }
+    target.hpChange = self.hp(target.side, target.index) - before;
+    return .{ .action = action, .target = target };
 }
 
-pub fn enemyAction(self: *Self) void {
+pub fn enemyAction(self: *const Self) Action {
     const turn = self.turnOrder[self.currentTurn];
     std.debug.assert(turn.side == .enemy);
     const mp = self.monsters[turn.index].mp;
@@ -167,11 +225,9 @@ pub fn enemyAction(self: *Self) void {
     }
     const target = targets[zhu.random.int(usize, 0, count)];
     if (best) |action| {
-        const applied = self.useSkill(action.skill, target);
-        std.debug.assert(applied);
-    } else {
-        self.attack(target);
+        return .{ .skill = .{ .id = action.skill, .target = target } };
     }
+    return .{ .attack = target };
 }
 
 fn dealDamage(self: *Self, side: Side, target: usize, damage: i32) void {
@@ -194,15 +250,11 @@ fn stats(self: *const Self, side: Side, index: usize) config.Stats {
     };
 }
 
-pub fn useSkill(self: *Self, id: Skill.Id, target: usize) bool {
+fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
     const actor = self.turnOrder[self.currentTurn];
     const skill = Skill.get(id);
-    const side: Side = switch (skill.scope) {
-        .oneAlly => actor.side,
-        .oneEnemy => actor.side.opponent(),
-    };
-    if (target >= self.unitCount(side) or self.hp(side, target) <= 0) return false;
-
+    const side = result.side;
+    const target = result.index;
     if (self.actingMemberId()) |member| {
         if (!self.party.spendMp(member, skill.mpCost)) return false;
     } else {
@@ -241,26 +293,19 @@ pub fn useSkill(self: *Self, id: Skill.Id, target: usize) bool {
                 .enemy => &self.monsters[target].statuses,
             };
             statuses.insert(effect.status);
+            result.addedStatus = true;
         }
     }
     return true;
 }
 
-pub fn useItem(self: *Self, id: config.Item.Id, target: usize) bool {
-    const use = config.Item.get(id).battleUse orelse return false;
-    std.debug.assert(use.scope == .oneAlly);
-    const members = self.party.activeMembers();
-    if (target >= members.len) return false;
-    const member = members[target];
-    if (self.party.member(member).hp <= 0) return false;
-    if (!self.inventory.use(id, 1)) return false;
-    self.party.recoverHp(member, @intCast(use.recoverHp));
-    return true;
-}
-
-pub fn advanceTurn(self: *Self) void {
+pub fn finishAction(self: *Self, result: Result) void {
     std.debug.assert(self.outcome == .ongoing);
-    self.selectTurn(self.currentTurn + 1);
+    if (result.escaped) {
+        self.outcome = .escaped;
+    } else {
+        self.selectTurn(self.currentTurn + 1);
+    }
 }
 
 pub fn actingMemberId(self: *const Self) ?ActorId {

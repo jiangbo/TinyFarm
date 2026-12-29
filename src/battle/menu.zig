@@ -4,20 +4,13 @@ const zhu = @import("zhu");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
+const animation = @import("animation.zig");
 const widget = zhu.extend.widget;
 
 const ButtonGroup = widget.ButtonGroup;
 const ActorId = resource.Party.ActorId;
 const Item = config.Item;
 const ItemId = Item.Id;
-
-pub const Request = union(enum) {
-    attack: usize,
-    skill: struct { id: config.Skill.Id, target: usize },
-    item: struct { id: ItemId, target: usize },
-    guard,
-    escape,
-};
 
 var playerPortrait: zhu.Image = undefined;
 var monsterPortrait: zhu.Image = undefined;
@@ -130,13 +123,17 @@ pub fn beginTurn(state: *const State) void {
     }
 }
 
-pub fn update(state: *const State, delta: f32) ?Request {
+pub fn close() void {
+    depth = 0;
+}
+
+pub fn update(state: *const State, delta: f32) ?State.Action {
     focusTimer.update(delta);
     if (zhu.action.pressed(.cancel)) {
         pop();
         return null;
     }
-    var request: ?Request = null;
+    var request: ?State.Action = null;
     switch (currentMenu()) {
         .party => return partyMenu.update(state, delta),
         .actor => request = actorMenu.update(state, delta),
@@ -153,11 +150,11 @@ pub fn draw(state: *const State) void {
     layout.panel.draw(.zero);
     const style = layout.party;
     const origin = panelOrigin.add(style.position);
-    for (state.party.activeMembers(), 0..) |id, i| {
+    for (0..state.unitCount(.party)) |i| {
         const x = @as(f32, @floatFromInt(i)) * style.step;
-        drawMember(state, id, origin.addX(x));
+        drawMember(state, i, origin.addX(x));
     }
-    if (state.actingMemberId() == null) return;
+    if (depth == 0) return;
     switch (currentMenu()) {
         .party => partyMenu.draw(),
         .actor => actorMenu.draw(),
@@ -255,7 +252,7 @@ const partyMenu = struct {
 
     var buttons = layout.partyMenu;
 
-    fn update(state: *const State, delta: f32) ?Request {
+    fn update(state: *const State, delta: f32) ?State.Action {
         const nav = widget.Nav.read(.press);
         const result = buttons.update(panelOrigin, .{ .nav = nav });
         updateHighlight(&buttons, delta);
@@ -279,7 +276,7 @@ const actorMenu = struct {
 
     var buttons = layout.actorMenu;
 
-    fn update(state: *const State, delta: f32) ?Request {
+    fn update(state: *const State, delta: f32) ?State.Action {
         const nav = widget.Nav.read(.press);
         const result = buttons.update(panelOrigin, .{ .nav = nav });
         updateHighlight(&buttons, delta);
@@ -328,7 +325,7 @@ const targetMenu = struct {
         pushList(.target, &buttons, selected);
     }
 
-    fn update(state: *const State, delta: f32) ?Request {
+    fn update(state: *const State, delta: f32) ?State.Action {
         const selected = select(&buttons);
         updateHighlight(&buttons, delta);
         const index = selected orelse return null;
@@ -471,7 +468,7 @@ fn drawTurnOrder(state: *const State) void {
         const current = state.outcome == .ongoing and i == state.currentTurn;
         const origin = if (current) pos.add(style.currentOffset) else pos;
         var tint: zhu.Color = .white;
-        if (state.hp(turn.side, turn.index) <= 0) {
+        if (animation.hp(state, turn.side, turn.index) <= 0) {
             tint = style.koTint;
         } else if (state.outcome == .ongoing and i < state.currentTurn) {
             tint = style.actedTint;
@@ -500,10 +497,12 @@ fn drawTurnOrder(state: *const State) void {
 
 const koOpacity = 0.5;
 
-fn drawMember(state: *const State, id: ActorId, base: zhu.Vector2) void {
+fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
+    const id = state.party.activeMembers()[index];
     const style = layout.party;
     const member = state.party.member(id);
-    const ko = member.hp <= 0;
+    const hp = animation.hp(state, .party, index);
+    const ko = hp <= 0;
     var pos = base;
     var card = style.card;
     var name = style.name;
@@ -529,7 +528,7 @@ fn drawMember(state: *const State, id: ActorId, base: zhu.Vector2) void {
     const portrait = style.portrait.offset(pos);
     zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
     const stats = state.party.status.get(id).stats;
-    drawStat(pos, style.hp, member.hp, stats.mhp, ko);
+    drawStat(pos, style.hp, hp, stats.mhp, ko);
     drawStat(pos, style.mp, member.mp, stats.mmp, ko);
 }
 

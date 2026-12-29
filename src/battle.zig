@@ -7,6 +7,7 @@ const config = @import("config.zig");
 const resource = @import("resource.zig");
 
 const State = @import("battle/State.zig");
+const animation = @import("battle/animation.zig");
 const menu = @import("battle/menu.zig");
 
 const World = ecs.World;
@@ -87,8 +88,10 @@ var monster: Sprite = undefined;
 var monsterFrames: [State.maxMonsters]u32 = undefined;
 var playerCanvas: zhu.graphics.RenderTarget = .{};
 var playerPending = false;
+var additive: zhu.graphics.Pipeline = undefined;
 
 pub fn init() void {
+    additive = zhu.graphics.createQuadPipeline(.add);
     ground = zhu.assets.loadImage(.battleGround, .{});
     backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
     playerCanvas = zhu.graphics.createRenderTarget(playerAtlas.size, .nearest);
@@ -117,6 +120,7 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     monster.shadowOffset = troop.enemy().visual.shadowOffset;
     actor.facing = .down;
     playerPending = true;
+    animation.enter();
     menu.enter(playerPortrait, monster.idle.image(actor.frameRow(), 0).?);
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
@@ -128,40 +132,36 @@ fn beginTurn() void {
 }
 
 pub fn update(world: *World, delta: f32) State.Outcome {
+    const finished = animation.update(delta);
     _ = monster.animator.update(delta);
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();
     for (0..state.enemyTroop.count()) |i| {
-        if (state.hp(.enemy, i) > 0) monsterFrames[i] = frame;
+        animation.updateBar(i, delta, menu.isTarget(.enemy, i));
+        if (animation.hp(&state, .enemy, i) > 0) monsterFrames[i] = frame;
     }
-    for (state.party.activeMembers(), 0..) |id, i| {
-        if (state.party.member(id).hp > 0) _ = sprites[i].animator.update(delta);
+    for (0..state.unitCount(.party)) |i| {
+        if (animation.hp(&state, .party, i) > 0) _ = sprites[i].animator.update(delta);
     }
 
-    if (state.actingMemberId()) |id| {
-        focusTimer.update(delta);
-        switch (menu.update(&state, delta) orelse return .ongoing) {
-            .attack => |target| state.attack(target),
-            .skill => |skill| {
-                if (!state.useSkill(skill.id, skill.target)) return .ongoing;
-            },
-            .item => |item| {
-                if (!state.useItem(item.id, item.target)) return .ongoing;
-            },
-            .guard => state.guarding.insert(id),
-            .escape => {
-                if (zhu.random.intMost(u8, 1, 100) <= 50) {
-                    state.outcome = .escaped;
-                    return leave(world);
-                }
-            },
-        }
-    } else {
-        state.enemyAction();
+    if (animation.active()) return .ongoing;
+    if (finished) |result| {
+        state.finishAction(result);
+        if (state.outcome != .ongoing) return leave(world);
+        beginTurn();
+        return .ongoing;
     }
-    state.advanceTurn();
-    if (state.outcome != .ongoing) return leave(world);
-    beginTurn();
+
+    var action: State.Action = undefined;
+    if (state.actingMemberId() != null) {
+        focusTimer.update(delta);
+        action = menu.update(&state, delta) orelse return .ongoing;
+    } else {
+        action = state.enemyAction();
+    }
+    const result = state.resolve(action) orelse return .ongoing;
+    menu.close();
+    animation.begin(&state, result);
     return .ongoing;
 }
 
@@ -211,57 +211,48 @@ pub fn draw() void {
     drawLayer(ground, 1);
     drawLayer(backdrop, 0.4);
 
-    const count = state.enemyTroop.count();
+    const count = state.unitCount(.enemy);
+    for (0..count) |i| drawUnit(.enemy, i);
+    for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     for (0..count) |i| {
-        const pos = formationPosition(.enemy, i, count);
-        drawUnit(.enemy, i, pos);
+        const pos = animation.position(&state, .enemy, i);
+        const top = pos.addY(monster.offset.y);
+        animation.drawBar(&state, i, top, menu.isTarget(.enemy, i));
     }
-    const active = state.party.activeMembers();
-    const acting = state.actingMemberId();
-    const offset = zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut));
-    for (active, 0..) |id, i| {
-        var pos = formationPosition(.party, i, active.len);
-        if (id == acting) pos = pos.add(offset);
-        drawUnit(.party, i, pos);
-    }
-
+    animation.drawPopup(&state);
     menu.draw(&state);
 }
 
-fn drawUnit(side: State.Side, i: usize, position: zhu.Vector2) void {
+fn drawUnit(side: State.Side, i: usize) void {
     const sprite, const frame = switch (side) {
         .enemy => .{ &monster, monsterFrames[i] },
         .party => .{ &sprites[i], sprites[i].animator.frameIndex() },
     };
-    var origin = position.add(sprite.offset);
+    const pose = animation.pose(&state, side, i);
+    var pos = animation.position(&state, side, i).add(pose.offset);
+    const actor = state.order()[state.currentTurn];
+    if (side == .party and actor.side == side and actor.index == i) {
+        pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
+    }
+    const targeted = menu.isTarget(side, i);
+    if (animation.hp(&state, side, i) > 0) sprite.drawShadow(pos, targeted);
+    const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
+    const origin = pos.add(sprite.offset);
     var option: zhu.batch.Option = .{
         .size = spriteSize,
+        .scale = .all(pose.scale),
         .flip = .{ .x = sprite.flip },
+        .radian = pose.rotation,
+        .color = if (targeted) .rgb(255, 209, 107) else pose.color,
     };
-    if (state.hp(side, i) <= 0) {
-        origin = origin.addY(10);
-        option.radian = std.math.pi / 2.0;
-        // 教程的 KO 基础透明度 0.65 再乘倒地姿势的 0.38。
-        option.color = .rgba(115, 122, 140, 63);
-    } else {
-        const targeted = menu.isTarget(side, i);
-        sprite.drawShadow(position, targeted);
-        if (targeted) option.color = .rgb(255, 209, 107);
-    }
-    const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
     zhu.batch.drawImage(image, origin, option);
-}
-
-fn formationPosition(side: State.Side, index: usize, count: usize) zhu.Vector2 {
-    // 以队伍中点为原点，偶数人数时中心落在中间两人之间。
-    // 两侧都从上往下排列，按索引绘制即可让下方角色遮住上方角色。
-    const center = zhu.Vector2.xy(if (side == .party) 480 else 160, 172);
-    const step: zhu.Vector2 = if (side == .party) .xy(18, 28) else .xy(-18, 30);
-    const middle = @as(f32, @floatFromInt(count - 1)) * 0.5;
-    const distance = @as(f32, @floatFromInt(index)) - middle;
-    var position = center.add(step.scale(distance));
-    position.y = std.math.clamp(position.y, 96, 226);
-    return position;
+    // 教程乘色超过 1 的部分仍需乘贴图原色，不能用固定加色代替。
+    if (pose.extraTint) |tint| {
+        const previous = zhu.batch.usePipeline(additive);
+        defer _ = zhu.batch.usePipeline(previous);
+        option.color = tint;
+        zhu.batch.drawImage(image, origin, option);
+    }
 }
 
 fn drawLayer(image: zhu.Image, vertical: f32) void {
