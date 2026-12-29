@@ -11,7 +11,7 @@ const ActorId = resource.Party.ActorId;
 const Item = config.Item;
 const ItemId = Item.Id;
 
-pub const Request = enum { guard, escape };
+pub const Request = union(enum) { attack: usize, guard, escape };
 
 var playerPortrait: zhu.Image = undefined;
 var monsterPortrait: zhu.Image = undefined;
@@ -141,14 +141,16 @@ pub fn update(state: *const State, delta: f32) ?Request {
         pop();
         return null;
     }
+    var request: ?Request = null;
     switch (currentMenu()) {
         .party => return partyMenu.update(state, delta),
-        .actor => return actorMenu.update(state, delta),
-        .target => targetMenu.update(state, delta),
+        .actor => request = actorMenu.update(state, delta),
+        .target => request = targetMenu.update(state, delta),
         .skill => skillMenu.update(state, delta),
         .item => itemMenu.update(state, delta),
     }
-    return null;
+    if (request != null) fightRound = state.round;
+    return request;
 }
 
 pub fn draw(state: *const State) void {
@@ -289,13 +291,10 @@ const actorMenu = struct {
         const command = result.to(Command) orelse return null;
         cursors.getPtr(state.actingMemberId().?).command = result.clicked;
         switch (command) {
-            .attack => targetMenu.enter(state, config.Skill.get(.attack).scope),
+            .attack => targetMenu.enter(state, .oneEnemy),
             .skill => skillMenu.enter(state),
             .item => itemMenu.enter(state),
-            .guard => {
-                fightRound = state.round;
-                return .guard;
-            },
+            .guard => return .guard,
         }
         return null;
     }
@@ -337,12 +336,14 @@ const targetMenu = struct {
         pushList(.target, &buttons, selected);
     }
 
-    fn update(state: *const State, delta: f32) void {
+    fn update(state: *const State, delta: f32) ?Request {
         const selected = select(&buttons);
         updateHighlight(&buttons, delta);
-        const index = selected orelse return;
+        const index = selected orelse return null;
         const cursor = cursors.getPtr(state.actingMemberId().?);
         cursor.target = .{ .side = side, .index = index };
+        if (menuStack[depth - 2] != .actor) return null;
+        return .{ .attack = index };
     }
 
     fn draw(state: *const State) void {

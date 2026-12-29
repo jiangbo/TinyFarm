@@ -112,6 +112,15 @@ fn selectTurn(self: *Self, start: usize) void {
     }
 }
 
+pub fn playerAttack(self: *Self, target: usize) void {
+    const id = self.actingMemberId().?;
+    std.debug.assert(target < self.enemyTroop.count());
+    const health = &self.monsterHp[target];
+    std.debug.assert(health.* > 0);
+    const damage = @max(1, self.party.status.get(id).stats.atk);
+    health.* = @max(0, health.* - damage);
+}
+
 pub fn enemyAttack(self: *Self) void {
     std.debug.assert(self.turnOrder[self.currentTurn].side == .enemy);
     var targets: [Party.maxSlots]ActorId = undefined;

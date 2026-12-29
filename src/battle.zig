@@ -149,6 +149,7 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     if (state.actingMemberId()) |id| {
         focusTimer.update(delta);
         switch (menu.update(&state, delta) orelse return .ongoing) {
+            .attack => |target| state.playerAttack(target),
             .guard => state.guarding.insert(id),
             .escape => {
                 if (zhu.random.intMost(u8, 1, 100) <= 50) {
@@ -167,8 +168,13 @@ pub fn update(world: *World, delta: f32) State.Outcome {
 }
 
 fn leave(world: *World) State.Outcome {
-    // 敌人归位后等待冷却结束再巡逻。
     const enemy = world.takeCurrent(Encounter).?;
+    if (state.outcome == .victory) {
+        world.destroyEntity(enemy);
+        return .victory;
+    }
+
+    // 敌人归位后等待冷却结束再巡逻。
     const encounter = world.getPtr(enemy, Encounter);
     encounter.cooldown = 1;
     const wander = world.getPtr(enemy, component.actor.Wander);
