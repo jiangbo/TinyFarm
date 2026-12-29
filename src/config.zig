@@ -123,11 +123,15 @@ pub const Troop = enum {
     @"troop.gnome_pair",
 
     pub fn enemy(self: Troop) Enemy {
-        return Enemy.get(switch (self) {
+        return Enemy.get(self.enemyId());
+    }
+
+    pub fn enemyId(self: Troop) Enemy.Id {
+        return switch (self) {
             .@"troop.slime" => .slime,
             .@"troop.goblin_pair" => .goblin,
             .@"troop.gnome_pair" => .gnome,
-        });
+        };
     }
 
     pub fn count(self: Troop) usize {

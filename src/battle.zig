@@ -80,6 +80,7 @@ const Sprite = struct {
 };
 
 var state: State = undefined;
+var rewards: State.Rewards = undefined;
 var focusTimer: zhu.Timer = .init(0.18);
 var sprites: [Party.maxSlots]Sprite = undefined;
 var clearColor: zhu.Color = undefined;
@@ -92,6 +93,7 @@ var playerPending = false;
 
 pub fn init() void {
     effect.init();
+    zhu.sound.fetch(.battleVictory);
     ground = zhu.assets.loadImage(.battleGround, .{});
     backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
     playerCanvas = zhu.graphics.createRenderTarget(playerAtlas.size, .nearest);
@@ -147,8 +149,19 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     }
 
     if (animation.active()) return .ongoing;
+    if (state.outcome == .victory) {
+        if (!menu.victory.update(delta)) return .ongoing;
+        settleVictory(world);
+        return .victory;
+    }
     if (finished) |result| {
         state.finishAction(result);
+        if (state.outcome == .victory) {
+            rewards = state.victoryRewards();
+            menu.victory.begin();
+            zhu.sound.play(.battleVictory);
+            return .ongoing;
+        }
         if (state.outcome != .ongoing) return leave(world);
         beginTurn();
         return .ongoing;
@@ -167,12 +180,61 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     return .ongoing;
 }
 
+fn settleVictory(world: *World) void {
+    const notice = world.getResource(resource.Notice).normal();
+    notice.reset();
+    const inventory = state.inventory;
+    if (rewards.gold > 0 and rewards.gold <= std.math.maxInt(u32) - inventory.gold) {
+        inventory.gold += rewards.gold;
+        notice.addLineI18n(.@"reward.gold_gained", .{ .amount = rewards.gold });
+    }
+    if (rewards.exp > 0) {
+        notice.addLineI18n(.@"reward.exp_gained", .{ .amount = rewards.exp });
+    }
+    for (state.party.activeMembers()) |id| {
+        const level = rewards.levelUp(state.party, id) orelse continue;
+        var stats: [48]u8 = undefined;
+        var line: [160]u8 = undefined;
+        const name = state.avatar.memberName(id);
+        const args = .{ name, level.level, level.stats(&stats) };
+        notice.addLine(zhu.format(&line, "{s} Lv.{d} {s}", args));
+    }
+    state.party.* = rewards.party;
+
+    for (std.enums.values(config.Item.Id)) |id| {
+        const count = rewards.drops.get(id);
+        if (count == 0) continue;
+        const left = inventory.add(id, count);
+        const name = zhu.i18n.get(config.Item.get(id).name);
+        if (left < count) {
+            const args = .{ .item = name, .count = count - left };
+            notice.addLineI18n(.@"reward.item_gained", args);
+        }
+        if (left > 0) {
+            const args = .{ .item = name, .count = left };
+            notice.addLineI18n(.@"reward.item_missed", args);
+        }
+    }
+
+    const quests = world.getResource(resource.Quest);
+    const before = quests.*;
+    const troop = state.enemyTroop;
+    quests.recordDefeat(troop.enemyId(), @intCast(troop.count()));
+    for (std.enums.values(config.Quest.Id)) |id| {
+        const entry = quests.get(id);
+        if (entry.progress == before.get(id).progress) continue;
+        const args = .{ .quest = zhu.i18n.get(config.Quest.get(id).title) };
+        if (entry.status == .ready) {
+            notice.addLineI18n(.@"reward.quest_ready", args);
+        } else {
+            notice.addLineI18n(.@"reward.quest_updated", args);
+        }
+    }
+    world.destroyEntity(world.takeCurrent(Encounter).?);
+}
+
 fn leave(world: *World) State.Outcome {
     const enemy = world.takeCurrent(Encounter).?;
-    if (state.outcome == .victory) {
-        world.destroyEntity(enemy);
-        return .victory;
-    }
 
     // 敌人归位后等待冷却结束再巡逻。
     const encounter = world.getPtr(enemy, Encounter);
@@ -224,6 +286,7 @@ pub fn draw() void {
     }
     animation.drawPopup(&state);
     menu.draw(&state);
+    if (state.outcome == .victory) menu.victory.draw(&state, &rewards);
 }
 
 fn drawUnit(side: State.Side, i: usize) void {
@@ -233,14 +296,20 @@ fn drawUnit(side: State.Side, i: usize) void {
     };
     const pose = animation.pose(&state, side, i);
     var pos = animation.position(&state, side, i).add(pose.offset);
-    const actor = state.order()[state.currentTurn];
-    if (side == .party and actor.side == side and actor.index == i) {
-        pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
+    var option = pose.option;
+    const alive = animation.hp(&state, side, i) > 0;
+    if (side == .party) {
+        if (state.outcome == .victory and alive) {
+            const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
+            pos = pos.add(.xy(-8, -2 + bob));
+            option = option.withFloatColor(1.10, 1.08, 0.90, 1);
+        } else if (state.actingMemberId() == state.party.activeMembers()[i]) {
+            pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
+        }
     }
     const targeted = menu.isTarget(side, i);
-    if (animation.hp(&state, side, i) > 0) sprite.drawShadow(pos, targeted);
+    if (alive) sprite.drawShadow(pos, targeted);
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
-    var option = pose.option;
     option.size = spriteSize;
     option.flip.x = sprite.flip;
     if (targeted) {

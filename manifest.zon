@@ -3296,6 +3296,7 @@
             .{ .name = "battleFire", .path = "Fire1.ogg" },
             .{ .name = "battleThunder", .path = "Thunder1.ogg" },
             .{ .name = "battleHeal", .path = "Heal1.ogg" },
+            .{ .name = "battleVictory", .path = "UI_button11.wav" },
             .{ .name = "hover", .path = "Fantasy_UI (1).wav" },
             .{ .name = "click", .path = "Fantasy_UI (10).wav" },
             .{ .name = "hoe", .path = "shovel-stab.wav" },

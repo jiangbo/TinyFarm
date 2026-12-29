@@ -23,6 +23,24 @@ const StatStyle = struct {
 
 const layout: struct {
     panel: widget.Panel,
+    victory: struct {
+        overlay: widget.Panel,
+        panel: zhu.Rect,
+        title: widget.Label,
+        card: zhu.Rect,
+        label: widget.Label,
+        value: widget.Label,
+        rowStep: f32,
+        empty: widget.Label,
+        icon: zhu.Rect,
+        item: widget.Label,
+        count: widget.Label,
+        itemStep: f32,
+        member: widget.Label,
+        stats: widget.Label,
+        levelStep: f32,
+        button: widget.ClickButton,
+    },
     turnOrder: struct {
         position: zhu.Vector2,
         step: f32,
@@ -558,3 +576,105 @@ fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32, ko: bool)
     fill.size.x *= @round(ratio * 100) / 100;
     zhu.batch.drawShape(fill, .{ .color = color });
 }
+
+pub const victory = struct {
+    const view = layout.victory;
+    const intro = 0.65;
+    const countTime = 0.9;
+    pub var elapsed: f32 = 0;
+    var phase: enum { intro, counting, ready } = undefined;
+    var phaseTime: f32 = undefined;
+    var button: widget.ClickButton = undefined;
+
+    pub fn begin() void {
+        elapsed = 0;
+        phase = .intro;
+        phaseTime = 0;
+        button = view.button;
+    }
+
+    pub fn update(delta: f32) bool {
+        const dt = @min(delta, 0.25);
+        elapsed += dt;
+        const confirm = widget.Nav.read(.press).confirm;
+        if (phase == .ready) {
+            button.selected = zhu.input.lastDevice == .keyboard or
+                zhu.input.lastDevice == .gamepad;
+            return button.update(view.panel.min) or confirm;
+        }
+
+        phaseTime += dt;
+        if (confirm or (phase == .counting and phaseTime >= countTime)) {
+            phase = .ready;
+            button.disabled = false;
+            button.label = .{ .name = .@"battle.victory.continue" };
+        } else if (phase == .intro and phaseTime >= intro) {
+            phase = .counting;
+            phaseTime = 0;
+        }
+        return false;
+    }
+
+    pub fn draw(state: *const State, rewards: *const State.Rewards) void {
+        view.overlay.draw(.zero);
+        const origin = view.panel.min;
+        layout.panel.paint.draw(.{ .rect = view.panel }, null);
+        view.title.draw(origin);
+        const card = view.card.offset(origin);
+        layout.party.card.paint.draw(.{ .rect = card }, null);
+        const progress = switch (phase) {
+            .intro => zhu.Progress.init(0),
+            .counting => zhu.Progress.range(0, countTime, phaseTime).ease(.smoothstep),
+            .ready => zhu.Progress.init(1),
+        };
+        drawAmount(.@"common.gold", rewards.gold, progress, card.min);
+        drawAmount(.@"common.exp", rewards.exp, progress, card.min.addY(view.rowStep));
+
+        var pos = card.min;
+        var items: usize = 0;
+        for (std.enums.values(ItemId)) |id| {
+            const count = rewards.drops.get(id);
+            if (count == 0) continue;
+            const item = Item.get(id);
+            zhu.batch.drawImageRect(zhu.image(item.icon), view.icon.offset(pos), .{});
+            view.item.drawI18n(item.name, pos);
+            view.count.drawFmt("x{d}", .{count}, pos);
+            pos = pos.addY(view.itemStep);
+            items += 1;
+            if (items == 2) break;
+        }
+        if (items == 0) {
+            if (phase == .ready) {
+                view.empty.drawI18n(.@"battle.victory.no_drops", card.min);
+            } else {
+                view.empty.drawI18n(.@"battle.victory.resolving", card.min);
+            }
+        }
+
+        pos = card.min;
+        var levels: usize = 0;
+        for (state.party.activeMembers()) |id| {
+            const level = rewards.levelUp(state.party, id) orelse continue;
+            const name = state.avatar.memberName(id);
+            view.member.drawFmt("{s} Lv.{d}", .{ name, level.level }, pos);
+            var buf: [48]u8 = undefined;
+            view.stats.drawText(level.stats(&buf), pos);
+            pos = pos.addY(view.levelStep);
+            levels += 1;
+            if (levels == 2) break;
+        }
+        button.draw(origin);
+    }
+
+    fn drawAmount(
+        name: zhu.i18n.Name,
+        amount: u32,
+        progress: zhu.Progress,
+        origin: zhu.Vector2,
+    ) void {
+        const total: f64 = @floatFromInt(amount);
+        const value: u32 = @intFromFloat(@round(total * progress.t));
+        view.label.drawI18n(name, origin);
+        view.value.drawFmt("{d}", .{value}, origin);
+    }
+};

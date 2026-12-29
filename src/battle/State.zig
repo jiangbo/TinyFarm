@@ -45,6 +45,61 @@ pub const Result = struct {
     };
 };
 
+pub const Rewards = struct {
+    gold: u32,
+    exp: u32,
+    drops: std.EnumArray(config.Item.Id, u32) = .initFill(0),
+    party: Party,
+
+    pub fn levelUp(self: *const Rewards, before: *const Party, id: ActorId) ?LevelUp {
+        const old = before.status.get(id);
+        const new = self.party.status.get(id);
+        if (new.progress.level == old.progress.level) return null;
+        return .{
+            .level = new.progress.level,
+            .hp = new.stats.mhp - old.stats.mhp,
+            .mp = new.stats.mmp - old.stats.mmp,
+        };
+    }
+
+    const LevelUp = struct {
+        level: u16,
+        hp: i32,
+        mp: i32,
+
+        pub fn stats(self: LevelUp, buf: []u8) []const u8 {
+            if (self.hp > 0 and self.mp > 0) {
+                return zhu.format(buf, "HP +{d} MP +{d}", .{ self.hp, self.mp });
+            }
+            if (self.hp > 0) return zhu.format(buf, "HP +{d}", .{self.hp});
+            if (self.mp > 0) return zhu.format(buf, "MP +{d}", .{self.mp});
+            return "";
+        }
+    };
+};
+
+// 胜利时敌群已全灭。只抽取一次掉落，在队伍副本上预览升级，确认后写回。
+pub fn victoryRewards(self: *const Self) Rewards {
+    std.debug.assert(self.outcome == .victory);
+    const enemy = self.enemyTroop.enemy();
+    const count: u32 = @intCast(self.enemyTroop.count());
+    var rewards: Rewards = .{
+        .gold = enemy.gold *| count,
+        .exp = enemy.exp *| count,
+        .party = self.party.*,
+    };
+    for (0..count) |_| {
+        for (enemy.drops) |drop| {
+            if (zhu.random.float(0, 1) < drop.chance) {
+                rewards.drops.getPtr(drop.item).* += 1;
+            }
+        }
+    }
+    // Party 在招募和读档时保证参战名单中的角色唯一，包括已倒下的队员。
+    for (self.party.activeMembers()) |id| rewards.party.gainExp(id, rewards.exp);
+    return rewards;
+}
+
 const Turn = struct {
     side: Side,
     index: usize,
