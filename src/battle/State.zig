@@ -36,6 +36,9 @@ party: *Party,
 inventory: *const Inventory,
 turnOrder: [Party.maxSlots + maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
+round: u32 = 1,
+guarding: std.EnumSet(ActorId) = .{},
+outcome: enum { ongoing, victory, defeat } = .ongoing,
 
 pub fn init(world: *const World, troop: Troop) Self {
     const party = world.getResource(Party);
@@ -65,16 +68,55 @@ pub fn init(world: *const World, troop: Troop) Self {
             .agi = @max(1, enemyStats.agi),
         };
     }
-    const order = self.turnOrder[0 .. active.len + troop.count()];
-    std.mem.sort(Turn, order, {}, Turn.faster);
-    for (order) |turn| {
-        if (turn.side == .enemy or party.member(active[turn.index]).hp > 0) break;
-        self.currentTurn += 1;
-    }
+    const turns = self.turnOrder[0 .. active.len + troop.count()];
+    std.mem.sort(Turn, turns, {}, Turn.faster);
+    self.selectTurn(0);
     return self;
 }
 
+pub fn order(self: *const Self) []const Turn {
+    const count = self.party.activeMembers().len + self.enemyTroop.count();
+    return self.turnOrder[0..count];
+}
+
+pub fn hp(self: *const Self, side: Side, index: usize) i32 {
+    return switch (side) {
+        .enemy => self.monsterHp[index],
+        .party => self.party.member(self.party.activeMembers()[index]).hp,
+    };
+}
+
+// 同一次遍历检查双方存活情况，优先选择起点之后的单位。
+fn selectTurn(self: *Self, start: usize) void {
+    var first: ?usize = null;
+    var next: ?usize = null;
+    var alive: std.EnumSet(Side) = .{};
+    for (self.order(), 0..) |turn, i| {
+        if (self.hp(turn.side, turn.index) <= 0) continue;
+        alive.insert(turn.side);
+        if (first == null) first = i;
+        if (i >= start and next == null) next = i;
+    }
+    if (!alive.contains(.party)) {
+        self.outcome = .defeat;
+    } else if (!alive.contains(.enemy)) {
+        self.outcome = .victory;
+    } else if (next) |index| {
+        self.currentTurn = index;
+    } else {
+        self.currentTurn = first.?;
+        self.round += 1;
+        self.guarding = .{};
+    }
+}
+
+pub fn advanceTurn(self: *Self) void {
+    std.debug.assert(self.outcome == .ongoing);
+    self.selectTurn(self.currentTurn + 1);
+}
+
 pub fn actingMemberId(self: *const Self) ?ActorId {
+    if (self.outcome != .ongoing) return null;
     const turn = self.turnOrder[self.currentTurn];
     if (turn.side == .enemy) return null;
     return self.party.activeMembers()[turn.index];

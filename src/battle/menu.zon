@@ -35,6 +35,8 @@
                 },
             },
         },
+        .actedTint = .{ .r = 255, .g = 255, .b = 255, .a = 119 },
+        .koTint = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
         .enemyBorder = .{ .r = 247, .g = 118, .b = 142 },
         .currentBorder = .{ .r = 252, .g = 233, .b = 127 },
         .currentOffset = .{ .x = 0, .y = -2 },

@@ -67,6 +67,7 @@ pub fn init(allocator_: std.mem.Allocator) void {
 pub fn deinit() void {
     pending = null;
     render.deinit();
+    battle.deinit();
     loader.deinit(&world);
     save.deinit(allocator);
     world.deinit();

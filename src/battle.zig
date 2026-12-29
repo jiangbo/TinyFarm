@@ -99,17 +99,23 @@ var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
 var monster: Sprite = undefined;
+var portraitCanvas: zhu.graphics.RenderTarget = .{};
+var portraitPending = false;
 
 pub fn init() void {
     ground = zhu.assets.loadImage(.battleGround, .{});
     backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
+    portraitCanvas = zhu.graphics.createRenderTarget(.all(64), .nearest);
+}
+
+pub fn deinit() void {
+    portraitCanvas.deinit();
 }
 
 pub fn enter(world: *const World, enemy: ecs.Entity) void {
     clearColor = world.getResource(resource.Map).clearColor();
     const troop = world.get(enemy, Encounter).troop;
     state = State.init(world, troop);
-    focusTimer.restart();
     for (state.party.activeMembers(), 0..) |id, i| {
         sprites[i] = Sprite.member(id);
     }
@@ -123,7 +129,14 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     monster = Sprite.init(actor, actor.animation(), offset);
     monster.shadowOffset = troop.enemy().visual.shadowOffset;
     actor.facing = .down;
-    menu.enter(monster.idle.image(actor.frameRow(), 0).?);
+    portraitPending = true;
+    menu.enter(portraitCanvas.image, monster.idle.image(actor.frameRow(), 0).?);
+    beginTurn();
+}
+
+fn beginTurn() void {
+    focusTimer.restart();
+    menu.beginTurn(&state);
 }
 
 pub fn update(world: *World, delta: f32) bool {
@@ -132,22 +145,23 @@ pub fn update(world: *World, delta: f32) bool {
         _ = sprite.animator.update(delta);
     }
 
-    if (state.actingMemberId() == null) return false;
-    focusTimer.update(delta);
-    switch (menu.update(&state, delta) orelse return false) {
-        .escape => return tryEscape(world),
+    if (state.outcome != .ongoing) return leave(world);
+    if (state.actingMemberId()) |id| {
+        focusTimer.update(delta);
+        switch (menu.update(&state, delta) orelse return false) {
+            .guard => state.guarding.insert(id),
+            .escape => {
+                if (zhu.random.intMost(u8, 1, 100) <= 50) return leave(world);
+            },
+        }
     }
+    // 敌方行动接入前，敌人直接结束本次行动。
+    state.advanceTurn();
+    beginTurn();
+    return false;
 }
 
-fn escapeSucceeded() bool {
-    const forceEscape = true; // 临时必定成功，接入回合推进时移除。
-    if (forceEscape) return true;
-    return zhu.random.intMost(u8, 1, 100) <= 50;
-}
-
-fn tryEscape(world: *World) bool {
-    if (!escapeSucceeded()) return false;
-
+fn leave(world: *World) bool {
     // 敌人归位后等待冷却结束再巡逻。
     const enemy = world.takeCurrent(Encounter).?;
     const encounter = world.getPtr(enemy, Encounter);
@@ -164,8 +178,19 @@ fn tryEscape(world: *World) bool {
 }
 
 pub fn draw() void {
-    zhu.batch.beginDraw(clearColor, .{});
-    _ = zhu.batch.useCamera(.window);
+    // 战斗期间外观固定，图集加载完成后只合成一次。
+    if (portraitPending) {
+        zhu.batch.beginDraw(.all(0), .{ .target = &portraitCanvas });
+        _ = zhu.batch.useCamera(.window);
+        if (zhu.assets.staticAtlas().isReady()) {
+            state.avatar.drawPortrait(.zero, portraitCanvas.image.size.x);
+            portraitPending = false;
+        }
+        zhu.batch.beginTarget(clearColor, .{});
+    } else {
+        zhu.batch.beginDraw(clearColor, .{});
+        _ = zhu.batch.useCamera(.window);
+    }
 
     drawLayer(ground, 1);
     drawLayer(backdrop, 0.4);
