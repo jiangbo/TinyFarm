@@ -3,6 +3,10 @@
         .name = .@"skill.attack.name",
         .scope = .oneEnemy,
         .mpCost = 0,
+        .physical = .{
+            .atkFactor = 4,
+            .defFactor = 2,
+        },
     },
     .bash = .{
         .name = .@"skill.bash.name",

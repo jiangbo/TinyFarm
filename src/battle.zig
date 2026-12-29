@@ -131,6 +131,7 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     actor.facing = .down;
     portraitPending = true;
     menu.enter(portraitCanvas.image, monster.idle.image(actor.frameRow(), 0).?);
+    std.debug.assert(state.outcome == .ongoing);
     beginTurn();
 }
 
@@ -139,29 +140,33 @@ fn beginTurn() void {
     menu.beginTurn(&state);
 }
 
-pub fn update(world: *World, delta: f32) bool {
+pub fn update(world: *World, delta: f32) State.Outcome {
     _ = monster.animator.update(delta);
     for (sprites[0..state.party.activeMembers().len]) |*sprite| {
         _ = sprite.animator.update(delta);
     }
 
-    if (state.outcome != .ongoing) return leave(world);
     if (state.actingMemberId()) |id| {
         focusTimer.update(delta);
-        switch (menu.update(&state, delta) orelse return false) {
+        switch (menu.update(&state, delta) orelse return .ongoing) {
             .guard => state.guarding.insert(id),
             .escape => {
-                if (zhu.random.intMost(u8, 1, 100) <= 50) return leave(world);
+                if (zhu.random.intMost(u8, 1, 100) <= 50) {
+                    state.outcome = .escaped;
+                    return leave(world);
+                }
             },
         }
+    } else {
+        state.enemyAttack();
     }
-    // 敌方行动接入前，敌人直接结束本次行动。
     state.advanceTurn();
+    if (state.outcome != .ongoing) return leave(world);
     beginTurn();
-    return false;
+    return .ongoing;
 }
 
-fn leave(world: *World) bool {
+fn leave(world: *World) State.Outcome {
     // 敌人归位后等待冷却结束再巡逻。
     const enemy = world.takeCurrent(Encounter).?;
     const encounter = world.getPtr(enemy, Encounter);
@@ -174,7 +179,7 @@ fn leave(world: *World) bool {
     wander.moving = false;
     wander.waitTimer = encounter.cooldown;
     wander.stuckTimer = 0;
-    return true;
+    return state.outcome;
 }
 
 pub fn draw() void {

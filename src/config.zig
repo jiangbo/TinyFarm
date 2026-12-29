@@ -145,6 +145,10 @@ pub const Skill = struct {
     name: zhu.i18n.Name,
     mpCost: i32,
     scope: Scope,
+    physical: ?struct {
+        atkFactor: i32,
+        defFactor: i32,
+    } = null,
 
     pub fn get(id: Id) Skill {
         return data.get(id);

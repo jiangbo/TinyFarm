@@ -102,6 +102,12 @@ pub fn member(self: *const Self, id: ActorId) Member {
     return self.record.members.get(id);
 }
 
+pub fn takeDamage(self: *Self, id: ActorId, damage: i32) void {
+    std.debug.assert(damage >= 0);
+    const target = self.record.members.getPtr(id);
+    target.hp = @max(0, target.hp - damage);
+}
+
 pub fn restPercent(hours: u8) u8 {
     return if (hours >= 10) 100 else hours * 10;
 }

@@ -304,9 +304,13 @@ fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
 
 fn loadObject(ctx: *const Context, object: tiled.Object) void {
     // 角色和动物的 Tiled 点位与玩家、YSort 使用同一套脚底坐标。
-    if (object.point and object.isType("actor")) {
-        return loadActor(ctx, object);
+    const player = object.isType("actor") and object.isNamed("player");
+    if (object.point and (player or object.isType("respawn"))) {
+        std.debug.assert(ctx.loaded.props.playerSpawn == null);
+        ctx.loaded.props.playerSpawn = object.position;
+        return;
     }
+    if (object.point and object.isType("actor")) return loadActor(ctx, object);
     if (object.point and object.isType("animal")) {
         return loadAnimal(ctx, object);
     }
@@ -320,12 +324,6 @@ fn loadObject(ctx: *const Context, object: tiled.Object) void {
 }
 
 fn loadActor(ctx: *const Context, object: tiled.Object) void {
-    if (object.isNamed("player")) {
-        std.debug.assert(ctx.loaded.props.playerSpawn == null);
-        ctx.loaded.props.playerSpawn = object.position;
-        return;
-    }
-
     const recruit = recruitId(object);
     if (recruit) |actorId| {
         if (ctx.world.getResource(resource.Party).isRecruited(actorId)) return;

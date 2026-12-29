@@ -22,25 +22,28 @@ const Trigger = component.map.Trigger;
 const defaultZoom: f32 = 2;
 
 const Scene = enum { title, play, battle };
-const Entry = union(enum) { start, saved: save.Player, trigger: Transition };
 
 pub var world: World = undefined;
 var allocator: std.mem.Allocator = undefined;
 var fade: zhu.extend.widget.Fade = .init(0.15);
 var current: Scene = .title;
-var pending: ?union(enum) {
+var pending: ?Entry = null;
+
+const Entry = union(enum) {
     start,
     load,
+    respawn: actor.Facing,
     trigger: Transition,
 
     fn mapId(self: @This()) MapId {
         return switch (self) {
             .start => .home_exterior,
+            .respawn => .home_interior,
             .load => save.cachedMapId(),
             .trigger => |trigger| trigger.target,
         };
     }
-} = null;
+};
 
 pub fn init(allocator_: std.mem.Allocator) void {
     allocator = allocator_;
@@ -103,11 +106,15 @@ pub fn update(delta: f32) void {
             pending = .{ .trigger = trigger orelse return };
         },
         .battle => {
-            if (!battle.update(&world, delta)) return;
-            current = .play;
-            zhu.music.play(.farm, .{ .fadeIn = 0.2 });
-            syncWorld();
-            return;
+            const outcome = battle.update(&world, delta);
+            if (outcome == .ongoing) return;
+            if (outcome != .defeat) {
+                current = .play;
+                zhu.music.play(.farm, .{ .fadeIn = 0.2 });
+                syncWorld();
+                return;
+            }
+            pending = .{ .respawn = world.get(actor.Player, actor.Actor).facing };
         },
     }
 
@@ -143,11 +150,12 @@ fn updateFade(delta: f32) bool {
     const next = pending orelse return true;
     if (fade.alpha() < 1) return true;
     if (event == .covered) {
-        if (next == .trigger) save.captureMap(allocator, &world);
+        if (next == .trigger or next == .respawn) save.captureMap(allocator, &world);
         loader.unload(&world);
         switch (next) {
             .start => startPlay(),
             .load => save.restoreGlobals(allocator, &world),
+            .respawn => world.getResource(resource.Party).rest(24),
             .trigger => {},
         }
     }
@@ -156,24 +164,21 @@ fn updateFade(delta: f32) bool {
     pending = null;
     world.addResource(map);
 
-    const entry: Entry = switch (next) {
-        .start => .start,
-        .load => .{ .saved = save.takePlayer() },
-        .trigger => |trigger| .{ .trigger = trigger },
-    };
-    if (entry != .trigger) {
+    if (next == .start or next == .load) {
         world.getResource(resource.Settings).lightOn = false;
         ui.reset();
     }
 
-    if (current == .title) {
-        title.exit();
-        zhu.camera.main.scale = .all(defaultZoom);
+    if (current != .play) {
+        if (current == .title) {
+            title.exit();
+            zhu.camera.main.scale = .all(defaultZoom);
+        }
         zhu.music.play(.farm, .{ .fadeIn = 0.2 });
         current = .play;
     }
-    enterMap(entry);
-    if (entry == .start) {
+    enterMap(next);
+    if (next == .start) {
         const notice = world.getResource(resource.Notice);
         notice.normal().show(zhu.i18n.get(.@"dialogue.home_exterior.first_enter"));
     }
@@ -228,7 +233,11 @@ fn enterMap(entry: Entry) void {
 
     const position, const facing = switch (entry) {
         .start => .{ loaded.props.playerSpawn.?, actor.Facing.down },
-        .saved => |player| .{ player.position, player.facing },
+        .respawn => |facing| .{ loaded.props.playerSpawn.?, facing },
+        .load => blk: {
+            const player = save.takePlayer();
+            break :blk .{ player.position, player.facing };
+        },
         .trigger => |req| .{ triggerPosition(req.targetId), req.facing },
     };
     spawn.player(&world, position, facing);

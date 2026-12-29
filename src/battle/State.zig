@@ -1,4 +1,5 @@
 const std = @import("std");
+const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const config = @import("../config.zig");
@@ -12,6 +13,7 @@ const Avatar = resource.Avatar;
 const Inventory = resource.Inventory;
 const Self = @This();
 pub const Side = enum { enemy, party };
+pub const Outcome = enum { ongoing, victory, defeat, escaped };
 
 const Turn = struct {
     side: Side,
@@ -38,7 +40,7 @@ turnOrder: [Party.maxSlots + maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
 round: u32 = 1,
 guarding: std.EnumSet(ActorId) = .{},
-outcome: enum { ongoing, victory, defeat } = .ongoing,
+outcome: Outcome = .ongoing,
 
 pub fn init(world: *const World, troop: Troop) Self {
     const party = world.getResource(Party);
@@ -108,6 +110,27 @@ fn selectTurn(self: *Self, start: usize) void {
         self.round += 1;
         self.guarding = .{};
     }
+}
+
+pub fn enemyAttack(self: *Self) void {
+    std.debug.assert(self.turnOrder[self.currentTurn].side == .enemy);
+    var targets: [Party.maxSlots]ActorId = undefined;
+    var count: usize = 0;
+    for (self.party.activeMembers()) |id| {
+        if (self.party.member(id).hp <= 0) continue;
+        targets[count] = id;
+        count += 1;
+    }
+    const target = targets[zhu.random.int(usize, 0, count)];
+    const attack = self.enemyTroop.enemy().stats.atk;
+    const defense = self.party.status.get(target).stats.def;
+    const formula = config.Skill.get(.attack).physical.?;
+    const base = attack * formula.atkFactor - defense * formula.defFactor;
+    if (base <= 0) return;
+
+    var damage = base;
+    if (self.guarding.contains(target)) damage = @max(1, @divTrunc(base, 2));
+    self.party.takeDamage(target, damage);
 }
 
 pub fn advanceTurn(self: *Self) void {
