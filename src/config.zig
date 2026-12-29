@@ -55,6 +55,8 @@ pub const Npc = struct {
     dialog: []const zhu.i18n.Name = &.{},
 };
 
+pub const Scope = enum { oneEnemy, oneAlly };
+
 pub const Item = struct {
     pub const Id = std.meta.FieldEnum(@TypeOf(@import("zon/item.zon")));
     const data = array.fromFields(Id, Item, @import("zon/item.zon"));
@@ -66,7 +68,10 @@ pub const Item = struct {
     icon: zhu.Image.Name,
     product: ?Stack = null,
     hit: ?Product = null,
-    battleUse: ?struct { recoverHp: u32 } = null,
+    battleUse: ?struct {
+        scope: Scope,
+        recoverHp: u32,
+    } = null,
     equipment: ?Equipment = null,
 
     pub const Stack = zhu.extend.slot.StackT(Id);
@@ -139,6 +144,7 @@ pub const Skill = struct {
 
     name: zhu.i18n.Name,
     mpCost: i32,
+    scope: Scope,
 
     pub fn get(id: Id) Skill {
         return data.get(id);

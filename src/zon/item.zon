@@ -86,7 +86,10 @@
         .description = .@"item.potion.description",
         .limit = 99,
         .icon = .@"item/potion",
-        .battleUse = .{ .recoverHp = 50 },
+        .battleUse = .{
+            .scope = .oneAlly,
+            .recoverHp = 50,
+        },
     },
     .equip_wooden_sword = .{
         .name = .@"item.equip_wooden_sword.name",

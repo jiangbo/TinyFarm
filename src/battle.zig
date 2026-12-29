@@ -49,23 +49,36 @@ const Sprite = struct {
         return Sprite.init(actor, npc.animations.idle.?, npc.offset);
     }
 
-    fn draw(self: *const Sprite, position: zhu.Vector2) void {
+    fn draw(self: *const Sprite, position: zhu.Vector2, targeted: bool) void {
         const origin = position.add(self.offset);
 
         // 阴影以图片底边为基准，配置偏移使用屏幕像素。
         const foot = zhu.Vector2.xy(position.x, origin.y + spriteSize.y - 15);
         const shadowCenter = foot.add(self.shadowOffset);
-        zhu.batch.drawImage(zhu.batch.getCircleImage(), shadowCenter, .{
+        const shadowSize = zhu.Vector2.xy(32, 12);
+        const circle = zhu.batch.getCircleImage();
+        zhu.batch.drawImage(circle, shadowCenter, .{
             .anchor = .center,
-            .size = .xy(32, 12),
+            .size = shadowSize,
             .color = .rgba(8, 13, 20, 102),
         });
 
+        const style = menu.targetHighlight;
+        if (targeted) {
+            zhu.batch.drawImage(circle, shadowCenter, .{
+                .anchor = .center,
+                .size = shadowSize.mul(style.shadowScale),
+                .color = style.shadowColor,
+            });
+        }
+
+        const tint: zhu.Color = if (targeted) style.tint else .white;
         // 主角的动画只提供帧号，各外观图层由 Avatar 取图。
         const frame = self.animator.frameIndex();
         if (self.idle.image(self.row, frame)) |image| {
             zhu.batch.drawImage(image, origin, .{
                 .size = spriteSize,
+                .color = tint,
                 .flip = .{ .x = self.flip },
             });
         } else {
@@ -73,6 +86,7 @@ const Sprite = struct {
                 .pose = .{ .row = self.row },
                 .frame = frame,
                 .size = spriteSize,
+                .color = tint,
             });
         }
     }
@@ -158,7 +172,8 @@ pub fn draw() void {
 
     const count = state.enemyTroop.count();
     for (0..count) |i| {
-        monster.draw(formationPosition(.enemy, i, count));
+        const pos = formationPosition(.enemy, i, count);
+        monster.draw(pos, menu.isTarget(.enemy, i));
     }
     const active = sprites[0..state.party.activeMembers().len];
     const acting = state.actingMemberId();
@@ -166,7 +181,7 @@ pub fn draw() void {
     for (active, state.party.activeMembers(), 0..) |*sprite, id, i| {
         var pos = formationPosition(.party, i, active.len);
         if (id == acting) pos = pos.add(offset);
-        sprite.draw(pos);
+        sprite.draw(pos, menu.isTarget(.party, i));
     }
 
     menu.draw(&state);

@@ -27,6 +27,11 @@ const layout: struct {
         duration: f32,
         offset: zhu.Vector2,
     },
+    targetHighlight: struct {
+        tint: zhu.Color,
+        shadowColor: zhu.Color,
+        shadowScale: zhu.Vector2,
+    },
     panel: widget.Panel,
     turnOrder: struct {
         position: zhu.Vector2,
@@ -83,9 +88,10 @@ const layout: struct {
 } = @import("menu.zon");
 
 pub const battleFocus = layout.battleFocus;
+pub const targetHighlight = layout.targetHighlight;
 const panelOrigin = layout.panel.position;
 
-const Menu = enum { party, actor, enemy, skill, item };
+const Menu = enum { party, actor, target, skill, item };
 const maxCommands = @max(
     layout.partyMenu.items.len,
     layout.actorMenu.items.len,
@@ -103,7 +109,7 @@ pub fn enter(portrait: zhu.Image) void {
     monsterPortrait = portrait;
     partyMenu.buttons.reset();
     actorMenu.buttons.reset();
-    enemyMenu.lastIndex = null;
+    targetMenu.last = .initFill(null);
     skillMenu.lastIndex = null;
     itemMenu.lastItem = null;
     depth = 0;
@@ -119,9 +125,9 @@ pub fn update(state: *const State, delta: f32) ?Request {
     switch (currentMenu()) {
         .party => return partyMenu.update(delta),
         .actor => actorMenu.update(state, delta),
-        .enemy => enemyMenu.update(delta),
-        .skill => skillMenu.update(delta),
-        .item => itemMenu.update(delta),
+        .target => targetMenu.update(state, delta),
+        .skill => skillMenu.update(state, delta),
+        .item => itemMenu.update(state, delta),
     }
     return null;
 }
@@ -139,7 +145,7 @@ pub fn draw(state: *const State) void {
     switch (currentMenu()) {
         .party => partyMenu.draw(),
         .actor => actorMenu.draw(),
-        .enemy => enemyMenu.draw(state),
+        .target => targetMenu.draw(state),
         .skill => skillMenu.draw(state),
         .item => itemMenu.draw(),
     }
@@ -259,7 +265,7 @@ const actorMenu = struct {
         const result = buttons.update(panelOrigin, .{ .nav = nav });
         updateHighlight(&buttons, delta);
         switch (result.to(Command) orelse return) {
-            .attack => enemyMenu.enter(state),
+            .attack => targetMenu.enter(state, config.Skill.get(.attack).scope),
             .skill => skillMenu.enter(state),
             .item => itemMenu.enter(state),
             .guard => {},
@@ -271,39 +277,79 @@ const actorMenu = struct {
     }
 };
 
-const enemyMenu = struct {
-    var buttons = layout.listMenu.buttons;
-    var lastIndex: ?usize = null;
+pub fn isTarget(side: State.Side, index: usize) bool {
+    if (currentMenu() != .target or side != targetMenu.side) return false;
+    const buttons = &targetMenu.buttons;
+    const cursor = buttons.hovered() orelse buttons.selected orelse return false;
+    return cursor == index;
+}
 
-    fn enter(state: *const State) void {
-        buttons.items = layout.listMenu.buttons.items[0..state.enemyTroop.count()];
-        for (state.monsterHp[0..buttons.items.len], 0..) |hp, i| {
-            buttons.setDisabled(i, hp <= 0);
+const targetMenu = struct {
+    const Target = struct { side: State.Side, index: usize };
+
+    var buttons = layout.listMenu.buttons;
+    var side: State.Side = undefined;
+    var last: std.EnumArray(ActorId, ?Target) = .initFill(null);
+
+    fn enter(state: *const State, scope: config.Scope) void {
+        side = switch (scope) {
+            .oneEnemy => .enemy,
+            .oneAlly => .party,
+        };
+        const count = switch (side) {
+            .enemy => state.enemyTroop.count(),
+            .party => state.party.activeMembers().len,
+        };
+        buttons.items = layout.listMenu.buttons.items[0..count];
+        for (0..count) |i| buttons.setDisabled(i, hp(state, i) <= 0);
+
+        const previous = last.get(state.actingMemberId().?);
+        var selected: ?usize = null;
+        if (previous) |target| {
+            if (target.side == side) selected = target.index;
         }
-        pushList(.enemy, &buttons, lastIndex);
+        pushList(.target, &buttons, selected);
     }
 
-    fn update(delta: f32) void {
+    fn hp(state: *const State, index: usize) i32 {
+        return switch (side) {
+            .enemy => state.monsterHp[index],
+            .party => state.party.member(state.party.activeMembers()[index]).hp,
+        };
+    }
+
+    fn update(state: *const State, delta: f32) void {
         const selected = select(&buttons);
         updateHighlight(&buttons, delta);
-        if (selected) |i| lastIndex = i;
+        const index = selected orelse return;
+        last.set(state.actingMemberId().?, .{ .side = side, .index = index });
     }
 
     fn draw(state: *const State) void {
-        const enemy = state.enemyTroop.enemy();
-        const name = zhu.i18n.get(enemy.name);
         for (buttons.items, 0..) |_, i| {
             const row = beginRow(&buttons, i, layout.command.listText);
-            if (i == 0) {
-                row.name.drawText(name, row.origin);
-            } else {
-                row.name.drawFmt("{s} {d}", .{ name, i + 1 }, row.origin);
+            var maxHp: i32 = undefined;
+            switch (side) {
+                .enemy => {
+                    const enemy = state.enemyTroop.enemy();
+                    const name = zhu.i18n.get(enemy.name);
+                    if (i == 0) {
+                        row.name.drawText(name, row.origin);
+                    } else {
+                        row.name.drawFmt("{s} {d}", .{ name, i + 1 }, row.origin);
+                    }
+                    maxHp = enemy.stats.mhp;
+                },
+                .party => {
+                    const id = state.party.activeMembers()[i];
+                    row.name.drawText(state.avatar.memberName(id), row.origin);
+                    maxHp = state.party.status.get(id).stats.mhp;
+                },
             }
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
-                const hp = state.monsterHp[i];
-                row.value.drawFmt("{d}/{d}", .{ hp, enemy.stats.mhp }, row.origin);
+                row.value.drawFmt("{d}/{d}", .{ hp(state, i), maxHp }, row.origin);
             }
         }
     }
@@ -324,10 +370,13 @@ const skillMenu = struct {
         pushList(.skill, &buttons, lastIndex);
     }
 
-    fn update(delta: f32) void {
+    fn update(state: *const State, delta: f32) void {
         const selected = select(&buttons);
         updateHighlight(&buttons, delta);
-        if (selected) |i| lastIndex = i;
+        const index = selected orelse return;
+        lastIndex = index;
+        const actor = config.Actor.get(state.actingMemberId().?);
+        targetMenu.enter(state, config.Skill.get(actor.skills[index]).scope);
     }
 
     fn draw(state: *const State) void {
@@ -370,10 +419,13 @@ const itemMenu = struct {
         pushList(.item, &buttons, selected);
     }
 
-    fn update(delta: f32) void {
+    fn update(state: *const State, delta: f32) void {
         const selected = select(&buttons);
         updateHighlight(&buttons, delta);
-        if (selected) |i| lastItem = items[i].item;
+        const index = selected orelse return;
+        const id = items[index].item;
+        lastItem = id;
+        targetMenu.enter(state, Item.get(id).battleUse.?.scope);
     }
 
     fn draw() void {
