@@ -23,15 +23,6 @@ const StatStyle = struct {
 };
 
 const layout: struct {
-    battleFocus: struct {
-        duration: f32,
-        offset: zhu.Vector2,
-    },
-    targetHighlight: struct {
-        tint: zhu.Color,
-        shadowColor: zhu.Color,
-        shadowScale: zhu.Vector2,
-    },
     panel: widget.Panel,
     turnOrder: struct {
         position: zhu.Vector2,
@@ -89,8 +80,6 @@ const layout: struct {
     },
 } = @import("menu.zon");
 
-pub const battleFocus = layout.battleFocus;
-pub const targetHighlight = layout.targetHighlight;
 const panelOrigin = layout.panel.position;
 
 const Menu = enum { party, actor, target, skill, item };
@@ -498,12 +487,21 @@ fn drawTurnOrder(state: *const State) void {
     }
 }
 
+const koOpacity = 0.5;
+
 fn drawMember(state: *const State, id: ActorId, base: zhu.Vector2) void {
     const style = layout.party;
+    const member = state.party.member(id);
+    const ko = member.hp <= 0;
     var pos = base;
     var card = style.card;
     var name = style.name;
-    if (state.actingMemberId() == id) {
+    var portraitColor: zhu.Color = .white;
+    if (ko) {
+        card.paint.color = card.paint.color.scaleAlpha(koOpacity);
+        name.option.color = zhu.Color.rgb(102, 102, 102).scaleAlpha(koOpacity);
+        portraitColor = portraitColor.scaleAlpha(koOpacity);
+    } else if (state.actingMemberId() == id) {
         const progress = focusTimer.ease(.cubeOut);
         pos = pos.add(style.currentOffset.scale(progress));
         card.paint.border = .{ .color = style.currentBorder.scaleAlpha(progress) };
@@ -517,11 +515,11 @@ fn drawMember(state: *const State, id: ActorId, base: zhu.Vector2) void {
         name.drawText(state.avatar.memberName(id), rect.center());
     }
 
-    zhu.batch.drawImageRect(memberPortrait(id), style.portrait.offset(pos), .{});
-    const member = state.party.member(id);
+    const portrait = style.portrait.offset(pos);
+    zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
     const stats = state.party.status.get(id).stats;
-    drawStat(pos, style.hp, member.hp, stats.mhp);
-    drawStat(pos, style.mp, member.mp, stats.mmp);
+    drawStat(pos, style.hp, member.hp, stats.mhp, ko);
+    drawStat(pos, style.mp, member.mp, stats.mmp, ko);
 }
 
 // 与背包一样缩放完整头像，保留高帽和发饰。
@@ -530,8 +528,18 @@ fn memberPortrait(id: ActorId) zhu.Image {
     return zhu.image(image);
 }
 
-fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32) void {
-    const style = layout.party.stat;
+fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32, ko: bool) void {
+    var style = layout.party.stat;
+    var color = stat.color;
+    if (ko) {
+        // 文字阴影会跟随正文的透明度。
+        style.title.option.color = style.title.option.color.scaleAlpha(koOpacity);
+        style.value.option.color = style.value.option.color.scaleAlpha(koOpacity);
+        const paint = &style.bar.paint;
+        paint.background = paint.background.?.scaleAlpha(koOpacity);
+        paint.border.?.color = paint.border.?.color.scaleAlpha(koOpacity);
+        color = color.scaleAlpha(koOpacity);
+    }
     const origin = pos.add(stat.position);
     style.title.drawI18n(stat.label, origin);
     style.value.drawFmt("{d}/{d}", .{ current, max }, origin);
@@ -542,5 +550,5 @@ fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32) void {
     var fill = rect.pad(.all(bar.paint.border.?.width));
     const ratio = @as(f32, @floatFromInt(current)) / @as(f32, @floatFromInt(max));
     fill.size.x *= @round(ratio * 100) / 100;
-    zhu.batch.drawShape(fill, .{ .color = stat.color });
+    zhu.batch.drawShape(fill, .{ .color = color });
 }

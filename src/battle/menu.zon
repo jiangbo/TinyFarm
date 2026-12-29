@@ -1,13 +1,4 @@
 .{
-    .battleFocus = .{
-        .duration = 0.18,
-        .offset = .{ .x = -12, .y = -2 },
-    },
-    .targetHighlight = .{
-        .tint = .{ .r = 255, .g = 209, .b = 107 },
-        .shadowColor = .{ .r = 255, .g = 173, .b = 77, .a = 163 },
-        .shadowScale = .{ .x = 1.16, .y = 1.2 },
-    },
     .panel = .{
         .position = .{ .x = 0, .y = 256 },
         .size = .{ .x = 640, .y = 104 },

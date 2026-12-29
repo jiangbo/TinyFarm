@@ -25,7 +25,7 @@ const Turn = struct {
     }
 };
 
-const maxMonsters = blk: {
+pub const maxMonsters = blk: {
     var count: usize = 0;
     for (std.enums.values(Troop)) |troop| count = @max(count, troop.count());
     break :blk count;
