@@ -75,7 +75,7 @@ pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     const inv = world.getResourcePtr(Inventory);
     switch (self.updatePointer(inv)) {
         .idle => if (busy) return null,
-        .consumed => return self.longPress(),
+        .consumed => return self.longPress(inv),
         .rightClick => |slot| return .{ .context = slot },
         .discard => |index| return .{ .discard = index },
     }
@@ -90,23 +90,12 @@ pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     return .{ .navigate = self.navigate(direction) orelse return null };
 }
 
-// 槽位已认领触点，全局手势不会再处理它。先让 View 判定拖拽，再判断长按。
-fn longPress(self: *Bag) ?Request {
-    const view = &self.view;
-    const press = view.drag.press orelse return null;
-    if (view.drag.started) return null;
-    const points = zhu.touch.points();
-    // 最后一个槽位留给鼠标左键，真实触点的 ID 也可能是 0。
-    if (press.index == points.len - 1) return null;
-    const point = points[press.index].?;
-    if (zhu.time.sec(zhu.time.since(point.startTime)) < 0.6) return null;
-
-    const state = view.dragState.?;
-    if (state != .slot or state.slot.item == null) return null;
-    // 停止槽位跟踪，触点仍被认领到松手，不会点击快捷栏或菜单。
-    view.drag.reset();
-    view.dragState = null;
-    return .{ .context = state.slot.source };
+fn longPress(self: *Bag, inv: *const Inventory) ?Request {
+    const press = self.view.pressedSlot() orelse return null;
+    if (press.mouse or press.duration < 0.6) return null;
+    if (inv.bag.slotItem(press.slot) == null) return null;
+    self.view.cancelDrag();
+    return .{ .context = press.slot };
 }
 
 const PointerResult = union(enum) { idle, consumed, rightClick: Slot, discard: usize };
