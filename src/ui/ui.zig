@@ -3,7 +3,6 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const Bag = @import("Bag.zig");
 const inventory = @import("inventory.zig");
 const notice = @import("notice.zig");
 const popup = @import("popup.zig");
@@ -32,24 +31,18 @@ const interactButton: Gamepad.Option = .{
     .binding = .{ .action = .interact },
     .label = .{ .name = .@"action.interact" },
 };
-const bagButton: Gamepad.Option = .{
-    .binding = .{ .action = .inventory },
-    .label = .{ .name = .@"action.backpack" },
-};
 
 pub const Request = enum { block, sync, title, load };
 const Popup = enum { rest, closet, shop, quest, recruit, inventory };
 
 var activePopup: ?Popup = null;
-var hotbar: Bag = inventory.defaultHotbar;
-var barToggle: zhu.extend.widget.Click = .{};
 var playPad: Gamepad = undefined;
 
 pub fn init() void {
     playPad = .init(.stick);
     playPad.buttons.set(.enter, toolButton);
-    playPad.buttons.set(.menu, bagButton);
-    playPad.buttons.set(.action, interactButton);
+    playPad.buttons.set(.menu, interactButton);
+    playPad.buttons.set(.action, .hidden);
 
     save.init();
 }
@@ -57,8 +50,7 @@ pub fn init() void {
 pub fn reset() void {
     pause.close();
     activePopup = null;
-    hotbar = inventory.defaultHotbar;
-    barToggle = .{};
+    inventory.reset();
     playPad.reset();
 }
 
@@ -96,20 +88,10 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
 
     if (pause.update(world, .play)) |req| return zhu.enums.fromTag(Request, req);
 
-    const talking = world.current(Dialog) != null;
-    const menu: Gamepad.Option = if (talking) .hidden else bagButton;
-    if (playPad.bindingChanged(.menu, menu.binding)) playPad.cancelButtons();
-    playPad.buttons.set(.menu, menu);
     playPad.updateButtons();
-    if (!talking) {
-        if (inventory.tryOpen(world)) {
-            activePopup = .inventory;
-            return .block;
-        }
-        const tapped = playPad.enabled and !hotbar.view.busy() and
-            barToggle.update(barToggleRect(), .release);
-        if (tapped or zhu.action.pressed(.hotbar)) hotbar.view.toggleBar();
-        hotbar.updateBar(world);
+    if (world.current(Dialog) == null and inventory.updateHud(world)) {
+        activePopup = .inventory;
+        return .block;
     }
     time.update(world);
     playPad.updateStick();
@@ -130,8 +112,7 @@ pub fn draw(world: *const ecs.World) void {
     if (world.current(Dialog)) |entity| {
         drawDialog(world, entity);
     } else {
-        if (playPad.enabled) drawBarToggle();
-        hotbar.draw(world);
+        inventory.drawHud(world);
     }
     pause.draw(world);
 
@@ -139,27 +120,6 @@ pub fn draw(world: *const ecs.World) void {
 
     notice.draw(world);
     playPad.draw();
-}
-
-fn barToggleRect() zhu.Rect {
-    const bar = hotbar.view.bar;
-    const size = 32;
-    const x = bar.position.x - size - 4;
-    const y = bar.position.y + (bar.size.y - size) / 2;
-    return .init(.xy(x, y), .all(size));
-}
-
-fn drawBarToggle() void {
-    const rect = barToggleRect();
-    const image = if (barToggle.pressed())
-        zhu.image(.@"ui/button/next/pressed")
-    else
-        zhu.image(.@"ui/button/next/normal");
-    const angle = std.math.pi / 2.0;
-    zhu.batch.drawImage(image, rect.min, .{
-        .size = rect.size,
-        .radian = if (hotbar.view.barVisible) angle else -angle,
-    });
 }
 
 fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {

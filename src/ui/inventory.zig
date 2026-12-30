@@ -87,15 +87,74 @@ const toolbar = layout.toolbar;
 const FocusArea = enum { page, party };
 var focusArea: FocusArea = .page;
 
-pub const defaultHotbar = Bag.initBar(layout.bag.hud);
+const hud = struct {
+    const bar = layout.bag.hud;
+    const buttonSize = 32;
+    const buttonY = bar.position.y + (bar.size.y - buttonSize) / 2;
+    const toggleRect = Rect.init(
+        .xy(bar.position.x - buttonSize - 4, buttonY),
+        .all(buttonSize),
+    );
+    const defaultBagButton: widget.ClickButton = .{
+        .shape = .{ .rect = .{
+            .min = .xy(bar.position.x + bar.size.x + 4, buttonY),
+            .size = .all(buttonSize),
+        } },
+        .style = layout.menu.buttons.buttonStyle(@backingInt(Tab.bag)).*,
+    };
 
-pub fn tryOpen(world: *ecs.World) bool {
-    const toggle = zhu.action.takePressed(.toggle_inventory);
-    const tab = if (toggle) Tab.bag else takeShortcut() orelse return false;
+    var hotbar = Bag.initBar(bar);
+    var toggle: widget.Click = .{};
+    var bagButton = defaultBagButton;
+};
+
+pub fn reset() void {
+    hud.hotbar = Bag.initBar(hud.bar);
+    hud.toggle = .{};
+    hud.bagButton = hud.defaultBagButton;
+}
+
+/// 更新探索快捷栏，已打开背包菜单时返回 true。
+pub fn updateHud(world: *ecs.World) bool {
+    const idle = !hud.hotbar.view.busy();
+    const clicked = idle and hud.bagButton.update(.zero);
+    if (hud.bagButton.hovered() or hud.bagButton.click.pressed()) zhu.mouse.block();
+
+    const openBag = zhu.action.takePressed(.toggle_inventory) or clicked;
+    const target = if (openBag) Tab.bag else takeShortcut();
+    if (target) |tab| {
+        openMenu(world, tab);
+        return true;
+    }
+
+    const tapped = idle and hud.toggle.update(hud.toggleRect, .release);
+    if (idle and (zhu.mouse.takeHover(hud.toggleRect) or hud.toggle.pressed())) {
+        zhu.mouse.style(.pointer);
+        zhu.mouse.block();
+    }
+    if (tapped or zhu.action.pressed(.hotbar)) hud.hotbar.view.toggleBar();
+    hud.hotbar.updateBar(world);
+    return false;
+}
+
+pub fn drawHud(world: *const ecs.World) void {
+    const image = if (hud.toggle.pressed())
+        zhu.image(.@"ui/button/next/pressed")
+    else
+        zhu.image(.@"ui/button/next/normal");
+    const angle = std.math.pi / 2.0;
+    zhu.batch.drawImage(image, hud.toggleRect.min, .{
+        .size = hud.toggleRect.size,
+        .radian = if (hud.hotbar.view.barVisible) angle else -angle,
+    });
+    hud.bagButton.draw(.zero);
+    hud.hotbar.draw(world);
+}
+
+fn openMenu(world: *ecs.World, tab: Tab) void {
     partyPanel.open(world.getResourcePtr(Party));
     equipmentPage.partButtons.selected = @backingInt(Part.weapon);
     selectTab(world, tab);
-    return true;
 }
 
 fn selectTab(world: *ecs.World, tab: Tab) void {
