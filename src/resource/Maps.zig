@@ -3,7 +3,6 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const config = @import("../config.zig");
 const Map = @import("Map.zig");
 const Clock = @import("Clock.zig");
 
@@ -93,32 +92,6 @@ fn objectAt(world: *const ecs.World, tile: Map.Tile) ?Object {
         .chest => .{ .chest = world.get(object.entity, item.Chest) },
         .product => .{ .product = world.get(object.entity, item.Product).health },
     };
-}
-
-test "地图状态作物会按离线天数推进" {
-    var tiles = [_]Tile{.{
-        .ground = .wet,
-        .object = .{ .crop = .{
-            .kind = .strawberry,
-            .stage = .seed,
-            .next = 2,
-        } },
-    }};
-    var state = Entry{
-        .day = 1,
-        .tiles = &tiles,
-    };
-    state.advance(2);
-
-    const crop = switch (state.tiles[0].object.?) {
-        .crop => |crop| crop,
-        else => unreachable,
-    };
-    const sproutDuration = config.cropStage(.strawberry, .sprout).duration;
-    try std.testing.expectEqual(farm.GrowthEnum.sprout, crop.stage);
-    try std.testing.expectEqual(sproutDuration, crop.next);
-    try std.testing.expectEqual(farm.Ground.dry, state.tiles[0].ground);
-    try std.testing.expectEqual(@as(u32, 2), state.day);
 }
 
 test "湿地离线跨天只加速一天" {

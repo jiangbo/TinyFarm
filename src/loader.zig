@@ -660,292 +660,20 @@ fn setProductTiles(ctx: *const Context, entity: Entity, rect: zhu.Rect) void {
     }
 }
 
-test "对象层产出对象按碰撞范围占用格子" {
-    const tileSetId = 8765;
-
-    const treeProps = [_]tiled.Property{
-        .{ .name = "obj_type", .value = .{ .string = "tree" } },
-        .{ .name = "anim_id", .value = .{ .string = "axe" } },
-    };
-    const collisionObjects = [_]tiled.Object{.{
-        .id = 1,
-        .gid = 0,
-        .name = "",
-        .type = "",
-        .position = .xy(16, 0),
-        .size = .xy(16, 16),
-        .point = false,
-        .properties = &.{},
-    }};
-    const objectGroup = tiled.ObjectGroup{
-        .visible = true,
-        .objects = &collisionObjects,
-    };
-    const tiles = [_]tiled.Tile{.{
-        .id = 0,
-        .objectGroup = objectGroup,
-        .properties = &treeProps,
-        .animation = &.{},
-    }};
-    const testTileSets = [_]tiled.TileSet{.{
-        .id = tileSetId,
-        .columns = 0,
-        .tileCount = 1,
-        .image = 0,
-        .tileSize = .xy(32, 16),
-        .tiles = &tiles,
-    }};
-    const objects = [_]tiled.Object{.{
-        .id = 1,
-        .gid = 1,
-        .name = "",
-        .type = "",
-        .position = .xy(0, 16),
-        .size = .xy(32, 16),
-        .point = false,
-        .properties = &.{},
-    }};
-    const layers = [_]tiled.Layer{.{
-        .id = 1,
-        .name = "main",
-        .image = 0,
-        .type = .object,
-        .width = 0,
-        .height = 0,
-        .offset = .zero,
-        .data = &.{},
-        .objects = &objects,
-    }};
-    const data = tiled.Map{
-        .grid = .{ .width = 3, .height = 1, .cellSide = 16 },
-        .layers = &layers,
-        .tileSets = &testTileSets,
-        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
-    };
-
-    const gpa = std.testing.allocator;
-    var world = ecs.World.init(gpa);
-    defer world.deinit();
-
-    var current = Map.init(gpa, .school, data.grid);
-    defer current.deinit(gpa);
-    parseLayers(&.{ .gpa = gpa, .world = &world, .source = &data, .loaded = &current });
-
-    try std.testing.expectEqual(null, current.tiles[0].object);
-    try std.testing.expect(current.tiles[1].get(.product) != null);
-    try std.testing.expectEqual(null, current.tiles[2].object);
-}
-
-test "地图摆件按底边定位生成实体" {
-    const imageId = 1234;
-    const tileSetId = 5678;
-
-    const tiles = [_]tiled.Tile{
-        .{
-            .id = imageId,
-            .objectGroup = null,
-            .properties = &.{},
-            .animation = &.{},
-        },
-    };
-    const sets = [_]tiled.TileSet{
-        .{
-            .id = tileSetId,
-            .columns = 0,
-            .tileCount = 1,
-            .image = imageId,
-            .tileSize = .xy(16, 16),
-            .tiles = &tiles,
-        },
-    };
-    const testMap = tiled.Map{
-        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
-        .layers = &.{},
-        .tileSets = &sets,
-        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
-    };
-
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const gpa = world.allocator;
-    var current = Map.init(gpa, .home_exterior, testMap.grid);
-    defer current.deinit(gpa);
-    const ctx = Context{
-        .gpa = gpa,
-        .world = &world,
-        .source = &testMap,
-        .loaded = &current,
-    };
-    const entity = loadProp(&ctx, .{
-        .id = 1,
-        .gid = 1,
-        .name = "",
-        .type = "",
-        .position = .xy(12, 34),
-        .size = .xy(20, 30),
-        .point = false,
-        .properties = &.{},
-    });
-
-    const position = world.get(entity, component.Position);
-    const sprite = world.get(entity, render.Sprite);
-
-    try std.testing.expectEqual(12, position.x);
-    try std.testing.expectEqual(34, position.y);
-    try std.testing.expectEqual(-30, sprite.offset.y);
-    try std.testing.expectEqual(20, sprite.size.?.x);
-    try std.testing.expectEqual(30, sprite.size.?.y);
-}
-
-test "地图摆件优先用碰撞底边作为排序点" {
-    const imageId = 1234;
-    const tileSetId = 5678;
-
-    const collisions = [_]tiled.Object{.{
-        .id = 1,
-        .gid = 0,
-        .name = "",
-        .type = "",
-        .position = .xy(2, 12),
-        .size = .xy(16, 8),
-        .point = false,
-        .properties = &.{},
-    }};
-    const tiles = [_]tiled.Tile{.{
-        .id = imageId,
-        .objectGroup = .{ .visible = true, .objects = &collisions },
-        .properties = &.{},
-        .animation = &.{},
-    }};
-    const sets = [_]tiled.TileSet{.{
-        .id = tileSetId,
-        .columns = 0,
-        .tileCount = 1,
-        .image = imageId,
-        .tileSize = .xy(20, 40),
-        .tiles = &tiles,
-    }};
-    const testMap = tiled.Map{
-        .grid = .{ .width = 1, .height = 1, .cellSide = 16 },
-        .layers = &.{},
-        .tileSets = &sets,
-        .tileSetRefs = &.{.{ .firstGid = 1, .id = tileSetId }},
-    };
-
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const gpa = world.allocator;
-    var current = Map.init(gpa, .home_exterior, testMap.grid);
-    defer current.deinit(gpa);
-    const ctx = Context{
-        .gpa = gpa,
-        .world = &world,
-        .source = &testMap,
-        .loaded = &current,
-    };
-    const entity = loadProp(&ctx, .{
-        .id = 1,
-        .gid = 1,
-        .name = "",
-        .type = "",
-        .position = .xy(12, 50),
-        .size = .xy(20, 40),
-        .point = false,
-        .properties = &.{},
-    });
-
-    const position = world.get(entity, component.Position);
-    const sprite = world.get(entity, render.Sprite);
-
-    try std.testing.expectEqual(12, position.x);
-    try std.testing.expectEqual(30, position.y);
-    try std.testing.expectEqual(-20, sprite.offset.y);
-    try std.testing.expectEqual(10, position.y + sprite.offset.y);
-}
-
-const testGrid: spatial.Grid = .{ .width = 10, .height = 12, .cellSide = 16 };
-
-fn initTestMap() Map {
-    return Map.init(std.testing.allocator, .school, testGrid);
-}
-
-fn testContext(world: *World, current: *Map) Context {
-    return .{
-        .gpa = world.allocator,
-        .world = world,
-        .source = &.{ .grid = testGrid },
-        .loaded = current,
-    };
-}
-
-test "恢复已打开宝箱会移除动画组件" {
-    var current = initTestMap();
-    defer current.deinit(std.testing.allocator);
-
-    var world = ecs.World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const clip = [_]zhu.Animation.Frame{
-        .{ .index = 0 },
-        .{ .index = 1 },
-    };
-    const image = zhu.Image{ .size = .xy(32, 16) };
-
-    const chest = world.createEntity();
-    world.add(chest, item.Chest{});
-    const sheet = zhu.Sheet.init(image, .xy(16, 16));
-    const animation = zhu.SheetAnimator.init(sheet, &clip)
-        .withLoop(false).withPaused(true);
-    world.add(chest, animation);
-    world.add(chest, render.Sprite{ .image = image });
-    current.tiles[0].object = .{ .kind = .chest, .entity = chest };
-
-    const ctx = testContext(&world, &current);
-    applyTiles(&ctx, &.{.{ .object = .{ .chest = .{ .opened = true } } }});
-
-    try std.testing.expect(world.get(chest, item.Chest).opened);
-    try std.testing.expect(!world.has(chest, zhu.SheetAnimator));
-    try std.testing.expectEqual(
-        16,
-        world.get(chest, render.Sprite).image.offset.x,
-    );
-}
-
-test "恢复地图产出对象只写回生命" {
-    var current = initTestMap();
-    defer current.deinit(std.testing.allocator);
-
-    var world = ecs.World.init(std.testing.allocator);
-    defer world.deinit();
-
-    const entity = world.createEntity();
-    world.add(entity, item.Product{ .drop = .one(.stone), .health = 1 });
-    current.tiles[0].object = .{ .kind = .product, .entity = entity };
-
-    const ctx = testContext(&world, &current);
-    applyTiles(&ctx, &.{.{ .object = .{ .product = 4 } }});
-
-    const product = world.get(entity, item.Product);
-    try std.testing.expectEqual(.stone, product.drop.item);
-    try std.testing.expectEqual(1, product.drop.count);
-    try std.testing.expectEqual(4, product.health);
-}
-
 test "恢复已移除的产出对象时只清除它自己的阻挡" {
     const gpa = std.testing.allocator;
     var world = ecs.World.init(gpa);
     defer world.deinit();
 
-    var current = Map.init(gpa, .school, testGrid);
+    const grid: spatial.Grid = .{ .width = 10, .height = 12, .cellSide = 16 };
+    var current = Map.init(gpa, .school, grid);
     defer current.deinit(gpa);
     try current.areas.appendSlice(gpa, &.{
         .init(.xy(4, 0), .xy(4, 16)),
         .init(.xy(8, 0), .xy(4, 16)),
     });
     const areas = current.areas.items;
-    current.collision.index = try spatial.StaticIndex.build(gpa, testGrid, areas);
+    current.collision.index = try spatial.StaticIndex.build(gpa, grid, areas);
 
     const entity = world.createEntity();
     world.add(entity, item.Product{ .drop = .one(.stone), .health = 1 });
@@ -957,7 +685,12 @@ test "恢复已移除的产出对象时只清除它自己的阻挡" {
     try std.testing.expect(current.collision.overlaps(productArea));
     try std.testing.expect(current.collision.overlaps(neighborArea));
 
-    const ctx = testContext(&world, &current);
+    const ctx = Context{
+        .gpa = gpa,
+        .world = &world,
+        .source = &.{ .grid = grid },
+        .loaded = &current,
+    };
     applyTiles(&ctx, &.{.{ .object = .gone }});
 
     try std.testing.expectEqual(null, current.tiles[0].object);

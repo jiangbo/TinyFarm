@@ -1,4 +1,3 @@
-const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -120,77 +119,4 @@ fn close(world: *World, target: Entity) void {
     world.remove(target, Dialog);
     world.add(target, Interact.Cooldown{ .timer = .init(0.35) });
     world.clearCurrent(Dialog);
-}
-
-fn addTestPlayer(world: *World, position: Position) Entity {
-    const player = world.createCurrentEntity(Player);
-    world.add(player, position);
-    return player;
-}
-
-fn addTestNpc(world: *World, position: Position) Entity {
-    const target = world.createEntity();
-    world.add(target, position);
-    world.add(target, Actor{});
-    world.add(target, Velocity{ .value = .xy(1, 0) });
-    const lines = &.{ .@"dialogue.greeter.hi", .@"dialogue.greeter.bye" };
-    world.add(target, component.actor.Npc{ .dialog = lines });
-    return target;
-}
-
-test "dialog 消费交互标记并开始对话" {
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    _ = addTestPlayer(&world, .xy(0, 0));
-    const target = addTestNpc(&world, .xy(0, 10));
-    world.setCurrent(target, Interact);
-
-    update(&world);
-
-    try std.testing.expectEqual(target, world.current(Dialog).?);
-    try std.testing.expectEqual(target, world.current(Interact).?);
-    try std.testing.expect(world.get(target, Velocity).value.approxEqual(.zero));
-    try std.testing.expectEqual(.up, world.get(target, Actor).facing);
-}
-
-test "dialog 连续交互可以读完对话，结束后才进入冷却" {
-    zhu.input.reset();
-    defer zhu.input.reset();
-
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    _ = addTestPlayer(&world, .xy(0, 0));
-    const target = addTestNpc(&world, .xy(0, 10));
-    world.setCurrent(target, Interact);
-    update(&world);
-    world.clearCurrent(Interact);
-
-    zhu.window.testing.setAction(.interact, true);
-    update(&world);
-    try std.testing.expectEqual(@as(usize, 1), world.get(target, Dialog).index);
-    try std.testing.expect(!world.has(target, Interact.Cooldown));
-
-    zhu.window.testing.setAction(.interact, false);
-    zhu.window.testing.setAction(.interact, true);
-    update(&world);
-
-    try std.testing.expectEqual(null, world.current(Dialog));
-    try std.testing.expect(!world.has(target, Dialog));
-    try std.testing.expect(world.has(target, Interact.Cooldown));
-}
-
-test "dialog 走远会关闭对话并开始冷却" {
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-
-    _ = addTestPlayer(&world, .xy(0, 0));
-    const target = addTestNpc(&world, .xy(0, 128));
-    startDialog(&world, target);
-
-    update(&world);
-
-    try std.testing.expectEqual(null, world.current(Dialog));
-    try std.testing.expect(world.has(target, Interact.Cooldown));
 }

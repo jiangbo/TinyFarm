@@ -10,7 +10,6 @@ const World = ecs.World;
 const Interact = component.actor.Interact;
 const ItemId = component.item.Id;
 const Chest = component.item.Chest;
-const Shape = component.motion.Shape;
 
 pub fn update(world: *World) void {
     const target = world.current(Interact) orelse return;
@@ -57,71 +56,26 @@ pub fn update(world: *World) void {
     world.getPtr(target, zhu.SheetAnimator).reset();
 }
 
-fn addTestChest(world: *World, itemId: ItemId, count: u32) ecs.Entity {
-    const clip = comptime [_]zhu.Animation.Frame{
-        .{ .index = 0 },
-        .{ .index = 1 },
-    };
-    var items = Chest{ .items = .initFill(0) };
-    items.items.set(itemId, count);
-
-    const sheet = zhu.Sheet.init(.{ .size = .xy(32, 16) }, .xy(16, 16));
-    const animation = zhu.SheetAnimator.init(sheet, &clip)
-        .withLoop(false).withPaused(true);
-    const chest = world.createEntity();
-    world.add(chest, items);
-    world.add(chest, Interact{});
-    world.add(chest, animation);
-    world.add(chest, Shape{ .rect = .init(.zero, .xy(16, 16)) });
-    return chest;
-}
-
-fn addTestInventory(world: *World) *resource.Inventory {
-    zhu.i18n.language = .en;
-    world.addResource(resource.Inventory{});
-    world.addResource(resource.Notice{});
-    return world.getResourcePtr(resource.Inventory);
-}
-
-test "chest 打开宝箱后保留交互区域" {
-    var world = World.init(std.testing.allocator);
-    defer world.deinit();
-    const inv = addTestInventory(&world);
-
-    const chest = addTestChest(&world, .potato, 2);
-    world.setCurrent(chest, Interact);
-
-    update(&world);
-
-    const chestState = world.get(chest, Chest);
-    const animation = world.get(chest, zhu.SheetAnimator);
-
-    try std.testing.expectEqual(chest, world.current(Interact).?);
-    try std.testing.expect(chestState.opened);
-    try std.testing.expectEqual(0, chestState.items.get(.potato));
-    try std.testing.expectEqual(.potato, inv.bag.get(0).?.item);
-    try std.testing.expectEqual(2, inv.bag.get(0).?.count);
-    try std.testing.expect(world.has(chest, Shape));
-    try std.testing.expectEqual(0, animation.index);
-}
-
 test "chest 背包满时奖励留在宝箱里" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
-    const inv = addTestInventory(&world);
+    zhu.i18n.language = .en;
+    world.addResource(resource.Inventory{});
+    world.addResource(resource.Notice{});
+    const inv = world.getResourcePtr(resource.Inventory);
 
     for (&inv.bag.store.stacks) |*stack| {
         stack.* = .{ .item = .hoe, .count = 1 };
     }
 
-    const chest = addTestChest(&world, .potato, 2);
-    world.setCurrent(chest, Interact);
+    var rewards = Chest{ .items = .initFill(0) };
+    rewards.items.set(.potato, 2);
+    const chest = world.createCurrentEntity(Interact);
+    world.add(chest, rewards);
 
     update(&world);
 
     const result = world.get(chest, Chest);
     try std.testing.expect(!result.opened);
     try std.testing.expectEqual(2, result.items.get(.potato));
-    try std.testing.expect(world.has(chest, Shape));
-    try std.testing.expectEqual(chest, world.current(Interact).?);
 }

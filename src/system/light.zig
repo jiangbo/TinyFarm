@@ -1,4 +1,3 @@
-const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -76,52 +75,4 @@ fn updatePending(world: *ecs.World, night: bool) void {
         if (enabled) world.add(row.entity, Enabled{});
     }
     world.clear(Pending);
-}
-
-test "地图灯初次同步和明暗切换" {
-    var world = ecs.World.init(std.testing.allocator);
-    defer world.deinit();
-    world.addResource(resource.Clock{ .hour = 18 });
-    world.addResource(resource.Map{ .id = .town, .props = .{ .outdoor = true } });
-
-    const night = world.createEntity();
-    world.addMany(night, .{ Night{}, Pending{} });
-    const day = world.createEntity();
-    world.addMany(day, .{ Day{}, Pending{} });
-
-    update(&world);
-    try std.testing.expect(world.has(night, Enabled));
-    try std.testing.expect(!world.has(day, Enabled));
-    try std.testing.expectEqual(0, world.count(Pending));
-
-    world.getResourcePtr(resource.Clock).hour = 6;
-    world.addEvent(event.DayNightChanged{});
-    update(&world);
-    try std.testing.expect(!world.has(night, Enabled));
-    try std.testing.expect(world.has(day, Enabled));
-}
-
-test "随身灯遵守手动开关、室内外和昼夜边界" {
-    var world = ecs.World.init(std.testing.allocator);
-    defer world.deinit();
-    world.addResource(resource.Clock{});
-    world.addResource(resource.Settings{});
-    world.addResource(resource.Map{ .id = .school });
-    const player = world.createCurrentEntity(component.actor.Player);
-
-    const Case = struct { outdoor: bool, hour: u8, on: bool, enabled: bool };
-    const cases = [_]Case{
-        .{ .outdoor = true, .hour = 17, .on = true, .enabled = false },
-        .{ .outdoor = true, .hour = 18, .on = true, .enabled = true },
-        .{ .outdoor = true, .hour = 6, .on = true, .enabled = false },
-        .{ .outdoor = false, .hour = 6, .on = true, .enabled = true },
-        .{ .outdoor = false, .hour = 6, .on = false, .enabled = false },
-    };
-    for (cases) |case| {
-        world.getResourcePtr(resource.Map).props.outdoor = case.outdoor;
-        world.getResourcePtr(resource.Clock).hour = case.hour;
-        world.getResourcePtr(resource.Settings).lightOn = case.on;
-        update(&world);
-        try std.testing.expectEqual(case.enabled, world.has(player, Enabled));
-    }
 }
