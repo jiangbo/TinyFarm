@@ -5,6 +5,7 @@ const ecs = @import("ecs");
 const component = @import("component.zig");
 const config = @import("config.zig");
 const resource = @import("resource.zig");
+const save = @import("save.zig");
 
 const State = @import("battle/State.zig");
 const animation = @import("battle/animation.zig");
@@ -236,7 +237,9 @@ fn settleVictory(world: *World) void {
             notice.addLineI18n(.@"reward.quest_updated", args);
         }
     }
-    world.destroyEntity(world.takeCurrent(Encounter).?);
+    const enemy = world.takeCurrent(Encounter).?;
+    save.recordVictory(world, world.get(enemy, Encounter));
+    world.destroyEntity(enemy);
 }
 
 fn leave(world: *World) State.Outcome {

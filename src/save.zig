@@ -43,6 +43,7 @@ pub const Map = struct {
     day: u32 = 0,
     tileCount: u32 = 0, // 写入存档时记录整图格数。
     tiles: []Tile = &.{},
+    defeatedEncounters: std.ArrayList(u32) = .empty,
 };
 
 const MapRecord = struct {
@@ -181,8 +182,29 @@ pub fn takePlayer() Player {
 }
 
 pub fn resetMaps(gpa: std.mem.Allocator) void {
-    for (states.values) |map| gpa.free(map.tiles);
+    for (&states.values) |*map| {
+        gpa.free(map.tiles);
+        map.defeatedEncounters.deinit(gpa);
+    }
     states = .initFill(.{});
+}
+
+pub fn isDefeated(map: MapId, id: u32) bool {
+    const defeated = states.getPtrConst(map).defeatedEncounters.items;
+    return std.mem.findScalar(u32, defeated, id) != null;
+}
+
+pub fn recordVictory(world: *const World, encounter: component.map.Encounter) void {
+    const map = world.getResourcePtr(resource.Map).id;
+    const defeated = &states.getPtr(map).defeatedEncounters;
+    if (encounter.respawnOnReload) {
+        // 地图配置改为可重刷时，清除旧存档中的击败记录。
+        if (std.mem.findScalar(u32, defeated.items, encounter.id)) |index| {
+            _ = defeated.swapRemove(index);
+        }
+    } else {
+        defeated.append(world.allocator, encounter.id) catch zhu.oom();
+    }
 }
 
 pub fn captureMap(gpa: std.mem.Allocator, world: *const World) void {
@@ -219,6 +241,8 @@ fn captureMaps(gpa: std.mem.Allocator, world: *const World) MapRecord {
             .day = state.day,
             .tileCount = @intCast(state.tiles.len),
             .tiles = captureTiles(gpa, state),
+            // 同步写档期间借用地图持有的列表，只有 tiles 是临时分配的。
+            .defeatedEncounters = state.defeatedEncounters,
         });
     }
 
@@ -234,6 +258,8 @@ fn restoreMaps(gpa: std.mem.Allocator, saved: MapRecord) void {
             continue;
         }
         const state = ensure(gpa, id, snapshot.tileCount, snapshot.day);
+        const defeated = snapshot.defeatedEncounters;
+        state.defeatedEncounters = defeated.clone(gpa) catch zhu.oom();
         for (snapshot.tiles) |tile| {
             std.debug.assert(tile.index < state.tiles.len);
             state.tiles[tile.index] = tile;

@@ -5,6 +5,7 @@ const ecs = @import("ecs");
 const component = @import("component.zig");
 const config = @import("config.zig");
 const spawn = @import("spawn.zig");
+const save = @import("save.zig");
 const resource = @import("resource.zig");
 
 const tiled = zhu.extend.tiled;
@@ -329,6 +330,15 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         if (ctx.world.getResourcePtr(resource.Party).isRecruited(actorId)) return;
     }
 
+    var encounter: ?component.map.Encounter = null;
+    if (object.getProperty("battle_troop_id", config.Troop)) |troop| {
+        const id = object.getProperty("encounter_id", u32).?;
+        std.debug.assert(id > 0);
+        const respawn = object.getProperty("respawn_on_map_reload", bool) orelse true;
+        if (!respawn and save.isDefeated(ctx.loaded.id, id)) return;
+        encounter = .{ .id = id, .troop = troop, .respawnOnReload = respawn };
+    }
+
     const key = if (object.getProperty("actor_id", []const u8)) |id|
         std.mem.cutPrefix(u8, id, "npc.").?
     else
@@ -339,13 +349,8 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
     if (object.getProperty("wander_radius_override", f32)) |radius| {
         ctx.world.getPtr(entity, actor.Wander).radius = @max(0, radius);
     }
-    if (object.getProperty("battle_troop_id", config.Troop)) |troop| {
-        const encounterId = object.getProperty("encounter_id", u32).?;
-        std.debug.assert(encounterId > 0);
-        ctx.world.add(entity, component.map.Encounter{
-            .id = encounterId,
-            .troop = troop,
-        });
+    if (encounter) |value| {
+        ctx.world.add(entity, value);
         return;
     }
     if (object.getProperty("shop_id", actor.Shop)) |shop| {

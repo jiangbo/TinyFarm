@@ -64,6 +64,7 @@ pub const map = struct {
     pub const Encounter = struct {
         id: u32,
         troop: config.Troop,
+        respawnOnReload: bool,
         cooldown: f32 = 0,
     };
 
