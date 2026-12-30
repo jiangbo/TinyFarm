@@ -381,7 +381,7 @@
                 .cancelEvent = 0,
                 .buttons = .{
                     .columns = 1,
-                    .showSelected = .navigation,
+                    .showSelected = .auto,
                     .styles = .{.{
                         .normal = .{
                             .paint = .{

@@ -228,7 +228,7 @@
         },
         .buttons = .{
             .selectOnHover = false,
-            .showSelected = .navigation,
+            .showSelected = .auto,
             .columns = 2,
             .navigation = .clamp,
             .selected = null,

@@ -392,7 +392,7 @@ pub const options = struct {
 
     pub fn draw(world: *const World, origin: zhu.Vector2, focused: bool) void {
         const battle = world.getResource(resource.Settings).battle;
-        buttons.showSelected = if (focused) .navigation else .never;
+        buttons.showSelected = if (focused) .auto else .never;
         drawToggle(origin, 0, .@"options.damage_popups", battle.showDamagePopup);
         drawToggle(origin, 1, .@"options.enemy_hp_bar", battle.showEnemyHpBar);
         drawToggle(origin, 2, .@"options.cursor_memory", battle.cursorMemory);

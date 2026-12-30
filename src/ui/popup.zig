@@ -73,7 +73,7 @@ const ActionButtons = struct {
         var result: ActionButtons = .{
             .group = .{
                 .selectOnHover = false,
-                .showSelected = .navigation,
+                .showSelected = .auto,
                 .columns = 2,
                 .hoverSound = .{ .name = .hover },
                 .clickSound = .{ .name = .click },
