@@ -394,8 +394,18 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         const id = object.getProperty("encounter_id", u32).?;
         std.debug.assert(id > 0);
         const respawn = object.getProperty("respawn_on_map_reload", bool) orelse true;
-        const maps = ctx.world.getResourcePtr(Maps);
-        if (!respawn and maps.get(ctx.loaded.id).isDefeated(id)) return;
+        if (!respawn) {
+            const maps = ctx.world.getResourcePtr(Maps);
+            if (maps.get(ctx.loaded.id).isDefeated(id)) return;
+
+            const quests = ctx.world.getResourcePtr(resource.Quest);
+            for (std.enums.values(config.Quest.Id)) |quest| {
+                const target = config.Quest.get(quest).objective.defeat;
+                if (target.map != ctx.loaded.id) continue;
+                if (target.enemy != troop.enemyId()) continue;
+                if (quests.status(quest) == .available) return;
+            }
+        }
         encounter = .{ .id = id, .troop = troop, .respawnOnReload = respawn };
     }
 
