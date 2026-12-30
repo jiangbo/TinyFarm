@@ -114,9 +114,9 @@
             .option = .{
                 .anchor = .{ .x = 0.5, .y = 0.5 },
                 .scale = .{ .x = 1.5, .y = 1.5 },
-                .color = .{ .r = 247, .g = 118, .b = 142 },
+                .color = .{ .r = 184, .g = 48, .b = 66 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 221 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },
@@ -126,9 +126,9 @@
                 .position = .{ .x = 152, .y = 17 },
                 .option = .{
                     .anchor = .{ .x = 0.5, .y = 0 },
-                    .scale = .{ .x = 0.625, .y = 0.625 },
+                    .scale = .{ .x = 0.75, .y = 0.75 },
                     .max = 288,
-                    .lineSpacing = 5.375,
+                    .lineSpacing = 3.25,
                     .color = .{ .r = 42, .g = 31, .b = 23 },
                     .shadow = .{
                         .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
@@ -137,12 +137,12 @@
             },
             .{
                 .text = .{ .name = .@"battle.defeat.losses" },
-                .position = .{ .x = 152, .y = 49 },
+                .position = .{ .x = 152, .y = 43 },
                 .option = .{
                     .anchor = .{ .x = 0.5, .y = 0 },
-                    .scale = .{ .x = 0.625, .y = 0.625 },
+                    .scale = .{ .x = 0.75, .y = 0.75 },
                     .max = 288,
-                    .lineSpacing = 5.375,
+                    .lineSpacing = 3.25,
                     .color = .{ .r = 111, .g = 79, .b = 55, .a = 204 },
                     .shadow = .{
                         .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
@@ -151,15 +151,15 @@
             },
             .{
                 .text = .{ .name = .@"battle.defeat.recovery" },
-                .position = .{ .x = 152, .y = 81 },
+                .position = .{ .x = 152, .y = 78 },
                 .option = .{
                     .anchor = .{ .x = 0.5, .y = 0 },
-                    .scale = .{ .x = 0.625, .y = 0.625 },
+                    .scale = .{ .x = 0.75, .y = 0.75 },
                     .max = 288,
-                    .lineSpacing = 5.375,
-                    .color = .{ .r = 158, .g = 206, .b = 106 },
+                    .lineSpacing = 3.25,
+                    .color = .{ .r = 39, .g = 101, .b = 49 },
                     .shadow = .{
-                        .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                     },
                 },
             },
@@ -188,9 +188,9 @@
             .option = .{
                 .anchor = .{ .x = 0.5, .y = 0.5 },
                 .scale = .{ .x = 1.5, .y = 1.5 },
-                .color = .{ .r = 252, .g = 233, .b = 127 },
+                .color = .{ .r = 168, .g = 94, .b = 16 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 221 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },
@@ -198,7 +198,7 @@
             .position = .{ .x = 14, .y = 17 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .scale = .{ .x = 0.625, .y = 0.625 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
                 .color = .{ .r = 42, .g = 31, .b = 23 },
                 .shadow = .{
                     .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
@@ -209,10 +209,10 @@
             .position = .{ .x = 262, .y = 17 },
             .option = .{
                 .anchor = .{ .x = 1, .y = 0.5 },
-                .scale = .{ .x = 0.625, .y = 0.625 },
-                .color = .{ .r = 224, .g = 175, .b = 104 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
+                .color = .{ .r = 139, .g = 79, .b = 26 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },
@@ -220,7 +220,7 @@
             .position = .{ .x = 140, .y = 66 },
             .option = .{
                 .anchor = .{ .x = 0.5, .y = 0.5 },
-                .scale = .{ .x = 0.5625, .y = 0.5625 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
                 .color = .{ .r = 111, .g = 79, .b = 55, .a = 204 },
                 .shadow = .{
                     .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
@@ -231,7 +231,7 @@
             .position = .{ .x = 33, .y = 66 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .scale = .{ .x = 0.5625, .y = 0.5625 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
                 .max = 180,
                 .overflow = .ellipsis,
                 .color = .{ .r = 42, .g = 31, .b = 23 },
@@ -244,10 +244,10 @@
             .position = .{ .x = 265, .y = 66 },
             .option = .{
                 .anchor = .{ .x = 1, .y = 0.5 },
-                .scale = .{ .x = 0.5625, .y = 0.5625 },
-                .color = .{ .r = 224, .g = 175, .b = 104 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
+                .color = .{ .r = 139, .g = 79, .b = 26 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },
@@ -255,12 +255,12 @@
             .position = .{ .x = 14, .y = 113 },
             .option = .{
                 .anchor = .{ .x = 0, .y = 0.5 },
-                .scale = .{ .x = 0.5625, .y = 0.5625 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
                 .max = 134,
                 .overflow = .ellipsis,
-                .color = .{ .r = 158, .g = 206, .b = 106 },
+                .color = .{ .r = 39, .g = 101, .b = 49 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },
@@ -268,12 +268,12 @@
             .position = .{ .x = 262, .y = 113 },
             .option = .{
                 .anchor = .{ .x = 1, .y = 0.5 },
-                .scale = .{ .x = 0.5625, .y = 0.5625 },
+                .scale = .{ .x = 0.75, .y = 0.75 },
                 .max = 114,
                 .overflow = .ellipsis,
-                .color = .{ .r = 224, .g = 175, .b = 104 },
+                .color = .{ .r = 39, .g = 101, .b = 49 },
                 .shadow = .{
-                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 68 },
                 },
             },
         },
@@ -321,15 +321,12 @@
         .step = 128,
         .focusDuration = 0.08,
         .currentOffset = .{ .x = 0, .y = -1 },
-        .currentBorder = .{ .r = 252, .g = 233, .b = 127 },
-        .currentName = .{
-            .overflow = .char,
-            .anchor = .{ .x = 0.5, .y = 0.5 },
-            .color = .{ .r = 252, .g = 233, .b = 127 },
-            .shadow = .{
-                .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
-            },
+        .currentBorder = .{
+            .width = 2,
+            .color = .{ .r = 166, .g = 92, .b = 24 },
         },
+        .pulseColor = .{ .r = 228, .g = 162, .b = 48 },
+        .pulsePeriod = 2.0,
         .card = .{
             .size = .{ .x = 124, .y = 88 },
             .paint = .{

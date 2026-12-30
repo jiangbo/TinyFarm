@@ -67,8 +67,9 @@ const layout: struct {
         step: f32,
         focusDuration: f32,
         currentOffset: zhu.Vector2,
-        currentBorder: zhu.Color,
-        currentName: zhu.text.Option,
+        currentBorder: zhu.batch.LineOption,
+        pulseColor: zhu.Color,
+        pulsePeriod: f64,
         card: widget.Panel,
         nameRect: zhu.Rect,
         name: zhu.text.Option,
@@ -257,6 +258,10 @@ fn beginRow(group: *const ButtonGroup, i: usize, text: zhu.text.Option) Row {
     const origin = rect.min.addX(padding);
     const y = rect.size.y * 0.5;
     const state = group.buttonState(i);
+    if (zhu.input.lastDevice == .touch) {
+        const background = layout.continueButton.style.get(state).paint;
+        background.draw(.{ .rect = rect }, null);
+    }
     var color = text.color.mix(style.selected, progress);
     if (state == .disabled) color = style.disabled;
     if (state == .pressed) color = style.pressed;
@@ -544,8 +549,11 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
     } else if (state.actingMemberId() == id) {
         const progress = focusTimer.ease(.cubeOut);
         pos = pos.add(style.currentOffset.scale(progress));
-        card.paint.border = .{ .color = style.currentBorder.scaleAlpha(progress) };
-        name = style.currentName;
+        var border = style.currentBorder;
+        name.color = border.color;
+        const pulse = zhu.ease.smoothstep(zhu.time.pingPong(style.pulsePeriod));
+        border.color = border.color.mix(style.pulseColor, pulse).scaleAlpha(progress);
+        card.paint.border = border;
     }
     card.draw(pos);
     const rect = style.nameRect.offset(pos);
@@ -698,7 +706,10 @@ pub const victory = struct {
         for (state.party.activeMembers()) |id| {
             const level = rewards.levelUp(state.party, id) orelse continue;
             const name = state.avatar.memberName(id);
-            view.member.drawFmt("{s} Lv.{d}", .{ name, level.level }, pos);
+            zhu.text.drawNamed("{name} Lv.{level}", .{
+                .name = zhu.text.styled(name, .{ .color = view.label.option.color }),
+                .level = level.level,
+            }, pos.add(view.member.position), view.member.option);
             var buf: [48]u8 = undefined;
             view.stats.drawText(level.stats(&buf), pos);
             pos = pos.addY(view.levelStep);
