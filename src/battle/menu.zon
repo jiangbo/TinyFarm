@@ -279,6 +279,50 @@
         },
         .button = .{ .x = 96, .y = 202 },
     },
+    .topStatus = .{
+        .area = .{
+            .min = .{ .x = 318, .y = 6 },
+            .size = .{ .x = 314, .y = 34 },
+        },
+        .turn = .{
+            .position = .{ .x = 314, .y = 8 },
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0.5 },
+                .color = .{ .r = 255, .g = 255, .b = 255 },
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
+        .result = .{
+            .position = .{ .x = 314, .y = 24 },
+            .option = .{
+                .anchor = .{ .x = 1, .y = 0.5 },
+                .color = .{ .r = 169, .g = 177, .b = 214 },
+                .shadow = .{
+                    .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+                },
+            },
+        },
+    },
+    .log = .{
+        .area = .{
+            .min = .{ .x = 318, .y = 42 },
+            .size = .{ .x = 314, .y = 54 },
+        },
+        .text = .{
+            .anchor = .{ .x = 1, .y = 0.5 },
+            .scale = .{ .x = 0.625, .y = 0.625 },
+            .color = .{ .r = 169, .g = 177, .b = 214 },
+            .shadow = .{
+                .color = .{ .r = 0, .g = 0, .b = 0, .a = 204 },
+            },
+        },
+        .damage = .{ .r = 247, .g = 118, .b = 142 },
+        .recovery = .{ .r = 158, .g = 206, .b = 106 },
+        .status = .{ .r = 125, .g = 207, .b = 255 },
+        .system = .{ .r = 252, .g = 233, .b = 127 },
+    },
     .turnOrder = .{
         .position = .{ .x = 6, .y = 6 },
         .step = 33,

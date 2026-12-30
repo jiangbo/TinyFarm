@@ -32,16 +32,24 @@ pub const Action = union(enum) {
     escape,
 };
 
+pub const NextTurn = union(Outcome) {
+    ongoing: usize,
+    victory,
+    defeat,
+    escaped,
+};
+
 pub const Result = struct {
     action: Action,
     target: ?Target = null,
-    escaped: bool = false,
+    // 行动结算时确定下一位行动者或结局，动画结束后再推进战斗。
+    next: NextTurn,
 
     pub const Target = struct {
         side: Side,
         index: usize,
         hpChange: i32 = 0,
-        addedStatus: bool = false,
+        addedStatus: ?Skill.Status = null,
     };
 };
 
@@ -162,7 +170,9 @@ pub fn init(world: *const World, troop: Troop) Self {
     }
     const turns = self.turnOrder[0 .. active.len + troop.count()];
     std.mem.sort(Turn, turns, {}, Turn.faster);
-    self.selectTurn(0);
+    const first = self.selectTurn(0);
+    self.outcome = first;
+    if (first == .ongoing) self.currentTurn = first.ongoing;
     return self;
 }
 
@@ -186,7 +196,7 @@ pub fn hp(self: *const Self, side: Side, index: usize) i32 {
 }
 
 // 同一次遍历检查双方存活情况，优先选择起点之后的单位。
-fn selectTurn(self: *Self, start: usize) void {
+fn selectTurn(self: *const Self, start: usize) NextTurn {
     var first: ?usize = null;
     var next: ?usize = null;
     var alive: std.EnumSet(Side) = .{};
@@ -196,26 +206,14 @@ fn selectTurn(self: *Self, start: usize) void {
         if (first == null) first = i;
         if (i >= start and next == null) next = i;
     }
-    if (!alive.contains(.party)) {
-        self.outcome = .defeat;
-    } else if (!alive.contains(.enemy)) {
-        self.outcome = .victory;
-    } else if (next) |index| {
-        self.currentTurn = index;
-    } else {
-        self.currentTurn = first.?;
-        self.round += 1;
-        self.guarding = .{};
-        // 教程按最短持续轮数结算，眩晕和中毒都在下一轮开始时解除。
-        self.partyStatuses = @splat(.{});
-        for (self.monsters[0..self.enemyTroop.count()]) |*monster| {
-            monster.statuses = .{};
-        }
-    }
+    if (!alive.contains(.party)) return .defeat;
+    if (!alive.contains(.enemy)) return .victory;
+    return .{ .ongoing = next orelse first.? };
 }
 
 pub fn resolve(self: *Self, action: Action) ?Result {
     const actor = self.turnOrder[self.currentTurn];
+    const start = self.currentTurn + 1;
     var target: Result.Target = switch (action) {
         .attack => |i| .{ .side = actor.side.opponent(), .index = i },
         .skill => |skill| .{
@@ -228,11 +226,12 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .item => |item| .{ .side = .party, .index = item.target },
         .guard => {
             self.guarding.insert(self.actingMemberId().?);
-            return .{ .action = action };
+            return .{ .action = action, .next = self.selectTurn(start) };
         },
-        .escape => return .{
-            .action = action,
-            .escaped = zhu.random.intMost(u8, 1, 100) <= 50,
+        .escape => {
+            const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
+            const next: NextTurn = if (escaped) .escaped else self.selectTurn(start);
+            return .{ .action = action, .next = next };
         },
     };
     if (target.index >= self.unitCount(target.side)) return null;
@@ -256,7 +255,11 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .guard, .escape => unreachable,
     }
     target.hpChange = self.hp(target.side, target.index) - before;
-    return .{ .action = action, .target = target };
+    return .{
+        .action = action,
+        .target = target,
+        .next = self.selectTurn(start),
+    };
 }
 
 pub fn enemyAction(self: *const Self) Action {
@@ -348,7 +351,7 @@ fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
                 .enemy => &self.monsters[target].statuses,
             };
             statuses.insert(effect.status);
-            result.addedStatus = true;
+            result.addedStatus = effect.status;
         }
     }
     return true;
@@ -356,10 +359,18 @@ fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
 
 pub fn finishAction(self: *Self, result: Result) void {
     std.debug.assert(self.outcome == .ongoing);
-    if (result.escaped) {
-        self.outcome = .escaped;
-    } else {
-        self.selectTurn(self.currentTurn + 1);
+    self.outcome = result.next;
+    if (result.next != .ongoing) return;
+    const previous = self.currentTurn;
+    self.currentTurn = result.next.ongoing;
+    if (self.currentTurn > previous) return;
+
+    self.round += 1;
+    self.guarding = .{};
+    // 教程按最短持续轮数结算，眩晕和中毒都在下一轮开始时解除。
+    self.partyStatuses = @splat(.{});
+    for (self.monsters[0..self.enemyTroop.count()]) |*monster| {
+        monster.statuses = .{};
     }
 }
 

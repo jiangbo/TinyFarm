@@ -50,6 +50,19 @@ const layout: struct {
         levelStep: f32,
         button: zhu.Vector2,
     },
+    topStatus: struct {
+        area: zhu.Rect,
+        turn: widget.Label,
+        result: widget.Label,
+    },
+    log: struct {
+        area: zhu.Rect,
+        text: zhu.text.Option,
+        damage: zhu.Color,
+        recovery: zhu.Color,
+        status: zhu.Color,
+        system: zhu.Color,
+    },
     turnOrder: struct {
         position: zhu.Vector2,
         step: f32,
@@ -138,6 +151,7 @@ pub fn enter(player: zhu.Image, monster: zhu.Image) void {
     monsterPortrait = monster;
     cursors = .initFill(.{});
     fightRound = null;
+    log.count = 0;
 }
 
 pub fn beginTurn(state: *const State) void {
@@ -152,8 +166,13 @@ pub fn beginTurn(state: *const State) void {
     }
 }
 
-pub fn close() void {
+pub fn showResult(state: *const State, result: ?State.Result) void {
+    const action = result orelse {
+        log.add(layout.log.damage, .@"battle.log.action_failed", .{});
+        return;
+    };
     depth = 0;
+    log.record(state, action);
 }
 
 pub fn update(state: *const State, delta: f32) ?State.Action {
@@ -176,6 +195,8 @@ pub fn update(state: *const State, delta: f32) ?State.Action {
 
 pub fn draw(state: *const State) void {
     drawTurnOrder(state);
+    drawTopStatus(state);
+    log.draw();
     layout.panel.draw(.zero);
     const style = layout.party;
     const origin = panelOrigin.add(style.position);
@@ -381,27 +402,18 @@ const targetMenu = struct {
     fn draw(state: *const State) void {
         for (buttons.items, 0..) |_, i| {
             const row = beginRow(&buttons, i, layout.command.listText);
-            var maxHp: i32 = undefined;
-            switch (side) {
-                .enemy => {
-                    const enemy = state.enemyTroop.enemy();
-                    const name = zhu.i18n.get(enemy.name);
-                    if (i == 0) {
-                        row.name.drawText(name, row.origin);
-                    } else {
-                        row.name.drawFmt("{s} {d}", .{ name, i + 1 }, row.origin);
-                    }
-                    maxHp = enemy.stats.mhp;
-                },
-                .party => {
-                    const id = state.party.activeMembers()[i];
-                    row.name.drawText(state.avatar.memberName(id), row.origin);
-                    maxHp = state.party.status.get(id).stats.mhp;
-                },
-            }
+            var buffer: [96]u8 = undefined;
+            row.name.drawText(unitName(state, side, i, &buffer), row.origin);
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
+                const maxHp = switch (side) {
+                    .enemy => state.enemyTroop.enemy().stats.mhp,
+                    .party => blk: {
+                        const id = state.party.activeMembers()[i];
+                        break :blk state.party.status.get(id).stats.mhp;
+                    },
+                };
                 const hp = state.hp(side, i);
                 row.value.drawFmt("{d}/{d}", .{ hp, maxHp }, row.origin);
             }
@@ -490,6 +502,162 @@ const itemMenu = struct {
             const row = beginRow(&buttons, i, layout.command.listText);
             row.name.drawI18n(Item.get(stack.item).name, row.origin);
             row.value.drawFmt("x{d}", .{stack.count}, row.origin);
+        }
+    }
+};
+
+fn unitName(
+    state: *const State,
+    side: State.Side,
+    index: usize,
+    buffer: []u8,
+) []const u8 {
+    if (side == .party) {
+        const id = state.party.activeMembers()[index];
+        return state.avatar.memberName(id);
+    }
+    const name = zhu.i18n.get(state.enemyTroop.enemy().name);
+    if (index == 0) return name;
+    return zhu.format(buffer, "{s} {d}", .{ name, index + 1 });
+}
+
+fn drawTopStatus(state: *const State) void {
+    const view = layout.topStatus;
+    const origin = view.area.min;
+    const old = zhu.batch.useScissor(view.area);
+    defer _ = zhu.batch.useScissor(old);
+
+    const next = animation.nextTurn();
+    const outcome: State.Outcome = if (next) |value| value else state.outcome;
+    if (outcome == .ongoing) {
+        const index = if (next) |value| value.ongoing else state.currentTurn;
+        const turn = state.order()[index];
+        var buffer: [96]u8 = undefined;
+        const name = unitName(state, turn.side, turn.index, &buffer);
+        const side = zhu.i18n.get(switch (turn.side) {
+            .party => .@"battle.side.player",
+            .enemy => .@"battle.side.enemy",
+        });
+        const args = .{ .unit = name, .side = side };
+        view.turn.drawI18nNamed(.@"battle.turn.unit", args, origin);
+    } else {
+        view.turn.drawI18n(.@"battle.turn.none", origin);
+    }
+
+    const status: zhu.i18n.Name = switch (outcome) {
+        .victory => .@"battle.outcome.victory",
+        .defeat => .@"battle.outcome.defeat",
+        .escaped => .@"battle.outcome.escaped",
+        .ongoing => menuPrompt(),
+    };
+    const args = .{ .status = zhu.i18n.get(status) };
+    view.result.drawI18nNamed(.@"battle.result.format", args, origin);
+}
+
+fn menuPrompt() zhu.i18n.Name {
+    if (depth == 0) return .@"battle.status.choose_action";
+    return switch (currentMenu()) {
+        .party, .actor => .@"battle.status.choose_action",
+        .skill => .@"battle.status.choose_skill",
+        .item => .@"battle.status.choose_item",
+        .target => .@"battle.status.choose_target",
+    };
+}
+
+const log = struct {
+    const style = layout.log;
+    const Line = struct {
+        buffer: [192]u8,
+        len: usize,
+        color: zhu.Color,
+    };
+    var lines: [3]Line = undefined;
+    var count: usize = 0;
+
+    fn add(color: zhu.Color, key: zhu.i18n.Name, args: anytype) void {
+        if (count == lines.len) {
+            std.mem.copyForwards(Line, lines[0 .. count - 1], lines[1..]);
+            count -= 1;
+        }
+        const line = &lines[count];
+        line.len = zhu.i18n.format(&line.buffer, key, args).len;
+        line.color = color;
+        count += 1;
+    }
+
+    fn record(state: *const State, result: State.Result) void {
+        const turn = state.order()[state.currentTurn];
+        var actorBuffer: [96]u8 = undefined;
+        const actor = unitName(state, turn.side, turn.index, &actorBuffer);
+        const normal = style.text.color;
+        if (result.action == .guard) {
+            return add(normal, .@"battle.log.guard", .{ .actor = actor });
+        }
+        if (result.action == .escape) {
+            add(normal, .@"battle.log.escape", .{ .actor = actor });
+            if (result.next == .escaped) {
+                add(style.system, .@"battle.log.escaped", .{});
+            } else {
+                add(style.damage, .@"battle.log.escape_failed", .{});
+            }
+            return;
+        }
+
+        const target = result.target.?;
+        var targetBuffer: [96]u8 = undefined;
+        const name = unitName(state, target.side, target.index, &targetBuffer);
+        switch (result.action) {
+            .attack => add(normal, .@"battle.log.attack", .{
+                .actor = actor,
+                .target = name,
+            }),
+            .skill => |skill| {
+                const label = zhu.i18n.get(config.Skill.get(skill.id).name);
+                add(normal, .@"battle.log.use", .{ .actor = actor, .name = label });
+            },
+            .item => |item| {
+                const label = zhu.i18n.get(Item.get(item.id).name);
+                add(normal, .@"battle.log.use", .{ .actor = actor, .name = label });
+            },
+            .guard, .escape => unreachable,
+        }
+        if (target.hpChange < 0) {
+            const guarded = target.side == .party and
+                state.guarding.contains(state.party.activeMembers()[target.index]);
+            var key: zhu.i18n.Name = .@"battle.log.damage";
+            if (guarded) key = .@"battle.log.guarded_damage";
+            add(style.damage, key, .{ .target = name, .amount = -target.hpChange });
+        } else if (target.hpChange > 0) {
+            add(style.recovery, .@"battle.log.recovery", .{
+                .target = name,
+                .amount = target.hpChange,
+            });
+        }
+        if (state.hp(target.side, target.index) == 0) {
+            add(style.system, .@"battle.log.defeated", .{ .target = name });
+        } else if (target.addedStatus) |status| {
+            const label = zhu.i18n.get(switch (status) {
+                .stun => .@"state.stun.name",
+                .poison => .@"state.poison.name",
+            });
+            add(style.status, .@"battle.log.status", .{
+                .target = name,
+                .status = label,
+            });
+        }
+    }
+
+    fn draw() void {
+        if (count == 0) return;
+        const area = style.area;
+        const old = zhu.batch.useScissor(area);
+        defer _ = zhu.batch.useScissor(old);
+        const step = area.size.y / lines.len;
+        var pos = area.min.addXY(area.size.x, step / 2);
+        for (lines[0..count]) |*line| {
+            const option = style.text.with(.color, line.color);
+            zhu.text.draw(line.buffer[0..line.len], pos, option);
+            pos = pos.addY(step);
         }
     }
 };

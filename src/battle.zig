@@ -182,9 +182,10 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     } else {
         action = state.enemyAction();
     }
-    const result = state.resolve(action) orelse return .ongoing;
-    menu.close();
-    animation.begin(&state, result);
+    const result = state.resolve(action);
+    menu.showResult(&state, result);
+    const resolved = result orelse return .ongoing;
+    animation.begin(&state, resolved);
     return .ongoing;
 }
 

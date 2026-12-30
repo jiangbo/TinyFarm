@@ -72,6 +72,11 @@ pub fn active() bool {
     return current != null;
 }
 
+pub fn nextTurn() ?State.NextTurn {
+    const timeline = current orelse return null;
+    return timeline.result.next;
+}
+
 pub fn begin(state: *const State, result: State.Result) void {
     const actor = state.order()[state.currentTurn];
     var timing = Timing.forAction(result.action);
@@ -172,7 +177,7 @@ const Pose = struct {
             .escape => {
                 const time = zhu.Progress.init(elapsed / duration);
                 const pulse = time.pulse();
-                if (timeline.result.escaped) {
+                if (timeline.result.next == .escaped) {
                     self.offset.x = time.scale(36);
                 } else {
                     self.offset.x = pulse.scale(16);
@@ -195,7 +200,8 @@ pub fn pose(state: *const State, side: State.Side, index: usize) Pose {
         if (timeline.targetFor(side, index)) |target| {
             const timing = timeline.timing;
             const t = (timeline.elapsed - timing.impact) / 0.30;
-            if (t >= 0 and t <= 1 and (target.hpChange < 0 or target.addedStatus)) {
+            const hit = target.hpChange < 0 or target.addedStatus != null;
+            if (t >= 0 and t <= 1 and hit) {
                 const direction: f32 = if (@sin(t * pi * 10) >= 0) 1 else -1;
                 result.offset.x += direction * (1 - t) * 7;
                 flash = true;
