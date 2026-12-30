@@ -20,6 +20,14 @@
             .background = .{ .r = 26, .g = 27, .b = 38, .a = 192 },
         },
     },
+    .backButton = .{
+        .shape = .{ .rect = .{
+            .min = .{ .x = 424, .y = 28 },
+            .size = .{ .x = 88, .y = 36 },
+        } },
+        .label = .{ .name = .@"common.back" },
+        .shortcut = .{ .action = .cancel },
+    },
     .continueButton = .{
         .shape = .{ .rect = .{
             .min = .{ .x = 0, .y = 0 },

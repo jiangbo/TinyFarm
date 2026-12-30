@@ -107,6 +107,8 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     clearColor = world.getResourcePtr(resource.Map).clearColor();
     const troop = world.get(enemy, Encounter).troop;
     state = State.init(world, troop);
+    // 战斗面板的第四个队员位置留给返回按钮。
+    std.debug.assert(state.unitCount(.party) < 4);
     for (state.party.activeMembers(), 0..) |id, i| {
         sprites[i] = Sprite.member(id);
     }

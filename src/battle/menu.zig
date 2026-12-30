@@ -24,6 +24,7 @@ const StatStyle = struct {
 const layout: struct {
     panel: widget.Panel,
     overlay: widget.Panel,
+    backButton: widget.ClickButton,
     continueButton: widget.ClickButton,
     defeat: struct {
         panel: zhu.Rect,
@@ -117,6 +118,7 @@ const maxCommands = @max(
 // 队伍指令 → 角色指令 → 技能或物品 → 目标。
 var menuStack: [4]Menu = undefined;
 var depth: usize = 0;
+var backButton: widget.ClickButton = undefined;
 var highlight: [maxCommands]f32 = undefined;
 var focusTimer: zhu.Timer = .init(layout.party.focusDuration);
 
@@ -155,7 +157,7 @@ pub fn close() void {
 
 pub fn update(state: *const State, delta: f32) ?State.Action {
     focusTimer.update(delta);
-    if (zhu.action.pressed(.cancel)) {
+    if (depth > 1 and backButton.update(panelOrigin)) {
         pop();
         return null;
     }
@@ -181,6 +183,7 @@ pub fn draw(state: *const State) void {
         drawMember(state, i, origin.addX(x));
     }
     if (depth == 0) return;
+    if (depth > 1) backButton.draw(panelOrigin);
     switch (currentMenu()) {
         .party => partyMenu.draw(),
         .actor => actorMenu.draw(),
@@ -197,6 +200,8 @@ fn currentMenu() Menu {
 fn push(menu: Menu) void {
     menuStack[depth] = menu;
     depth += 1;
+    backButton = layout.backButton;
+    backButton.style = layout.continueButton.style;
     highlight = @splat(0);
 }
 
@@ -210,7 +215,6 @@ fn pushList(menu: Menu, buttons: *ButtonGroup, selected: ?usize) void {
 }
 
 fn pop() void {
-    if (depth == 1) return;
     depth -= 1;
     highlight = @splat(0);
 }
