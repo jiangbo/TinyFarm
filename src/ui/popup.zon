@@ -230,7 +230,7 @@
             .selectOnHover = false,
             .showSelected = .navigation,
             .columns = 2,
-            .wrap = .none,
+            .navigation = .clamp,
             .selected = null,
             .hoverSound = .{ .name = .hover },
             .clickSound = .{ .name = .click },

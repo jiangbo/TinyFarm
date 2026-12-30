@@ -433,7 +433,7 @@
         },
     },
     .partyMenu = .{
-        .wrap = .cycle,
+        .navigation = .cycle,
         .showSelected = .navigation,
         .items = .{
             .{
@@ -455,7 +455,7 @@
         },
     },
     .actorMenu = .{
-        .wrap = .cycle,
+        .navigation = .cycle,
         .showSelected = .navigation,
         .items = .{
             .{
@@ -494,7 +494,7 @@
     },
     .listMenu = .{
         .buttons = .{
-            .wrap = .cycle,
+            .navigation = .cycle,
             .showSelected = .navigation,
             .items = .{
                 .{

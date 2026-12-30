@@ -85,6 +85,7 @@ pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
         if (slot == .bag) useSlot(world, slot);
         return null;
     }
+    if (nav.confirm) return .{ .context = view.focus orelse return null };
     const direction = nav.direction() orelse return null;
     return .{ .navigate = self.navigate(direction) orelse return null };
 }

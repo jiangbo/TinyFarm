@@ -90,7 +90,8 @@ var focusArea: FocusArea = .page;
 pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
 pub fn tryOpen(world: *ecs.World) bool {
-    const tab = takeShortcut() orelse return false;
+    const toggle = zhu.action.takePressed(.toggle_inventory);
+    const tab = if (toggle) Tab.bag else takeShortcut() orelse return false;
     partyPanel.open(world.getResourcePtr(Party));
     equipmentPage.partButtons.selected = @backingInt(Part.weapon);
     selectTab(world, tab);
@@ -114,6 +115,7 @@ fn takeShortcut() ?Tab {
 }
 
 pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
+    if (zhu.action.takePressed(.toggle_inventory)) return .close;
     if (bagPage.actions.update(world)) return null;
     if (zhu.action.takePressed(.cancel)) return .close;
     if (panel.active == .bag and bagPage.busy()) {
@@ -196,8 +198,10 @@ const panel = struct {
         }
 
         if (menu.update(.{ .nav = .none })) |event| return event;
-        const prev = zhu.action.pressed(.hotbar_prev);
-        const next = zhu.action.pressed(.hotbar_next);
+        const tab = zhu.key.pressed(.TAB);
+        const shift = zhu.key.anyHeld(&.{ .LEFT_SHIFT, .RIGHT_SHIFT });
+        const prev = zhu.action.pressed(.hotbar_prev) or (tab and shift);
+        const next = zhu.action.pressed(.hotbar_next) or (tab and !shift);
         if (prev == next) return null;
         const step: usize = if (next) 1 else tabs.len - 1;
         const index: usize = @backingInt(active);
@@ -548,7 +552,7 @@ const partyPanel = struct {
         const cards = style.cards[0..party.activeMembers().len];
         buttons = .init(cards, .{
             .columns = 1,
-            .wrap = .cycle,
+            .navigation = .cycle,
             .selectOnHover = false,
         });
     }

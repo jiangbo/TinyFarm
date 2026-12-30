@@ -8,7 +8,6 @@ const resource = @import("../resource.zig");
 
 const widget = zhu.extend.widget;
 const Direction = zhu.Direction;
-const spatial = zhu.extend.spatial;
 const Rect = zhu.Rect;
 
 const layout: struct {
@@ -277,7 +276,7 @@ pub const map = struct {
         }
         const direction = nav.direction() orelse return null;
         const previous = selected;
-        var search = spatial.DirectionalSearch.init(views[selected].rect, direction);
+        var search = views[selected].rect.search(direction);
         for (views, 0..) |marker, index| {
             if (search.consider(marker.rect)) selected = index;
         }

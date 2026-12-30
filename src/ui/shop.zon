@@ -180,7 +180,7 @@
     .list = .{
         .selectOnHover = false,
         .columns = 1,
-        .wrap = .cycle,
+        .navigation = .cycle,
         .hoverSound = .{ .name = .hover },
         .styles = .{
             .{
