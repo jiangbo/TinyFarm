@@ -23,8 +23,16 @@ const StatStyle = struct {
 
 const layout: struct {
     panel: widget.Panel,
+    overlay: widget.Panel,
+    continueButton: widget.ClickButton,
+    defeat: struct {
+        panel: zhu.Rect,
+        title: widget.Label,
+        card: zhu.Rect,
+        messages: [3]widget.Label,
+        button: zhu.Vector2,
+    },
     victory: struct {
-        overlay: widget.Panel,
         panel: zhu.Rect,
         title: widget.Label,
         card: zhu.Rect,
@@ -39,7 +47,7 @@ const layout: struct {
         member: widget.Label,
         stats: widget.Label,
         levelStep: f32,
-        button: widget.ClickButton,
+        button: zhu.Vector2,
     },
     turnOrder: struct {
         position: zhu.Vector2,
@@ -577,6 +585,42 @@ fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32, ko: bool)
     zhu.batch.drawShape(fill, .{ .color = color });
 }
 
+var continueButton: widget.ClickButton = undefined;
+
+fn updateContinue(origin: zhu.Vector2) bool {
+    continueButton.selected = zhu.input.lastDevice == .keyboard or
+        zhu.input.lastDevice == .gamepad;
+    return continueButton.update(origin) or widget.Nav.read(.press).confirm;
+}
+
+fn drawResult(panel: zhu.Rect, title: widget.Label, card: zhu.Rect) void {
+    layout.overlay.draw(.zero);
+    layout.panel.paint.draw(.{ .rect = panel }, null);
+    title.draw(panel.min);
+    layout.party.card.paint.draw(.{ .rect = card }, null);
+}
+
+pub const defeat = struct {
+    const view = layout.defeat;
+    const buttonOrigin = view.panel.min.add(view.button);
+
+    pub fn begin() void {
+        continueButton = layout.continueButton;
+        continueButton.label = .{ .name = .@"battle.defeat.continue" };
+    }
+
+    pub fn update() bool {
+        return updateContinue(buttonOrigin);
+    }
+
+    pub fn draw() void {
+        const card = view.card.offset(view.panel.min);
+        drawResult(view.panel, view.title, card);
+        for (view.messages) |message| message.draw(card.min);
+        continueButton.draw(buttonOrigin);
+    }
+};
+
 pub const victory = struct {
     const view = layout.victory;
     const intro = 0.65;
@@ -584,30 +628,28 @@ pub const victory = struct {
     pub var elapsed: f32 = 0;
     var phase: enum { intro, counting, ready } = undefined;
     var phaseTime: f32 = undefined;
-    var button: widget.ClickButton = undefined;
+    const buttonOrigin = view.panel.min.add(view.button);
 
     pub fn begin() void {
         elapsed = 0;
         phase = .intro;
         phaseTime = 0;
-        button = view.button;
+        continueButton = layout.continueButton;
+        continueButton.disabled = true;
+        continueButton.label = .{ .name = .@"common.confirm" };
     }
 
     pub fn update(delta: f32) bool {
         const dt = @min(delta, 0.25);
         elapsed += dt;
-        const confirm = widget.Nav.read(.press).confirm;
-        if (phase == .ready) {
-            button.selected = zhu.input.lastDevice == .keyboard or
-                zhu.input.lastDevice == .gamepad;
-            return button.update(view.panel.min) or confirm;
-        }
+        if (phase == .ready) return updateContinue(buttonOrigin);
 
+        const confirm = widget.Nav.read(.press).confirm;
         phaseTime += dt;
         if (confirm or (phase == .counting and phaseTime >= countTime)) {
             phase = .ready;
-            button.disabled = false;
-            button.label = .{ .name = .@"battle.victory.continue" };
+            continueButton.disabled = false;
+            continueButton.label = .{ .name = .@"battle.victory.continue" };
         } else if (phase == .intro and phaseTime >= intro) {
             phase = .counting;
             phaseTime = 0;
@@ -616,12 +658,8 @@ pub const victory = struct {
     }
 
     pub fn draw(state: *const State, rewards: *const State.Rewards) void {
-        view.overlay.draw(.zero);
-        const origin = view.panel.min;
-        layout.panel.paint.draw(.{ .rect = view.panel }, null);
-        view.title.draw(origin);
-        const card = view.card.offset(origin);
-        layout.party.card.paint.draw(.{ .rect = card }, null);
+        const card = view.card.offset(view.panel.min);
+        drawResult(view.panel, view.title, card);
         const progress = switch (phase) {
             .intro => zhu.Progress.init(0),
             .counting => zhu.Progress.range(0, countTime, phaseTime).ease(.smoothstep),
@@ -663,7 +701,7 @@ pub const victory = struct {
             levels += 1;
             if (levels == 2) break;
         }
-        button.draw(origin);
+        continueButton.draw(buttonOrigin);
     }
 
     fn drawAmount(

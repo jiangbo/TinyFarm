@@ -154,16 +154,22 @@ pub fn update(world: *World, delta: f32) State.Outcome {
         settleVictory(world);
         return .victory;
     }
+    if (state.outcome == .defeat) {
+        if (!menu.defeat.update()) return .ongoing;
+        return leave(world);
+    }
     if (finished) |result| {
         state.finishAction(result);
-        if (state.outcome == .victory) {
-            rewards = state.victoryRewards();
-            menu.victory.begin();
-            zhu.sound.play(.battleVictory);
-            return .ongoing;
+        switch (state.outcome) {
+            .ongoing => beginTurn(),
+            .victory => {
+                rewards = state.victoryRewards();
+                menu.victory.begin();
+                zhu.sound.play(.battleVictory);
+            },
+            .defeat => menu.defeat.begin(),
+            .escaped => return leave(world),
         }
-        if (state.outcome != .ongoing) return leave(world);
-        beginTurn();
         return .ongoing;
     }
 
@@ -286,7 +292,11 @@ pub fn draw() void {
     }
     animation.drawPopup(&state);
     menu.draw(&state);
-    if (state.outcome == .victory) menu.victory.draw(&state, &rewards);
+    switch (state.outcome) {
+        .victory => menu.victory.draw(&state, &rewards),
+        .defeat => menu.defeat.draw(),
+        .ongoing, .escaped => {},
+    }
 }
 
 fn drawUnit(side: State.Side, i: usize) void {
