@@ -480,3 +480,50 @@ test "sickle 会收获成熟作物并生成掉落物" {
     try std.testing.expectEqual(1, pickups.len);
     try std.testing.expectEqual(ItemId.potato, pickups[0].item);
 }
+
+test "当前地图和离线地图跨天推进规则一致" {
+    var world = ecs.World.init(std.testing.allocator);
+    defer world.deinit();
+    const farm = component.farm;
+    const render = component.render;
+    const current = addTestMap(&world);
+    defer current.deinit(std.testing.allocator);
+
+    const target = testTarget;
+    const cropEntity = world.createEntity();
+    world.add(cropEntity, farm.Crop{
+        .kind = .strawberry,
+        .stage = .seed,
+        .next = 2,
+    });
+    world.add(cropEntity, render.Sprite{ .image = .{} });
+    world.add(cropEntity, render.Render{ .layer = .crop });
+    const tile = current.getTile(target).?;
+    tile.ground = .wet;
+    tile.set(.crop, cropEntity);
+    world.addEvent(component.event.DayChanged{ .day = 2 });
+
+    var tiles = [_]resource.Maps.Tile{.{
+        .ground = .wet,
+        .object = .{ .crop = .{
+            .kind = .strawberry,
+            .stage = .seed,
+            .next = 2,
+        } },
+    }};
+    var state = resource.Maps.Entry{
+        .day = 1,
+        .tiles = &tiles,
+    };
+    update(&world);
+    state.advance(2);
+
+    const currentCrop = world.get(cropEntity, farm.Crop);
+    const offlineCrop = switch (state.tiles[0].object.?) {
+        .crop => |crop| crop,
+        else => unreachable,
+    };
+    try std.testing.expectEqual(offlineCrop.stage, currentCrop.stage);
+    try std.testing.expectEqual(offlineCrop.next, currentCrop.next);
+    try std.testing.expectEqual(state.tiles[0].ground, tile.ground);
+}

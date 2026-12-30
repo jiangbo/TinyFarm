@@ -39,7 +39,7 @@ const Entry = union(enum) {
         return switch (self) {
             .start => .home_exterior,
             .respawn => .home_interior,
-            .load => save.cachedMapId(),
+            .load => save.mapId(),
             .trigger => |trigger| trigger.target,
         };
     }
@@ -50,6 +50,7 @@ pub fn init(allocator_: std.mem.Allocator) void {
 
     world = World.init(allocator);
     world.addResource(resource.Clock{});
+    world.addResource(resource.Maps{});
     world.addResource(resource.Avatar{});
     world.addResource(resource.Inventory{});
     world.addResource(resource.Notice{});
@@ -72,7 +73,8 @@ pub fn deinit() void {
     render.deinit();
     battle.deinit();
     loader.deinit(&world);
-    save.deinit(allocator);
+    world.getResourcePtr(resource.Maps).deinit(allocator);
+    save.deinit();
     world.deinit();
 }
 
@@ -150,11 +152,13 @@ fn updateFade(delta: f32) bool {
     const next = pending orelse return true;
     if (fade.alpha() < 1) return true;
     if (event == .covered) {
-        if (next == .trigger or next == .respawn) save.captureMap(allocator, &world);
+        if (next == .trigger or next == .respawn) {
+            world.getResourcePtr(resource.Maps).capture(&world);
+        }
         loader.unload(&world);
         switch (next) {
             .start => startPlay(),
-            .load => save.restoreGlobals(allocator, &world),
+            .load => save.restoreGlobals(&world),
             .respawn => world.getResourcePtr(resource.Party).rest(24),
             .trigger => {},
         }
@@ -198,7 +202,7 @@ fn startPlay() void {
     world.getResourcePtr(resource.Clock).reset();
     world.getResourcePtr(resource.Party).reset();
     world.getResourcePtr(resource.Quest).reset();
-    save.resetMaps(allocator);
+    world.getResourcePtr(resource.Maps).reset(allocator);
 
     const inv = world.getResourcePtr(resource.Inventory);
     inv.reset();
@@ -228,7 +232,6 @@ fn updateZoom() void {
 fn enterMap(entry: Entry) void {
     world.getResourcePtr(resource.Notice).reset();
     const loaded = world.getResourcePtr(resource.Map);
-    save.applyMap(allocator, &world, loaded);
     zhu.camera.bound = loaded.grid.size();
 
     const position, const facing = switch (entry) {

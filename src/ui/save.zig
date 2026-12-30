@@ -45,7 +45,7 @@ pub fn update(world: *ecs.World) ?Request {
     if (event == save.getSlots().len) return .close;
     const slot: u8 = @intCast(event);
     if (mode == .load) {
-        save.readToCache(slot) catch |err| {
+        save.load(slot) catch |err| {
             loadError = err;
             menu.title = menus[0].title;
             return null;

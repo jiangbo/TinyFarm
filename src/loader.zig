@@ -5,7 +5,6 @@ const ecs = @import("ecs");
 const component = @import("component.zig");
 const config = @import("config.zig");
 const spawn = @import("spawn.zig");
-const save = @import("save.zig");
 const resource = @import("resource.zig");
 
 const tiled = zhu.extend.tiled;
@@ -13,6 +12,8 @@ const spatial = zhu.extend.spatial;
 const Allocator = std.mem.Allocator;
 const World = ecs.World;
 const Entity = ecs.Entity;
+const Map = resource.Map;
+const Maps = resource.Maps;
 const Position = component.Position;
 const actor = component.actor;
 const item = component.item;
@@ -70,9 +71,9 @@ pub fn fetch(mapId: Id) void {
 }
 
 pub fn unload(world: *World) void {
-    const map = world.getResourcePtr(?resource.Map) orelse return;
+    const map = world.getResourcePtr(?Map) orelse return;
     map.deinit(world.allocator);
-    world.removeResource(resource.Map);
+    world.removeResource(Map);
     world.resetKeepResources();
 }
 
@@ -80,18 +81,18 @@ const Context = struct {
     gpa: Allocator,
     world: *World,
     source: *const tiled.Map,
-    loaded: *resource.Map,
+    loaded: *Map,
 };
 
 /// 预取完成后创建实体并返回地图资源，等待期间返回 null。
-pub fn load(world: *World, id: Id) ?resource.Map {
-    std.debug.assert(world.getResourcePtr(?resource.Map) == null);
+pub fn load(world: *World, id: Id) ?Map {
+    std.debug.assert(world.getResourcePtr(?Map) == null);
     var map = cache.getAssertContains(id) orelse return null;
     map.tileSets = tileSets orelse return null;
 
     const gpa = world.allocator;
     const grid = map.grid;
-    var loaded = resource.Map.init(gpa, id, grid);
+    var loaded = Map.init(gpa, id, grid);
     loaded.props.backgroundColor = map.backgroundColor;
     loaded.bindSoil(map.tileSets);
     loaded.props.outdoor = switch (id) {
@@ -114,7 +115,13 @@ pub fn load(world: *World, id: Id) ?resource.Map {
         .cellSide = @divExact(grid.cellSide, 2),
     }) catch zhu.oom();
 
-    parseLayers(&.{ .gpa = gpa, .world = world, .source = &map, .loaded = &loaded });
+    const ctx = Context{
+        .gpa = gpa,
+        .world = world,
+        .source = &map,
+        .loaded = &loaded,
+    };
+    parseLayers(&ctx);
     loadQuestTargets(world, id);
     // 建表后不再追加矩形，销毁物件只需将对应矩形置空。
     const index = spatial.StaticIndex.build(gpa, grid, loaded.areas.items);
@@ -128,7 +135,59 @@ pub fn load(world: *World, id: Id) ?resource.Map {
         else => null,
     };
     if (trigger) |value| world.add(world.createEntity(), value);
+
+    const entry = world.getResourcePtr(Maps).get(id);
+    if (entry.tiles.len != 0) {
+        std.debug.assert(entry.tiles.len == loaded.tiles.len);
+        entry.advance(world.getResource(resource.Clock).day);
+        applyTiles(&ctx, entry.tiles);
+    }
     return loaded;
+}
+
+fn applyTiles(ctx: *const Context, tiles: []const Maps.Tile) void {
+    for (tiles, 0..) |saved, index| {
+        ctx.loaded.setGround(index, saved.ground);
+        const object = saved.object orelse continue;
+        restoreObject(ctx, index, object);
+    }
+}
+
+fn restoreObject(ctx: *const Context, index: usize, data: Maps.Object) void {
+    const map = ctx.loaded;
+    const world = ctx.world;
+    switch (data) {
+        .gone => {
+            const entity = map.tiles[index].get(.product).?;
+            const solid = world.get(entity, ?component.map.SolidRange);
+            map.clearProduct(index, solid);
+            world.destroyEntity(entity);
+        },
+        .crop => |crop| {
+            const position = map.grid.indexToWorld(index);
+            const entity = spawn.crop(world, position, crop);
+            map.tiles[index].set(.crop, entity);
+        },
+        .chest => |saved| {
+            const object = map.tiles[index].object.?;
+            std.debug.assert(object.kind == .chest);
+            const chest = world.getPtr(object.entity, item.Chest);
+            chest.* = saved;
+            if (!saved.opened) return;
+
+            const entity = object.entity;
+            const animator = world.getPtr(entity, zhu.SheetAnimator);
+            const sprite = world.getPtr(entity, render.Sprite);
+            // 已打开的宝箱固定显示最后一帧。
+            sprite.image = animator.withFinished().image();
+            world.remove(entity, zhu.SheetAnimator);
+        },
+        .product => |saved| {
+            const object = map.tiles[index].object.?;
+            std.debug.assert(object.kind == .product);
+            world.getPtr(object.entity, item.Product).health = saved;
+        },
+    }
 }
 
 fn loadQuestTargets(world: *World, map: Id) void {
@@ -335,7 +394,8 @@ fn loadActor(ctx: *const Context, object: tiled.Object) void {
         const id = object.getProperty("encounter_id", u32).?;
         std.debug.assert(id > 0);
         const respawn = object.getProperty("respawn_on_map_reload", bool) orelse true;
-        if (!respawn and save.isDefeated(ctx.loaded.id, id)) return;
+        const maps = ctx.world.getResourcePtr(Maps);
+        if (!respawn and maps.get(ctx.loaded.id).isDefeated(id)) return;
         encounter = .{ .id = id, .troop = troop, .respawnOnReload = respawn };
     }
 
@@ -667,7 +727,7 @@ test "对象层产出对象按碰撞范围占用格子" {
     var world = ecs.World.init(gpa);
     defer world.deinit();
 
-    var current = resource.Map.init(gpa, .school, data.grid);
+    var current = Map.init(gpa, .school, data.grid);
     defer current.deinit(gpa);
     parseLayers(&.{ .gpa = gpa, .world = &world, .source = &data, .loaded = &current });
 
@@ -709,7 +769,7 @@ test "地图摆件按底边定位生成实体" {
     defer world.deinit();
 
     const gpa = world.allocator;
-    var current = resource.Map.init(gpa, .home_exterior, testMap.grid);
+    var current = Map.init(gpa, .home_exterior, testMap.grid);
     defer current.deinit(gpa);
     const ctx = Context{
         .gpa = gpa,
@@ -777,7 +837,7 @@ test "地图摆件优先用碰撞底边作为排序点" {
     defer world.deinit();
 
     const gpa = world.allocator;
-    var current = resource.Map.init(gpa, .home_exterior, testMap.grid);
+    var current = Map.init(gpa, .home_exterior, testMap.grid);
     defer current.deinit(gpa);
     const ctx = Context{
         .gpa = gpa,
@@ -803,4 +863,106 @@ test "地图摆件优先用碰撞底边作为排序点" {
     try std.testing.expectEqual(30, position.y);
     try std.testing.expectEqual(-20, sprite.offset.y);
     try std.testing.expectEqual(10, position.y + sprite.offset.y);
+}
+
+const testGrid: spatial.Grid = .{ .width = 10, .height = 12, .cellSide = 16 };
+
+fn initTestMap() Map {
+    return Map.init(std.testing.allocator, .school, testGrid);
+}
+
+fn testContext(world: *World, current: *Map) Context {
+    return .{
+        .gpa = world.allocator,
+        .world = world,
+        .source = &.{ .grid = testGrid },
+        .loaded = current,
+    };
+}
+
+test "恢复已打开宝箱会移除动画组件" {
+    var current = initTestMap();
+    defer current.deinit(std.testing.allocator);
+
+    var world = ecs.World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const clip = [_]zhu.Animation.Frame{
+        .{ .index = 0 },
+        .{ .index = 1 },
+    };
+    const image = zhu.Image{ .size = .xy(32, 16) };
+
+    const chest = world.createEntity();
+    world.add(chest, item.Chest{});
+    const sheet = zhu.Sheet.init(image, .xy(16, 16));
+    const animation = zhu.SheetAnimator.init(sheet, &clip)
+        .withLoop(false).withPaused(true);
+    world.add(chest, animation);
+    world.add(chest, render.Sprite{ .image = image });
+    current.tiles[0].object = .{ .kind = .chest, .entity = chest };
+
+    const ctx = testContext(&world, &current);
+    applyTiles(&ctx, &.{.{ .object = .{ .chest = .{ .opened = true } } }});
+
+    try std.testing.expect(world.get(chest, item.Chest).opened);
+    try std.testing.expect(!world.has(chest, zhu.SheetAnimator));
+    try std.testing.expectEqual(
+        16,
+        world.get(chest, render.Sprite).image.offset.x,
+    );
+}
+
+test "恢复地图产出对象只写回生命" {
+    var current = initTestMap();
+    defer current.deinit(std.testing.allocator);
+
+    var world = ecs.World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const entity = world.createEntity();
+    world.add(entity, item.Product{ .drop = .one(.stone), .health = 1 });
+    current.tiles[0].object = .{ .kind = .product, .entity = entity };
+
+    const ctx = testContext(&world, &current);
+    applyTiles(&ctx, &.{.{ .object = .{ .product = 4 } }});
+
+    const product = world.get(entity, item.Product);
+    try std.testing.expectEqual(.stone, product.drop.item);
+    try std.testing.expectEqual(1, product.drop.count);
+    try std.testing.expectEqual(4, product.health);
+}
+
+test "恢复已移除的产出对象时只清除它自己的阻挡" {
+    const gpa = std.testing.allocator;
+    var world = ecs.World.init(gpa);
+    defer world.deinit();
+
+    var current = Map.init(gpa, .school, testGrid);
+    defer current.deinit(gpa);
+    try current.areas.appendSlice(gpa, &.{
+        .init(.xy(4, 0), .xy(4, 16)),
+        .init(.xy(8, 0), .xy(4, 16)),
+    });
+    const areas = current.areas.items;
+    current.collision.index = try spatial.StaticIndex.build(gpa, testGrid, areas);
+
+    const entity = world.createEntity();
+    world.add(entity, item.Product{ .drop = .one(.stone), .health = 1 });
+    current.tiles[0].object = .{ .kind = .product, .entity = entity };
+    world.add(entity, component.map.SolidRange{ .start = 0, .count = 1 });
+
+    const productArea = zhu.Rect.init(.xy(5, 1), .one);
+    const neighborArea = zhu.Rect.init(.xy(9, 1), .one);
+    try std.testing.expect(current.collision.overlaps(productArea));
+    try std.testing.expect(current.collision.overlaps(neighborArea));
+
+    const ctx = testContext(&world, &current);
+    applyTiles(&ctx, &.{.{ .object = .gone }});
+
+    try std.testing.expectEqual(null, current.tiles[0].object);
+    try std.testing.expectEqual(.product, current.tiles[0].gone);
+    try std.testing.expect(!world.has(entity, item.Product));
+    try std.testing.expect(!current.collision.overlaps(productArea));
+    try std.testing.expect(current.collision.overlaps(neighborArea));
 }
