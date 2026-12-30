@@ -142,10 +142,12 @@ pub fn drawHud(world: *const ecs.World) void {
         zhu.image(.@"ui/button/next/pressed")
     else
         zhu.image(.@"ui/button/next/normal");
-    const angle = std.math.pi / 2.0;
-    zhu.batch.drawImage(image, hud.toggleRect.min, .{
+    const expanded = hud.hotbar.view.barVisible;
+    // 补偿图标左右留白差，翻转时保持箭头的水平位置不变。
+    const position = hud.toggleRect.min.addX(if (expanded) 8 else 0);
+    zhu.batch.drawImage(image, position, .{
         .size = hud.toggleRect.size,
-        .radian = if (hud.hotbar.view.barVisible) angle else -angle,
+        .flip = .{ .x = expanded },
     });
     hud.bagButton.draw(.zero);
     hud.hotbar.draw(world);
