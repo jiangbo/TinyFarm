@@ -62,8 +62,7 @@ const layout: struct {
         hints: zhu.enums.FieldStruct(Part, zhu.Image.Name),
         unequip: widget.ClickButton,
         scroll: widget.Scroll,
-        rowHeight: f32,
-        rowGap: f32,
+        list: widget.ButtonGroup,
         rowBorder: zhu.Color,
         rowIcon: Rect,
         item: widget.Label,
@@ -715,13 +714,12 @@ const equipmentPage = struct {
     const parts = std.enums.values(Part);
     const hints = zhu.enums.array.fromFields(Part, zhu.Image.Name, style.hints);
     const Focus = enum { parts, candidates };
-    const step = style.rowHeight + style.rowGap;
 
     var focus: Focus = .parts;
     var unequip = style.unequip;
     var partButtons: widget.ButtonGroup = .{};
-    var rows: [Inventory.capacity]widget.Button = undefined;
-    var candidates: widget.ButtonGroup = .{};
+    var slots: [Inventory.capacity]usize = undefined;
+    var candidates = style.list;
     var scroll = style.scroll;
 
     fn open(world: *const ecs.World) void {
@@ -746,18 +744,15 @@ const equipmentPage = struct {
         const bag = &world.getResourcePtr(Inventory).bag;
         scroll = style.scroll;
         var count: usize = 0;
-        var rect = Rect.init(.zero, .xy(scroll.rect.size.x, style.rowHeight));
         for (0..Inventory.capacity) |index| {
             const stack = bag.get(index) orelse continue;
             if (!config.Item.canEquip(stack.item, id, part)) continue;
-            rows[count] = .{ .shape = .{ .rect = rect }, .event = @intCast(index) };
+            slots[count] = index;
             count += 1;
-            rect.min.y += step;
         }
-        candidates = .init(rows[0..count], .{ .columns = 1, .selectOnHover = false });
-        if (count == 0) {
-            focus = .parts;
-        } else scroll.content = rect.min.y - style.rowGap;
+        candidates.resetCount(count);
+        scroll.content = candidates.grid.?.size().y;
+        if (count == 0) focus = .parts;
     }
 
     fn finishChange(world: *ecs.World, result: resource.EquipResult) void {
@@ -779,8 +774,9 @@ const equipmentPage = struct {
     }
 
     fn updateCandidates(world: *ecs.World, nav: widget.Nav) bool {
+        const grid = candidates.grid.?;
         if (scroll.update(.zero) and focus == .candidates) {
-            const row = rows[candidates.selected.?].shape.rect;
+            const row = grid.rect(.zero, candidates.selected.?);
             const selected = scroll.itemRect(.zero, row);
             if (!scroll.rect.intersect(selected)) {
                 focus = .parts;
@@ -793,16 +789,16 @@ const equipmentPage = struct {
             .clip = scroll.rect,
             .nav = nav,
         });
-        if (selection.event) |index| {
+        if (selection.clicked) |row| {
             focus = .candidates;
             const id = partyPanel.selectedActor(world);
-            const result = resource.equip(world, id, selectedPart(), index);
+            const result = resource.equip(world, id, selectedPart(), slots[row]);
             finishChange(world, result);
             return true;
         }
 
         if (!selection.changed) return false;
-        scroll.reveal(rows[candidates.selected.?].shape.rect);
+        scroll.reveal(grid.rect(.zero, candidates.selected.?));
         return true;
     }
 
@@ -822,7 +818,7 @@ const equipmentPage = struct {
         if (focus == .parts and direction == .down) {
             const row = candidates.selected orelse return direction;
             focus = .candidates;
-            scroll.reveal(rows[row].shape.rect);
+            scroll.reveal(candidates.grid.?.rect(.zero, row));
         } else if (focus == .candidates and direction == .up) {
             focus = .parts;
         } else return direction;
@@ -846,8 +842,7 @@ const equipmentPage = struct {
         drawCandidates(inv, current, preview);
         layout.bag.footerDivider.draw(layout.bag.footer.min);
         if (preview) |row| {
-            const index = candidates.items[row].event;
-            detail.drawItem(inv.bag.get(index).?.item);
+            detail.drawItem(inv.bag.get(slots[row]).?.item);
         } else if (current) |item| {
             detail.drawItem(item);
         } else {
@@ -937,7 +932,8 @@ const equipmentPage = struct {
     }
 
     fn drawCandidates(inv: *const Inventory, current: ?ItemId, preview: ?usize) void {
-        if (candidates.items.len == 0) {
+        const grid = candidates.grid.?;
+        if (grid.count == 0) {
             const center = scroll.rect.center();
             style.empty.drawI18n(.@"inventory.equipment.no_candidates", center);
             return;
@@ -947,12 +943,13 @@ const equipmentPage = struct {
         scroll.drawBar(.zero);
         const clip = scroll.begin(.zero) orelse return;
         defer clip.end();
-        for (candidates.items, 0..) |row, i| {
-            const rect = scroll.itemRect(.zero, row.shape.rect);
-            if (!scroll.rect.intersect(rect)) continue;
+        const start = scroll.contentOrigin(.zero);
+        const range = grid.visibleRange(start, scroll.rect);
+        for (range.start..range.end) |i| {
+            const rect = grid.rect(start, i);
             const border = if (preview == i) gold else style.rowBorder;
             zhu.batch.drawRectBorder(rect, .{ .color = border });
-            const item = config.Item.get(inv.bag.get(row.event).?.item);
+            const item = config.Item.get(inv.bag.get(slots[i]).?.item);
             const icon = style.rowIcon.offset(rect.min);
             zhu.batch.drawImage(zhu.image(item.icon), icon.min, .{ .size = icon.size });
             style.item.drawI18n(item.name, rect.min);

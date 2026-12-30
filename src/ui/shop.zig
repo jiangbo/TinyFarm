@@ -23,8 +23,6 @@ const ShopView = struct {
     list: widget.ButtonGroup,
     empty: widget.Label,
     row: struct {
-        button: widget.Button,
-        step: f32,
         icon: zhu.Vector2,
         price: widget.Label,
     },
@@ -65,7 +63,7 @@ var focus: Focus = undefined;
 var otherMode: Selection = undefined;
 var quantity: u32 = undefined;
 var balanceAfter: ?u32 = null;
-var rows: [maxRows]widget.Button = undefined;
+var entries: [maxRows]usize = undefined;
 var hintBuffer: [128]u8 = undefined;
 
 fn selling() bool {
@@ -96,7 +94,7 @@ fn emptyText() zhu.i18n.Name {
     return modeText(.@"shop.empty.buy_consumable", .@"shop.empty.sell_consumable");
 }
 
-// 行事件保留原始货架索引或背包槽位，筛选只改变行的排列。
+// 行索引映射到原始货架索引或背包槽位，筛选只改变行的排列。
 fn rebuild(inv: *const Inventory, selection: Selection) void {
     var count: usize = 0;
     const len = if (selling()) Inventory.capacity else current.entries.len;
@@ -104,23 +102,16 @@ fn rebuild(inv: *const Inventory, selection: Selection) void {
         const id = itemAt(inv, index) orelse continue;
         const item = config.Item.get(id);
         if ((item.category == .@"item.category.equipment") != equipment()) continue;
-
-        const button = &rows[count];
-        button.* = view.row.button;
-        button.event = @intCast(index);
-        button.label = .{ .name = item.name };
-        const y = @as(f32, @floatFromInt(count)) * view.row.step;
-        button.shape.move(.xy(0, y));
+        entries[count] = index;
         count += 1;
     }
 
-    view.list = layout.list;
-    view.list.items = rows[0..count];
+    view.list.resetCount(count);
     view.scroll = layout.scroll;
-    view.scroll.content = @as(f32, @floatFromInt(count)) * view.row.step;
+    const grid = view.list.grid.?;
+    view.scroll.content = if (count == 0) 0 else grid.size().y + grid.gap.y;
     view.actions = layout.actions;
     if (count == 0) {
-        view.list.selected = null;
         focus = .category;
     } else {
         view.list.selected = @min(selection.row, count - 1);
@@ -199,7 +190,7 @@ fn refresh(inv: *const Inventory, requested: u32) void {
         view.hint.text = .{ .name = hint };
         return;
     };
-    const index = rows[row].event;
+    const index = entries[row];
     const limit = quantityLimit(inv, index);
     quantity = std.math.clamp(requested, 1, limit);
     view.hint.text = .{ .name = focusHint(limit == 1) };
@@ -322,7 +313,7 @@ fn commit(inv: *Inventory, index: usize, item: config.Item.Id) TradeError!void {
 
 fn trade(inv: *Inventory) void {
     const row = view.list.selected.?;
-    const index = rows[row].event;
+    const index = entries[row];
     const item = itemAt(inv, index).?;
     const count = quantity;
     commit(inv, index, item) catch |err| {
@@ -344,7 +335,7 @@ fn trade(inv: *Inventory) void {
 
 fn revealSelection() void {
     const i = view.list.selected orelse return;
-    view.scroll.reveal(rows[i].shape.toRect());
+    view.scroll.reveal(view.list.itemShape(.zero, i).rect);
 }
 
 pub fn draw(world: *const ecs.World) void {
@@ -403,26 +394,33 @@ fn drawList(inv: *const Inventory) void {
     defer clip.end();
     const start = view.scroll.contentOrigin(origin);
     const list = &view.list;
-    list.drawImage(start);
-    for (list.items) |button| {
-        const pos = button.shape.toRect().min.add(start);
-        const id = itemAt(inv, button.event).?;
+    const grid = list.grid.?;
+    const range = grid.visibleRange(start, view.scroll.rect.offset(origin));
+    for (range.start..range.end) |i| {
+        const rect = grid.rect(start, i);
+        list.stateStyle(i).drawImage(.{ .rect = rect });
+    }
+    for (range.start..range.end) |i| {
+        const pos = grid.rect(start, i).min;
+        const entry = entries[i];
+        const id = itemAt(inv, entry).?;
         const icon = zhu.image(config.Item.get(id).icon);
-        const opacity: f32 = if (priceAt(button.event, id) == null) 0.6 else 1;
+        const opacity: f32 = if (priceAt(entry, id) == null) 0.6 else 1;
         const color = zhu.Color.white.scaleAlpha(opacity);
         zhu.batch.drawImage(icon, pos.add(view.row.icon), .{ .color = color });
     }
-    for (list.items, 0..) |button, i| {
-        const pos = button.shape.toRect().min.add(start);
-        const id = itemAt(inv, button.event).?;
-        const style = list.buttonStyle(i);
-        if (priceAt(button.event, id)) |amount| {
-            button.drawText(start, style.get(list.buttonState(i)));
+    for (range.start..range.end) |i| {
+        const rect = grid.rect(start, i);
+        const entry = entries[i];
+        const id = itemAt(inv, entry).?;
+        const name = zhu.i18n.get(config.Item.get(id).name);
+        if (priceAt(entry, id)) |amount| {
+            list.drawLabel(start, i, name);
             const args = .{ .amount = amount };
-            view.row.price.drawI18nNamed(.@"shop.gold_value", args, pos);
+            view.row.price.drawI18nNamed(.@"shop.gold_value", args, rect.min);
         } else {
-            button.drawText(start, style.get(.disabled));
-            view.row.price.drawText("--", pos);
+            list.buttonStyle(i).get(.disabled).drawText(.{ .rect = rect }, name);
+            view.row.price.drawText("--", rect.min);
         }
     }
 }
@@ -450,7 +448,7 @@ fn drawDetail(inv: *const Inventory) void {
         detail.balance.drawText("-", pos);
         return;
     };
-    const index = rows[row].event;
+    const index = entries[row];
     const id = itemAt(inv, index).?;
     const item = config.Item.get(id);
     detail.name.drawI18n(item.name, pos);

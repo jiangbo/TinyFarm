@@ -542,38 +542,13 @@
         },
     },
     .listMenu = .{
+        .position = .{ .x = 521, .y = 7 },
         .buttons = .{
             .navigation = .cycle,
             .showSelected = .auto,
-            .items = .{
-                .{
-                    .event = 0,
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 521, .y = 7 },
-                        .size = .{ .x = 108, .y = 16 },
-                    } },
-                },
-                .{
-                    .event = 0,
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 521, .y = 25 },
-                        .size = .{ .x = 108, .y = 16 },
-                    } },
-                },
-                .{
-                    .event = 0,
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 521, .y = 43 },
-                        .size = .{ .x = 108, .y = 16 },
-                    } },
-                },
-                .{
-                    .event = 0,
-                    .shape = .{ .rect = .{
-                        .min = .{ .x = 521, .y = 61 },
-                        .size = .{ .x = 108, .y = 16 },
-                    } },
-                },
+            .grid = .{
+                .cell = .{ .x = 108, .y = 16 },
+                .gap = .{ .x = 0, .y = 2 },
             },
         },
         .noSkills = .@"battle.list.no_skills",

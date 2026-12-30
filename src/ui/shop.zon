@@ -179,9 +179,12 @@
     },
     .list = .{
         .selectOnHover = false,
-        .columns = 1,
         .navigation = .cycle,
         .hoverSound = .{ .name = .hover },
+        .grid = .{
+            .cell = .{ .x = 258, .y = 24 },
+            .gap = .{ .x = 0, .y = 2 },
+        },
         .styles = .{
             .{
                 .normal = .{
@@ -244,7 +247,6 @@
         },
     },
     .row = .{
-        .step = 26,
         .icon = .{ .x = 4, .y = 4 },
         .price = .{
             .position = .{ .x = 250, .y = 12 },
@@ -253,13 +255,6 @@
                 .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
                 .anchor = .{ .x = 1, .y = 0.5 },
             },
-        },
-        .button = .{
-            .event = 0,
-            .shape = .{ .rect = .{
-                .min = .{ .x = 0, .y = 0 },
-                .size = .{ .x = 258, .y = 24 },
-            } },
         },
     },
     .detail = .{

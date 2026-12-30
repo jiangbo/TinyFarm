@@ -113,6 +113,7 @@ const layout: struct {
     partyMenu: ButtonGroup,
     actorMenu: ButtonGroup,
     listMenu: struct {
+        position: zhu.Vector2,
         noSkills: zhu.i18n.Name,
         noItems: zhu.i18n.Name,
         buttons: ButtonGroup,
@@ -121,12 +122,30 @@ const layout: struct {
 } = @import("menu.zon");
 
 const panelOrigin = layout.panel.position;
+const listOrigin = panelOrigin.add(layout.listMenu.position);
 
 const Menu = enum { party, actor, target, skill, item };
+const maxBattleItems = blk: {
+    var count: usize = 0;
+    for (std.enums.values(ItemId)) |id| {
+        if (Item.get(id).battleUse != null) count += 1;
+    }
+    break :blk count;
+};
+const maxSkills = blk: {
+    var count: usize = 0;
+    for (std.enums.values(ActorId)) |id| {
+        count = @max(count, config.Actor.get(id).skills.len);
+    }
+    break :blk count;
+};
 const maxCommands = @max(
     layout.partyMenu.items.len,
     layout.actorMenu.items.len,
-    layout.listMenu.buttons.items.len,
+    maxBattleItems,
+    maxSkills,
+    State.maxMonsters,
+    resource.Party.maxSlots,
 );
 
 // 队伍指令 → 角色指令 → 技能或物品 → 目标。
@@ -235,7 +254,7 @@ fn pushList(menu: Menu, buttons: *ButtonGroup, selected: ?usize) void {
     push(menu);
     if (!cursorMemory) return;
     const i = selected orelse return;
-    if (i < buttons.items.len and !buttons.isDisabled(i)) buttons.selected = i;
+    if (i < buttons.itemCount() and !buttons.isDisabled(i)) buttons.selected = i;
 }
 
 fn pop() void {
@@ -248,13 +267,19 @@ fn focused(state: widget.Button.State) bool {
 }
 
 fn select(buttons: *ButtonGroup) ?usize {
-    const nav = widget.Nav.read(.press);
-    return buttons.update(panelOrigin, .{ .nav = nav }).clicked;
+    // 战斗菜单四个方向都按顺序切换选项。
+    const input = widget.Nav.read(.press);
+    const nav: widget.Nav = .{
+        .up = input.up or input.left,
+        .down = input.down or input.right,
+        .confirm = input.confirm,
+    };
+    return buttons.update(listOrigin, .{ .nav = nav }).clicked;
 }
 
 fn updateHighlight(buttons: *const ButtonGroup, delta: f32) void {
     const step = delta / layout.command.highlightDuration;
-    for (buttons.items, 0..) |_, i| {
+    for (0..buttons.itemCount()) |i| {
         const change = if (focused(buttons.buttonState(i))) step else -step;
         highlight[i] = std.math.clamp(highlight[i] + change, 0, 1);
     }
@@ -262,7 +287,7 @@ fn updateHighlight(buttons: *const ButtonGroup, delta: f32) void {
 
 fn drawButtons(buttons: *const ButtonGroup) void {
     for (buttons.items, 0..) |button, i| {
-        const row = beginRow(buttons, i, layout.command.text);
+        const row = beginRow(buttons, panelOrigin, i, layout.command.text);
         row.name.drawText(button.label.toText(), row.origin);
     }
 }
@@ -273,9 +298,14 @@ const Row = struct {
     value: widget.Label,
 };
 
-fn beginRow(group: *const ButtonGroup, i: usize, text: zhu.text.Option) Row {
+fn beginRow(
+    group: *const ButtonGroup,
+    base: zhu.Vector2,
+    i: usize,
+    text: zhu.text.Option,
+) Row {
     const style = layout.command;
-    const rect = group.items[i].shape.rect.offset(panelOrigin);
+    const rect = group.itemShape(base, i).rect;
     const progress = zhu.ease.cubeOut(highlight[i]);
     const padding = std.math.lerp(style.padding, style.selectedPadding, progress);
     const origin = rect.min.addX(padding);
@@ -372,7 +402,7 @@ const targetMenu = struct {
             .oneAlly => .party,
         };
         const count = state.unitCount(side);
-        buttons.items = layout.listMenu.buttons.items[0..count];
+        buttons.grid.?.count = count;
         for (0..count) |i| buttons.setDisabled(i, state.hp(side, i) <= 0);
 
         const previous = cursors.get(state.actingMemberId().?).target;
@@ -402,8 +432,8 @@ const targetMenu = struct {
     }
 
     fn draw(state: *const State) void {
-        for (buttons.items, 0..) |_, i| {
-            const row = beginRow(&buttons, i, layout.command.listText);
+        for (0..buttons.itemCount()) |i| {
+            const row = beginRow(&buttons, listOrigin, i, layout.command.listText);
             var buffer: [96]u8 = undefined;
             row.name.drawText(unitName(state, side, i, &buffer), row.origin);
             if (buttons.isDisabled(i)) {
@@ -430,7 +460,7 @@ const skillMenu = struct {
         const actor = state.actingMemberId().?;
         const mp = state.party.member(actor).mp;
         const skills = config.Actor.get(actor).skills;
-        buttons.items = layout.listMenu.buttons.items[0..skills.len];
+        buttons.grid.?.count = skills.len;
         for (skills, 0..) |id, i| {
             buttons.setDisabled(i, mp < config.Skill.get(id).mpCost);
         }
@@ -453,7 +483,7 @@ const skillMenu = struct {
         const skills = config.Actor.get(actor).skills;
         if (skills.len == 0) return list.empty.drawI18n(list.noSkills, panelOrigin);
         for (skills, 0..) |id, i| {
-            const row = beginRow(&buttons, i, layout.command.listText);
+            const row = beginRow(&buttons, listOrigin, i, layout.command.listText);
             const skill = config.Skill.get(id);
             row.name.drawI18n(skill.name, row.origin);
             if (buttons.isDisabled(i)) {
@@ -469,7 +499,7 @@ const skillMenu = struct {
 
 const itemMenu = struct {
     var buttons = layout.listMenu.buttons;
-    var items: [layout.listMenu.buttons.items.len]Item.Stack = undefined;
+    var items: [maxBattleItems]Item.Stack = undefined;
 
     fn enter(state: *const State) void {
         const lastItem = cursors.get(state.actingMemberId().?).item;
@@ -483,7 +513,7 @@ const itemMenu = struct {
             items[len] = .init(id, @intCast(count));
             len += 1;
         }
-        buttons.items = layout.listMenu.buttons.items[0..len];
+        buttons.grid.?.count = len;
         pushList(.item, &buttons, selected);
     }
 
@@ -498,10 +528,10 @@ const itemMenu = struct {
 
     fn draw() void {
         const list = layout.listMenu;
-        const visible = items[0..buttons.items.len];
+        const visible = items[0..buttons.itemCount()];
         if (visible.len == 0) return list.empty.drawI18n(list.noItems, panelOrigin);
         for (visible, 0..) |stack, i| {
-            const row = beginRow(&buttons, i, layout.command.listText);
+            const row = beginRow(&buttons, listOrigin, i, layout.command.listText);
             row.name.drawI18n(Item.get(stack.item).name, row.origin);
             row.value.drawFmt("x{d}", .{stack.count}, row.origin);
         }

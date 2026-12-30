@@ -675,8 +675,13 @@
                 },
             },
         },
-        .rowHeight = 30,
-        .rowGap = 4,
+        .list = .{
+            .selectOnHover = false,
+            .grid = .{
+                .cell = .{ .x = 388, .y = 30 },
+                .gap = .{ .x = 0, .y = 4 },
+            },
+        },
         .rowBorder = .{ .r = 217, .g = 168, .b = 138, .a = 102 },
         .rowIcon = .{
             .min = .{ .x = 4, .y = 3 },
