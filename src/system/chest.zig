@@ -15,7 +15,7 @@ const Shape = component.motion.Shape;
 pub fn update(world: *World) void {
     const target = world.current(Interact) orelse return;
     const chest = world.getPtr(target, ?Chest) orelse return;
-    const notices = world.getResource(resource.Notice);
+    const notices = world.getResourcePtr(resource.Notice);
 
     if (chest.opened) {
         const notice = notices.normal();
@@ -25,7 +25,7 @@ pub fn update(world: *World) void {
     }
 
     // 宝箱奖励允许部分领取，背包满时剩余数量留在宝箱里。
-    const inv = world.getResource(resource.Inventory);
+    const inv = world.getResourcePtr(resource.Inventory);
     const items = notices.item();
     items.reset();
     var full = false;
@@ -80,7 +80,7 @@ fn addTestInventory(world: *World) *resource.Inventory {
     zhu.i18n.language = .en;
     world.addResource(resource.Inventory{});
     world.addResource(resource.Notice{});
-    return world.getResource(resource.Inventory);
+    return world.getResourcePtr(resource.Inventory);
 }
 
 test "chest 打开宝箱后保留交互区域" {

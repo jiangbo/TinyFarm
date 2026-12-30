@@ -24,7 +24,7 @@ pub fn interact(world: *const ecs.World, target: ecs.Entity) ?Dialog {
         };
     }
     if (world.get(target, ?actor.Recruit)) |id| {
-        if (!world.getResource(resource.Party).isRecruited(id)) {
+        if (!world.getResourcePtr(resource.Party).isRecruited(id)) {
             dialog.onFinish = .{ .recruit = id };
         }
     }
@@ -34,7 +34,7 @@ pub fn interact(world: *const ecs.World, target: ecs.Entity) ?Dialog {
 
 fn questDialog(world: *const ecs.World, id: actor.Quest) Dialog {
     const quest = config.Quest.get(id);
-    const entry = world.getResource(resource.Quest).get(id);
+    const entry = world.getResourcePtr(resource.Quest).get(id);
     return switch (entry.status) {
         .available => .{
             .lines = quest.dialog.offer,
@@ -60,7 +60,7 @@ fn questDialog(world: *const ecs.World, id: actor.Quest) Dialog {
 fn selectShop(world: *const ecs.World, base: actor.Shop) actor.Shop {
     if (base != .@"shop.village.general") return base;
 
-    const quests = world.getResource(resource.Quest);
+    const quests = world.getResourcePtr(resource.Quest);
     if (quests.status(.@"quest.village.goblin_cleanup") == .completed) {
         return .@"shop.village.general.post_slime_cleanup";
     }

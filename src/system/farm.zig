@@ -23,7 +23,7 @@ pub fn update(world: *World) void {
     const days = world.getEvent(event.DayChanged);
     if (days.len == 0) return;
 
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     for (days) |_| {
         for (current.tiles, 0..) |*tile, index| {
             // 浇水只影响当天，跨天后湿地变干。
@@ -55,7 +55,7 @@ fn updateTool(world: *World) void {
 }
 
 fn useItem(world: *World, want: WantUse) void {
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     // WantUse.item 是点击瞬间锁定的物品，不读取当前快捷栏状态。
     switch (want.item) {
         .hoe => if (hoe(current, want.target)) {
@@ -105,7 +105,7 @@ fn useSeed(world: *World, current: *resource.Map, want: WantUse, kind: CropEnum)
     const tile = current.getTile(want.target) orelse return;
     if (tile.ground == null or tile.object != null) return;
 
-    const inv = world.getResource(resource.Inventory);
+    const inv = world.getResourcePtr(resource.Inventory);
     if (!inv.use(want.item, 1)) return;
 
     const stage = config.cropStage(kind, .seed);
@@ -175,15 +175,15 @@ fn addTestMap(world: *World) *resource.Map {
         .height = 1,
         .cellSide = 16,
     }));
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     current.tiles[0].marks.insert(.arable);
     return current;
 }
 
 fn testInventory(world: *World) *resource.Inventory {
-    if (world.getResource(?resource.Inventory)) |inv| return inv;
+    if (world.getResourcePtr(?resource.Inventory)) |inv| return inv;
     world.addResource(resource.Inventory{});
-    return world.getResource(resource.Inventory);
+    return world.getResourcePtr(resource.Inventory);
 }
 
 fn setActiveItem(world: *World, item: ItemId, count: u32) void {
@@ -195,7 +195,7 @@ fn setActiveItem(world: *World, item: ItemId, count: u32) void {
 fn addTestProduct(world: *World, product: Product) ecs.Entity {
     const entity = world.createEntity();
     world.add(entity, product);
-    world.getResource(resource.Map).getTile(testTarget).?.set(.product, entity);
+    world.getResourcePtr(resource.Map).getTile(testTarget).?.set(.product, entity);
     return entity;
 }
 

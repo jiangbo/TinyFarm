@@ -23,7 +23,7 @@ const ambientFrames = [_]struct { hour: f32, color: zhu.Color }{
 
 pub fn update(world: *ecs.World) void {
     const clock = world.getResource(resource.Clock);
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     if (current.props.outdoor) current.props.ambient = ambientAt(clock.hourOfDay());
 
     const night = clock.isNight();
@@ -94,7 +94,7 @@ test "地图灯初次同步和明暗切换" {
     try std.testing.expect(!world.has(day, Enabled));
     try std.testing.expectEqual(0, world.count(Pending));
 
-    world.getResource(resource.Clock).hour = 6;
+    world.getResourcePtr(resource.Clock).hour = 6;
     world.addEvent(event.DayNightChanged{});
     update(&world);
     try std.testing.expect(!world.has(night, Enabled));
@@ -118,9 +118,9 @@ test "随身灯遵守手动开关、室内外和昼夜边界" {
         .{ .outdoor = false, .hour = 6, .on = false, .enabled = false },
     };
     for (cases) |case| {
-        world.getResource(resource.Map).props.outdoor = case.outdoor;
-        world.getResource(resource.Clock).hour = case.hour;
-        world.getResource(resource.Settings).lightOn = case.on;
+        world.getResourcePtr(resource.Map).props.outdoor = case.outdoor;
+        world.getResourcePtr(resource.Clock).hour = case.hour;
+        world.getResourcePtr(resource.Settings).lightOn = case.on;
         update(&world);
         try std.testing.expectEqual(case.enabled, world.has(player, Enabled));
     }

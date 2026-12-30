@@ -50,7 +50,7 @@ pub fn init(slots: Panel, bar: Panel, trash: zhu.Rect) Bag {
 
 pub fn updateBar(self: *Bag, world: *ecs.World) void {
     std.debug.assert(!self.view.bagVisible);
-    const inv = world.getResource(Inventory);
+    const inv = world.getResourcePtr(Inventory);
     if (!selectBarKey(inv)) {
         const prev = zhu.action.pressed(.hotbar_prev);
         const next = zhu.action.pressed(.hotbar_next);
@@ -72,7 +72,7 @@ pub fn update(self: *Bag, world: *ecs.World, nav: widget.Nav) ?Request {
     const view = &self.view;
     std.debug.assert(view.bagVisible);
     const busy = view.busy();
-    const inv = world.getResource(Inventory);
+    const inv = world.getResourcePtr(Inventory);
     switch (self.updatePointer(inv)) {
         .idle => if (busy) return null,
         .consumed => return self.longPress(),
@@ -163,9 +163,9 @@ fn selectBarKey(inv: *Inventory) bool {
 }
 
 pub fn useSlot(world: *ecs.World, slot: Slot) void {
-    const inv = world.getResource(Inventory);
+    const inv = world.getResourcePtr(Inventory);
     const index = inv.bag.slotIndex(slot) orelse return;
-    const notice = world.getResource(Notice).item();
+    const notice = world.getResourcePtr(Notice).item();
     switch (inv.useAt(index)) {
         .none => {},
         .full => notice.show(zhu.i18n.get(.@"inventory.full")),
@@ -178,7 +178,7 @@ pub fn useSlot(world: *ecs.World, slot: Slot) void {
 }
 
 pub fn draw(self: *const Bag, world: *const ecs.World) void {
-    const inv = world.getResource(Inventory);
+    const inv = world.getResourcePtr(Inventory);
     if (self.view.barVisible) self.view.drawBar(&inv.bag, Icons{});
     if (self.view.bagVisible) {
         self.view.drawBag(&inv.bag, Icons{});

@@ -146,16 +146,16 @@ fn capture(gpa: std.mem.Allocator, world: *const World) Record {
 
     return .{
         .timestamp = zhu.timestamp().toSeconds(),
-        .clock = world.getResource(resource.Clock).*,
+        .clock = world.getResource(resource.Clock),
         .player = .{
-            .map = world.getResource(resource.Map).id,
+            .map = world.getResourcePtr(resource.Map).id,
             .position = world.get(player, component.Position),
             .facing = character.facing,
-            .avatar = world.getResource(resource.Avatar).*,
+            .avatar = world.getResource(resource.Avatar),
         },
-        .inventory = world.getResource(resource.Inventory).*,
-        .party = world.getResource(resource.Party).record,
-        .quest = world.getResource(resource.Quest).*,
+        .inventory = world.getResource(resource.Inventory),
+        .party = world.getResourcePtr(resource.Party).record,
+        .quest = world.getResource(resource.Quest),
         .maps = captureMaps(gpa, world),
         .timeScale = world.getResource(resource.Settings).timeScale,
     };
@@ -164,13 +164,13 @@ fn capture(gpa: std.mem.Allocator, world: *const World) Record {
 /// 创建地图实体前恢复全局状态，保留缓存直到 takePlayer。
 pub fn restoreGlobals(gpa: std.mem.Allocator, world: *World) void {
     const record = &cached.?.value;
-    world.getResource(resource.Clock).* = record.clock;
-    world.getResource(resource.Settings).timeScale = record.timeScale;
+    world.getResourcePtr(resource.Clock).* = record.clock;
+    world.getResourcePtr(resource.Settings).timeScale = record.timeScale;
     restoreMaps(gpa, record.maps);
-    world.getResource(resource.Inventory).* = record.inventory;
-    world.getResource(resource.Party).restore(record.party);
-    world.getResource(resource.Quest).* = record.quest;
-    world.getResource(resource.Avatar).* = record.player.avatar;
+    world.getResourcePtr(resource.Inventory).* = record.inventory;
+    world.getResourcePtr(resource.Party).restore(record.party);
+    world.getResourcePtr(resource.Quest).* = record.quest;
+    world.getResourcePtr(resource.Avatar).* = record.player.avatar;
 }
 
 pub fn takePlayer() Player {
@@ -186,7 +186,7 @@ pub fn resetMaps(gpa: std.mem.Allocator) void {
 }
 
 pub fn captureMap(gpa: std.mem.Allocator, world: *const World) void {
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     const day = world.getResource(resource.Clock).day;
     const state = ensure(gpa, current.id, current.tiles.len, day);
     for (current.tiles, state.tiles) |tile, *saved| {
@@ -404,7 +404,7 @@ test "当前地图和离线地图跨天推进规则一致" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     world.addResource(initTestMap());
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     defer current.deinit(std.testing.allocator);
 
     const target = zhu.Vector2.xy(32, 48);

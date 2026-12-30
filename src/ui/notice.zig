@@ -12,13 +12,13 @@ const panel = zhu.NineImage.init(zhu.image(.@"ui/dialog"), .{
 });
 
 pub fn update(world: *World, delta: f32) void {
-    const notice = world.getResource(Notice);
+    const notice = world.getResourcePtr(Notice);
     notice.normal().update(delta);
     notice.item().update(delta);
 }
 
 pub fn draw(world: *const World) void {
-    const notice = world.getResource(Notice);
+    const notice = world.getResourcePtr(Notice);
     if (notice.normal().timer > 0) drawBubble(world, notice.normal());
     if (notice.item().timer > 0) drawItem(notice.item().text());
 }
@@ -38,7 +38,7 @@ fn bubbleTarget(world: *const World, message: *const Notice.Message) ?ecs.Entity
 
 fn speakerName(world: *const World, entity: ecs.Entity) []const u8 {
     if (entity == world.current(component.actor.Player)) {
-        return world.getResource(resource.Avatar).playerName();
+        return world.getResourcePtr(resource.Avatar).playerName();
     }
     const npc = world.get(entity, ?component.actor.Npc) orelse return "";
     return zhu.i18n.get(npc.name orelse return "");

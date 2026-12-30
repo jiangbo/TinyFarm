@@ -68,7 +68,7 @@ fn rowY(i: usize) f32 {
 pub fn open(world: *const ecs.World, entry: Mode) void {
     std.debug.assert(!nameInput.focused());
     mode = entry;
-    draft = if (mode == .create) .{} else world.getResource(Avatar).*;
+    draft = if (mode == .create) .{} else world.getResource(Avatar);
     if (entry == .create) {
         nameInput = layout.name.input;
         nameInput.style.option = layout.small;
@@ -150,7 +150,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
                 if (name.len == 0) name = zhu.i18n.get(.@"actor.player.name");
                 @memcpy(draft.name[0..name.len], name);
             }
-            world.getResource(Avatar).* = draft;
+            world.getResourcePtr(Avatar).* = draft;
             return .confirm;
         },
         3 => return .cancel,

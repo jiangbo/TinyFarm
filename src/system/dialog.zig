@@ -92,9 +92,9 @@ fn offerQuest(world: *World, target: Entity, id: component.actor.Quest) void {
 }
 
 fn turnIn(world: *World, id: component.actor.Quest) void {
-    const quests = world.getResource(resource.Quest);
-    const inventory = world.getResource(resource.Inventory);
-    const notice = world.getResource(resource.Notice).item();
+    const quests = world.getResourcePtr(resource.Quest);
+    const inventory = world.getResourcePtr(resource.Inventory);
+    const notice = world.getResourcePtr(resource.Notice).item();
     quests.complete(id, inventory) catch |err| {
         const key: zhu.i18n.Name = switch (err) {
             error.BagFull => .@"inventory.full",

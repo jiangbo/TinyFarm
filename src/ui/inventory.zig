@@ -91,7 +91,7 @@ pub const defaultHotbar = Bag.initBar(layout.bag.hud);
 
 pub fn tryOpen(world: *ecs.World) bool {
     const tab = takeShortcut() orelse return false;
-    partyPanel.open(world.getResource(Party));
+    partyPanel.open(world.getResourcePtr(Party));
     equipmentPage.partButtons.selected = @backingInt(Part.weapon);
     selectTab(world, tab);
     return true;
@@ -173,7 +173,7 @@ pub fn draw(world: *const ecs.World) void {
         .equipment => equipmentPage.draw(world),
     }
     if (panel.active == .bag or panel.active == .equipment) {
-        const message = world.getResource(resource.Notice).item();
+        const message = world.getResourcePtr(resource.Notice).item();
         if (message.timer > 0) {
             const right = toolbar.min.addX(toolbar.size.x);
             layout.bag.message.drawText(message.text(), right);
@@ -282,7 +282,7 @@ const bagPage = struct {
 
     fn update(world: *ecs.World, input: widget.Nav) ?Direction {
         std.debug.assert(!busy());
-        const inv = world.getResource(Inventory);
+        const inv = world.getResourcePtr(Inventory);
 
         const nav = input.focus(focus);
         const sorted = sort.update(.zero);
@@ -307,7 +307,7 @@ const bagPage = struct {
     fn updateSlots(world: *ecs.World, input: widget.Nav) ?Direction {
         const nav = input.focus(focus);
         if (bag.update(world, nav.get(.slot))) |request| {
-            const inv = world.getResource(Inventory);
+            const inv = world.getResourcePtr(Inventory);
             switch (request) {
                 .context => |slot| actions.open(inv, slot, .choose),
                 .discard => |index| actions.confirm(inv, index),
@@ -346,7 +346,7 @@ const bagPage = struct {
     }
 
     fn draw(world: *const ecs.World, focused: bool) void {
-        const inv = world.getResource(Inventory);
+        const inv = world.getResourcePtr(Inventory);
         const pos = bag.view.draggingPos(&inv.bag);
         drawButton(&sort, false);
         drawButton(&trash, pos != null and trashRect.contains(pos.?));
@@ -501,7 +501,7 @@ const bagPage = struct {
             };
             pending = null;
             const slot = bag.view.focus.?;
-            const inv = world.getResource(Inventory);
+            const inv = world.getResourcePtr(Inventory);
             switch (event) {
                 .cancel => {},
                 .activate => inv.bag.select(slot.bar),
@@ -564,13 +564,13 @@ const partyPanel = struct {
     }
 
     fn selectedActor(world: *const ecs.World) ActorId {
-        const party = world.getResource(Party);
+        const party = world.getResourcePtr(Party);
         return party.activeMembers()[selected];
     }
 
     fn draw(world: *const ecs.World, focused: bool) void {
-        const avatar = world.getResource(resource.Avatar);
-        const party = world.getResource(Party);
+        const avatar = world.getResourcePtr(resource.Avatar);
+        const party = world.getResourcePtr(Party);
         const active = party.activeMembers();
         const hovered = buttons.hovered();
 
@@ -678,7 +678,7 @@ const equipmentPage = struct {
     fn rebuild(world: *const ecs.World) void {
         const part = selectedPart();
         const id = partyPanel.selectedActor(world);
-        const bag = &world.getResource(Inventory).bag;
+        const bag = &world.getResourcePtr(Inventory).bag;
         scroll = style.scroll;
         var count: usize = 0;
         var rect = Rect.init(.zero, .xy(scroll.rect.size.x, style.rowHeight));
@@ -697,7 +697,7 @@ const equipmentPage = struct {
 
     fn finishChange(world: *ecs.World, result: resource.EquipResult) void {
         const changed = result catch {
-            const message = world.getResource(resource.Notice).item();
+            const message = world.getResourcePtr(resource.Notice).item();
             message.show(zhu.i18n.get(.@"inventory.full"));
             return;
         };
@@ -765,7 +765,7 @@ const equipmentPage = struct {
     }
 
     fn draw(world: *const ecs.World) void {
-        const party = world.getResource(Party);
+        const party = world.getResourcePtr(Party);
         const id = partyPanel.selectedActor(world);
         drawSummary(world, id);
 
@@ -774,7 +774,7 @@ const equipmentPage = struct {
 
         drawUnequip();
 
-        const inv = world.getResource(Inventory);
+        const inv = world.getResourcePtr(Inventory);
         const part = selectedPart();
         const current = member.equipment.get(part);
         const preview = previewRow();
@@ -802,12 +802,12 @@ const equipmentPage = struct {
     }
 
     fn drawSummary(world: *const ecs.World, id: ActorId) void {
-        const party = world.getResource(Party);
+        const party = world.getResourcePtr(Party);
         const status = party.status.get(id);
         const class = config.Class.get(config.Actor.get(id).class);
         const origin = layout.pageOrigin;
 
-        const name = world.getResource(resource.Avatar).memberName(id);
+        const name = world.getResourcePtr(resource.Avatar).memberName(id);
         style.name.drawText(name, origin);
         style.summary.drawI18nNamed(.@"inventory.equipment.actor_summary", .{
             .class = zhu.i18n.get(class.name),

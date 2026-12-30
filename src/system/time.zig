@@ -8,7 +8,7 @@ const resource = @import("../resource.zig");
 const event = component.event;
 
 pub fn update(world: *ecs.World, delta: f32) void {
-    const clock = world.getResource(resource.Clock);
+    const clock = world.getResourcePtr(resource.Clock);
     const timeScale = world.getResource(resource.Settings).timeScale;
 
     world.clearEvent(event.DayNightChanged);
@@ -16,7 +16,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
     world.clearEvent(event.PeriodChanged);
 
     if (world.takeEvent(event.Rest)) |rest| {
-        world.getResource(resource.Party).rest(rest.hours);
+        world.getResourcePtr(resource.Party).rest(rest.hours);
         for (0..rest.hours) |_| advanceOneHour(world, clock);
     }
 
@@ -68,7 +68,7 @@ test "按存档倍率推进时间并处理分钟进位" {
     defer world.deinit();
     world.addResource(resource.Clock{ .hour = 6, .minute = 59.0 });
     world.addResource(resource.Settings{ .timeScale = 2 });
-    const clock = world.getResource(resource.Clock);
+    const clock = world.getResourcePtr(resource.Clock);
     update(&world, 0.1);
 
     try std.testing.expectEqual(7, clock.hour);
@@ -86,7 +86,7 @@ test "时间推进跨天会发出新一天事件" {
         .period = .deepNight,
     });
     world.addResource(resource.Settings{});
-    const clock = world.getResource(resource.Clock);
+    const clock = world.getResourcePtr(resource.Clock);
     update(&world, 0.2);
 
     try std.testing.expectEqual(2, clock.day);
@@ -108,7 +108,7 @@ test "休息跨天时保留分钟" {
     });
     world.addResource(resource.Party.init());
     world.addResource(resource.Settings{});
-    const clock = world.getResource(resource.Clock);
+    const clock = world.getResourcePtr(resource.Clock);
     world.addEvent(event.Rest{ .hours = 3 });
     update(&world, 0);
 
@@ -130,7 +130,7 @@ test "时段跨过边界会发出时段事件" {
         .period = .dawn,
     });
     world.addResource(resource.Settings{});
-    const clock = world.getResource(resource.Clock);
+    const clock = world.getResourcePtr(resource.Clock);
     update(&world, 0.2);
 
     try std.testing.expectEqual(currentPeriod(8), clock.period);

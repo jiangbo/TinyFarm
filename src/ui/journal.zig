@@ -58,7 +58,7 @@ pub const quest = struct {
     const style = layout.quest;
 
     pub fn draw(world: *const World, origin: zhu.Vector2) void {
-        const quests = world.getResource(resource.Quest);
+        const quests = world.getResourcePtr(resource.Quest);
         const ids = std.enums.values(Quest.Id);
         var pos = origin;
 
@@ -180,15 +180,15 @@ pub const map = struct {
 
     pub fn open(world: *World, origin: Vector) void {
         frame = style.frame.offset(origin);
-        const area = world.getResource(resource.Map);
+        const area = world.getResourcePtr(resource.Map);
         const size = area.grid.size();
         const ratio = frame.size.div(size);
         scale = @min(ratio.x, ratio.y);
         preview = frame.place(size.scale(scale), .all(0.5));
 
         world.clear(MarkerView);
-        const quests = world.getResource(resource.Quest);
-        const playerName = world.getResource(resource.Avatar).playerName();
+        const quests = world.getResourcePtr(resource.Quest);
+        const playerName = world.getResourcePtr(resource.Avatar).playerName();
         var query = world.query(.{Marker});
         while (query.next()) |row| {
             const marker = row.get(Marker);
@@ -249,7 +249,7 @@ pub const map = struct {
     }
 
     pub fn update(world: *World, delta: f32, nav: widget.Nav) ?Direction {
-        world.getResource(resource.Map).advanceAnimations(delta);
+        world.getResourcePtr(resource.Map).advanceAnimations(delta);
         var objects = world.query(.{ Preview, zhu.SheetAnimator, Sprite });
         while (objects.next()) |row| {
             const animator = row.getPtr(zhu.SheetAnimator);
@@ -285,7 +285,7 @@ pub const map = struct {
     }
 
     pub fn draw(world: *const World, origin: zhu.Vector2) void {
-        const area = world.getResource(resource.Map);
+        const area = world.getResourcePtr(resource.Map);
         style.title.drawI18n(area.id.name(), origin);
         zhu.batch.drawShape(frame, .{ .color = style.background });
         drawPreview(world, area);
@@ -304,7 +304,7 @@ pub const map = struct {
             .mapName => style.description.drawI18n(area.id.name(), pos),
             .text => |key| style.description.drawI18n(key, pos),
             .progress => |id| {
-                const entry = world.getResource(resource.Quest).get(id);
+                const entry = world.getResourcePtr(resource.Quest).get(id);
                 const data = config.Quest.get(id);
                 var buffer: [1024]u8 = undefined;
                 const text = quest.progressText(&buffer, data, entry);
@@ -377,7 +377,7 @@ pub const options = struct {
             return direction;
         };
 
-        const settings = world.getResource(resource.Settings);
+        const settings = world.getResourcePtr(resource.Settings);
         var battle = settings.battle;
         switch (event) {
             0 => battle.showDamagePopup = !battle.showDamagePopup,

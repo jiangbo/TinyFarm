@@ -41,7 +41,7 @@ fn findTarget(world: *const World, player: Entity) ?Entity {
     const pos = world.get(player, Position);
     const facing = world.get(player, component.actor.Actor).facing;
 
-    const ts = world.getResource(Map).grid.cellSize().x;
+    const ts = world.getResourcePtr(Map).grid.cellSize().x;
     const probeSize = ts + 4 * 2;
     const half = probeSize / 2;
     const origin = pos.add(switch (facing) {

@@ -104,7 +104,7 @@ pub fn deinit() void {
 }
 
 pub fn enter(world: *const World, enemy: ecs.Entity) void {
-    clearColor = world.getResource(resource.Map).clearColor();
+    clearColor = world.getResourcePtr(resource.Map).clearColor();
     const troop = world.get(enemy, Encounter).troop;
     state = State.init(world, troop);
     for (state.party.activeMembers(), 0..) |id, i| {
@@ -181,7 +181,7 @@ pub fn update(world: *World, delta: f32) State.Outcome {
 }
 
 fn settleVictory(world: *World) void {
-    const notice = world.getResource(resource.Notice).normal();
+    const notice = world.getResourcePtr(resource.Notice).normal();
     notice.reset();
     const inventory = state.inventory;
     if (rewards.gold > 0 and rewards.gold <= std.math.maxInt(u32) - inventory.gold) {
@@ -216,7 +216,7 @@ fn settleVictory(world: *World) void {
         }
     }
 
-    const quests = world.getResource(resource.Quest);
+    const quests = world.getResourcePtr(resource.Quest);
     const before = quests.*;
     const troop = state.enemyTroop;
     quests.recordDefeat(troop.enemyId(), @intCast(troop.count()));

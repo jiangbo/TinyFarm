@@ -37,13 +37,13 @@ pub fn deinit() void {
 }
 
 pub fn update(world: *World, gpa: std.mem.Allocator) void {
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     current.updateGround(gpa);
 }
 
 pub fn draw(world: *const World) void {
     const clock = world.getResource(resource.Clock);
-    const current = world.getResource(resource.Map);
+    const current = world.getResourcePtr(resource.Map);
     const hour = clock.hourOfDay();
     const ambient = current.props.ambient;
     const morning = hour < 12;
@@ -95,7 +95,7 @@ fn drawSprites(world: *const World) void {
         if (view.overlapArea(spriteRect) == null) continue;
         // 主角用精灵矩形做可见性判断，到这里再按当前外观逐层绘制。
         if (row.entity == player) {
-            const avatar = world.getResource(resource.Avatar);
+            const avatar = world.getResourcePtr(resource.Avatar);
             const pose = world.get(row.entity, component.actor.Pose);
             const animator = world.get(row.entity, zhu.Animator);
             avatar.draw(spritePosition, .{

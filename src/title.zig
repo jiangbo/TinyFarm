@@ -25,7 +25,7 @@ pub fn init() void {
 }
 
 pub fn enter(world: *ecs.World) void {
-    world.getResource(Settings).timeScale = 1;
+    world.getResourcePtr(Settings).timeScale = 1;
     zhu.camera.main.reset();
     zhu.music.play(.title, .{ .fadeIn = 0.2 });
     elapsed = 0;

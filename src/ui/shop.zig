@@ -82,7 +82,7 @@ pub fn open(world: *const ecs.World, id: config.Shop.Id) void {
     origin = zhu.camera.place(view.panel.size, .center);
     focus = .list;
     otherMode = .{};
-    rebuild(world.getResource(Inventory), .{});
+    rebuild(world.getResourcePtr(Inventory), .{});
 }
 
 fn modeText(buy: zhu.i18n.Name, sell: zhu.i18n.Name) zhu.i18n.Name {
@@ -215,7 +215,7 @@ fn refresh(inv: *const Inventory, requested: u32) void {
 
 pub fn update(world: *ecs.World) ?widget.Close {
     if (zhu.action.released(.cancel)) return .close;
-    const inv = world.getResource(Inventory);
+    const inv = world.getResourcePtr(Inventory);
     const input: widget.Nav = .{
         .left = zhu.action.pressed(.left),
         .right = zhu.action.pressed(.right),
@@ -348,7 +348,7 @@ fn revealSelection() void {
 }
 
 pub fn draw(world: *const ecs.World) void {
-    const inv = world.getResource(Inventory);
+    const inv = world.getResourcePtr(Inventory);
     zhu.batch.drawShape(zhu.camera.windowRect(), .{ .color = view.overlay });
     view.panel.draw(origin);
     view.title.drawI18n(current.title, origin);

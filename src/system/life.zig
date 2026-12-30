@@ -11,7 +11,7 @@ const Velocity = component.motion.Velocity;
 const Wander = component.actor.Wander;
 
 pub fn update(world: *const ecs.World, delta: f32) void {
-    const clock = world.getResource(Clock).*;
+    const clock = world.getResource(Clock);
     if (clock.period == .deepNight) {
         return updateSleep(world);
     }
@@ -234,7 +234,7 @@ test "睡觉和进食没有背面帧时改用正面方向" {
     world.add(eatEntity, Actor{ .facing = .up });
     world.add(eatEntity, Life{ .timer = 0 });
 
-    world.getResource(Clock).period = .day;
+    world.getResourcePtr(Clock).period = .day;
     update(&world, 0.1);
 
     try std.testing.expectEqual(.down, world.get(eatEntity, Actor).facing);

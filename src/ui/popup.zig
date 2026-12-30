@@ -132,7 +132,7 @@ pub const quest = struct {
         if (zhu.action.released(.cancel)) return .close;
         if (actions.update(origin, delta)) |event| {
             if (event == .accept) {
-                _ = world.getResource(resource.Quest).accept(offer.id);
+                _ = world.getResourcePtr(resource.Quest).accept(offer.id);
             }
             return .close;
         }
@@ -206,10 +206,10 @@ pub const recruit = struct {
     }
 
     fn accept(world: *ecs.World) void {
-        const party = world.getResource(resource.Party);
+        const party = world.getResourcePtr(resource.Party);
         const actor = config.Actor.get(offer.actor);
         const name = zhu.i18n.get(actor.name);
-        const notice = world.getResource(resource.Notice).normal();
+        const notice = world.getResourcePtr(resource.Notice).normal();
         if (!party.recruit(offer.actor)) {
             notice.showI18n(.@"recruitment.already_in_party", .{ .actor = name });
             return;
@@ -241,7 +241,7 @@ pub const recruit = struct {
                 .size = portrait.size,
             });
         } else {
-            const avatar = world.getResource(resource.Avatar);
+            const avatar = world.getResourcePtr(resource.Avatar);
             avatar.drawPortrait(portrait.min, portrait.size.x);
         }
 
@@ -289,8 +289,8 @@ pub const rest = struct {
         view.hours.drawI18nNamed(.@"rest.hours", .{ .hours = hours }, origin);
         buttons.draw(origin);
 
-        const party = world.getResource(resource.Party);
-        const avatar = world.getResource(resource.Avatar);
+        const party = world.getResourcePtr(resource.Party);
+        const avatar = world.getResourcePtr(resource.Avatar);
         var pos = origin.add(view.row.position);
         var anyGain = false;
         for (party.activeMembers()) |id| {

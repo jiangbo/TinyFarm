@@ -20,8 +20,8 @@ const Part = config.Equipment.Part;
 pub const EquipResult = error{BagFull}!bool;
 
 pub fn equip(world: *World, id: ActorId, part: Part, index: usize) EquipResult {
-    const party = world.getResource(Party);
-    const bag = &world.getResource(Inventory).bag;
+    const party = world.getResourcePtr(Party);
+    const bag = &world.getResourcePtr(Inventory).bag;
     const item = bag.get(index).?.item;
 
     if (party.member(id).equipment.get(part)) |old| {
@@ -36,9 +36,9 @@ pub fn equip(world: *World, id: ActorId, part: Part, index: usize) EquipResult {
 }
 
 pub fn unequip(world: *World, id: ActorId, part: Part) EquipResult {
-    const party = world.getResource(Party);
+    const party = world.getResourcePtr(Party);
     const old = party.member(id).equipment.get(part) orelse return false;
-    const inventory = world.getResource(Inventory);
+    const inventory = world.getResourcePtr(Inventory);
     if (!inventory.bag.addAll(old, 1)) return error.BagFull;
     party.setEquipment(id, part, null);
     return true;

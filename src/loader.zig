@@ -69,7 +69,7 @@ pub fn fetch(mapId: Id) void {
 }
 
 pub fn unload(world: *World) void {
-    const map = world.getResource(?resource.Map) orelse return;
+    const map = world.getResourcePtr(?resource.Map) orelse return;
     map.deinit(world.allocator);
     world.removeResource(resource.Map);
     world.resetKeepResources();
@@ -84,7 +84,7 @@ const Context = struct {
 
 /// 预取完成后创建实体并返回地图资源，等待期间返回 null。
 pub fn load(world: *World, id: Id) ?resource.Map {
-    std.debug.assert(world.getResource(?resource.Map) == null);
+    std.debug.assert(world.getResourcePtr(?resource.Map) == null);
     var map = cache.getAssertContains(id) orelse return null;
     map.tileSets = tileSets orelse return null;
 
@@ -326,7 +326,7 @@ fn loadObject(ctx: *const Context, object: tiled.Object) void {
 fn loadActor(ctx: *const Context, object: tiled.Object) void {
     const recruit = recruitId(object);
     if (recruit) |actorId| {
-        if (ctx.world.getResource(resource.Party).isRecruited(actorId)) return;
+        if (ctx.world.getResourcePtr(resource.Party).isRecruited(actorId)) return;
     }
 
     const key = if (object.getProperty("actor_id", []const u8)) |id|

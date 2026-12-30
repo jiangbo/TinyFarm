@@ -133,13 +133,13 @@ guarding: std.EnumSet(ActorId) = .{},
 outcome: Outcome = .ongoing,
 
 pub fn init(world: *const World, troop: Troop) Self {
-    const party = world.getResource(Party);
+    const party = world.getResourcePtr(Party);
     const active = party.activeMembers();
     var self: Self = .{
         .enemyTroop = troop,
-        .avatar = world.getResource(Avatar).*,
+        .avatar = world.getResource(Avatar),
         .party = party,
-        .inventory = world.getResource(Inventory),
+        .inventory = world.getResourcePtr(Inventory),
     };
     for (active, 0..) |id, i| {
         const memberStats = party.status.get(id).stats;

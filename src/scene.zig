@@ -155,7 +155,7 @@ fn updateFade(delta: f32) bool {
         switch (next) {
             .start => startPlay(),
             .load => save.restoreGlobals(allocator, &world),
-            .respawn => world.getResource(resource.Party).rest(24),
+            .respawn => world.getResourcePtr(resource.Party).rest(24),
             .trigger => {},
         }
     }
@@ -165,7 +165,7 @@ fn updateFade(delta: f32) bool {
     world.addResource(map);
 
     if (next == .start or next == .load) {
-        world.getResource(resource.Settings).lightOn = false;
+        world.getResourcePtr(resource.Settings).lightOn = false;
         ui.reset();
     }
 
@@ -179,7 +179,7 @@ fn updateFade(delta: f32) bool {
     }
     enterMap(next);
     if (next == .start) {
-        const notice = world.getResource(resource.Notice);
+        const notice = world.getResourcePtr(resource.Notice);
         notice.normal().show(zhu.i18n.get(.@"dialogue.home_exterior.first_enter"));
     }
     fade.fadeIn();
@@ -195,12 +195,12 @@ fn enterTitle() void {
 
 fn startPlay() void {
     // 新游戏从固定初始地图和基础工具开始。
-    world.getResource(resource.Clock).reset();
-    world.getResource(resource.Party).reset();
-    world.getResource(resource.Quest).reset();
+    world.getResourcePtr(resource.Clock).reset();
+    world.getResourcePtr(resource.Party).reset();
+    world.getResourcePtr(resource.Quest).reset();
     save.resetMaps(allocator);
 
-    const inv = world.getResource(resource.Inventory);
+    const inv = world.getResourcePtr(resource.Inventory);
     inv.reset();
     inv.gold = 300;
     _ = inv.add(.hoe, 1);
@@ -226,8 +226,8 @@ fn updateZoom() void {
 }
 
 fn enterMap(entry: Entry) void {
-    world.getResource(resource.Notice).reset();
-    const loaded = world.getResource(resource.Map);
+    world.getResourcePtr(resource.Notice).reset();
+    const loaded = world.getResourcePtr(resource.Map);
     save.applyMap(allocator, &world, loaded);
     zhu.camera.bound = loaded.grid.size();
 

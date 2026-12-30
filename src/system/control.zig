@@ -50,7 +50,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const target = world.getPtr(player, Target);
     target.active = false;
 
-    const inv = world.getResource(resource.Inventory);
+    const inv = world.getResourcePtr(resource.Inventory);
     const item = inv.active() orelse return;
     const action = actionFromItem(item) orelse return;
 
@@ -58,7 +58,7 @@ fn updateTargetAction(world: *World, player: Entity) void {
     const click = zhu.key.pressed(.MOUSE_LEFT);
     const pointer = !tool and (click or zhu.input.lastDevice == .mouse);
 
-    const grid = world.getResource(resource.Map).grid;
+    const grid = world.getResourcePtr(resource.Map).grid;
     const pos = world.get(player, Position);
     const actor = world.getPtr(player, Actor);
     var cell: zhu.extend.spatial.Cell = undefined;
@@ -122,9 +122,9 @@ fn actionFromItem(item: ItemId) ?Action {
 }
 
 fn testInventory(world: *World) *resource.Inventory {
-    if (world.getResource(?resource.Inventory)) |inv| return inv;
+    if (world.getResourcePtr(?resource.Inventory)) |inv| return inv;
     world.addResource(resource.Inventory{});
-    return world.getResource(resource.Inventory);
+    return world.getResourcePtr(resource.Inventory);
 }
 
 fn setActiveItem(world: *World, item: ItemId, count: u32) void {

@@ -30,7 +30,7 @@ pub fn update(world: *World, delta: f32) void {
         const pickupShape = row.get(Shape).offset(row.get(Position));
         if (!playerShape.intersect(pickupShape)) continue;
 
-        const inv = world.getResource(resource.Inventory);
+        const inv = world.getResourcePtr(resource.Inventory);
         const remaining = inv.add(pickup.item, pickup.count);
         const taken = pickup.count - remaining;
         pickup.count = remaining;
@@ -49,7 +49,7 @@ pub fn update(world: *World, delta: f32) void {
     }
 
     if (!hasGains and !full) return;
-    const notice = world.getResource(resource.Notice).item();
+    const notice = world.getResourcePtr(resource.Notice).item();
     if (!hasGains) {
         // 满包时每帧都会重试，不覆盖仍在显示的提示。
         if (notice.timer <= 0) notice.show(zhu.i18n.get(.@"inventory.full"));
@@ -96,7 +96,7 @@ fn addTestInventory(world: *World) *resource.Inventory {
     zhu.i18n.language = .en;
     world.addResource(resource.Inventory{});
     world.addResource(resource.Notice{});
-    return world.getResource(resource.Inventory);
+    return world.getResourcePtr(resource.Inventory);
 }
 
 test "pickup 飞散期间不会被拾取" {

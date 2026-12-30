@@ -31,7 +31,7 @@ pub fn update(world: *World) void {
     if (overClock) zhu.mouse.block();
 
     if (clicked or zhu.action.pressed(.light)) {
-        const settings = world.getResource(resource.Settings);
+        const settings = world.getResourcePtr(resource.Settings);
         settings.lightOn = !settings.lightOn;
     }
 }

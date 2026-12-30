@@ -53,7 +53,7 @@ pub fn update(world: *ecs.World, delta: f32) void {
             sprite.image = image;
         }
     }
-    if (world.getResource(?Map)) |current| current.advanceAnimations(delta);
+    if (world.getResourcePtr(?Map)) |map| map.advanceAnimations(delta);
 }
 
 fn play(actor: Actor, pose: *Pose, animator: *zhu.Animator) void {

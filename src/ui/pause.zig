@@ -74,7 +74,7 @@ fn updateMenu(world: *ecs.World) Request {
     debugClick = .{};
     debugTaps = 0;
 
-    const settings = world.getResource(Settings);
+    const settings = world.getResourcePtr(Settings);
     switch (event) {
         0 => close(),
         1, 2 => {
