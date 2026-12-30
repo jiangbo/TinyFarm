@@ -143,10 +143,12 @@ const Cursor = struct {
     target: ?struct { side: State.Side, index: usize } = null,
 };
 
+var cursorMemory: bool = undefined;
 var cursors: std.EnumArray(ActorId, Cursor) = .initFill(.{});
 var fightRound: ?u32 = null;
 
-pub fn enter(player: zhu.Image, monster: zhu.Image) void {
+pub fn enter(player: zhu.Image, monster: zhu.Image, remember: bool) void {
+    cursorMemory = remember;
     playerPortrait = player;
     monsterPortrait = monster;
     cursors = .initFill(.{});
@@ -227,13 +229,13 @@ fn push(menu: Menu) void {
     highlight = @splat(0);
 }
 
-// 重新打开列表时恢复上次确认的选择，出栈时保留父菜单的光标。
+// 光标记忆只影响列表初选，目标确认仍需读取本次选中的技能或物品。
 fn pushList(menu: Menu, buttons: *ButtonGroup, selected: ?usize) void {
     buttons.reset();
-    if (selected) |i| {
-        if (i < buttons.items.len and !buttons.isDisabled(i)) buttons.selected = i;
-    }
     push(menu);
+    if (!cursorMemory) return;
+    const i = selected orelse return;
+    if (i < buttons.items.len and !buttons.isDisabled(i)) buttons.selected = i;
 }
 
 fn pop() void {

@@ -26,8 +26,8 @@ const capacity = blk: {
     break :blk .{ .particles = particles, .emitters = emitters };
 };
 
-// 最长的治疗星光可持续 101 帧。连续满血治疗每 0.84 秒命中一次。
-var instances: [3]Instance = @splat(.{});
+// 治疗星光最长约 1.7 秒。3 倍速下，带特效的动作最短 0.24 秒。
+var instances: [8]Instance = @splat(.{});
 var random = std.Random.DefaultPrng.init(42);
 
 pub fn init() void {

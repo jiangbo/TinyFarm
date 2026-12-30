@@ -1,5 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
+const Settings = @import("../resource.zig").Settings;
 const State = @import("State.zig");
 const effect = @import("effect.zig");
 
@@ -58,12 +59,28 @@ const Timeline = struct {
     }
 };
 
+const Popup = struct {
+    anchor: Vector2,
+    change: i32,
+    elapsed: f32,
+
+    fn duration(self: Popup) f32 {
+        return if (self.change > 0) 0.75 else 0.85;
+    }
+};
+
+// 3 倍速下最短的道具动作耗时 0.46 / 3 秒，飘字最多保留 0.85 秒。
+var popups: [6]Popup = undefined;
+var popupCount: usize = 0;
+var settings: Settings.Battle = undefined;
 var current: ?Timeline = null;
 // 血条在动作结束后仍可继续显示，选中目标时保持不透明。
 var barTime: [State.maxMonsters]f32 = @splat(0);
 const fadeTime = 0.35;
 
-pub fn enter() void {
+pub fn enter(battle: Settings.Battle) void {
+    settings = battle;
+    popupCount = 0;
     current = null;
     barTime = @splat(0);
 }
@@ -79,12 +96,9 @@ pub fn nextTurn() ?State.NextTurn {
 
 pub fn begin(state: *const State, result: State.Result) void {
     const actor = state.order()[state.currentTurn];
-    var timing = Timing.forAction(result.action);
+    const timing = Timing.forAction(result.action);
     var forward = Vector2.xy(if (actor.side == .party) -14 else 14, 0);
     if (result.target) |target| {
-        if (target.hpChange != 0) {
-            timing.duration = @max(timing.duration, timing.impact + 0.85);
-        }
         if (target.side != actor.side or target.index != actor.index) {
             const from = position(state, actor.side, actor.index);
             const delta = position(state, target.side, target.index).sub(from);
@@ -100,6 +114,7 @@ pub fn begin(state: *const State, result: State.Result) void {
 }
 
 pub fn updateBar(index: usize, delta: f32, selected: bool) void {
+    if (!settings.showEnemyHpBar) return;
     const time = &barTime[index];
     time.* = @max(0, time.* - delta);
     if (selected) time.* = @max(time.*, fadeTime);
@@ -107,23 +122,48 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
 
 // 只在动作结束的那一帧交回行动结果。
 pub fn update(state: *const State, delta: f32) ?State.Result {
+    var live: usize = 0;
+    for (popups[0..popupCount]) |*popup| {
+        popup.elapsed += delta;
+        if (popup.elapsed >= popup.duration()) continue;
+        popups[live] = popup.*;
+        live += 1;
+    }
+    popupCount = live;
+
     const timeline = if (current) |*value| value else return null;
+    const speed = settings.animationSpeed();
     const impact = timeline.timing.impact;
     const before = timeline.elapsed;
-    timeline.elapsed += delta;
+    timeline.elapsed += delta * speed;
     if (before < impact and timeline.elapsed >= impact) {
-        if (timeline.result.target) |target| {
-            const anchor = position(state, target.side, target.index);
-            effect.play(timeline.result, anchor, timeline.elapsed - impact);
-            if (target.side == .enemy and target.hpChange != 0) {
-                barTime[target.index] = 2 + fadeTime;
-            }
-        }
+        // 命中后的粒子、飘字和血条都按实际时间播放。
+        const elapsed = (timeline.elapsed - impact) / speed;
+        onImpact(state, timeline.result, elapsed);
     }
     if (timeline.elapsed < timeline.timing.duration) return null;
     const result = timeline.result;
     current = null;
     return result;
+}
+
+fn onImpact(state: *const State, result: State.Result, elapsed: f32) void {
+    const target = result.target orelse return;
+    const anchor = position(state, target.side, target.index);
+    effect.play(result, anchor, elapsed);
+    if (target.hpChange == 0) return;
+    if (settings.showEnemyHpBar and target.side == .enemy) {
+        barTime[target.index] = 2 + fadeTime;
+    }
+    if (!settings.showDamagePopup) return;
+    const popup: Popup = .{
+        .anchor = anchor,
+        .change = target.hpChange,
+        .elapsed = elapsed,
+    };
+    if (elapsed >= popup.duration()) return;
+    popups[popupCount] = popup;
+    popupCount += 1;
 }
 
 // 结算已写入真实 HP，命中前只有目标需要回显旧值。
@@ -223,6 +263,7 @@ pub fn pose(state: *const State, side: State.Side, index: usize) Pose {
 }
 
 pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) void {
+    if (!settings.showEnemyHpBar) return;
     if (!selected and barTime[index] <= 0) return;
     const alpha = if (selected) 1 else @min(1, barTime[index] / fadeTime);
     const maxHp: f32 = @floatFromInt(state.enemyTroop.enemy().stats.mhp);
@@ -234,7 +275,7 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
             if (timeline.targetFor(.enemy, index)) |target| {
                 const change: f32 = @floatFromInt(target.hpChange);
                 const diff = change / maxHp;
-                const step = sinceHit * 10;
+                const step = sinceHit / settings.animationSpeed() * 10;
                 ratio += std.math.clamp(diff, -step, step) - diff;
             }
         }
@@ -254,14 +295,14 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
     zhu.batch.drawShape(fill, .{ .color = color.scaleAlpha(alpha) });
 }
 
-pub fn drawPopup(state: *const State) void {
-    const timeline = current orelse return;
-    const target = timeline.result.target orelse return;
-    const elapsed = timeline.elapsed - timeline.timing.impact;
-    if (target.hpChange == 0 or elapsed < 0) return;
-    const heal = target.hpChange > 0;
-    const duration: f32 = if (heal) 0.75 else 0.85;
-    if (elapsed >= duration) return;
+pub fn drawPopups() void {
+    for (popups[0..popupCount]) |popup| drawPopup(popup);
+}
+
+fn drawPopup(popup: Popup) void {
+    const elapsed = popup.elapsed;
+    const heal = popup.change > 0;
+    const duration = popup.duration();
     const t = elapsed / duration;
     const rise: f32 = if (heal) 28 else 36;
     const fade: f32 = if (heal) 0.60 else 0.65;
@@ -272,8 +313,8 @@ pub fn drawPopup(state: *const State) void {
         .{ .at = 0.12, .value = peak, .ease = .smoothstep },
         .{ .at = duration, .value = 1, .ease = .smoothstep },
     }, elapsed);
-    const anchor = position(state, target.side, target.index);
-    const pos = anchor.addY(-52 - zhu.Progress.init(t).ease(.cubeOut).scale(rise));
+    const offset = zhu.Progress.init(t).ease(.cubeOut).scale(rise);
+    const pos = popup.anchor.addY(-52 - offset);
     const color = if (heal) Color.rgb(77, 255, 107) else Color.rgb(255, 46, 41);
     const option: zhu.text.Option = .{
         .anchor = .center,
@@ -281,7 +322,7 @@ pub fn drawPopup(state: *const State) void {
         .scale = zhu.text.sizeToScale(20).scale(scale),
         .shadow = .{ .color = .rgba(5, 5, 8, 199) },
     };
-    const amount = @abs(target.hpChange);
+    const amount = @abs(popup.change);
     if (heal) {
         zhu.text.drawFmt("+{d}", .{amount}, pos, option);
     } else {

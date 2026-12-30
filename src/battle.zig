@@ -125,8 +125,10 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     actor.facing = .down;
     playerPending = true;
     effect.enter();
-    animation.enter();
-    menu.enter(playerPortrait, monster.idle.image(actor.frameRow(), 0).?);
+    const settings = world.getResource(resource.Settings).battle;
+    animation.enter(settings);
+    const portrait = monster.idle.image(actor.frameRow(), 0).?;
+    menu.enter(playerPortrait, portrait, settings.cursorMemory);
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
 }
@@ -297,7 +299,7 @@ pub fn draw() void {
         const top = pos.addY(monster.offset.y);
         animation.drawBar(&state, i, top, menu.isTarget(.enemy, i));
     }
-    animation.drawPopup(&state);
+    animation.drawPopups();
     menu.draw(&state);
     switch (state.outcome) {
         .victory => menu.victory.draw(&state, &rewards),
