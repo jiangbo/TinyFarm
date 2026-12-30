@@ -198,7 +198,6 @@ fn enterTitle() void {
 }
 
 fn startPlay() void {
-    // 新游戏从固定初始地图和基础工具开始。
     world.getResourcePtr(resource.Clock).reset();
     world.getResourcePtr(resource.Party).reset();
     world.getResourcePtr(resource.Quest).reset();
@@ -212,6 +211,8 @@ fn startPlay() void {
     _ = inv.add(.pickaxe, 1);
     _ = inv.add(.axe, 1);
     _ = inv.add(.sickle, 1);
+    // 初始药水只放入背包，不自动绑定到快捷栏。
+    _ = inv.bag.store.add(.potion, 3);
 }
 
 fn updateZoom() void {
