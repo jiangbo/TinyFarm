@@ -45,7 +45,7 @@
             .style = .{
                 .paint = .{ .background = .{ .r = 217, .g = 168, .b = 138, .a = 51 } },
                 .focusBorder = .{ .r = 122, .g = 162, .b = 247 },
-                .padding = .{ .x = 5, .y = 6 },
+                .padding = 5,
                 .rightPadding = 7,
                 .cursorHeight = 11,
             },

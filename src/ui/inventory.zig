@@ -780,20 +780,17 @@ const equipmentPage = struct {
         }
 
         const grid = candidates.grid;
-        if (scroll.update(.zero) and focus == .candidates) {
-            const row = grid.rect(.zero, candidates.selected.?);
-            const selected = scroll.itemRect(.zero, row);
-            if (!scroll.rect.intersect(selected)) {
+        const content = scroll.update(.zero, .{});
+        if (content.scrolled and focus == .candidates) {
+            const selected = grid.rect(content.origin, candidates.selected.?);
+            if (!content.clip.intersect(selected)) {
                 focus = .parts;
                 return null;
             }
         }
 
-        const selection = candidates.update(scroll.contentOrigin(.zero), .{
-            .press = scroll.press(),
-            .clip = scroll.rect,
-            .nav = nav.get(.candidates),
-        });
+        const option = content.group(nav.get(.candidates));
+        const selection = candidates.update(content.origin, option);
         if (selection.clicked) |row| {
             focus = .candidates;
             const id = partyPanel.selectedActor(world);

@@ -236,12 +236,9 @@ pub fn update(world: *ecs.World) ?widget.Close {
         return null;
     }
 
-    _ = view.scroll.update(origin);
-    const list = view.list.update(view.scroll.contentOrigin(origin), .{
-        .press = view.scroll.press(),
-        .nav = nav.get(.list).vertical(),
-        .clip = view.scroll.rect.offset(origin),
-    });
+    const content = view.scroll.update(origin, .{});
+    const option = content.group(nav.get(.list).vertical());
+    const list = view.list.update(content.origin, option);
     if (list.changed or list.clicked != null) {
         if (list.clicked != null) focus = .list else revealSelection();
         refresh(inv, if (list.changed) 1 else quantity);
