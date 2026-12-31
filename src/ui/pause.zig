@@ -92,8 +92,8 @@ fn updateMenu() Request {
 fn updateDebug() void {
     const area: Outside = .{ .panel = .init(menu.position, menu.panel.size) };
     if (!debugClick.update(area, .{})) return;
-    const elapsed = zhu.sokol.time.laptime(&lastDebugTap);
-    if (zhu.sokol.time.ms(elapsed) > 500) debugTaps = 0;
+    const elapsed = zhu.time.laptime(&lastDebugTap);
+    if (zhu.time.ms(elapsed) > 500) debugTaps = 0;
     debugTaps += 1;
     if (debugTaps == 4) {
         debug.enabled = !debug.enabled;

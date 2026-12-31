@@ -371,9 +371,10 @@ pub const options = struct {
         nav.up = direction == .up;
         nav.down = direction == .down and selected < speedPrev;
         if (nav.up and selected == speedNext) buttons.selected = speedPrev;
-        const event = buttons.update(origin, .{ .nav = nav }).event orelse {
-            if (buttons.selected != selected) return null;
-            return direction;
+        const result = buttons.update(origin, .{ .nav = nav });
+        const event = result.event orelse {
+            // 未交给按钮组的方向直接传给上层。
+            return if (nav.direction() == null) direction else result.blocked;
         };
 
         var battle = resource.settings.battle;

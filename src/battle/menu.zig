@@ -800,7 +800,7 @@ var continueButton: widget.Button = undefined;
 fn updateContinue(origin: zhu.Vector2) bool {
     continueButton.selected = zhu.input.lastDevice == .keyboard or
         zhu.input.lastDevice == .gamepad;
-    return continueButton.update(origin, .{}) or widget.Nav.read(.press).confirm;
+    return continueButton.update(origin, .{});
 }
 
 fn drawResult(panel: zhu.Rect, title: widget.Label, card: zhu.Rect) void {
@@ -854,7 +854,7 @@ pub const victory = struct {
         elapsed += dt;
         if (phase == .ready) return updateContinue(buttonOrigin);
 
-        const confirm = widget.Nav.read(.press).confirm;
+        const confirm = widget.Nav.triggered(.confirm, .press);
         phaseTime += dt;
         if (confirm or (phase == .counting and phaseTime >= countTime)) {
             phase = .ready;

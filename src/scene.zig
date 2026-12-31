@@ -230,10 +230,8 @@ fn updateZoom() void {
     const zoom = if (reset) defaultZoom else std.math.clamp(nextZoom, 1.6, 3);
     if (zoom == currentZoom) return;
 
-    const halfView = zhu.camera.windowRect().center();
-    const center = zhu.camera.main.toWorld(halfView);
-    zhu.camera.main.scale = .all(zoom);
-    zhu.camera.main.position = center.sub(halfView.div(zhu.camera.main.scale));
+    const center = zhu.camera.windowRect().center();
+    zhu.camera.main.setScaleAt(.all(zoom), center);
     zhu.camera.clampBound();
 }
 

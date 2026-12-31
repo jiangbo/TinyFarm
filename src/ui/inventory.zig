@@ -617,12 +617,13 @@ const partyPanel = struct {
 
     // 上下键只移动按钮焦点，确认或点击才更换选中队员。
     fn update(nav: widget.Nav) ?Request {
-        if (buttons.update(.zero, .{ .nav = nav }).event) |index| {
+        const result = buttons.update(.zero, .{ .nav = nav });
+        if (result.event) |index| {
             if (index == selected) return .focus;
             selected = index;
             return .refresh;
         }
-        return if (nav.left) .leave else null;
+        return if (result.blocked == .left) .leave else null;
     }
 
     fn selectedActor(world: *const ecs.World) ActorId {
@@ -762,44 +763,6 @@ const equipmentPage = struct {
         if (changed) rebuild(world);
     }
 
-    fn updateParts(world: *const ecs.World, nav: widget.Nav) bool {
-        const result = partButtons.update(.zero, .{ .nav = nav });
-        if (result.clicked == null and !result.changed) return false;
-
-        focus = .parts;
-        if (result.changed) rebuild(world);
-        return true;
-    }
-
-    fn updateCandidates(world: *ecs.World, nav: widget.Nav) bool {
-        const grid = candidates.grid;
-        if (scroll.update(.zero) and focus == .candidates) {
-            const row = grid.rect(.zero, candidates.selected.?);
-            const selected = scroll.itemRect(.zero, row);
-            if (!scroll.rect.intersect(selected)) {
-                focus = .parts;
-                return true;
-            }
-        }
-
-        const selection = candidates.update(scroll.contentOrigin(.zero), .{
-            .press = scroll.press(),
-            .clip = scroll.rect,
-            .nav = nav,
-        });
-        if (selection.clicked) |row| {
-            focus = .candidates;
-            const id = partyPanel.selectedActor(world);
-            const result = resource.equip(world, id, selectedPart(), slots[row]);
-            finishChange(world, result);
-            return true;
-        }
-
-        if (!selection.changed) return false;
-        scroll.reveal(grid.rect(.zero, candidates.selected.?));
-        return true;
-    }
-
     fn update(world: *ecs.World, input: widget.Nav) ?Direction {
         if (unequip.update(.zero, .{})) {
             focus = .parts;
@@ -809,10 +772,39 @@ const equipmentPage = struct {
         }
 
         const nav = input.focus(focus);
-        if (updateParts(world, nav.get(.parts))) return null;
-        if (updateCandidates(world, nav.get(.candidates))) return null;
+        const part = partButtons.update(.zero, .{ .nav = nav.get(.parts) });
+        if (part.clicked != null or part.changed) {
+            focus = .parts;
+            if (part.changed) rebuild(world);
+            return null;
+        }
 
-        const direction = input.direction() orelse return null;
+        const grid = candidates.grid;
+        if (scroll.update(.zero) and focus == .candidates) {
+            const row = grid.rect(.zero, candidates.selected.?);
+            const selected = scroll.itemRect(.zero, row);
+            if (!scroll.rect.intersect(selected)) {
+                focus = .parts;
+                return null;
+            }
+        }
+
+        const selection = candidates.update(scroll.contentOrigin(.zero), .{
+            .press = scroll.press(),
+            .clip = scroll.rect,
+            .nav = nav.get(.candidates),
+        });
+        if (selection.clicked) |row| {
+            focus = .candidates;
+            const id = partyPanel.selectedActor(world);
+            const result = resource.equip(world, id, selectedPart(), slots[row]);
+            finishChange(world, result);
+            return null;
+        }
+
+        if (selection.changed) scroll.reveal(grid.rect(.zero, candidates.selected.?));
+
+        const direction = part.blocked orelse selection.blocked orelse return null;
         if (focus == .parts and direction == .down) {
             const row = candidates.selected orelse return direction;
             focus = .candidates;
