@@ -35,8 +35,7 @@ pub fn init(gpa: Allocator) void {
     arena = .init(gpa);
 }
 
-pub fn deinit(world: *World) void {
-    unload(world);
+pub fn deinit() void {
     arena.deinit();
     cache = .empty;
     tileSets = null;
@@ -70,13 +69,6 @@ pub fn fetch(mapId: Id) void {
     }.callback);
 }
 
-pub fn unload(world: *World) void {
-    const map = world.getResourcePtr(?Map) orelse return;
-    map.deinit(world.allocator);
-    world.removeResource(Map);
-    world.resetKeepResources();
-}
-
 const Context = struct {
     gpa: Allocator,
     world: *World,
@@ -90,8 +82,8 @@ pub fn load(world: *World, id: Id) ?Map {
     var map = cache.getAssertContains(id) orelse return null;
     map.tileSets = tileSets orelse return null;
 
-    const gpa = world.allocator;
     const grid = map.grid;
+    const gpa = world.getResource(resource.MapAllocator);
     var loaded = Map.init(gpa, id, grid);
     loaded.props.backgroundColor = map.backgroundColor;
     loaded.bindSoil(map.tileSets);
@@ -671,13 +663,14 @@ fn setProductTiles(ctx: *const Context, entity: Entity, rect: zhu.Rect) void {
 }
 
 test "恢复已移除的产出对象时只清除它自己的阻挡" {
-    const gpa = std.testing.allocator;
-    var world = ecs.World.init(gpa);
+    var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
 
     const grid: spatial.Grid = .{ .width = 10, .height = 12, .cellSide = 16 };
+    var mapArena = std.heap.ArenaAllocator.init(world.allocator);
+    defer mapArena.deinit();
+    const gpa = mapArena.allocator();
     var current = Map.init(gpa, .school, grid);
-    defer current.deinit(gpa);
     try current.areas.appendSlice(gpa, &.{
         .init(.xy(4, 0), .xy(4, 16)),
         .init(.xy(8, 0), .xy(4, 16)),

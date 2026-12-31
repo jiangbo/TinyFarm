@@ -36,9 +36,10 @@ pub fn deinit() void {
     lightCanvas.deinit();
 }
 
-pub fn update(world: *World, gpa: std.mem.Allocator) void {
+pub fn update(world: *World) void {
     const current = world.getResourcePtr(resource.Map);
-    current.updateGround(gpa);
+    if (!current.groundDirty) return;
+    current.updateGround(world.getResource(resource.MapAllocator));
 }
 
 pub fn draw(world: *const World) void {

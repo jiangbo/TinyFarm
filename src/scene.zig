@@ -24,7 +24,7 @@ const defaultZoom: f32 = 2;
 const Scene = enum { title, play, battle };
 
 pub var world: World = undefined;
-var allocator: std.mem.Allocator = undefined;
+var mapArena: std.heap.ArenaAllocator = undefined;
 var fade: zhu.extend.widget.Fade = .init(0.15);
 var current: Scene = .title;
 var pending: ?Entry = null;
@@ -45,11 +45,11 @@ const Entry = union(enum) {
     }
 };
 
-pub fn init(allocator_: std.mem.Allocator) void {
-    allocator = allocator_;
-
+pub fn init(allocator: std.mem.Allocator) void {
+    mapArena = .init(allocator);
     resource.settings = .load();
     world = World.init(allocator);
+    world.addResource(mapArena.allocator());
     world.addResource(resource.Clock{});
     world.addResource(resource.Maps{});
     world.addResource(resource.Avatar{});
@@ -72,10 +72,11 @@ pub fn deinit() void {
     pending = null;
     render.deinit();
     battle.deinit();
-    loader.deinit(&world);
-    world.getResourcePtr(resource.Maps).deinit(allocator);
+    loader.deinit();
+    world.getResourcePtr(resource.Maps).deinit(world.allocator);
     save.deinit();
     world.deinit();
+    mapArena.deinit();
 }
 
 pub fn update(delta: f32) void {
@@ -97,7 +98,7 @@ pub fn update(delta: f32) void {
         } else {
             updateZoom();
             system.update(&world, delta);
-            render.update(&world, allocator);
+            render.update(&world);
             if (world.current(Encounter)) |enemy| {
                 current = .battle;
                 zhu.music.play(.battle, .{ .fadeIn = 0.2 });
@@ -155,7 +156,7 @@ fn updateFade(delta: f32) bool {
         if (next == .trigger or next == .respawn) {
             world.getResourcePtr(resource.Maps).capture(&world);
         }
-        loader.unload(&world);
+        if (current != .title) unloadMap(.retain_capacity);
         switch (next) {
             .start => startPlay(),
             .load => save.restoreGlobals(&world),
@@ -190,9 +191,15 @@ fn updateFade(delta: f32) bool {
     return true;
 }
 
+fn unloadMap(mode: std.heap.ArenaAllocator.ResetMode) void {
+    world.removeResource(resource.Map);
+    world.resetKeepResources();
+    _ = mapArena.reset(mode);
+}
+
 fn enterTitle() void {
     ui.reset();
-    loader.unload(&world);
+    unloadMap(.free_all);
     title.enter();
     current = .title;
 }
@@ -201,7 +208,7 @@ fn startPlay() void {
     world.getResourcePtr(resource.Clock).reset();
     world.getResourcePtr(resource.Party).reset();
     world.getResourcePtr(resource.Quest).reset();
-    world.getResourcePtr(resource.Maps).reset(allocator);
+    world.getResourcePtr(resource.Maps).reset(world.allocator);
 
     const inv = world.getResourcePtr(resource.Inventory);
     inv.reset();
@@ -251,7 +258,7 @@ fn enterMap(entry: Entry) void {
 
 fn syncWorld() void {
     system.sync(&world);
-    render.update(&world, allocator);
+    render.update(&world);
 }
 
 fn triggerPosition(targetId: i32) zhu.Vector2 {

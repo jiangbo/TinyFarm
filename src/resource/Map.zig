@@ -70,8 +70,8 @@ soil: ?Soil = null,
 groundVertexes: std.ArrayList(zhu.Vertex) = .empty,
 groundDirty: bool = true,
 
-pub fn init(gpa: Allocator, id: component.map.Id, grid: spatial.Grid) Map {
-    const tiles = gpa.alloc(Tile, grid.count()) catch zhu.oom();
+pub fn init(arena: Allocator, id: component.map.Id, grid: spatial.Grid) Map {
+    const tiles = arena.alloc(Tile, grid.count()) catch zhu.oom();
     @memset(tiles, .{});
     return .{ .id = id, .grid = grid, .tiles = tiles };
 }
@@ -93,16 +93,6 @@ pub fn bindSoil(self: *Map, sets: []const tiled.TileSet) void {
     @panic("soil terrain rules are missing from maps/tileSet");
 }
 
-pub fn deinit(self: *Map, gpa: Allocator) void {
-    gpa.free(self.tiles);
-    self.collision.deinit(gpa);
-    self.areas.clearAndFree(gpa);
-    self.vertexes.clearAndFree(gpa);
-    self.solidVertexes.deinit(gpa);
-    self.groundVertexes.clearAndFree(gpa);
-    self.animatedTiles.clearAndFree(gpa);
-}
-
 pub fn setGround(self: *Map, index: usize, ground: ?farm.Ground) void {
     const tile = &self.tiles[index];
     if (tile.ground == ground) return;
@@ -111,8 +101,7 @@ pub fn setGround(self: *Map, index: usize, ground: ?farm.Ground) void {
 }
 
 /// 地表变化后整图重建，保留数组容量；由 render.update 调用，draw 只提交结果。
-pub fn updateGround(self: *Map, gpa: Allocator) void {
-    if (!self.groundDirty) return;
+pub fn updateGround(self: *Map, arena: Allocator) void {
     const soil = self.soil.?;
     self.groundVertexes.clearRetainingCapacity();
     for (self.tiles, 0..) |tile, index| {
@@ -124,7 +113,7 @@ pub fn updateGround(self: *Map, gpa: Allocator) void {
             const offset = soil.set.tileOffset(id);
             const image = soil.image.sub(.init(offset, soil.set.tileSize));
             const vertex = zhu.Vertex.fromImage(position, image);
-            self.groundVertexes.append(gpa, vertex) catch zhu.oom();
+            self.groundVertexes.append(arena, vertex) catch zhu.oom();
         }
     }
     self.groundDirty = false;

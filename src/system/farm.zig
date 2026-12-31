@@ -168,8 +168,8 @@ fn toolSound(tool: ItemId) component.sound.Id {
 
 const testTarget = zhu.Vector2.zero;
 
-fn addTestMap(world: *World) *resource.Map {
-    world.addResource(resource.Map.init(std.testing.allocator, .school, .{
+fn addTestMap(world: *World, allocator: std.mem.Allocator) *resource.Map {
+    world.addResource(resource.Map.init(allocator, .school, .{
         .width = 1,
         .height = 1,
         .cellSide = 16,
@@ -182,8 +182,9 @@ fn addTestMap(world: *World) *resource.Map {
 test "seedPlant 已有作物时不扣种子" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
-    const current = addTestMap(&world);
-    defer current.deinit(std.testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(world.allocator);
+    defer arena.deinit();
+    const current = addTestMap(&world, arena.allocator());
 
     world.addResource(resource.Inventory{});
     const inv = world.getResourcePtr(resource.Inventory);
@@ -209,8 +210,9 @@ test "seedPlant 已有作物时不扣种子" {
 test "同一帧先浇水，再结算跨天生长" {
     var world = World.init(std.testing.allocator);
     defer world.deinit();
-    const current = addTestMap(&world);
-    defer current.deinit(std.testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(world.allocator);
+    defer arena.deinit();
+    const current = addTestMap(&world, arena.allocator());
 
     const crop = world.createEntity();
     world.add(crop, Crop{
@@ -237,8 +239,9 @@ test "当前地图和离线地图跨天推进规则一致" {
     var world = ecs.World.init(std.testing.allocator);
     defer world.deinit();
     const render = component.render;
-    const current = addTestMap(&world);
-    defer current.deinit(std.testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(world.allocator);
+    defer arena.deinit();
+    const current = addTestMap(&world, arena.allocator());
 
     const cropEntity = world.createEntity();
     const seed = Crop{
