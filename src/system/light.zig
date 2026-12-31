@@ -30,9 +30,9 @@ pub fn update(world: *ecs.World) void {
     updateDayNightChanged(world, night);
 
     const player = world.current(component.actor.Player) orelse return;
-    const settings = world.getResource(resource.Settings);
+    const light = world.getResource(resource.PlayerLight);
     const allowed = !current.props.outdoor or night;
-    if (settings.lightOn and allowed) {
+    if (light.on and allowed) {
         world.add(player, Enabled{});
     } else {
         world.remove(player, Enabled);

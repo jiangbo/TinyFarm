@@ -13,6 +13,13 @@ pub const Party = @import("resource/Party.zig");
 pub const Quest = @import("resource/Quest.zig");
 pub const Settings = @import("resource/Settings.zig");
 
+pub var settings: Settings = .{};
+
+/// 随身灯的手动开关，实际亮灭由灯光系统决定。
+pub const PlayerLight = struct {
+    on: bool = false,
+};
+
 const World = ecs.World;
 const ActorId = Party.ActorId;
 const Part = config.Equipment.Part;

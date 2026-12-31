@@ -125,10 +125,9 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     actor.facing = .down;
     playerPending = true;
     effect.enter();
-    const settings = world.getResource(resource.Settings).battle;
-    animation.enter(settings);
+    animation.enter();
     const portrait = monster.idle.image(actor.frameRow(), 0).?;
-    menu.enter(playerPortrait, portrait, settings.cursorMemory);
+    menu.enter(playerPortrait, portrait);
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
 }

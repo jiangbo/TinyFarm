@@ -162,12 +162,10 @@ const Cursor = struct {
     target: ?struct { side: State.Side, index: usize } = null,
 };
 
-var cursorMemory: bool = undefined;
 var cursors: std.EnumArray(ActorId, Cursor) = .initFill(.{});
 var fightRound: ?u32 = null;
 
-pub fn enter(player: zhu.Image, monster: zhu.Image, remember: bool) void {
-    cursorMemory = remember;
+pub fn enter(player: zhu.Image, monster: zhu.Image) void {
     playerPortrait = player;
     monsterPortrait = monster;
     cursors = .initFill(.{});
@@ -252,7 +250,7 @@ fn push(menu: Menu) void {
 fn pushList(menu: Menu, buttons: *ButtonGroup, selected: ?usize) void {
     buttons.reset();
     push(menu);
-    if (!cursorMemory) return;
+    if (!resource.settings.battle.cursorMemory) return;
     const i = selected orelse return;
     if (i < buttons.itemCount() and !buttons.isDisabled(i)) buttons.selected = i;
 }

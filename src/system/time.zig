@@ -8,7 +8,7 @@ const event = component.event;
 
 pub fn update(world: *ecs.World, delta: f32) void {
     const clock = world.getResourcePtr(resource.Clock);
-    const timeScale = world.getResource(resource.Settings).timeScale;
+    const timeScale = resource.settings.timeScale;
 
     world.clearEvent(event.DayNightChanged);
     world.clearEvent(event.DayChanged);
@@ -71,7 +71,6 @@ test "休息跨天时保留分钟" {
         .period = .deepNight,
     });
     world.addResource(resource.Party.init());
-    world.addResource(resource.Settings{});
     const clock = world.getResourcePtr(resource.Clock);
     world.addEvent(event.Rest{ .hours = 3 });
     update(&world, 0);

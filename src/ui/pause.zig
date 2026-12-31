@@ -1,7 +1,7 @@
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
-const Settings = @import("../resource.zig").Settings;
+const resource = @import("../resource.zig");
 const save = @import("save.zig");
 const debug = zhu.extend.debug;
 const widget = zhu.extend.widget;
@@ -42,7 +42,7 @@ pub fn close() void {
 pub fn update(world: *ecs.World, mode: Mode) ?Request {
     switch (page) {
         .button => return updateButton(mode),
-        .menu => return updateMenu(world),
+        .menu => return updateMenu(),
         .save => if (save.update(world)) |result| switch (result) {
             .close => page = .menu,
             .load => return .load,
@@ -66,7 +66,7 @@ fn updateButton(mode: Mode) ?Request {
     return .block;
 }
 
-fn updateMenu(world: *ecs.World) Request {
+fn updateMenu() Request {
     const event = menu.update(.{}) orelse {
         updateDebug();
         return .block;
@@ -74,7 +74,7 @@ fn updateMenu(world: *ecs.World) Request {
     debugClick = .{};
     debugTaps = 0;
 
-    const settings = world.getResourcePtr(Settings);
+    const settings = &resource.settings;
     switch (event) {
         0 => close(),
         1, 2 => {
@@ -106,14 +106,14 @@ fn updateDebug() void {
     }
 }
 
-pub fn draw(world: *const ecs.World) void {
+pub fn draw() void {
     corner.draw(buttonOrigin());
     switch (page) {
         .button => return,
         .save => return save.draw(),
         .menu => {},
     }
-    const settings = world.getResource(Settings);
+    const settings = &resource.settings;
     menu.draw();
 
     var buffer: [64]u8 = undefined;

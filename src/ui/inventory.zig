@@ -215,7 +215,7 @@ pub fn update(world: *ecs.World, delta: f32) ?widget.Close {
     const direction = switch (panel.active) {
         .bag => bagPage.update(world, pageNav),
         .map => mapPage.update(world, delta, pageNav),
-        .options => optionsPage.update(world, layout.pageOrigin, pageNav),
+        .options => optionsPage.update(layout.pageOrigin, pageNav),
         .equipment => equipmentPage.update(world, pageNav),
         .quest => pageNav.direction(),
     };
@@ -231,7 +231,7 @@ pub fn draw(world: *const ecs.World) void {
         .bag => bagPage.draw(world, focusPage),
         .quest => questPage.draw(world, layout.pageOrigin),
         .map => mapPage.draw(world, layout.pageOrigin),
-        .options => optionsPage.draw(world, layout.pageOrigin, focusPage),
+        .options => optionsPage.draw(layout.pageOrigin, focusPage),
         .equipment => equipmentPage.draw(world),
     }
     if (panel.active == .bag or panel.active == .equipment) {

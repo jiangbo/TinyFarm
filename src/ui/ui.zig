@@ -114,7 +114,7 @@ pub fn draw(world: *const ecs.World) void {
     } else {
         inventory.drawHud(world);
     }
-    pause.draw(world);
+    pause.draw();
 
     if (activePopup == .rest) popup.rest.draw(world);
 

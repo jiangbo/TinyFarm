@@ -169,7 +169,7 @@ fn capture(world: *const World) Save {
         .party = world.getResourcePtr(resource.Party).record,
         .quest = world.getResource(resource.Quest),
         .maps = saved,
-        .timeScale = world.getResource(resource.Settings).timeScale,
+        .timeScale = resource.settings.timeScale,
     };
 }
 
@@ -177,7 +177,7 @@ fn capture(world: *const World) Save {
 pub fn restoreGlobals(world: *World) void {
     const record = &cached.?.value;
     world.getResourcePtr(resource.Clock).* = record.clock;
-    world.getResourcePtr(resource.Settings).timeScale = record.timeScale;
+    resource.settings.timeScale = record.timeScale;
     world.getResourcePtr(resource.Inventory).* = record.inventory;
     world.getResourcePtr(resource.Party).restore(record.party);
     world.getResourcePtr(resource.Quest).* = record.quest;

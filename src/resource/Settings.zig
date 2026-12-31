@@ -35,8 +35,6 @@ music: f32 = 1,
 sound: f32 = 1,
 /// 游戏内时钟的推进倍率，1 表示正常速度。
 timeScale: f32 = 1,
-/// 随身灯的手动开关，实际亮灭由灯光系统决定。
-lightOn: bool = false,
 
 fn readGlobal() !Global {
     var file = try zhu.save.open("settings.bin");

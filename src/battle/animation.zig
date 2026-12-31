@@ -1,12 +1,13 @@
 const std = @import("std");
 const zhu = @import("zhu");
-const Settings = @import("../resource.zig").Settings;
+const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const effect = @import("effect.zig");
 
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
 const pi = std.math.pi;
+const settings = &resource.settings.battle;
 
 const Timing = struct {
     const windup = 0.08;
@@ -72,14 +73,12 @@ const Popup = struct {
 // 3 倍速下最短的道具动作耗时 0.46 / 3 秒，飘字最多保留 0.85 秒。
 var popups: [6]Popup = undefined;
 var popupCount: usize = 0;
-var settings: Settings.Battle = undefined;
 var current: ?Timeline = null;
 // 血条在动作结束后仍可继续显示，选中目标时保持不透明。
 var barTime: [State.maxMonsters]f32 = @splat(0);
 const fadeTime = 0.35;
 
-pub fn enter(battle: Settings.Battle) void {
-    settings = battle;
+pub fn enter() void {
     popupCount = 0;
     current = null;
     barTime = @splat(0);

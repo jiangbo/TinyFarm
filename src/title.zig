@@ -5,7 +5,7 @@ const ecs = @import("ecs");
 const pause = @import("ui/pause.zig");
 const avatar = @import("ui/avatar.zig");
 const save = @import("ui/save.zig");
-const Settings = @import("resource.zig").Settings;
+const resource = @import("resource.zig");
 const widget = zhu.extend.widget;
 
 /// 确认创建角色或读档后，由场景管理器接手切图。
@@ -24,8 +24,8 @@ pub fn init() void {
     background = zhu.assets.loadImage(.titleBackground, .{});
 }
 
-pub fn enter(world: *ecs.World) void {
-    world.getResourcePtr(Settings).timeScale = 1;
+pub fn enter() void {
+    resource.settings.timeScale = 1;
     zhu.camera.main.reset();
     zhu.music.play(.title, .{ .fadeIn = 0.2 });
     elapsed = 0;
@@ -69,7 +69,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Request {
     return null;
 }
 
-pub fn draw(world: *const ecs.World) void {
+pub fn draw() void {
     zhu.batch.beginDraw(.black, .{});
 
     // 创建角色占满整个画面，读档窗口则叠在主菜单上。
@@ -84,6 +84,6 @@ pub fn draw(world: *const ecs.World) void {
     });
 
     mainMenu.draw();
-    pause.draw(world);
+    pause.draw();
     if (page == .load) save.draw();
 }

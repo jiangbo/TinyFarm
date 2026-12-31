@@ -361,7 +361,7 @@ pub const options = struct {
         buttons.reset();
     }
 
-    pub fn update(world: *World, origin: zhu.Vector2, input: widget.Nav) ?Direction {
+    pub fn update(origin: zhu.Vector2, input: widget.Nav) ?Direction {
         // 最后一行的两个箭头左右切换，向上都回到光标记忆。
         const direction = input.direction();
         const selected = buttons.selected.?;
@@ -376,8 +376,7 @@ pub const options = struct {
             return direction;
         };
 
-        const settings = world.getResourcePtr(resource.Settings);
-        var battle = settings.battle;
+        var battle = resource.settings.battle;
         switch (event) {
             0 => battle.showDamagePopup = !battle.showDamagePopup,
             1 => battle.showEnemyHpBar = !battle.showEnemyHpBar,
@@ -386,12 +385,12 @@ pub const options = struct {
             speedNext => battle.speedIndex +%= 1,
             else => unreachable,
         }
-        settings.setBattle(battle);
+        resource.settings.setBattle(battle);
         return null;
     }
 
-    pub fn draw(world: *const World, origin: zhu.Vector2, focused: bool) void {
-        const battle = world.getResource(resource.Settings).battle;
+    pub fn draw(origin: zhu.Vector2, focused: bool) void {
+        const battle = resource.settings.battle;
         buttons.showSelected = if (focused) .auto else .never;
         drawToggle(origin, 0, .@"options.damage_popups", battle.showDamagePopup);
         drawToggle(origin, 1, .@"options.enemy_hp_bar", battle.showEnemyHpBar);

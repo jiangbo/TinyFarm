@@ -48,6 +48,7 @@ const Entry = union(enum) {
 pub fn init(allocator_: std.mem.Allocator) void {
     allocator = allocator_;
 
+    resource.settings = .load();
     world = World.init(allocator);
     world.addResource(resource.Clock{});
     world.addResource(resource.Maps{});
@@ -56,7 +57,6 @@ pub fn init(allocator_: std.mem.Allocator) void {
     world.addResource(resource.Notice{});
     world.addResource(resource.Party.init());
     world.addResource(resource.Quest{});
-    world.addResource(resource.Settings.load());
 
     zhu.touch.gesture.setEnabled(&.{.pinch}, true);
 
@@ -65,7 +65,7 @@ pub fn init(allocator_: std.mem.Allocator) void {
     title.init();
     battle.init();
     render.init();
-    title.enter(&world);
+    title.enter();
 }
 
 pub fn deinit() void {
@@ -135,7 +135,7 @@ pub fn draw() void {
     }
 
     switch (current) {
-        .title => title.draw(&world),
+        .title => title.draw(),
         .play => {
             render.draw(&world);
             ui.draw(&world);
@@ -169,7 +169,7 @@ fn updateFade(delta: f32) bool {
     world.addResource(map);
 
     if (next == .start or next == .load) {
-        world.getResourcePtr(resource.Settings).lightOn = false;
+        world.addResource(resource.PlayerLight{});
         ui.reset();
     }
 
@@ -193,7 +193,7 @@ fn updateFade(delta: f32) bool {
 fn enterTitle() void {
     ui.reset();
     loader.unload(&world);
-    title.enter(&world);
+    title.enter();
     current = .title;
 }
 
