@@ -427,7 +427,7 @@ const bagPage = struct {
         if (!dragOver and zhu.input.lastDevice == .mouse) return button.draw(.zero);
 
         // 触屏按下和拖拽经过只换图，不使用鼠标悬停的高亮。
-        var icon = button.style.normal;
+        var icon = button.style.get(.normal);
         if (dragOver or button.pressed()) {
             icon.paint.image = button.style.get(.pressed).paint.image;
         }
@@ -592,8 +592,6 @@ const bagPage = struct {
                 const action: Action = @fromBackingInt(button.event);
                 const danger = action == .discard or action == .confirmDiscard;
                 if (state == .normal and danger) entry.text.color = spec.danger;
-                const halfWidth = button.shape.rect.size.x / 2;
-                entry.text.offset.x = menu.title.position.x - halfWidth;
                 button.drawText(menu.position, entry);
             }
         }

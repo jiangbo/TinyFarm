@@ -34,36 +34,22 @@
             .size = .{ .x = 108, .y = 32 },
         } },
         .style = .{
-            .normal = .{
-                .paint = .{
-                    .image = .{ .name = .@"ui/button/light/normal" },
-                    .patch = .{
-                        .min = .{ .x = 3, .y = 5 },
-                        .max = .{ .x = 3, .y = 5 },
-                    },
+            .paint = .{
+                .image = .{ .name = .@"ui/button/light/normal" },
+                .patch = .{
+                    .min = .{ .x = 3, .y = 5 },
+                    .max = .{ .x = 3, .y = 5 },
                 },
-                .text = .{
-                    .color = .{ .r = 42, .g = 31, .b = 23 },
-                    .shadow = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 },
-                    },
+            },
+            .text = .{
+                .color = .{ .r = 42, .g = 31, .b = 23 },
+                .shadow = .{
+                    .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 },
                 },
             },
             .hover = .{
-                .paint = .{
-                    .image = .{ .name = .@"ui/button/light/normal" },
-                    .patch = .{
-                        .min = .{ .x = 3, .y = 5 },
-                        .max = .{ .x = 3, .y = 5 },
-                    },
-                },
                 .offset = .{ .x = 0, .y = -1 },
-                .text = .{
-                    .color = .{ .r = 139, .g = 79, .b = 26 },
-                    .shadow = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 },
-                    },
-                },
+                .textColor = .{ .r = 139, .g = 79, .b = 26 },
             },
             .pressed = .{
                 .paint = .{
@@ -74,12 +60,7 @@
                     },
                 },
                 .offset = .{ .x = 0, .y = 1 },
-                .text = .{
-                    .color = .{ .r = 107, .g = 85, .b = 68 },
-                    .shadow = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 },
-                    },
-                },
+                .textColor = .{ .r = 107, .g = 85, .b = 68 },
             },
             .disabled = .{
                 .paint = .{
@@ -90,12 +71,7 @@
                         .max = .{ .x = 3, .y = 5 },
                     },
                 },
-                .text = .{
-                    .color = .{ .r = 133, .g = 112, .b = 90, .a = 107 },
-                    .shadow = .{
-                        .color = .{ .r = 255, .g = 255, .b = 255, .a = 102 },
-                    },
-                },
+                .textColor = .{ .r = 133, .g = 112, .b = 90, .a = 107 },
             },
         },
     },

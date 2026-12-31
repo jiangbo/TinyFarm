@@ -157,20 +157,16 @@
                 .{
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .text = .{
-                            .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
-                        },
+                        .textColor = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
                     },
                 },
                 .{
-                    .normal = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/light/left/normal" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
-                        },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/light/left/normal" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
@@ -187,11 +183,9 @@
                     },
                 },
                 .{
-                    .normal = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/light/right/normal" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
-                        },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/light/right/normal" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 216 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },

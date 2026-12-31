@@ -8,16 +8,11 @@
             .size = .{ .x = 32, .y = 32 },
         } },
         .style = .{
-            .normal = .{
-                .paint = .{
-                    .image = .{ .name = .@"ui/button/menu/normal" },
-                },
+            .paint = .{
+                .image = .{ .name = .@"ui/button/menu/normal" },
             },
             .hover = .{
                 .offset = .{ .x = 0, .y = -1 },
-                .paint = .{
-                    .image = .{ .name = .@"ui/button/menu/normal" },
-                },
             },
             .pressed = .{
                 .offset = .{ .x = 0, .y = 1 },
@@ -47,31 +42,19 @@
             .styles = .{
                 // 0 继续
                 .{
-                    .normal = .{
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                        },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
+                    .text = .{
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
+                    },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/normal" },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
                         },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
-                        },
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 252, .g = 232, .b = 135 },
-                        },
+                        .textColor = .{ .r = 252, .g = 232, .b = 135 },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
@@ -82,39 +65,24 @@
                                 .max = .{ .x = 3, .y = 5 },
                             },
                         },
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 153, .g = 153, .b = 153 },
-                        },
+                        .textColor = .{ .r = 153, .g = 153, .b = 153 },
                     },
                 },
                 // 1 存档、读档、返回标题
                 .{
-                    .normal = .{
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                        },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
+                    .text = .{
+                        .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
+                    },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/normal" },
+                        .patch = .{
+                            .min = .{ .x = 3, .y = 5 },
+                            .max = .{ .x = 3, .y = 5 },
                         },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
-                        },
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 252, .g = 232, .b = 135 },
-                        },
+                        .textColor = .{ .r = 252, .g = 232, .b = 135 },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
@@ -125,37 +93,19 @@
                                 .max = .{ .x = 3, .y = 5 },
                             },
                         },
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 153, .g = 153, .b = 153 },
-                        },
+                        .textColor = .{ .r = 153, .g = 153, .b = 153 },
                     },
                     .disabled = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/normal" },
-                            .patch = .{
-                                .min = .{ .x = 3, .y = 5 },
-                                .max = .{ .x = 3, .y = 5 },
-                            },
-                        },
-                        .text = .{
-                            .shadow = .{ .offset = .{ .x = 0.5, .y = 0.5 }, .color = .{ .a = 204 } },
-                            .color = .{ .r = 102, .g = 102, .b = 102 },
-                        },
+                        .textColor = .{ .r = 102, .g = 102, .b = 102 },
                     },
                 },
                 // 2 减速
                 .{
-                    .normal = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/speed_down/normal" },
-                        },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/speed_down/normal" },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/speed_down/normal" },
-                        },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
@@ -166,16 +116,11 @@
                 },
                 // 3 加速
                 .{
-                    .normal = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/speed_up/normal" },
-                        },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/speed_up/normal" },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/speed_up/normal" },
-                        },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
@@ -186,16 +131,11 @@
                 },
                 // 4 降低音量
                 .{
-                    .normal = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/volume_down/normal" },
-                        },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/volume_down/normal" },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/volume_down/normal" },
-                        },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
@@ -206,16 +146,11 @@
                 },
                 // 5 提高音量
                 .{
-                    .normal = .{
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/volume_up/normal" },
-                        },
+                    .paint = .{
+                        .image = .{ .name = .@"ui/button/volume_up/normal" },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .paint = .{
-                            .image = .{ .name = .@"ui/button/volume_up/normal" },
-                        },
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },

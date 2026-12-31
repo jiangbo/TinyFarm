@@ -18,16 +18,13 @@
             .selected = null,
             .styles = .{
                 .{
-                    .normal = .{
-                        .padding = 2,
-                        .paint = .{
-                            .image = .{ .name = .@"ui/tab/inventory" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                        },
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/tab/inventory" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/inventory" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -35,7 +32,6 @@
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/inventory" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -43,16 +39,13 @@
                     },
                 },
                 .{
-                    .normal = .{
-                        .padding = 2,
-                        .paint = .{
-                            .image = .{ .name = .@"ui/tab/equipment" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                        },
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/tab/equipment" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/equipment" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -60,7 +53,6 @@
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/equipment" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -68,16 +60,13 @@
                     },
                 },
                 .{
-                    .normal = .{
-                        .padding = 2,
-                        .paint = .{
-                            .image = .{ .name = .@"ui/tab/quest" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                        },
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/tab/quest" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/quest" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -85,7 +74,6 @@
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/quest" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -93,16 +81,13 @@
                     },
                 },
                 .{
-                    .normal = .{
-                        .padding = 2,
-                        .paint = .{
-                            .image = .{ .name = .@"ui/tab/map" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                        },
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/tab/map" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/map" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -110,7 +95,6 @@
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/map" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -118,16 +102,13 @@
                     },
                 },
                 .{
-                    .normal = .{
-                        .padding = 2,
-                        .paint = .{
-                            .image = .{ .name = .@"ui/tab/options" },
-                            .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                        },
+                    .padding = 2,
+                    .paint = .{
+                        .image = .{ .name = .@"ui/tab/options" },
+                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                     },
                     .hover = .{
                         .offset = .{ .x = 0, .y = -1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/options" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -135,7 +116,6 @@
                     },
                     .pressed = .{
                         .offset = .{ .x = 0, .y = 1 },
-                        .padding = 2,
                         .paint = .{
                             .image = .{ .name = .@"ui/tab/options" },
                             .color = .{ .r = 252, .g = 233, .b = 127, .a = 255 },
@@ -143,12 +123,7 @@
                     },
                 },
                 .{
-                    .normal = .{
-                        .paint = .{ .image = .{ .name = .@"ui/button/close/normal" } },
-                    },
-                    .hover = .{
-                        .paint = .{ .image = .{ .name = .@"ui/button/close/normal" } },
-                    },
+                    .paint = .{ .image = .{ .name = .@"ui/button/close/normal" } },
                     .pressed = .{
                         .paint = .{ .image = .{ .name = .@"ui/button/close/pressed" } },
                     },
@@ -258,21 +233,17 @@
                 .size = .{ .x = 32, .y = 32 },
             } },
             .style = .{
-                .normal = .{
-                    .padding = 2,
-                    .paint = .{
-                        .image = .{ .name = .@"ui/button/sort" },
-                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                    },
+                .padding = 2,
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/sort" },
+                    .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                 },
                 .hover = .{
-                    .padding = 2,
                     .paint = .{
                         .image = .{ .name = .@"ui/button/sort" },
                     },
                 },
                 .pressed = .{
-                    .padding = 2,
                     .paint = .{
                         .image = .{ .name = .@"ui/button/sort/pressed" },
                     },
@@ -285,21 +256,17 @@
                 .size = .{ .x = 32, .y = 32 },
             } },
             .style = .{
-                .normal = .{
-                    .padding = 2,
-                    .paint = .{
-                        .image = .{ .name = .@"ui/button/trash" },
-                        .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
-                    },
+                .padding = 2,
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/trash" },
+                    .color = .{ .r = 216, .g = 222, .b = 233, .a = 208 },
                 },
                 .hover = .{
-                    .padding = 2,
                     .paint = .{
                         .image = .{ .name = .@"ui/button/trash/open" },
                     },
                 },
                 .pressed = .{
-                    .padding = 2,
                     .paint = .{
                         .image = .{ .name = .@"ui/button/trash/open" },
                     },
@@ -383,37 +350,28 @@
                     .columns = 1,
                     .showSelected = .auto,
                     .styles = .{.{
-                        .normal = .{
-                            .paint = .{
-                                .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
-                            },
-                            .text = .{
-                                .anchor = .{ .x = 0, .y = 0.5 },
-                                .scale = .{ .x = 0.875, .y = 0.875 },
-                                .color = .{ .r = 247, .g = 247, .b = 247, .a = 255 },
-                            },
+                        .paint = .{
+                            .background = .{ .r = 36, .g = 40, .b = 59, .a = 204 },
+                        },
+                        .text = .{
+                            .anchor = .{ .x = 0, .y = 0.5 },
+                            .offset = .{ .x = 8, .y = 0 },
+                            .scale = .{ .x = 0.875, .y = 0.875 },
+                            .color = .{ .r = 247, .g = 247, .b = 247, .a = 255 },
                         },
                         .hover = .{
                             .offset = .{ .x = 0, .y = -1 },
                             .paint = .{
                                 .background = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
                             },
-                            .text = .{
-                                .anchor = .{ .x = 0, .y = 0.5 },
-                                .scale = .{ .x = 0.875, .y = 0.875 },
-                                .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
-                            },
+                            .textColor = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
                         },
                         .pressed = .{
                             .offset = .{ .x = 0, .y = 1 },
                             .paint = .{
                                 .background = .{ .r = 65, .g = 72, .b = 104, .a = 255 },
                             },
-                            .text = .{
-                                .anchor = .{ .x = 0, .y = 0.5 },
-                                .scale = .{ .x = 0.875, .y = 0.875 },
-                                .color = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
-                            },
+                            .textColor = .{ .r = 141, .g = 184, .b = 255, .a = 255 },
                         },
                     }},
                 },
@@ -640,15 +598,8 @@
             .shortcut = .{ .action = .unequip },
             .hint = .{ .name = .@"inventory.equipment.unequip" },
             .style = .{
-                .normal = .{
-                    .paint = .{
-                        .image = .{ .name = .@"ui/button/close/normal" },
-                    },
-                },
-                .hover = .{
-                    .paint = .{
-                        .image = .{ .name = .@"ui/button/close/normal" },
-                    },
+                .paint = .{
+                    .image = .{ .name = .@"ui/button/close/normal" },
                 },
                 .pressed = .{
                     .paint = .{
