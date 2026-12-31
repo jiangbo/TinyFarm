@@ -24,8 +24,8 @@ const StatStyle = struct {
 const layout: struct {
     panel: widget.Panel,
     overlay: widget.Panel,
-    backButton: widget.ClickButton,
-    continueButton: widget.ClickButton,
+    backButton: widget.Button,
+    continueButton: widget.Button,
     defeat: struct {
         panel: zhu.Rect,
         title: widget.Label,
@@ -151,7 +151,7 @@ const maxCommands = @max(
 // 队伍指令 → 角色指令 → 技能或物品 → 目标。
 var menuStack: [4]Menu = undefined;
 var depth: usize = 0;
-var backButton: widget.ClickButton = undefined;
+var backButton: widget.Button = undefined;
 var highlight: [maxCommands]f32 = undefined;
 var focusTimer: zhu.Timer = .init(layout.party.focusDuration);
 
@@ -196,7 +196,7 @@ pub fn showResult(state: *const State, result: ?State.Result) void {
 
 pub fn update(state: *const State, delta: f32) ?State.Action {
     focusTimer.update(delta);
-    if (depth > 1 and backButton.update(panelOrigin)) {
+    if (depth > 1 and backButton.update(panelOrigin, .{})) {
         pop();
         return null;
     }
@@ -400,7 +400,7 @@ const targetMenu = struct {
             .oneAlly => .party,
         };
         const count = state.unitCount(side);
-        buttons.grid.?.count = count;
+        buttons.grid.count = count;
         for (0..count) |i| buttons.setDisabled(i, state.hp(side, i) <= 0);
 
         const previous = cursors.get(state.actingMemberId().?).target;
@@ -458,7 +458,7 @@ const skillMenu = struct {
         const actor = state.actingMemberId().?;
         const mp = state.party.member(actor).mp;
         const skills = config.Actor.get(actor).skills;
-        buttons.grid.?.count = skills.len;
+        buttons.grid.count = skills.len;
         for (skills, 0..) |id, i| {
             buttons.setDisabled(i, mp < config.Skill.get(id).mpCost);
         }
@@ -511,7 +511,7 @@ const itemMenu = struct {
             items[len] = .init(id, @intCast(count));
             len += 1;
         }
-        buttons.grid.?.count = len;
+        buttons.grid.count = len;
         pushList(.item, &buttons, selected);
     }
 
@@ -795,12 +795,12 @@ fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32, ko: bool)
     zhu.batch.drawShape(fill, .{ .color = color });
 }
 
-var continueButton: widget.ClickButton = undefined;
+var continueButton: widget.Button = undefined;
 
 fn updateContinue(origin: zhu.Vector2) bool {
     continueButton.selected = zhu.input.lastDevice == .keyboard or
         zhu.input.lastDevice == .gamepad;
-    return continueButton.update(origin) or widget.Nav.read(.press).confirm;
+    return continueButton.update(origin, .{}) or widget.Nav.read(.press).confirm;
 }
 
 fn drawResult(panel: zhu.Rect, title: widget.Label, card: zhu.Rect) void {

@@ -5,7 +5,6 @@ const ecs = @import("ecs");
 const config = @import("../config.zig");
 const Avatar = @import("../resource.zig").Avatar;
 const widget = zhu.extend.widget;
-const Button = widget.Button;
 const Slot = Avatar.Slot;
 const NameInput = widget.TextInputN(draft.name.len);
 
@@ -34,7 +33,7 @@ const AvatarView = struct {
         value: zhu.Vector2,
         count: widget.Label,
     },
-    styles: []const Button.Style,
+    styles: []const widget.Button.Style,
     actions: [4]struct { rect: zhu.Rect, label: zhu.i18n.Name },
 };
 
@@ -48,7 +47,7 @@ var draft: Avatar = .{};
 const player = config.player;
 // 标题页还没有玩家实体，预览独立播放待机动画。
 var preview = player.animations.idle.?.animator();
-var buttons: [maxButtons]Button = undefined;
+var buttons: [maxButtons]widget.ButtonGroup.Item = undefined;
 var group: widget.ButtonGroup = undefined;
 var nameInput: NameInput = undefined;
 

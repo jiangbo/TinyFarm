@@ -31,8 +31,8 @@ const layout: struct {
     toolbar: Rect,
     toolbarDivider: widget.Panel,
     bag: struct {
-        sort: widget.ClickButton,
-        trash: widget.ClickButton,
+        sort: widget.Button,
+        trash: widget.Button,
         footer: Rect,
         footerDivider: widget.Panel,
         message: widget.Label,
@@ -55,12 +55,12 @@ const layout: struct {
         name: widget.Label,
         summary: widget.Label,
         divider: widget.Panel,
-        partButtons: [std.enums.values(Part).len]widget.Button,
+        partButtons: [std.enums.values(Part).len]widget.ButtonGroup.Item,
         partPaint: widget.Paint,
         iconSize: f32,
         hintSize: f32,
         hints: zhu.enums.FieldStruct(Part, zhu.Image.Name),
-        unequip: widget.ClickButton,
+        unequip: widget.Button,
         scroll: widget.Scroll,
         list: widget.ButtonGroup,
         rowBorder: zhu.Color,
@@ -71,7 +71,7 @@ const layout: struct {
         selected: zhu.Color,
     },
     party: struct {
-        cards: [Party.maxSlots]widget.Button,
+        cards: [Party.maxSlots]widget.ButtonGroup.Item,
         cardPaint: widget.Paint,
         emptyAlpha: u8,
         portrait: Rect,
@@ -94,7 +94,7 @@ const hud = struct {
         .xy(bar.position.x - buttonSize - 4, buttonY),
         .all(buttonSize),
     );
-    const defaultBagButton: widget.ClickButton = .{
+    const defaultBagButton: widget.Button = .{
         .shape = .{ .rect = .{
             .min = .xy(bar.position.x + bar.size.x + 4, buttonY),
             .size = .all(buttonSize),
@@ -116,8 +116,8 @@ pub fn reset() void {
 /// 更新探索快捷栏，已打开背包菜单时返回 true。
 pub fn updateHud(world: *ecs.World) bool {
     const idle = !hud.hotbar.view.busy();
-    const clicked = idle and hud.bagButton.update(.zero);
-    if (hud.bagButton.hovered() or hud.bagButton.click.pressed()) zhu.mouse.block();
+    const clicked = idle and hud.bagButton.update(.zero, .{});
+    if (hud.bagButton.hovered() or hud.bagButton.pressed()) zhu.mouse.block();
 
     const openBag = zhu.action.takePressed(.toggle_inventory) or clicked;
     const target = if (openBag) Tab.bag else takeShortcut();
@@ -126,7 +126,7 @@ pub fn updateHud(world: *ecs.World) bool {
         return true;
     }
 
-    const tapped = idle and hud.toggle.update(hud.toggleRect, .release);
+    const tapped = idle and hud.toggle.update(hud.toggleRect, .{});
     if (idle and (zhu.mouse.takeHover(hud.toggleRect) or hud.toggle.pressed())) {
         zhu.mouse.style(.pointer);
         zhu.mouse.block();
@@ -349,7 +349,7 @@ const bagPage = struct {
         const inv = world.getResourcePtr(Inventory);
 
         const nav = input.focus(focus);
-        const sorted = sort.update(.zero);
+        const sorted = sort.update(.zero, .{});
         if (sorted or nav.get(.sort).confirm) {
             inv.sort();
             bag.view.focus = null;
@@ -357,7 +357,7 @@ const bagPage = struct {
             return null;
         }
 
-        const discarded = trash.update(.zero);
+        const discarded = trash.update(.zero, .{});
         if (discarded or nav.get(.trash).confirm) {
             if (discarded) focus = .slot;
             const slot = bag.view.focus orelse return null;
@@ -423,12 +423,12 @@ const bagPage = struct {
         if (actions.pending == null) bag.drawTooltip(inv);
     }
 
-    fn drawButton(button: *const widget.ClickButton, dragOver: bool) void {
+    fn drawButton(button: *const widget.Button, dragOver: bool) void {
         if (!dragOver and zhu.input.lastDevice == .mouse) return button.draw(.zero);
 
         // 触屏按下和拖拽经过只换图，不使用鼠标悬停的高亮。
         var icon = button.style.normal;
-        if (dragOver or button.click.pressed()) {
+        if (dragOver or button.pressed()) {
             icon.paint.image = button.style.get(.pressed).paint.image;
         }
         icon.drawImage(button.shape);
@@ -471,7 +471,7 @@ const bagPage = struct {
         // 打开期间槽位焦点固定，确认丢弃时复核标题中的物品和数量。
         var pending: ?Inventory.Stack = null;
         var menu: widget.Menu = undefined;
-        var items: [4]widget.Button = undefined;
+        var items: [4]widget.ButtonGroup.Item = undefined;
         var titleBuffer: [256]u8 = undefined;
 
         fn confirm(inv: *const Inventory, index: usize) void {
@@ -510,7 +510,7 @@ const bagPage = struct {
             const title = menu.title.text.toText();
             const height = zhu.text.measure(title, menu.title.option).y;
             var y = padding.y + height + spec.gap * 2;
-            var rows = std.ArrayList(widget.Button).initBuffer(&items);
+            var rows = std.ArrayList(widget.ButtonGroup.Item).initBuffer(&items);
             for (entries) |entry| {
                 if (entry == .use and item.product == null) continue;
                 const rect = Rect.init(.xy(padding.x, y), .xy(width, spec.rowHeight));
@@ -750,8 +750,8 @@ const equipmentPage = struct {
             slots[count] = index;
             count += 1;
         }
-        candidates.resetCount(count);
-        scroll.content = candidates.grid.?.size().y;
+        candidates.resetGrid(count);
+        scroll.content = candidates.grid.size().y;
         if (count == 0) focus = .parts;
     }
 
@@ -774,7 +774,7 @@ const equipmentPage = struct {
     }
 
     fn updateCandidates(world: *ecs.World, nav: widget.Nav) bool {
-        const grid = candidates.grid.?;
+        const grid = candidates.grid;
         if (scroll.update(.zero) and focus == .candidates) {
             const row = grid.rect(.zero, candidates.selected.?);
             const selected = scroll.itemRect(.zero, row);
@@ -803,7 +803,7 @@ const equipmentPage = struct {
     }
 
     fn update(world: *ecs.World, input: widget.Nav) ?Direction {
-        if (unequip.update(.zero)) {
+        if (unequip.update(.zero, .{})) {
             focus = .parts;
             const id = partyPanel.selectedActor(world);
             finishChange(world, resource.unequip(world, id, selectedPart()));
@@ -818,7 +818,7 @@ const equipmentPage = struct {
         if (focus == .parts and direction == .down) {
             const row = candidates.selected orelse return direction;
             focus = .candidates;
-            scroll.reveal(candidates.grid.?.rect(.zero, row));
+            scroll.reveal(candidates.grid.rect(.zero, row));
         } else if (focus == .candidates and direction == .up) {
             focus = .parts;
         } else return direction;
@@ -932,7 +932,7 @@ const equipmentPage = struct {
     }
 
     fn drawCandidates(inv: *const Inventory, current: ?ItemId, preview: ?usize) void {
-        const grid = candidates.grid.?;
+        const grid = candidates.grid;
         if (grid.count == 0) {
             const center = scroll.rect.center();
             style.empty.drawI18n(.@"inventory.equipment.no_candidates", center);

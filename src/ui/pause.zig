@@ -7,7 +7,7 @@ const debug = zhu.extend.debug;
 const widget = zhu.extend.widget;
 
 const zon: struct {
-    button: widget.ClickButton,
+    button: widget.Button,
     menu: widget.Menu,
 } = @import("pause.zon");
 
@@ -30,11 +30,6 @@ var debugClick: widget.Click = .{};
 var debugTaps: u8 = 0;
 var lastDebugTap: u64 = 0;
 
-fn buttonOrigin() zhu.Vector2 {
-    const width = corner.shape.toRect().size.x;
-    return .xy(zhu.camera.size().x - 10 - width, 10);
-}
-
 pub fn close() void {
     page = .button;
 }
@@ -52,8 +47,8 @@ pub fn update(world: *ecs.World, mode: Mode) ?Request {
 }
 
 fn updateButton(mode: Mode) ?Request {
-    if (!corner.update(buttonOrigin())) {
-        if (corner.hovered() or corner.click.pressed()) zhu.mouse.block();
+    if (!corner.update(.zero, .{})) {
+        if (corner.hovered() or corner.pressed()) zhu.mouse.block();
         return null;
     }
 
@@ -96,7 +91,7 @@ fn updateMenu() Request {
 
 fn updateDebug() void {
     const area: Outside = .{ .panel = .init(menu.position, menu.panel.size) };
-    if (!debugClick.update(area, .release)) return;
+    if (!debugClick.update(area, .{})) return;
     const elapsed = zhu.sokol.time.laptime(&lastDebugTap);
     if (zhu.sokol.time.ms(elapsed) > 500) debugTaps = 0;
     debugTaps += 1;
@@ -107,7 +102,7 @@ fn updateDebug() void {
 }
 
 pub fn draw() void {
-    corner.draw(buttonOrigin());
+    corner.draw(.zero);
     switch (page) {
         .button => return,
         .save => return save.draw(),

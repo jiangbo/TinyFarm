@@ -106,9 +106,9 @@ fn rebuild(inv: *const Inventory, selection: Selection) void {
         count += 1;
     }
 
-    view.list.resetCount(count);
+    view.list.resetGrid(count);
     view.scroll = layout.scroll;
-    const grid = view.list.grid.?;
+    const grid = view.list.grid;
     view.scroll.content = if (count == 0) 0 else grid.size().y + grid.gap.y;
     view.actions = layout.actions;
     if (count == 0) {
@@ -394,7 +394,7 @@ fn drawList(inv: *const Inventory) void {
     defer clip.end();
     const start = view.scroll.contentOrigin(origin);
     const list = &view.list;
-    const grid = list.grid.?;
+    const grid = list.grid;
     const range = grid.visibleRange(start, view.scroll.rect.offset(origin));
     for (range.start..range.end) |i| {
         const rect = grid.rect(start, i);

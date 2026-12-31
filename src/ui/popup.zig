@@ -26,7 +26,7 @@ const layout: struct {
         objective: widget.Label,
         rewardTitle: widget.Label,
         reward: widget.Label,
-        actions: [2]widget.Button,
+        actions: [2]widget.ButtonGroup.Item,
     },
     recruit: struct {
         size: zhu.Vector2,
@@ -35,7 +35,7 @@ const layout: struct {
         portrait: zhu.Rect,
         name: widget.Label,
         line: widget.Label,
-        actions: [2]widget.Button,
+        actions: [2]widget.ButtonGroup.Item,
     },
     rest: struct {
         panel: zhu.Rect,
@@ -69,7 +69,7 @@ const ActionButtons = struct {
     group: widget.ButtonGroup,
     transitions: [2]zhu.Tween(Transition),
 
-    fn init(items: *const [2]widget.Button) ActionButtons {
+    fn init(items: *const [2]widget.ButtonGroup.Item) ActionButtons {
         var result: ActionButtons = .{
             .group = .{
                 .selectOnHover = false,

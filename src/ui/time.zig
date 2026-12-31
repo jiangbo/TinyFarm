@@ -26,7 +26,7 @@ var click: zhu.extend.widget.Click = .{};
 
 pub fn update(world: *World) void {
     // 已捕获鼠标的 HUD 控件优先。悬停或按住钟面时拦截地图工具输入。
-    const clicked = click.update(clockRect, .release);
+    const clicked = click.update(clockRect, .{});
     const overClock = zhu.mouse.takeHover(clockRect) or click.pressed();
     if (overClock) zhu.mouse.block();
 
