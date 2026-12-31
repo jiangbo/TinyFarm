@@ -29,7 +29,7 @@ const ShopView = struct {
     detail: struct {
         position: zhu.Vector2,
         name: widget.Label,
-        description: widget.Label,
+        description: widget.TextPanel,
         divider: widget.Panel,
         captions: []const widget.Label,
         price: widget.Label,
@@ -438,7 +438,7 @@ fn drawDetail(inv: *const Inventory) void {
             .@"shop.detail.no_purchasable_goods",
             .@"shop.detail.nothing_to_sell",
         );
-        detail.description.drawI18n(message, pos);
+        detail.description.draw(zhu.i18n.get(message), pos);
         detail.owned.drawText("0", pos);
         detail.price.drawText("-", pos);
         detail.total.drawText("-", pos);
@@ -449,11 +449,7 @@ fn drawDetail(inv: *const Inventory) void {
     const id = itemAt(inv, index).?;
     const item = config.Item.get(id);
     detail.name.drawI18n(item.name, pos);
-    const description = &detail.description;
-    const end = pos.add(description.position);
-    const width = description.option.max;
-    const area = zhu.Rect.init(end.addX(-width), .xy(width, 34));
-    _ = zhu.text.drawIn(zhu.i18n.get(item.description), area, description.option);
+    detail.description.draw(zhu.i18n.get(item.description), pos);
     const owned = if (selling()) inv.bag.get(index).?.count else inv.bag.count(id);
     detail.owned.drawFmt("{d}", .{owned}, pos);
     if (priceAt(index, id)) |price| {

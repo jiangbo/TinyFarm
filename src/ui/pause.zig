@@ -14,15 +14,6 @@ const zon: struct {
 const Mode = enum { title, play };
 pub const Request = enum { block, title, load };
 
-const Outside = struct {
-    panel: zhu.Rect,
-
-    pub fn contains(self: Outside, pos: zhu.Vector2) bool {
-        const screen = zhu.camera.windowRect();
-        return screen.contains(pos) and !self.panel.contains(pos);
-    }
-};
-
 var corner = zon.button;
 var menu = zon.menu;
 var page: enum { button, menu, save } = .button;
@@ -47,10 +38,7 @@ pub fn update(world: *ecs.World, mode: Mode) ?Request {
 }
 
 fn updateButton(mode: Mode) ?Request {
-    if (!corner.update(.zero, .{})) {
-        if (corner.hovered() or corner.pressed()) zhu.mouse.block();
-        return null;
-    }
+    if (!corner.update(.zero, .{})) return null;
 
     page = .menu;
     for (1..4) |index| menu.buttons.setDisabled(index, mode == .title);
@@ -90,8 +78,9 @@ fn updateMenu() Request {
 }
 
 fn updateDebug() void {
-    const area: Outside = .{ .panel = .init(menu.position, menu.panel.size) };
-    if (!debugClick.update(area, .{})) return;
+    const bounds = zhu.Rect.init(menu.position, menu.panel.size);
+    const outside = zhu.camera.windowRect().exclude(bounds);
+    if (!debugClick.update(outside, .{})) return;
     const elapsed = zhu.time.laptime(&lastDebugTap);
     if (zhu.time.ms(elapsed) > 500) debugTaps = 0;
     debugTaps += 1;

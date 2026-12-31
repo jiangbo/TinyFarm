@@ -45,6 +45,7 @@ const layout: struct {
             menu: widget.Menu,
             rowHeight: f32,
             gap: f32,
+            slotGap: f32,
             danger: zhu.Color,
         },
         slots: zhu.extend.slot.Panel,
@@ -94,6 +95,7 @@ const hud = struct {
         .xy(bar.position.x - buttonSize - 4, buttonY),
         .all(buttonSize),
     );
+    const defaultToggle: widget.Button = .{ .shape = .{ .rect = toggleRect } };
     const defaultBagButton: widget.Button = .{
         .shape = .{ .rect = .{
             .min = .xy(bar.position.x + bar.size.x + 4, buttonY),
@@ -103,13 +105,13 @@ const hud = struct {
     };
 
     var hotbar = Bag.initBar(bar);
-    var toggle: widget.Click = .{};
+    var toggle = defaultToggle;
     var bagButton = defaultBagButton;
 };
 
 pub fn reset() void {
     hud.hotbar = Bag.initBar(hud.bar);
-    hud.toggle = .{};
+    hud.toggle = hud.defaultToggle;
     hud.bagButton = hud.defaultBagButton;
 }
 
@@ -117,7 +119,6 @@ pub fn reset() void {
 pub fn updateHud(world: *ecs.World) bool {
     const idle = !hud.hotbar.view.busy();
     const clicked = idle and hud.bagButton.update(.zero, .{});
-    if (hud.bagButton.hovered() or hud.bagButton.pressed()) zhu.mouse.block();
 
     const openBag = zhu.action.takePressed(.toggle_inventory) or clicked;
     const target = if (openBag) Tab.bag else takeShortcut();
@@ -126,11 +127,7 @@ pub fn updateHud(world: *ecs.World) bool {
         return true;
     }
 
-    const tapped = idle and hud.toggle.update(hud.toggleRect, .{});
-    if (idle and (zhu.mouse.takeHover(hud.toggleRect) or hud.toggle.pressed())) {
-        zhu.mouse.style(.pointer);
-        zhu.mouse.block();
-    }
+    const tapped = idle and hud.toggle.update(.zero, .{});
     if (tapped or zhu.action.pressed(.hotbar)) hud.hotbar.view.toggleBar();
     hud.hotbar.updateBar(world);
     return false;
@@ -496,9 +493,9 @@ const bagPage = struct {
                 .confirmDiscard => &.{ .confirmDiscard, .cancel },
             };
             if (mode == .confirmDiscard) {
-                const fmt = zhu.i18n.get(.@"inventory.action.discard_item_count");
+                const key = zhu.i18n.Name.@"inventory.action.discard_item_count";
                 const args = .{ .item = name, .count = stack.count };
-                menu.title.text = .{ .text = zhu.formatNamed(&titleBuffer, fmt, args) };
+                menu.title.text = .{ .text = zhu.i18n.format(&titleBuffer, key, args) };
                 menu.buttons.selected = entries.len - 1;
             } else {
                 menu.title.text = .{ .text = name };
@@ -528,15 +525,10 @@ const bagPage = struct {
 
         fn position(slot: Slot, size: zhu.Vector2) zhu.Vector2 {
             // 贴着槽位右侧展开，右侧不足时翻到左侧，始终留在槽位区域内。
-            const grid, const index = switch (slot) {
-                .bag => |i| .{ &bag.view.bag, i },
-                .bar => |i| .{ &bag.view.bar, i },
-            };
-            const anchor = grid.rect(index);
-            const gap = grid.slots[1].x - grid.slots[0].x - grid.slotSize.x;
+            const anchor = bag.view.slotRect(slot).?;
             const limit = bag.view.bag.bounds().max().sub(size);
-            var x = anchor.max().x + gap;
-            if (x > limit.x) x = anchor.min.x - gap - size.x;
+            var x = anchor.max().x + spec.slotGap;
+            if (x > limit.x) x = anchor.min.x - spec.slotGap - size.x;
             return zhu.Vector2.xy(x, anchor.min.y).clamp(bag.view.bar.position, limit);
         }
 
@@ -556,11 +548,8 @@ const bagPage = struct {
                 return true;
             }
             const event = menu.updateEnum(Action, .{}) orelse {
-                if (zhu.touch.query(zhu.camera.windowRect()).pressed and
-                    !zhu.touch.query(bounds).pressed)
-                {
-                    pending = null;
-                }
+                const outside = zhu.camera.windowRect().exclude(bounds);
+                if (zhu.touch.query(outside).pressed) pending = null;
                 return true;
             };
             pending = null;

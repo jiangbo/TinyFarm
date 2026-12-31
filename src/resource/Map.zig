@@ -171,8 +171,7 @@ fn groundTileId(current: *const Map, index: usize, wet: bool) u32 {
     const Cell = zhu.extend.spatial.Cell;
     const rules = current.soil.?.rules;
     const color = rules.getColorIndex(if (wet) "wet" else "tilled").?;
-    const width: usize = @intCast(current.grid.width);
-    const cell = Cell.xy(@intCast(index % width), @intCast(index / width));
+    const cell = current.grid.indexToCell(index);
     const offsets = [_]Cell{
         Cell.xy(0, -1), Cell.xy(1, -1), Cell.xy(1, 0),  Cell.xy(1, 1),
         Cell.xy(0, 1),  Cell.xy(-1, 1), Cell.xy(-1, 0), Cell.xy(-1, -1),

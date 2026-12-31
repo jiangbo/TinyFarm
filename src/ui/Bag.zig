@@ -180,26 +180,23 @@ pub fn draw(self: *const Bag, world: *const ecs.World) void {
 
 fn drawSelection(self: *const Bag, selected: ?usize) void {
     const view = &self.view;
-    if (view.focus) |slot| {
-        const rect = switch (slot) {
-            .bag => |index| view.bag.rect(index),
-            .bar => |index| view.bar.rect(index),
-        };
+    if (view.focus) |slot| if (view.slotRect(slot)) |rect| {
         const color = zhu.Color.rgb(122, 162, 247).withAlpha(0.8);
         zhu.batch.drawRectBorder(rect.pad(.all(-1)), .{ .color = color });
-    }
-    if (selected) |bar| {
-        zhu.batch.drawRectBorder(view.bar.rect(bar).pad(.all(-1)), .{
+    };
+    if (selected) |bar| if (view.slotRect(.{ .bar = bar })) |rect| {
+        zhu.batch.drawRectBorder(rect.pad(.all(-1)), .{
             .color = .rgb(224, 175, 104),
         });
-    }
+    };
     const option: zhu.text.Option = .{
         .color = .gray(255, 170),
         .shadow = .{ .offset = .all(0.5), .color = .{ .a = 170 } },
         .scale = zhu.text.sizeToScale(10),
     };
     for (view.bar.slots, 0..) |_, i| {
-        const pos = view.bar.rect(i).min.addXY(1, 0);
+        const rect = view.slotRect(.{ .bar = i }) orelse continue;
+        const pos = rect.min.addXY(1, 0);
         zhu.text.drawNumber((i + 1) % 10, pos, option);
     }
 }

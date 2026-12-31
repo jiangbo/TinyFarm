@@ -326,6 +326,7 @@
         .actions = .{
             .rowHeight = 28,
             .gap = 3,
+            .slotGap = 4,
             .danger = .{ .r = 247, .g = 118, .b = 142, .a = 255 },
             .menu = .{
                 .panel = .{

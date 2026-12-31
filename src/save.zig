@@ -74,7 +74,6 @@ const Save = struct {
     timeScale: f32,
 };
 
-const version = 0;
 const slotsPath = "saves/slots.bin";
 
 var slots: ?[10]Slot = null;
@@ -82,29 +81,15 @@ var cached: ?zhu.save.Loaded(Save) = null;
 
 pub fn getSlots() *const [10]Slot {
     if (slots) |*loaded| return loaded;
-    slots = readSlots() catch @splat(.empty);
+    slots = zhu.save.readValue([10]Slot, slotsPath) catch @splat(.empty);
     return &slots.?;
-}
-
-fn readSlots() ![10]Slot {
-    var file = try zhu.save.open(slotsPath);
-    defer file.deinit();
-    if (file.version != version) return error.UnsupportedVersion;
-    return file.read([10]Slot);
-}
-
-fn readSave(path: []const u8) !zhu.save.Loaded(Save) {
-    var file = try zhu.save.open(path);
-    errdefer file.deinit();
-    if (file.version != version) return error.UnsupportedVersion;
-    return .{ .value = try file.read(Save), .arena = file.arena };
 }
 
 pub fn load(slot: u8) !void {
     std.debug.assert(cached == null);
     var buffer: [32]u8 = undefined;
     const path = zhu.formatZ(&buffer, "saves/slot{d}.bin", .{slot});
-    cached = readSave(path) catch |err| {
+    cached = zhu.save.readArena(Save, path) catch |err| {
         std.log.err("load slot {} failed: {}", .{ slot, err });
         return err;
     };
@@ -128,11 +113,11 @@ pub fn write(world: *const World, slot: u8) bool {
         .day = record.clock.day,
         .timestamp = record.timestamp,
     } };
-    zhu.save.write(path, record, .{ .version = version }) catch |err| {
+    zhu.save.write(path, record, .{}) catch |err| {
         std.log.err("write {s} failed: {}", .{ path, err });
         return false;
     };
-    zhu.save.write(slotsPath, nextSlots, .{ .version = version }) catch |err| {
+    zhu.save.write(slotsPath, nextSlots, .{}) catch |err| {
         std.log.err("write {s} failed: {}", .{ slotsPath, err });
         return false;
     };

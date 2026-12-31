@@ -22,7 +22,6 @@ pub const Battle = struct {
     }
 };
 
-const version = 0;
 const Global = struct {
     battle: Battle = .{},
     music: f32 = 1,
@@ -36,15 +35,8 @@ sound: f32 = 1,
 /// 游戏内时钟的推进倍率，1 表示正常速度。
 timeScale: f32 = 1,
 
-fn readGlobal() !Global {
-    var file = try zhu.save.open("settings.bin");
-    defer file.deinit();
-    if (file.version != version) return error.UnsupportedVersion;
-    return file.read(Global);
-}
-
 pub fn load() Settings {
-    const global = readGlobal() catch Global{};
+    const global = zhu.save.readValue(Global, "settings.bin") catch Global{};
     if (std.meta.stringToEnum(Language, &global.language)) |saved| {
         zhu.i18n.language = saved;
     }
@@ -93,7 +85,7 @@ fn save(self: *const Settings) void {
         .sound = self.sound,
         .language = @tagName(zhu.i18n.language)[0..2].*,
     };
-    zhu.save.write("settings.bin", global, .{ .version = version }) catch |err| {
+    zhu.save.write("settings.bin", global, .{}) catch |err| {
         std.log.err("save settings failed: {}", .{err});
     };
 }

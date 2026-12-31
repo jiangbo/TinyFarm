@@ -67,7 +67,7 @@ pub fn draw(world: *const World) void {
     drawLights(world);
 
     const clearColor = current.clearColor();
-    zhu.batch.beginTarget(clearColor, .{ .target = &canvas });
+    zhu.batch.useTarget(clearColor, .{ .target = &canvas });
     current.drawBack(.{});
     current.drawGround();
     drawSprites(world);
@@ -76,7 +76,7 @@ pub fn draw(world: *const World) void {
     zhu.batch.drawCamera(lightCanvas.image, .zero, .window, .{});
     drawEmissive(world);
 
-    zhu.batch.beginTarget(clearColor, .{});
+    zhu.batch.useTarget(clearColor, .{});
     _ = zhu.batch.useCamera(.window);
     zhu.batch.drawImage(canvas.image, .zero, .{});
 }

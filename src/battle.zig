@@ -280,7 +280,7 @@ pub fn draw() void {
         }
         zhu.batch.copyImage(playerCanvas.image, playerAtlas);
         playerPending = false;
-        zhu.batch.beginTarget(clearColor, .{});
+        zhu.batch.useTarget(clearColor, .{});
     } else {
         zhu.batch.beginDraw(clearColor, .{});
         _ = zhu.batch.useCamera(.window);

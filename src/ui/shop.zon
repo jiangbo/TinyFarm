@@ -216,11 +216,11 @@
             },
         },
         .description = .{
-            .position = .{ .x = 0, .y = 22 },
+            .position = .{ .x = -290, .y = 22 },
+            .size = .{ .x = 290, .y = 34 },
             .option = .{
                 .color = .{ .r = 120, .g = 136, .b = 189 },
                 .anchor = .{ .x = 1, .y = 0 },
-                .max = 290,
             },
         },
         .divider = .{

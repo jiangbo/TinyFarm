@@ -22,15 +22,13 @@ const labelImage = zhu.NineImage.init(zhu.image(.@"ui/clock/label"), .{
     .max = .xy(1, 1),
 });
 
-var click: zhu.extend.widget.Click = .{};
+var clockButton: zhu.extend.widget.Button = .{
+    .shape = .{ .rect = clockRect },
+    .cursor = .default,
+};
 
 pub fn update(world: *World) void {
-    // 已捕获鼠标的 HUD 控件优先。悬停或按住钟面时拦截地图工具输入。
-    const clicked = click.update(clockRect, .{});
-    const overClock = zhu.mouse.takeHover(clockRect) or click.pressed();
-    if (overClock) zhu.mouse.block();
-
-    if (clicked or zhu.action.pressed(.light)) {
+    if (clockButton.update(.zero, .{}) or zhu.action.pressed(.light)) {
         const light = world.getResourcePtr(resource.PlayerLight);
         light.on = !light.on;
     }

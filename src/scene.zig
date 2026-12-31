@@ -127,7 +127,7 @@ pub fn update(delta: f32) void {
 }
 
 pub fn draw() void {
-    if (pending != null and fade.alpha() == 1) {
+    if (fade.covered()) {
         zhu.batch.beginDraw(.black, .{});
         _ = zhu.batch.useCamera(.window);
         const pos = zhu.camera.windowRect().center();
@@ -150,8 +150,9 @@ pub fn draw() void {
 fn updateFade(delta: f32) bool {
     if (!fade.active()) return false;
     const event = fade.update(delta);
-    const next = pending orelse return true;
-    if (fade.alpha() < 1) return true;
+    if (!fade.covered()) return true;
+
+    const next = pending.?;
     if (event == .covered) {
         if (next == .trigger or next == .respawn) {
             world.getResourcePtr(resource.Maps).capture(&world);

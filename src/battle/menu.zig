@@ -711,8 +711,7 @@ fn drawTurnOrder(state: *const State) void {
             frame.paint.border.?.color = style.enemyBorder;
         }
         frame.draw(origin);
-        const rect = zhu.Rect.init(origin.add(frame.position), frame.size);
-        const portrait = rect.pad(.all(frame.paint.border.?.width));
+        const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
         const image = switch (turn.side) {
             .party => memberPortrait(active[turn.index]),
             .enemy => monsterPortrait,
@@ -788,8 +787,7 @@ fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32, ko: bool)
 
     const bar = style.bar;
     bar.draw(origin);
-    const rect = zhu.Rect.init(origin.add(bar.position), bar.size);
-    var fill = rect.pad(.all(bar.paint.border.?.width));
+    var fill = bar.rect(origin).pad(.all(bar.paint.border.?.width));
     const ratio = @as(f32, @floatFromInt(current)) / @as(f32, @floatFromInt(max));
     fill.size.x *= @round(ratio * 100) / 100;
     zhu.batch.drawShape(fill, .{ .color = color });
