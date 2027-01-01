@@ -1,5 +1,7 @@
 const std = @import("std");
 const zhu = @import("zhu");
+const ecs = @import("ecs");
+const component = @import("../component.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const effect = @import("effect.zig");
@@ -67,7 +69,7 @@ var popups: [6]DamagePopup = undefined;
 var popupCount: usize = 0;
 var current: ?Timeline = null;
 // 血条在动作结束后仍可继续显示，选中目标时保持不透明。
-var barTime: [State.maxMonsters]f32 = @splat(0);
+var barTime: [spawn.maxMonsters]f32 = @splat(0);
 const fadeTime = 0.35;
 
 pub fn enter() void {
@@ -85,14 +87,14 @@ pub fn nextTurn() ?State.NextTurn {
     return timeline.result.next;
 }
 
-pub fn begin(state: *const State, result: State.Result) void {
+pub fn begin(world: *const ecs.World, state: *const State, result: State.Result) void {
     const actor = state.order()[state.currentTurn];
     const timing = Timing.forAction(result.action);
     var forward = Vector2.xy(if (actor.side == .party) -14 else 14, 0);
     if (result.target) |target| {
         if (target.side != actor.side or target.index != actor.index) {
-            const from = position(state, actor.side, actor.index);
-            const delta = position(state, target.side, target.index).sub(from);
+            const from = position(world, actor.side, actor.index);
+            const delta = position(world, target.side, target.index).sub(from);
             const distance = delta.length();
             var step: f32 = 14;
             if (timing.motion == .attack) {
@@ -112,7 +114,7 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
 }
 
 // 只在动作结束的那一帧交回行动结果。
-pub fn update(state: *const State, delta: f32) ?State.Result {
+pub fn update(world: *const ecs.World, delta: f32) ?State.Result {
     var live: usize = 0;
     for (popups[0..popupCount]) |*popup| {
         popup.elapsed += delta;
@@ -130,7 +132,7 @@ pub fn update(state: *const State, delta: f32) ?State.Result {
     if (before < impact and timeline.elapsed >= impact) {
         // 命中后的粒子、飘字和血条都按实际时间播放。
         const elapsed = (timeline.elapsed - impact) / speed;
-        onImpact(state, timeline.result, elapsed);
+        onImpact(world, timeline.result, elapsed);
     }
     if (timeline.elapsed < timeline.timing.duration) return null;
     const result = timeline.result;
@@ -138,9 +140,9 @@ pub fn update(state: *const State, delta: f32) ?State.Result {
     return result;
 }
 
-fn onImpact(state: *const State, result: State.Result, elapsed: f32) void {
+fn onImpact(world: *const ecs.World, result: State.Result, elapsed: f32) void {
     const target = result.target orelse return;
-    const anchor = position(state, target.side, target.index);
+    const anchor = position(world, target.side, target.index);
     effect.play(result, anchor, elapsed);
     if (target.hpChange == 0) return;
     if (settings.showEnemyHpBar and target.side == .enemy) {
@@ -321,6 +323,7 @@ fn drawPopup(popup: DamagePopup) void {
     }
 }
 
-pub fn position(state: *const State, side: spawn.Side, index: usize) Vector2 {
-    return spawn.position(side, index, state.unitCount(side));
+pub fn position(world: *const ecs.World, side: spawn.Side, index: usize) Vector2 {
+    const units = world.getResourcePtr(spawn.Units);
+    return world.get(units.get(side, index), component.Position);
 }

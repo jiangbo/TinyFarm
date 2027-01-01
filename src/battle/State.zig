@@ -5,7 +5,8 @@ const ecs = @import("ecs");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
-const Side = @import("spawn.zig").Side;
+const spawn = @import("spawn.zig");
+const Side = spawn.Side;
 const World = ecs.World;
 const Troop = config.Troop;
 const Skill = config.Skill;
@@ -112,14 +113,8 @@ const Turn = struct {
     }
 };
 
-pub const maxMonsters = blk: {
-    var count: usize = 0;
-    for (std.enums.values(Troop)) |troop| count = @max(count, troop.count());
-    break :blk count;
-};
-
 enemyTroop: Troop,
-monsters: [maxMonsters]struct {
+monsters: [spawn.maxMonsters]struct {
     hp: i32,
     mp: i32,
     statuses: Statuses = .{},
@@ -128,7 +123,7 @@ partyStatuses: [Party.maxSlots]Statuses = @splat(.{}),
 avatar: Avatar,
 party: *Party,
 inventory: *Inventory,
-turnOrder: [Party.maxSlots + maxMonsters]Turn = undefined,
+turnOrder: [Party.maxSlots + spawn.maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
 round: u32 = 1,
 guarding: std.EnumSet(ActorId) = .{},

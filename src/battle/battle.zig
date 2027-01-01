@@ -89,7 +89,7 @@ var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
 var monster: Sprite = undefined;
-var monsterFrames: [State.maxMonsters]u32 = undefined;
+var monsterFrames: [spawn.maxMonsters]u32 = undefined;
 var playerCanvas: zhu.graphics.RenderTarget = .{};
 var playerPending = false;
 
@@ -148,7 +148,7 @@ fn beginTurn() void {
 
 pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     effect.update(delta);
-    const finished = animation.update(&state, delta);
+    const finished = animation.update(&world, delta);
     _ = monster.animator.update(delta);
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();
@@ -195,7 +195,7 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     const result = state.resolve(action);
     menu.showResult(&state, result);
     const resolved = result orelse return .ongoing;
-    animation.begin(&state, resolved);
+    animation.begin(&world, &state, resolved);
     return .ongoing;
 }
 
@@ -303,7 +303,7 @@ pub fn draw() void {
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     effect.draw();
     for (0..count) |i| {
-        const pos = animation.position(&state, .enemy, i);
+        const pos = animation.position(&world, .enemy, i);
         const top = pos.addY(monster.offset.y);
         animation.drawBar(&state, i, top, menu.isTarget(.enemy, i));
     }
@@ -322,7 +322,7 @@ fn drawUnit(side: spawn.Side, i: usize) void {
         .party => .{ &sprites[i], sprites[i].animator.frameIndex() },
     };
     const pose = animation.pose(&state, side, i);
-    var pos = animation.position(&state, side, i).add(pose.offset);
+    var pos = animation.position(&world, side, i).add(pose.offset);
     var option = pose.option;
     const alive = animation.hp(&state, side, i) > 0;
     if (side == .party) {

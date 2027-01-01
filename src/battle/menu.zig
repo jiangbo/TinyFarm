@@ -145,7 +145,7 @@ const maxCommands = @max(
     layout.actorMenu.items.len,
     maxBattleItems,
     maxSkills,
-    State.maxMonsters,
+    spawn.maxMonsters,
     resource.Party.maxSlots,
 );
 
