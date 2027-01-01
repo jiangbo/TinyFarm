@@ -245,17 +245,18 @@ fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
             ctx.loaded.solidVertexes.append(ctx.gpa, vertex) catch zhu.oom();
             continue;
         }
-        if (map.getSheetAnimator(globalId)) |animator| {
+        const ref = map.getTileRef(globalId);
+        if (ref.sheetAnimator()) |animator| {
             ctx.loaded.animatedTiles.append(ctx.gpa, .{
                 .vertex = ctx.loaded.vertexes.items.len,
                 .animator = animator,
             }) catch zhu.oom();
             addImage(ctx, position, animator.image());
-        } else if (map.getImage(globalId)) |image| {
+        } else if (ref.image()) |image| {
             addImage(ctx, position, image);
         }
 
-        const tile = map.getTile(globalId) orelse continue;
+        const tile = ref.tile orelse continue;
         if (tile.getProperty("tile_flag", []const u8)) |flag| {
             loadFlags(ctx, index, flag);
         }
@@ -266,7 +267,8 @@ fn loadRockTile(ctx: *const Context, gid: u32, index: usize) void {
     const rect = ctx.loaded.grid.indexToRect(index);
     const entity = createProp(ctx.world);
     const fallback = zhu.Image{ .size = rect.size };
-    const image = propImage(ctx, entity, gid, true) orelse fallback;
+    const ref = ctx.source.getTileRef(gid);
+    const image = propImage(ctx.world, entity, ref, true) orelse fallback;
     // 瓦片层没有对象碰撞框，用瓦片底边排序。
     const position = rect.min.addY(rect.size.y);
     ctx.world.add(entity, position);
@@ -276,7 +278,7 @@ fn loadRockTile(ctx: *const Context, gid: u32, index: usize) void {
         .size = rect.size,
     });
 
-    const tile = ctx.source.getTile(gid) orelse return;
+    const tile = ref.tile orelse return;
     const animation = tile.getProperty("anim_id", []const u8);
     const product = tileProduct(animation) orelse return;
     ctx.world.add(entity, product);
@@ -541,12 +543,11 @@ fn createProp(world: *World) Entity {
     return entity;
 }
 
-fn propImage(ctx: *const Context, entity: Entity, gid: u32, manual: bool) ?zhu.Image {
-    const map = ctx.source;
-    const base = map.getSheetAnimator(gid) orelse return map.getImage(gid);
+fn propImage(world: *World, prop: Entity, ref: tiled.TileRef, manual: bool) ?zhu.Image {
+    const base = ref.sheetAnimator() orelse return ref.image();
     // 玩法触发的动画停在首帧，交互时再播放一次。
     const animation = base.withLoop(!manual).withPaused(manual);
-    ctx.world.add(entity, animation);
+    world.add(prop, animation);
     return animation.image();
 }
 
@@ -558,10 +559,11 @@ fn tileProduct(animation: ?[]const u8) ?item.Product {
 
 fn loadProp(ctx: *const Context, object: tiled.Object) Entity {
     const world = ctx.world;
-    const tile = ctx.source.getTile(object.gid).?;
+    const ref = ctx.source.getTileRef(object.gid);
+    const tile = ref.tile.?;
     const entity = createProp(world);
     const animation = tile.getProperty("anim_id", []const u8);
-    const image = propImage(ctx, entity, object.gid, animation != null) orelse
+    const image = propImage(world, entity, ref, animation != null) orelse
         zhu.Image.empty;
     const hasSize = object.size.x > 0 and object.size.y > 0;
     const size = if (hasSize) object.size else image.size;
