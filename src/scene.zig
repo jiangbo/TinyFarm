@@ -9,7 +9,7 @@ const loader = @import("loader.zig");
 const render = @import("render.zig");
 const save = @import("save.zig");
 const system = @import("system/system.zig");
-const battle = @import("battle.zig");
+const battle = @import("battle/battle.zig");
 const title = @import("title.zig");
 const ui = @import("ui/ui.zig");
 

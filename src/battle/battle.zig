@@ -2,14 +2,14 @@ const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
-const component = @import("component.zig");
-const config = @import("config.zig");
-const resource = @import("resource.zig");
+const component = @import("../component.zig");
+const config = @import("../config.zig");
+const resource = @import("../resource.zig");
 
-const State = @import("battle/State.zig");
-const animation = @import("battle/animation.zig");
-const effect = @import("battle/effect.zig");
-const menu = @import("battle/menu.zig");
+const State = @import("State.zig");
+const animation = @import("animation.zig");
+const effect = @import("effect.zig");
+const menu = @import("menu.zig");
 
 const World = ecs.World;
 const Party = resource.Party;
