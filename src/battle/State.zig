@@ -5,6 +5,7 @@ const ecs = @import("ecs");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
+const Side = @import("spawn.zig").Side;
 const World = ecs.World;
 const Troop = config.Troop;
 const Skill = config.Skill;
@@ -14,14 +15,7 @@ const ActorId = Party.ActorId;
 const Avatar = resource.Avatar;
 const Inventory = resource.Inventory;
 const Self = @This();
-pub const Side = enum {
-    enemy,
-    party,
 
-    fn opponent(self: Side) Side {
-        return if (self == .party) .enemy else .party;
-    }
-};
 pub const Outcome = enum { ongoing, victory, defeat, escaped };
 
 pub const Action = union(enum) {

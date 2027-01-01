@@ -316,7 +316,7 @@ pub fn draw() void {
     }
 }
 
-fn drawUnit(side: State.Side, i: usize) void {
+fn drawUnit(side: spawn.Side, i: usize) void {
     const sprite, const frame = switch (side) {
         .enemy => .{ &monster, monsterFrames[i] },
         .party => .{ &sprites[i], sprites[i].animator.frameIndex() },

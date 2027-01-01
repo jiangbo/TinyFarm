@@ -4,6 +4,7 @@ const zhu = @import("zhu");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
+const spawn = @import("spawn.zig");
 const animation = @import("animation.zig");
 const widget = zhu.extend.widget;
 
@@ -159,7 +160,7 @@ const Cursor = struct {
     command: ?usize = null,
     skill: ?usize = null,
     item: ?ItemId = null,
-    target: ?struct { side: State.Side, index: usize } = null,
+    target: ?struct { side: spawn.Side, index: usize } = null,
 };
 
 var cursors: std.EnumArray(ActorId, Cursor) = .initFill(.{});
@@ -376,7 +377,7 @@ const actorMenu = struct {
     }
 };
 
-pub fn isTarget(side: State.Side, index: usize) bool {
+pub fn isTarget(side: spawn.Side, index: usize) bool {
     if (depth == 0 or currentMenu() != .target) return false;
     if (side != targetMenu.side) return false;
     const buttons = &targetMenu.buttons;
@@ -386,7 +387,7 @@ pub fn isTarget(side: State.Side, index: usize) bool {
 
 const targetMenu = struct {
     var buttons = layout.listMenu.buttons;
-    var side: State.Side = undefined;
+    var side: spawn.Side = undefined;
 
     fn enter(state: *const State, scope: config.Scope) void {
         side = switch (scope) {
@@ -532,7 +533,7 @@ const itemMenu = struct {
 
 fn unitName(
     state: *const State,
-    side: State.Side,
+    side: spawn.Side,
     index: usize,
     buffer: []u8,
 ) []const u8 {

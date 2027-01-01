@@ -3,7 +3,8 @@ const zhu = @import("zhu");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const effect = @import("effect.zig");
-const DamagePopup = @import("spawn.zig").DamagePopup;
+const spawn = @import("spawn.zig");
+const DamagePopup = spawn.DamagePopup;
 
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
@@ -54,7 +55,7 @@ const Timeline = struct {
     forward: Vector2,
     elapsed: f32 = 0,
 
-    fn targetFor(self: Timeline, side: State.Side, index: usize) ?State.Result.Target {
+    fn targetFor(self: Timeline, side: spawn.Side, index: usize) ?State.Result.Target {
         const target = self.result.target orelse return null;
         if (target.side != side or target.index != index) return null;
         return target;
@@ -157,7 +158,7 @@ fn onImpact(state: *const State, result: State.Result, elapsed: f32) void {
 }
 
 // 结算已写入真实 HP，命中前只有目标需要回显旧值。
-pub fn hp(state: *const State, side: State.Side, index: usize) i32 {
+pub fn hp(state: *const State, side: spawn.Side, index: usize) i32 {
     const value = state.hp(side, index);
     const timeline = current orelse return value;
     if (timeline.elapsed >= timeline.timing.impact) return value;
@@ -218,7 +219,7 @@ const Pose = struct {
     }
 };
 
-pub fn pose(state: *const State, side: State.Side, index: usize) Pose {
+pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
     var result: Pose = .{};
     var fall = zhu.Progress.init(1);
     var flash = false;
@@ -320,15 +321,6 @@ fn drawPopup(popup: DamagePopup) void {
     }
 }
 
-pub fn position(state: *const State, side: State.Side, index: usize) Vector2 {
-    const count = state.unitCount(side);
-    // 以队伍中点为原点，偶数人数时中心落在中间两人之间。
-    // 两侧都从上往下排列，按索引绘制即可让下方角色遮住上方角色。
-    const center = Vector2.xy(if (side == .party) 480 else 160, 172);
-    const step: Vector2 = if (side == .party) .xy(18, 28) else .xy(-18, 30);
-    const middle = @as(f32, @floatFromInt(count - 1)) * 0.5;
-    const distance = @as(f32, @floatFromInt(index)) - middle;
-    var pos = center.add(step.scale(distance));
-    pos.y = std.math.clamp(pos.y, 96, 226);
-    return pos;
+pub fn position(state: *const State, side: spawn.Side, index: usize) Vector2 {
+    return spawn.position(side, index, state.unitCount(side));
 }
