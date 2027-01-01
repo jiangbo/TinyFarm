@@ -896,10 +896,10 @@ pub const victory = struct {
         for (state.party.activeMembers()) |id| {
             const level = rewards.levelUp(state.party, id) orelse continue;
             const name = state.avatar.memberName(id);
-            zhu.text.drawNamed("{name} Lv.{level}", .{
+            view.member.drawNamed("{name} Lv.{level}", .{
                 .name = zhu.text.styled(name, .{ .color = view.label.option.color }),
                 .level = level.level,
-            }, pos.add(view.member.position), view.member.option);
+            }, pos);
             var buf: [48]u8 = undefined;
             view.stats.drawText(level.stats(&buf), pos);
             pos = pos.addY(view.levelStep);
