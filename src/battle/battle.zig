@@ -10,6 +10,7 @@ const State = @import("State.zig");
 const animation = @import("animation.zig");
 const effect = @import("effect.zig");
 const menu = @import("menu.zig");
+const spawn = @import("spawn.zig");
 
 const World = ecs.World;
 const Party = resource.Party;
@@ -109,17 +110,13 @@ pub fn deinit() void {
 pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     std.debug.assert(world.stats().alive == 0);
     clearColor = sceneWorld.getResourcePtr(resource.Map).clearColor();
-    const troop = sceneWorld.get(enemy, Encounter).troop;
+    const troop = spawn.enter(&world, sceneWorld, enemy);
     state = State.init(sceneWorld, troop);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
     for (state.party.activeMembers(), 0..) |id, i| {
-        _ = world.spawn(.{id});
         sprites[i] = Sprite.member(id);
     }
-
-    const enemyId = troop.enemyId();
-    for (0..troop.count()) |_| _ = world.spawn(.{enemyId});
 
     // 当前敌群只含一种怪物，全组同步播放待机动画。
     // 在角色副本上调整动作和朝向，保留地图上的巡逻状态。

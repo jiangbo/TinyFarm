@@ -3,6 +3,7 @@ const zhu = @import("zhu");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const effect = @import("effect.zig");
+const DamagePopup = @import("spawn.zig").DamagePopup;
 
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
@@ -60,18 +61,8 @@ const Timeline = struct {
     }
 };
 
-const Popup = struct {
-    anchor: Vector2,
-    change: i32,
-    elapsed: f32,
-
-    fn duration(self: Popup) f32 {
-        return if (self.change > 0) 0.75 else 0.85;
-    }
-};
-
 // 3 倍速下最短的道具动作耗时 0.46 / 3 秒，飘字最多保留 0.85 秒。
-var popups: [6]Popup = undefined;
+var popups: [6]DamagePopup = undefined;
 var popupCount: usize = 0;
 var current: ?Timeline = null;
 // 血条在动作结束后仍可继续显示，选中目标时保持不透明。
@@ -155,7 +146,7 @@ fn onImpact(state: *const State, result: State.Result, elapsed: f32) void {
         barTime[target.index] = 2 + fadeTime;
     }
     if (!settings.showDamagePopup) return;
-    const popup: Popup = .{
+    const popup: DamagePopup = .{
         .anchor = anchor,
         .change = target.hpChange,
         .elapsed = elapsed,
@@ -298,7 +289,7 @@ pub fn drawPopups() void {
     for (popups[0..popupCount]) |popup| drawPopup(popup);
 }
 
-fn drawPopup(popup: Popup) void {
+fn drawPopup(popup: DamagePopup) void {
     const elapsed = popup.elapsed;
     const heal = popup.change > 0;
     const duration = popup.duration();
