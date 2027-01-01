@@ -37,18 +37,36 @@ pub const Units = struct {
     }
 };
 
-pub const DamagePopup = struct {
-    change: i32,
-    elapsed: f32,
+pub const Offset = struct { value: zhu.Vector2 = .zero };
 
-    pub fn duration(self: DamagePopup) f32 {
-        return if (self.change > 0) 0.75 else 0.85;
+pub const Move = struct {
+    from: zhu.Vector2,
+    to: zhu.Vector2,
+    ease: zhu.Ease,
+
+    pub fn offset(self: Move, timer: zhu.Timer) zhu.Vector2 {
+        return self.from.mix(self.to, timer.ease(self.ease));
     }
 };
 
-pub fn damagePopup(world: *World, anchor: Position, popup: DamagePopup) void {
-    if (popup.elapsed >= popup.duration()) return;
-    _ = world.spawn(.{ anchor, popup });
+pub const DamagePopup = struct { change: i32 };
+
+pub fn damagePopup(world: *World, anchor: Position, change: i32, elapsed: f32) void {
+    const heal = change > 0;
+    const timer: zhu.Timer = .{
+        .duration = if (heal) 0.75 else 0.85,
+        .elapsed = elapsed,
+    };
+    if (!timer.isRunning()) return;
+
+    const rise: f32 = if (heal) 28 else 36;
+    const move: Move = .{
+        .from = .xy(0, -52),
+        .to = .xy(0, -52 - rise),
+        .ease = .cubeOut,
+    };
+    const popup = DamagePopup{ .change = change };
+    _ = world.spawn(.{ anchor, timer, move, Offset{}, popup });
 }
 
 pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.Troop {

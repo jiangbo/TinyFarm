@@ -146,10 +146,28 @@ fn beginTurn() void {
     menu.beginTurn(&state);
 }
 
+// 战斗实体上独立挂载的 Timer 表示其生命周期。
+fn updateTimers(delta: f32) void {
+    var removed = false;
+    var query = world.query(.{zhu.Timer}).reverse();
+    while (query.next()) |row| {
+        if (row.getPtr(zhu.Timer).updateRunning(delta)) continue;
+        world.destroyEntity(row.entity);
+        removed = true;
+    }
+    // 交换删除会打乱顺序，恢复旧飘字先绘制的顺序。
+    if (removed) world.sort(zhu.Timer, {}, olderFirst);
+}
+
+fn olderFirst(_: void, a: zhu.Timer, b: zhu.Timer) bool {
+    return a.elapsed > b.elapsed;
+}
+
 pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     effect.update(delta);
-    animation.updatePopups(&world, delta);
+    updateTimers(delta);
     const finished = animation.update(&world, delta);
+    animation.updateMoves(&world);
     _ = monster.animator.update(delta);
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();

@@ -109,22 +109,12 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
     if (selected) time.* = @max(time.*, fadeTime);
 }
 
-pub fn updatePopups(world: *ecs.World, delta: f32) void {
-    var removed = false;
-    var query = world.query(.{DamagePopup}).reverse();
+pub fn updateMoves(world: *ecs.World) void {
+    var query = world.query(.{ zhu.Timer, spawn.Move, spawn.Offset });
     while (query.next()) |row| {
-        const popup = row.getPtr(DamagePopup);
-        popup.elapsed += delta;
-        if (popup.elapsed < popup.duration()) continue;
-        world.destroyEntity(row.entity);
-        removed = true;
+        const timer, const move = row.gets(.{ zhu.Timer, spawn.Move });
+        row.getPtr(spawn.Offset).value = move.offset(timer);
     }
-    // 交换删除会打乱绘制顺序，让新飘字始终盖在旧飘字上。
-    if (removed) world.sort(DamagePopup, {}, olderFirst);
-}
-
-fn olderFirst(_: void, a: DamagePopup, b: DamagePopup) bool {
-    return a.elapsed > b.elapsed;
 }
 
 // 只在动作结束的那一帧交回行动结果。
@@ -154,10 +144,7 @@ fn onImpact(world: *ecs.World, result: State.Result, elapsed: f32) void {
         barTime[target.index] = 2 + fadeTime;
     }
     if (!settings.showDamagePopup) return;
-    spawn.damagePopup(world, anchor, .{
-        .change = target.hpChange,
-        .elapsed = elapsed,
-    });
+    spawn.damagePopup(world, anchor, target.hpChange, elapsed);
 }
 
 // 结算已写入真实 HP，命中前只有目标需要回显旧值。
@@ -290,28 +277,25 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
 }
 
 pub fn drawPopups(world: *const ecs.World) void {
-    var query = world.queryBy(DamagePopup, .{component.Position}, .{});
+    const components = .{ DamagePopup, component.Position, spawn.Offset };
+    var query = world.queryBy(zhu.Timer, components, .{});
     while (query.next()) |row| {
-        drawPopup(row.get(component.Position), row.get(DamagePopup));
+        const popup, const anchor, const offset = row.gets(components);
+        drawPopup(anchor.add(offset.value), popup, row.get(zhu.Timer));
     }
 }
 
-fn drawPopup(anchor: component.Position, popup: DamagePopup) void {
-    const elapsed = popup.elapsed;
+fn drawPopup(pos: Vector2, popup: DamagePopup, timer: zhu.Timer) void {
     const heal = popup.change > 0;
-    const duration = popup.duration();
-    const t = elapsed / duration;
-    const rise: f32 = if (heal) 28 else 36;
+    const t = timer.progress();
     const fade: f32 = if (heal) 0.60 else 0.65;
     const alpha = zhu.Progress.range(fade, 1, t).ease(.smoothstep).mix(1, 0);
     const peak: f32 = if (heal) 1.14 else 1.24;
     const scale = zhu.sampleKeys(f32, &.{
         .{ .at = 0, .value = 0.78 },
         .{ .at = 0.12, .value = peak, .ease = .smoothstep },
-        .{ .at = duration, .value = 1, .ease = .smoothstep },
-    }, elapsed);
-    const offset = zhu.Progress.init(t).ease(.cubeOut).scale(rise);
-    const pos = anchor.addY(-52 - offset);
+        .{ .at = timer.duration, .value = 1, .ease = .smoothstep },
+    }, timer.elapsed);
     const color = if (heal) Color.rgb(77, 255, 107) else Color.rgb(255, 46, 41);
     const option: zhu.text.Option = .{
         .anchor = .center,
