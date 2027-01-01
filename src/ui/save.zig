@@ -1,4 +1,3 @@
-const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
 
@@ -95,15 +94,12 @@ fn slotLabel(buffer: []u8, summary: save.Summary) []const u8 {
         return zhu.i18n.format(buffer, .@"save_slot.status.day", args);
     }
 
-    const nanos = @as(i96, summary.timestamp) * std.time.ns_per_s;
-    const date = zhu.localTime(.fromNanoseconds(nanos));
+    const date = zhu.localTimeSeconds(summary.timestamp);
     var time: [16]u8 = undefined;
     const fmt = "{d:0>2}-{d:0>2}-{d:0>2} {d:0>2}:{d:0>2}";
     const year = @abs(@mod(date.year, 100));
-    const timestamp = zhu.format(&time, fmt, .{
-        year,            @abs(date.month),  @abs(date.day),
-        @abs(date.hour), @abs(date.minute),
-    });
+    const parts = .{ year, date.month, date.day, date.hour, date.minute };
+    const timestamp = zhu.format(&time, fmt, parts);
     const key = Name.@"save_slot.status.day_with_timestamp";
     const args = .{ .day = summary.day, .timestamp = timestamp };
     return zhu.i18n.format(buffer, key, args);
