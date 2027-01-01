@@ -14,11 +14,7 @@ const farm = component.farm;
 const SolidRange = component.map.SolidRange;
 const AnimatedTile = struct { vertex: usize, animator: zhu.SheetAnimator };
 
-const Soil = struct {
-    rules: *const tiled.WangSet,
-    set: *const tiled.TileSet,
-    image: zhu.Image,
-};
+const Soil = struct { rules: *const tiled.WangSet, sheet: zhu.Sheet };
 
 const TileObject = struct {
     const Kind = enum { crop, product, chest };
@@ -84,10 +80,9 @@ pub fn bindSoil(self: *Map, sets: []const tiled.TileSet) void {
     std.debug.assert(self.soil == null);
     for (sets) |*set| {
         const rules = set.getWangSet("soil") orelse continue;
-        std.debug.assert(set.columns != 0);
-        const image = zhu.Image.fromRef(.{ .id = set.image }) orelse
-            zhu.panic("missing soil image {} in atlas", .{set.image});
-        self.soil = .{ .rules = rules, .set = set, .image = image };
+        const sheet = set.getSheet() orelse
+            zhu.panic("missing soil sheet for tileSet {}", .{set.id});
+        self.soil = .{ .rules = rules, .sheet = sheet };
         return;
     }
     @panic("soil terrain rules are missing from maps/tileSet");
@@ -110,9 +105,7 @@ pub fn updateGround(self: *Map, arena: Allocator) void {
         const layers: usize = if (ground == .wet) 2 else 1;
         for (0..layers) |layer| {
             const id = groundTileId(self, index, layer == 1);
-            const offset = soil.set.tileOffset(id);
-            const image = soil.image.sub(.init(offset, soil.set.tileSize));
-            const vertex = zhu.Vertex.fromImage(position, image);
+            const vertex = zhu.Vertex.fromImage(position, soil.sheet.get(id));
             self.groundVertexes.append(arena, vertex) catch zhu.oom();
         }
     }
@@ -138,7 +131,8 @@ pub fn drawSolid(self: *const Map) void {
 
 pub fn drawGround(self: *const Map) void {
     std.debug.assert(!self.groundDirty);
-    zhu.batch.drawVertices(self.soil.?.image, self.groundVertexes.items, .{});
+    const image = self.soil.?.sheet.image;
+    zhu.batch.drawVertices(image, self.groundVertexes.items, .{});
 }
 
 pub fn drawFront(self: *const Map) void {
@@ -156,7 +150,7 @@ pub fn clearProduct(self: *Map, index: usize, solid: ?SolidRange) void {
     const entity = self.tiles[index].get(.product).?;
     if (solid) |range| {
         const areas = self.areas.items[range.start..][0..range.count];
-        for (areas) |*area| area.* = .init(.zero, .zero);
+        @memset(areas, .zero);
     }
     for (self.tiles) |*tile| {
         if (tile.get(.product) == entity) tile.object = null;
