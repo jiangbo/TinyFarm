@@ -540,9 +540,7 @@ const bagPage = struct {
                 pending = null;
                 // 只把菜单外的槽位右键交回背包，避免取消快捷栏激活。
                 const pos = zhu.mouse.pos;
-                if (bounds.contains(pos)) return true;
-                return bag.view.bag.hitSlot(pos) == null and
-                    bag.view.bar.hitSlot(pos) == null;
+                return bounds.contains(pos) or bag.view.hitSlot(pos) == null;
             }
             if (zhu.action.takePressed(.inventory)) {
                 pending = null;
