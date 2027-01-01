@@ -207,14 +207,8 @@ fn refresh(inv: *const Inventory, requested: u32) void {
 pub fn update(world: *ecs.World) ?widget.Close {
     if (zhu.action.released(.cancel)) return .close;
     const inv = world.getResourcePtr(Inventory);
-    const input: widget.Nav = .{
-        .left = zhu.action.pressed(.left),
-        .right = zhu.action.pressed(.right),
-        .up = zhu.action.pressed(.up),
-        .down = zhu.action.pressed(.down),
-    };
-    const nav = input.focus(focus);
-    const confirm = widget.Nav.triggered(.confirm, .press);
+    const input = widget.Nav.read(.press);
+    const nav = input.directions().focus(focus);
 
     const mode = view.mode.update(origin, .{
         .nav = nav.get(.mode).horizontal(),
@@ -246,7 +240,7 @@ pub fn update(world: *ecs.World) ?widget.Close {
     }
 
     const action = view.actions.update(origin, .{
-        .nav = .{ .confirm = confirm },
+        .nav = .{ .confirm = input.confirm },
     });
     if (action.event) |event| {
         switch (event) {
@@ -263,24 +257,24 @@ pub fn update(world: *ecs.World) ?widget.Close {
 
     const before = focus;
     switch (focus) {
-        .mode => if (input.down or confirm) {
+        .mode => if (input.down or input.confirm) {
             focus = .category;
         },
         .category => {
             if (input.up) focus = .mode;
-            if (input.down or confirm) {
+            if (input.down or input.confirm) {
                 focus = if (view.list.selected == null) .leave else .list;
             }
         },
         .list => {
             if (input.left) focus = .category;
             if (input.right) focus = .quantity;
-            if (confirm) focus = .trade;
+            if (input.confirm) focus = .trade;
         },
         .quantity => {
             if (input.up) focus = .list;
-            if (input.down or confirm) focus = .trade;
-            if (input.left != input.right) adjust(inv, input.right);
+            if (input.down or input.confirm) focus = .trade;
+            if (input.left or input.right) adjust(inv, input.right);
         },
         .trade => {
             if (input.up) focus = .quantity;
