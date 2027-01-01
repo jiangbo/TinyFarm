@@ -78,7 +78,7 @@ fn updateMenu() Request {
 }
 
 fn updateDebug() void {
-    const bounds = zhu.Rect.init(menu.position, menu.panel.size);
+    const bounds = menu.panel.rect(menu.position);
     const outside = zhu.camera.windowRect().exclude(bounds);
     if (!debugClick.update(outside, .{})) return;
     const elapsed = zhu.time.laptime(&lastDebugTap);

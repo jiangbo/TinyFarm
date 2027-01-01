@@ -714,7 +714,7 @@ fn drawTurnOrder(state: *const State) void {
         if (turn.side == .enemy) {
             const badge = style.badge;
             badge.draw(origin);
-            const center = origin.add(badge.position).add(badge.size.scale(0.5));
+            const center = badge.rect(origin).center();
             style.number.drawFmt("{d}", .{turn.index + 1}, center);
         }
         pos = pos.addX(style.step);

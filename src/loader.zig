@@ -200,7 +200,7 @@ fn parseLayers(ctx: *const Context) void {
     var foundFrontLayer = false;
     for (ctx.source.layers) |*layer| switch (layer.type) {
         .tile => parseTileLayer(ctx, layer),
-        .image => parseImageLayer(ctx, layer),
+        .image => addImage(ctx, layer.offset, layer.getImage().?),
         .object => {
             if (!foundFrontLayer and layer.isNamed("main")) {
                 const start = ctx.loaded.vertexes.items.len;
@@ -230,7 +230,7 @@ fn parseTileLayer(ctx: *const Context, layer: *const tiled.Layer) void {
     for (layer.data, 0..) |globalId, index| {
         if (globalId == 0) continue; // 0 表示空瓦片，跳过
 
-        std.debug.assert(globalId & 0xF0000000 == 0);
+        std.debug.assert(!tiled.hasGidFlags(globalId));
         if (rockLayer) {
             loadRockTile(ctx, globalId, index);
             continue;
@@ -332,12 +332,6 @@ fn loadFlags(ctx: *const Context, index: usize, names: []const u8) void {
     }
 }
 
-fn parseImageLayer(ctx: *const Context, layer: *const tiled.Layer) void {
-    const image = zhu.Image.fromRef(.{ .id = layer.image }).?
-        .sub(.init(.zero, .xy(layer.width, layer.height)));
-    addImage(ctx, layer.offset, image);
-}
-
 fn addImage(ctx: *const Context, position: zhu.Vector2, image: zhu.Image) void {
     const vertex = zhu.Vertex.fromImage(position, image);
     ctx.loaded.vertexes.append(ctx.gpa, vertex) catch zhu.oom();
@@ -345,7 +339,7 @@ fn addImage(ctx: *const Context, position: zhu.Vector2, image: zhu.Image) void {
 
 fn parseObjectLayer(ctx: *const Context, layer: *const tiled.Layer) void {
     std.debug.assert(layer.visible);
-    for (layer.objects) |object| std.debug.assert(object.gid & 0xF0000000 == 0);
+    for (layer.objects) |object| std.debug.assert(!tiled.hasGidFlags(object.gid));
     if (layer.isNamed("collider")) {
         for (layer.objects) |object| {
             addSolidRect(ctx, object.rect());

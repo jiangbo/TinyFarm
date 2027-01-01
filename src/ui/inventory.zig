@@ -535,7 +535,7 @@ const bagPage = struct {
 
         fn update(world: *ecs.World) bool {
             const stack = pending orelse return false;
-            const bounds = Rect.init(menu.position, menu.panel.size);
+            const bounds = menu.panel.rect(menu.position);
             if (zhu.key.pressed(.MOUSE_RIGHT)) {
                 pending = null;
                 // 只把菜单外的槽位右键交回背包，避免取消快捷栏激活。

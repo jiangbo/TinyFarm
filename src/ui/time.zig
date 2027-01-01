@@ -52,8 +52,6 @@ pub fn draw(world: *const World) void {
     const dayArgs = .{ .day = clock.day };
     zhu.text.drawI18nNamed(.@"hud.day", dayArgs, dayRect.center(), option);
 
-    var buffer: [16]u8 = undefined;
     const args = .{ clock.hour, @as(u8, @intFromFloat(clock.minute)) };
-    const timeText = zhu.format(&buffer, "{d:0>2}:{d:0>2}", args);
-    zhu.text.draw(timeText, timeRect.center(), option);
+    zhu.text.drawFmt("{d:0>2}:{d:0>2}", args, timeRect.center(), option);
 }
