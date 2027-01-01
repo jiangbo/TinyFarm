@@ -176,7 +176,6 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();
     for (0..state.enemyTroop.count()) |i| {
-        animation.updateBar(i, delta, isTarget(.enemy, i));
         if (animation.hp(&state, .enemy, i) > 0) monsterFrames[i] = frame;
     }
     for (0..state.unitCount(.party)) |i| {
@@ -321,15 +320,10 @@ pub fn draw() void {
     drawLayer(ground, 1);
     drawLayer(backdrop, 0.4);
 
-    const count = state.unitCount(.enemy);
-    for (0..count) |i| drawUnit(.enemy, i);
+    for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     effect.draw();
-    for (0..count) |i| {
-        const pos = animation.position(&world, .enemy, i);
-        const top = pos.addY(monster.offset.y);
-        animation.drawBar(&state, i, top, isTarget(.enemy, i));
-    }
+    animation.drawHealthBars(&world, &state, monster.offset.y);
     animation.drawPopups(&world);
     menu.draw(&state);
     switch (state.outcome) {

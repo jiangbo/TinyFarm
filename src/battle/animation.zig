@@ -65,13 +65,10 @@ const Timeline = struct {
 };
 
 var current: ?Timeline = null;
-// 血条在动作结束后仍可继续显示，选中目标时保持不透明。
-var barTime: [spawn.maxMonsters]f32 = @splat(0);
 const fadeTime = 0.35;
 
 pub fn enter() void {
     current = null;
-    barTime = @splat(0);
 }
 
 pub fn active() bool {
@@ -102,13 +99,7 @@ pub fn begin(world: *const ecs.World, state: *const State, result: State.Result)
     current = .{ .timing = timing, .result = result, .forward = forward };
 }
 
-pub fn updateBar(index: usize, delta: f32, selected: bool) void {
-    if (!settings.showEnemyHpBar) return;
-    const time = &barTime[index];
-    time.* = @max(0, time.* - delta);
-    if (selected) time.* = @max(time.*, fadeTime);
-}
-
+// 血条在动作结束后仍可继续显示，选中目标时保持不透明。
 pub fn updateHealthBar(world: *ecs.World, delta: f32) void {
     const target = world.current(spawn.Targeted);
     if (target) |entity| _ = spawn.healthBar(world, entity);
@@ -174,9 +165,6 @@ fn onImpact(world: *ecs.World, result: State.Result, elapsed: f32) void {
     const anchor = world.get(entity, component.Position);
     effect.play(result, anchor, elapsed);
     if (target.hpChange == 0) return;
-    if (settings.showEnemyHpBar and target.side == .enemy) {
-        barTime[target.index] = 2 + fadeTime;
-    }
     if (spawn.healthBar(world, entity)) |bar| bar.remaining = 2 + fadeTime;
     if (!settings.showDamagePopup) return;
     spawn.damagePopup(world, anchor, target.hpChange, elapsed);
@@ -278,37 +266,44 @@ pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
     return result;
 }
 
-pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) void {
-    if (!settings.showEnemyHpBar) return;
-    if (!selected and barTime[index] <= 0) return;
-    const alpha = if (selected) 1 else @min(1, barTime[index] / fadeTime);
+pub fn drawHealthBars(world: *const ecs.World, state: *const State, offsetY: f32) void {
+    const units = world.getResourcePtr(spawn.Units);
+    const enemies = units.enemies[0..state.unitCount(.enemy)];
+    const target = world.current(spawn.Targeted);
     const maxHp: f32 = @floatFromInt(state.enemyTroop.enemy().stats.mhp);
-    const value: f32 = @floatFromInt(hp(state, .enemy, index));
-    var ratio = value / maxHp;
-    if (current) |timeline| {
-        const sinceHit = timeline.elapsed - timeline.timing.impact;
-        if (sinceHit >= 0) {
-            if (timeline.targetFor(.enemy, index)) |target| {
-                const change: f32 = @floatFromInt(target.hpChange);
-                const previous = ratio - change / maxHp;
-                const step = sinceHit / settings.animationSpeed() * 10;
-                ratio = zhu.approach(previous, ratio, step);
-            }
-        }
+    for (enemies, 0..) |entity, index| {
+        const bar = world.get(entity, ?spawn.HealthBar) orelse continue;
+        const alpha = @min(1, bar.remaining / fadeTime);
+        const top = world.get(entity, component.Position).addY(offsetY);
+        const rect = zhu.Rect.init(top.add(.xy(-16, -5)), .xy(32, 5));
+        var border = Color.rgba(5, 8, 10, 217);
+        if (entity == target) border = .rgb(255, 235, 122);
+        zhu.batch.drawShape(rect, .{ .color = border.scaleAlpha(alpha) });
+
+        var fill = rect.pad(.all(1));
+        const background = Color.rgba(5, 6, 8, 158);
+        zhu.batch.drawShape(fill, .{ .color = background.scaleAlpha(alpha) });
+        const ratio = healthRatio(state, index, maxHp);
+        if (ratio <= 0) continue;
+        fill.size.x *= ratio;
+        var color = Color.rgb(56, 219, 82);
+        if (ratio <= 0.5) color = .rgb(250, 199, 56);
+        if (ratio <= 0.25) color = .rgb(242, 46, 36);
+        zhu.batch.drawShape(fill, .{ .color = color.scaleAlpha(alpha) });
     }
-    const rect = zhu.Rect.init(top.add(.xy(-16, -5)), .xy(32, 5));
-    var border = Color.rgba(5, 8, 10, 217);
-    if (selected) border = .rgb(255, 235, 122);
-    zhu.batch.drawShape(rect, .{ .color = border.scaleAlpha(alpha) });
-    var fill = rect.pad(.all(1));
-    const background = Color.rgba(5, 6, 8, 158);
-    zhu.batch.drawShape(fill, .{ .color = background.scaleAlpha(alpha) });
-    if (ratio <= 0) return;
-    fill.size.x *= ratio;
-    var color = Color.rgb(56, 219, 82);
-    if (ratio <= 0.5) color = .rgb(250, 199, 56);
-    if (ratio <= 0.25) color = .rgb(242, 46, 36);
-    zhu.batch.drawShape(fill, .{ .color = color.scaleAlpha(alpha) });
+}
+
+fn healthRatio(state: *const State, index: usize, maxHp: f32) f32 {
+    const value: f32 = @floatFromInt(hp(state, .enemy, index));
+    const ratio = value / maxHp;
+    const timeline = current orelse return ratio;
+    const sinceHit = timeline.elapsed - timeline.timing.impact;
+    if (sinceHit < 0) return ratio;
+    const target = timeline.targetFor(.enemy, index) orelse return ratio;
+    const change: f32 = @floatFromInt(target.hpChange);
+    const previous = ratio - change / maxHp;
+    const step = sinceHit / settings.animationSpeed() * 10;
+    return zhu.approach(previous, ratio, step);
 }
 
 pub fn drawPopups(world: *const ecs.World) void {
