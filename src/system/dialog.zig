@@ -4,7 +4,6 @@ const ecs = @import("ecs");
 const component = @import("../component.zig");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
-const npc = @import("../npc.zig");
 
 const World = ecs.World;
 const Entity = ecs.Entity;
@@ -34,10 +33,72 @@ fn inRange(world: *World, target: Entity) bool {
 }
 
 fn startDialog(world: *World, target: Entity) void {
-    const dialog = npc.interact(world, target) orelse return;
+    const dialog = createDialog(world, target) orelse return;
     world.add(target, dialog);
     facePlayer(world, target);
     world.setCurrent(target, Dialog);
+}
+
+fn createDialog(world: *const World, target: Entity) ?Dialog {
+    const npc = world.get(target, ?component.actor.Npc) orelse return null;
+    if (world.get(target, ?component.actor.Quest)) |id| return questDialog(world, id);
+
+    var dialog: Dialog = .{ .lines = npc.dialog };
+    if (world.get(target, ?component.actor.Shop)) |id| {
+        const shop = selectShop(world, id);
+        dialog.onFinish = .{ .shop = shop };
+        dialog.lines = switch (shop) {
+            .@"shop.village.general.night" => &.{.@"dialogue.merchant.night"},
+            .@"shop.village.general.post_slime_cleanup" => &.{
+                .@"dialogue.merchant.post_quest",
+            },
+            else => npc.dialog,
+        };
+    }
+    if (world.get(target, ?component.actor.Recruit)) |id| {
+        if (!world.getResourcePtr(resource.Party).isRecruited(id)) {
+            dialog.onFinish = .{ .recruit = id };
+        }
+    }
+    if (dialog.lines.len == 0) return null;
+    return dialog;
+}
+
+fn questDialog(world: *const World, id: component.actor.Quest) Dialog {
+    const quest = config.Quest.get(id);
+    const entry = world.getResourcePtr(resource.Quest).get(id);
+    return switch (entry.status) {
+        .available => .{
+            .lines = quest.dialog.offer,
+            .onFinish = .{ .offer = id },
+        },
+        .active => .{
+            .lines = quest.dialog.inProgress,
+            .progress = .{
+                .current = entry.progress,
+                .required = switch (quest.objective) {
+                    .defeat => |target| target.count,
+                },
+            },
+        },
+        .ready => .{
+            .lines = quest.dialog.ready,
+            .onFinish = .{ .turnIn = id },
+        },
+        .completed => .{ .lines = quest.dialog.completed },
+    };
+}
+
+fn selectShop(world: *const World, base: component.actor.Shop) component.actor.Shop {
+    if (base != .@"shop.village.general") return base;
+
+    const quests = world.getResourcePtr(resource.Quest);
+    if (quests.status(.@"quest.village.goblin_cleanup") == .completed) {
+        return .@"shop.village.general.post_slime_cleanup";
+    }
+    const clock = world.getResource(resource.Clock);
+    if (clock.isNight()) return .@"shop.village.general.night";
+    return .@"shop.village.general.day";
 }
 
 fn facePlayer(world: *const World, target: Entity) void {
