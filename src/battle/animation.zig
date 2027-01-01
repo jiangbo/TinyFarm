@@ -172,7 +172,7 @@ fn onImpact(world: *ecs.World, result: State.Result, elapsed: f32) void {
 
 // 结算已写入真实 HP，命中前只有目标需要回显旧值。
 pub fn hp(state: *const State, side: spawn.Side, index: usize) i32 {
-    const value = state.hp(side, index);
+    const value = state.vitals(side, index).hp;
     const timeline = current orelse return value;
     if (timeline.elapsed >= timeline.timing.impact) return value;
     const target = timeline.targetFor(side, index) orelse return value;
@@ -270,7 +270,6 @@ pub fn drawHealthBars(world: *const ecs.World, state: *const State) void {
     const units = world.getResourcePtr(spawn.Units);
     const enemies = units.enemies[0..state.unitCount(.enemy)];
     const target = world.current(spawn.Targeted);
-    const maxHp: f32 = @floatFromInt(state.enemyTroop.enemy().stats.mhp);
     for (enemies, 0..) |entity, index| {
         const bar = world.get(entity, ?spawn.HealthBar) orelse continue;
         const alpha = @min(1, bar.remaining / fadeTime);
@@ -284,7 +283,7 @@ pub fn drawHealthBars(world: *const ecs.World, state: *const State) void {
         var fill = rect.pad(.all(1));
         const background = Color.rgba(5, 6, 8, 158);
         zhu.batch.drawShape(fill, .{ .color = background.scaleAlpha(alpha) });
-        const ratio = healthRatio(state, index, maxHp);
+        const ratio = healthRatio(state, index);
         if (ratio <= 0) continue;
         fill.size.x *= ratio;
         var color = Color.rgb(56, 219, 82);
@@ -294,7 +293,8 @@ pub fn drawHealthBars(world: *const ecs.World, state: *const State) void {
     }
 }
 
-fn healthRatio(state: *const State, index: usize, maxHp: f32) f32 {
+fn healthRatio(state: *const State, index: usize) f32 {
+    const maxHp: f32 = @floatFromInt(state.stats(.enemy, index).mhp);
     const value: f32 = @floatFromInt(hp(state, .enemy, index));
     const ratio = value / maxHp;
     const timeline = current orelse return ratio;

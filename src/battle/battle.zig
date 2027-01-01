@@ -51,7 +51,7 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     std.debug.assert(world.stats().alive == 0);
     clearColor = sceneWorld.getResourcePtr(resource.Map).clearColor();
     const troop = spawn.enter(&world, sceneWorld, enemy);
-    state = State.init(sceneWorld, troop);
+    state = State.init(&world, sceneWorld, troop);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
 

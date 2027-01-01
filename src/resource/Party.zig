@@ -102,24 +102,13 @@ pub fn member(self: *const Self, id: ActorId) Member {
     return self.record.members.get(id);
 }
 
-pub fn takeDamage(self: *Self, id: ActorId, damage: i32) void {
-    std.debug.assert(damage >= 0);
+pub fn setVitals(self: *Self, id: ActorId, hp: i32, mp: i32) void {
+    const stats = self.status.get(id).stats;
+    std.debug.assert(hp >= 0 and hp <= stats.mhp);
+    std.debug.assert(mp >= 0 and mp <= stats.mmp);
     const target = self.record.members.getPtr(id);
-    target.hp = @max(0, target.hp - damage);
-}
-
-pub fn recoverHp(self: *Self, id: ActorId, amount: i32) void {
-    std.debug.assert(amount >= 0);
-    const target = self.record.members.getPtr(id);
-    target.hp = @min(self.status.get(id).stats.mhp, target.hp + amount);
-}
-
-pub fn spendMp(self: *Self, id: ActorId, cost: i32) bool {
-    std.debug.assert(cost >= 0);
-    const actor = self.record.members.getPtr(id);
-    if (actor.mp < cost) return false;
-    actor.mp -= cost;
-    return true;
+    target.hp = hp;
+    target.mp = mp;
 }
 
 pub fn restPercent(hours: u8) u8 {

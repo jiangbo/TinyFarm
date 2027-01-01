@@ -10,7 +10,7 @@ const Side = spawn.Side;
 const World = ecs.World;
 const Troop = config.Troop;
 const Skill = config.Skill;
-const Statuses = std.EnumSet(Skill.Status);
+const Vitals = spawn.Vitals;
 const Party = resource.Party;
 const ActorId = Party.ActorId;
 const Avatar = resource.Avatar;
@@ -113,13 +113,8 @@ const Turn = struct {
     }
 };
 
+world: *const World,
 enemyTroop: Troop,
-monsters: [spawn.maxMonsters]struct {
-    hp: i32,
-    mp: i32,
-    statuses: Statuses = .{},
-} = undefined,
-partyStatuses: [Party.maxSlots]Statuses = @splat(.{}),
 avatar: Avatar,
 party: *Party,
 inventory: *Inventory,
@@ -129,35 +124,25 @@ round: u32 = 1,
 guarding: std.EnumSet(ActorId) = .{},
 outcome: Outcome = .ongoing,
 
-pub fn init(world: *const World, troop: Troop) Self {
-    const party = world.getResourcePtr(Party);
-    const active = party.activeMembers();
+pub fn init(world: *const World, sceneWorld: *const World, troop: Troop) Self {
     var self: Self = .{
+        .world = world,
         .enemyTroop = troop,
-        .avatar = world.getResource(Avatar),
-        .party = party,
-        .inventory = world.getResourcePtr(Inventory),
+        .avatar = sceneWorld.getResource(Avatar),
+        .party = sceneWorld.getResourcePtr(Party),
+        .inventory = sceneWorld.getResourcePtr(Inventory),
     };
-    for (active, 0..) |id, i| {
-        const memberStats = party.status.get(id).stats;
-        self.turnOrder[i] = .{
-            .side = .party,
-            .index = i,
-            .agi = memberStats.agi,
-        };
-    }
 
     // 先填入队员再填入敌人，稳定排序使同敏捷单位保持入场顺序。
-    const enemyStats = troop.enemy().stats;
-    for (0..troop.count()) |i| {
-        self.monsters[i] = .{ .hp = enemyStats.mhp, .mp = enemyStats.mmp };
-        self.turnOrder[active.len + i] = .{
-            .side = .enemy,
-            .index = i,
-            .agi = @max(1, enemyStats.agi),
-        };
+    var count: usize = 0;
+    for ([_]Side{ .party, .enemy }) |side| {
+        for (0..self.unitCount(side)) |i| {
+            const agi = self.stats(side, i).agi;
+            self.turnOrder[count] = .{ .side = side, .index = i, .agi = @max(1, agi) };
+            count += 1;
+        }
     }
-    const turns = self.turnOrder[0 .. active.len + troop.count()];
+    const turns = self.turnOrder[0..count];
     std.mem.sort(Turn, turns, {}, Turn.faster);
     const first = self.selectTurn(0);
     self.outcome = first;
@@ -177,11 +162,16 @@ pub fn unitCount(self: *const Self, side: Side) usize {
     };
 }
 
-pub fn hp(self: *const Self, side: Side, index: usize) i32 {
-    return switch (side) {
-        .enemy => self.monsters[index].hp,
-        .party => self.party.member(self.party.activeMembers()[index]).hp,
-    };
+fn entity(self: *const Self, side: Side, index: usize) ecs.Entity {
+    return self.world.getResourcePtr(spawn.Units).get(side, index);
+}
+
+pub fn vitals(self: *const Self, side: Side, index: usize) *Vitals {
+    return self.world.getPtr(self.entity(side, index), Vitals);
+}
+
+pub fn stats(self: *const Self, side: Side, index: usize) config.Stats {
+    return self.world.get(self.entity(side, index), config.Stats);
 }
 
 // 同一次遍历检查双方存活情况，优先选择起点之后的单位。
@@ -190,7 +180,7 @@ fn selectTurn(self: *const Self, start: usize) NextTurn {
     var next: ?usize = null;
     var alive: std.EnumSet(Side) = .{};
     for (self.order(), 0..) |turn, i| {
-        if (self.hp(turn.side, turn.index) <= 0) continue;
+        if (self.vitals(turn.side, turn.index).hp <= 0) continue;
         alive.insert(turn.side);
         if (first == null) first = i;
         if (i >= start and next == null) next = i;
@@ -224,12 +214,13 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         },
     };
     if (target.index >= self.unitCount(target.side)) return null;
-    const before = self.hp(target.side, target.index);
+    const dest = self.vitals(target.side, target.index);
+    const before = dest.hp;
     if (before <= 0) return null;
     switch (action) {
         .attack => {
             const damage = @max(1, self.stats(actor.side, actor.index).atk);
-            self.dealDamage(target.side, target.index, damage);
+            self.dealDamage(&target, damage);
         },
         .skill => |skill| {
             if (!self.useSkill(skill.id, &target)) return null;
@@ -238,12 +229,12 @@ pub fn resolve(self: *Self, action: Action) ?Result {
             const use = config.Item.get(item.id).battleUse orelse return null;
             std.debug.assert(use.scope == .oneAlly);
             if (!self.inventory.use(item.id, 1)) return null;
-            const member = self.party.activeMembers()[target.index];
-            self.party.recoverHp(member, @intCast(use.recoverHp));
+            const maxHp = self.stats(target.side, target.index).mhp;
+            dest.recoverHp(@intCast(use.recoverHp), maxHp);
         },
         .guard, .escape => unreachable,
     }
-    target.hpChange = self.hp(target.side, target.index) - before;
+    target.hpChange = dest.hp - before;
     return .{
         .action = action,
         .target = target,
@@ -254,7 +245,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
 pub fn enemyAction(self: *const Self) Action {
     const turn = self.turnOrder[self.currentTurn];
     std.debug.assert(turn.side == .enemy);
-    const mp = self.monsters[turn.index].mp;
+    const mp = self.vitals(turn.side, turn.index).mp;
     var best: ?config.Enemy.Action = null;
     for (self.enemyTroop.enemy().actions) |action| {
         const skill = Skill.get(action.skill);
@@ -265,8 +256,8 @@ pub fn enemyAction(self: *const Self) Action {
 
     var targets: [Party.maxSlots]usize = undefined;
     var count: usize = 0;
-    for (self.party.activeMembers(), 0..) |id, i| {
-        if (self.party.member(id).hp <= 0) continue;
+    for (0..self.unitCount(.party)) |i| {
+        if (self.vitals(.party, i).hp <= 0) continue;
         targets[count] = i;
         count += 1;
     }
@@ -277,69 +268,41 @@ pub fn enemyAction(self: *const Self) Action {
     return .{ .attack = target };
 }
 
-fn dealDamage(self: *Self, side: Side, target: usize, damage: i32) void {
+fn dealDamage(self: *Self, target: *const Result.Target, damage: i32) void {
     if (damage <= 0) return;
-    if (side == .enemy) {
-        const monster = &self.monsters[target];
-        monster.hp = @max(0, monster.hp - damage);
-        return;
-    }
-    const id = self.party.activeMembers()[target];
     var amount = damage;
-    if (self.guarding.contains(id)) amount = @max(1, @divTrunc(damage, 2));
-    self.party.takeDamage(id, amount);
-}
-
-fn stats(self: *const Self, side: Side, index: usize) config.Stats {
-    return switch (side) {
-        .party => self.party.status.get(self.party.activeMembers()[index]).stats,
-        .enemy => self.enemyTroop.enemy().stats,
-    };
+    if (target.side == .party) {
+        const id = self.party.activeMembers()[target.index];
+        if (self.guarding.contains(id)) amount = @max(1, @divTrunc(damage, 2));
+    }
+    const dest = self.vitals(target.side, target.index);
+    dest.hp = @max(0, dest.hp - amount);
 }
 
 fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
     const actor = self.turnOrder[self.currentTurn];
     const skill = Skill.get(id);
-    const side = result.side;
-    const target = result.index;
-    if (self.actingMemberId()) |member| {
-        if (!self.party.spendMp(member, skill.mpCost)) return false;
-    } else {
-        const monster = &self.monsters[actor.index];
-        if (monster.mp < skill.mpCost) return false;
-        monster.mp -= skill.mpCost;
-    }
+    const caster = self.vitals(actor.side, actor.index);
+    std.debug.assert(skill.mpCost >= 0);
+    if (caster.mp < skill.mpCost) return false;
+    caster.mp -= skill.mpCost;
 
     const source = self.stats(actor.side, actor.index);
-    const dest = self.stats(side, target);
+    const dest = self.stats(result.side, result.index);
     switch (skill.effect) {
-        .physical => self.dealDamage(side, target, source.atk * 4 - dest.def * 2),
+        .physical => self.dealDamage(result, source.atk * 4 - dest.def * 2),
         .magical => |bonus| {
             const damage = source.mat * 3 + bonus - dest.mdf * 2;
-            self.dealDamage(side, target, damage);
+            self.dealDamage(result, damage);
         },
         .heal => {
-            const amount = source.mat * 2 + 40;
-            switch (side) {
-                .party => {
-                    const member = self.party.activeMembers()[target];
-                    self.party.recoverHp(member, amount);
-                },
-                .enemy => {
-                    const monster = &self.monsters[target];
-                    monster.hp = @min(dest.mhp, monster.hp + amount);
-                },
-            }
+            const target = self.vitals(result.side, result.index);
+            target.recoverHp(source.mat * 2 + 40, dest.mhp);
         },
         .none => {},
     }
     if (skill.addStatus) |effect| {
         if (zhu.random.intMost(u8, 1, 100) <= effect.chancePercent) {
-            const statuses = switch (side) {
-                .party => &self.partyStatuses[target],
-                .enemy => &self.monsters[target].statuses,
-            };
-            statuses.insert(effect.status);
             result.addedStatus = effect.status;
         }
     }
@@ -349,18 +312,25 @@ fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
 pub fn finishAction(self: *Self, result: Result) void {
     std.debug.assert(self.outcome == .ongoing);
     self.outcome = result.next;
-    if (result.next != .ongoing) return;
     const previous = self.currentTurn;
-    self.currentTurn = result.next.ongoing;
+    switch (result.next) {
+        .ongoing => |next| self.currentTurn = next,
+        .defeat => return, // 复活时回满 HP 和 MP。
+        .victory, .escaped => {
+            // 胜利时须在预览升级前写回战斗消耗。
+            const components = .{ ActorId, Vitals };
+            var query = self.world.query(components);
+            while (query.next()) |row| {
+                const id, const member = row.gets(components);
+                self.party.setVitals(id, member.hp, member.mp);
+            }
+            return;
+        },
+    }
     if (self.currentTurn > previous) return;
 
     self.round += 1;
     self.guarding = .{};
-    // 教程按最短持续轮数结算，眩晕和中毒都在下一轮开始时解除。
-    self.partyStatuses = @splat(.{});
-    for (self.monsters[0..self.enemyTroop.count()]) |*monster| {
-        monster.statuses = .{};
-    }
 }
 
 pub fn actingMemberId(self: *const Self) ?ActorId {

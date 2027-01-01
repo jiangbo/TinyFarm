@@ -403,7 +403,7 @@ const targetMenu = struct {
         };
         const count = state.unitCount(side);
         buttons.grid.count = count;
-        for (0..count) |i| buttons.setDisabled(i, state.hp(side, i) <= 0);
+        for (0..count) |i| buttons.setDisabled(i, state.vitals(side, i).hp <= 0);
 
         const previous = cursors.get(state.actingMemberId().?).target;
         var selected: ?usize = null;
@@ -439,14 +439,8 @@ const targetMenu = struct {
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
-                const maxHp = switch (side) {
-                    .enemy => state.enemyTroop.enemy().stats.mhp,
-                    .party => blk: {
-                        const id = state.party.activeMembers()[i];
-                        break :blk state.party.status.get(id).stats.mhp;
-                    },
-                };
-                const hp = state.hp(side, i);
+                const maxHp = state.stats(side, i).mhp;
+                const hp = state.vitals(side, i).hp;
                 row.value.drawFmt("{d}/{d}", .{ hp, maxHp }, row.origin);
             }
         }
@@ -458,7 +452,8 @@ const skillMenu = struct {
 
     fn enter(state: *const State) void {
         const actor = state.actingMemberId().?;
-        const mp = state.party.member(actor).mp;
+        const turn = state.order()[state.currentTurn];
+        const mp = state.vitals(turn.side, turn.index).mp;
         const skills = config.Actor.get(actor).skills;
         buttons.grid.count = skills.len;
         for (skills, 0..) |id, i| {
@@ -665,7 +660,7 @@ const log = struct {
                 .amount = target.hpChange,
             });
         }
-        if (state.hp(target.side, target.index) == 0) {
+        if (state.vitals(target.side, target.index).hp == 0) {
             add(style.system, .@"battle.log.defeated", .{ .target = name });
         } else if (target.addedStatus) |status| {
             const label = zhu.i18n.get(switch (status) {
@@ -734,7 +729,7 @@ const koOpacity = 0.5;
 fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
     const id = state.party.activeMembers()[index];
     const style = layout.party;
-    const member = state.party.member(id);
+    const member = state.vitals(.party, index);
     const hp = animation.hp(state, .party, index);
     const ko = hp <= 0;
     var pos = base;
@@ -760,7 +755,7 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
 
     const portrait = style.portrait.offset(pos);
     zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
-    const stats = state.party.status.get(id).stats;
+    const stats = state.stats(.party, index);
     drawStat(pos, style.hp, hp, stats.mhp, ko);
     drawStat(pos, style.mp, member.mp, stats.mmp, ko);
 }

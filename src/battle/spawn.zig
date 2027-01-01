@@ -78,6 +78,16 @@ pub const Sprite = struct {
     }
 };
 
+pub const Vitals = struct {
+    hp: i32,
+    mp: i32,
+
+    pub fn recoverHp(self: *Vitals, amount: i32, maxHp: i32) void {
+        std.debug.assert(amount >= 0);
+        self.hp = @min(maxHp, self.hp + amount);
+    }
+};
+
 pub const HealthBar = struct {
     remaining: f32 = 0,
 };
@@ -159,7 +169,10 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     const members = party.activeMembers();
     for (members, 0..) |id, i| {
         const pos = position(.party, i, members.len);
-        units.party[i] = world.spawn(.{ id, pos, Sprite.member(id) });
+        const member = party.member(id);
+        const vitals: Vitals = .{ .hp = member.hp, .mp = member.mp };
+        const stats = party.status.get(id).stats;
+        units.party[i] = world.spawn(.{ id, pos, Sprite.member(id), vitals, stats });
     }
 
     const troop = sceneWorld.get(enemy, component.map.Encounter).troop;
@@ -169,13 +182,16 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     actor.facing = .right;
     const offset = sceneWorld.get(enemy, component.render.Sprite).offset;
     var sprite = Sprite.init(actor, actor.animation(), offset);
-    sprite.shadowOffset = troop.enemy().visual.shadowOffset;
+    const monster = troop.enemy();
+    sprite.shadowOffset = monster.visual.shadowOffset;
 
     const enemyId = troop.enemyId();
+    const stats = monster.stats;
+    const vitals: Vitals = .{ .hp = stats.mhp, .mp = stats.mmp };
     const count = troop.count();
     for (0..count) |i| {
         const pos = position(.enemy, i, count);
-        units.enemies[i] = world.spawn(.{ enemyId, pos, sprite });
+        units.enemies[i] = world.spawn(.{ enemyId, pos, sprite, vitals, stats });
     }
     world.addResource(units);
     return troop;
