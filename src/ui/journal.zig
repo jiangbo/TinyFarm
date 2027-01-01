@@ -157,8 +157,7 @@ pub const map = struct {
             const icon = zhu.image(iconStyle.image);
             const color = iconStyle.color;
             const intensity = zhu.ease.cubeOut(self.highlight);
-            zhu.batch.drawImage(icon, self.rect.min, .{
-                .size = self.rect.size,
+            zhu.batch.drawImageRect(icon, self.rect, .{
                 .color = color,
                 .colorAdd = color.withAlpha(style.highlightAlpha * intensity),
             });

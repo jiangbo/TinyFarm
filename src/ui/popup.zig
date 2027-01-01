@@ -237,9 +237,7 @@ pub const recruit = struct {
 
         const portrait = view.portrait.offset(origin);
         if (actor.portrait) |image| {
-            zhu.batch.drawImage(zhu.image(image), portrait.min, .{
-                .size = portrait.size,
-            });
+            zhu.batch.drawImageRect(zhu.image(image), portrait, .{});
         } else {
             const avatar = world.getResourcePtr(resource.Avatar);
             avatar.drawPortrait(portrait.min, portrait.size.x);

@@ -661,9 +661,7 @@ const partyPanel = struct {
         const actor = config.Actor.get(id);
         const portrait = style.portrait.offset(pos);
         if (actor.portrait) |image| {
-            zhu.batch.drawImage(zhu.image(image), portrait.min, .{
-                .size = portrait.size,
-            });
+            zhu.batch.drawImageRect(zhu.image(image), portrait, .{});
         } else avatar.drawPortrait(portrait.min, portrait.size.x);
 
         style.name.drawText(avatar.memberName(id), pos);
@@ -868,11 +866,10 @@ const equipmentPage = struct {
         if (item) |kind| {
             const icon = rect.place(.all(style.iconSize), .center);
             const image = zhu.image(config.Item.get(kind).icon);
-            zhu.batch.drawImage(image, icon.min, .{ .size = icon.size });
+            zhu.batch.drawImageRect(image, icon, .{});
         } else {
             const hint = rect.place(.all(style.hintSize), .center);
-            zhu.batch.drawImage(zhu.image(hints.get(part)), hint.min, .{
-                .size = hint.size,
+            zhu.batch.drawImageRect(zhu.image(hints.get(part)), hint, .{
                 .color = zhu.Color.white.scaleAlpha(0.3),
             });
         }
@@ -930,7 +927,7 @@ const equipmentPage = struct {
             zhu.batch.drawRectBorder(rect, .{ .color = border });
             const item = config.Item.get(inv.bag.get(slots[i]).?.item);
             const icon = style.rowIcon.offset(rect.min);
-            zhu.batch.drawImage(zhu.image(item.icon), icon.min, .{ .size = icon.size });
+            zhu.batch.drawImageRect(zhu.image(item.icon), icon, .{});
             style.item.drawI18n(item.name, rect.min);
             var buffer: [160]u8 = undefined;
             const delta = deltaText(&buffer, item.equipment.?.bonuses, base);

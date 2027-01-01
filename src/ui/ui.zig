@@ -137,9 +137,7 @@ fn drawDialog(world: *const ecs.World, entity: ecs.Entity) void {
     if (npc.portrait) |portrait| {
         const frame = zhu.Rect.init(origin.addXY(left, 10), .all(72));
         zhu.batch.drawNine(portraitFrame, frame, .{});
-        zhu.batch.drawImage(zhu.image(portrait), frame.min.addXY(8, 8), .{
-            .size = .all(56),
-        });
+        zhu.batch.drawImageRect(zhu.image(portrait), frame.pad(.all(8)), .{});
         left += frame.size.x + 10;
     }
 
