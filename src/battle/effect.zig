@@ -94,22 +94,6 @@ const Instance = struct {
         const rest = self.particles[config.particles.capacity()..];
         const unused = self.emitters[self.group.emitters.len..];
         self.plumes = .init(rest, unused, rng.int(u64), config.plumes);
-        const count = self.group.emitters.len + self.plumes.emitters.len;
-        for (self.emitters[0..count]) |*emitter| {
-            emitter.options.additive = true;
-            switch (emitter.options.visual) {
-                .image => |*image| image.filter = .linear,
-                .frames => |*ref| ref.frames.filter = .linear,
-                else => unreachable,
-            }
-        }
-        if (kind == .thunder) {
-            // 前两层是冲击波和火花。四道闪电各取一帧，末层播放完整序列。
-            for (self.group.emitters[2..6], 0..) |*bolt, i| {
-                const frames = bolt.options.visual.frames.frames;
-                bolt.options.visual = .{ .image = frames.get(@intCast(i)) };
-            }
-        }
         if (kind == .heal) {
             for (&self.ribbons) |*origin| {
                 const angle = rng.float(f32) * std.math.tau;
@@ -167,7 +151,9 @@ fn healFade(remaining: f32) f32 {
 
 fn drawHealStars(stars: *const Emitter) void {
     // 两张图共用图集，在同一粒子上绘制星光和光晕，回收换位不影响配对。
-    const glow = zhu.image(.@"battle/particle").withFilter(.linear);
+    var image = stars.options.visual.image;
+    if (stars.options.filter) |filter| image.filter = filter;
+    const glow = zhu.image(.@"battle/particle").withFilter(image.filter);
     const starColor = zhu.Color.rgba(136, 255, 140, 128);
     const glowColor = zhu.Color.rgba(75, 255, 125, 64);
     for (stars.buffer[0..stars.count]) |star| {
@@ -179,11 +165,11 @@ fn drawHealStars(stars: *const Emitter) void {
         const velocity = rng.float(f32) - 0.5;
         const age = star.age * 60;
         const scale = initial + age * velocity;
-        zhu.batch.drawImage(stars.options.visual.image, star.position, .{
+        zhu.batch.drawImage(image, star.position, .{
             .anchor = .center,
             .size = .all(0.1 * @abs(scale)),
             .color = starColor.scaleAlpha(healFade(star.life * 60 - age)),
-            .additive = true,
+            .additive = stars.options.additive,
             .snap = .none,
         });
 
@@ -195,7 +181,7 @@ fn drawHealStars(stars: *const Emitter) void {
             .anchor = .center,
             .size = .all(0.1 * @abs(halo)),
             .color = glowColor.scaleAlpha(healFade(life - age)),
-            .additive = true,
+            .additive = stars.options.additive,
             .snap = .none,
         });
     }

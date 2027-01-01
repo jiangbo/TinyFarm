@@ -12,6 +12,8 @@
                     .interval = 0.03333333333,
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/particle" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.25, .max = 0.25 },
                         .speed = .{ .min = 22, .max = 55 },
                         .size = .{ .x = 3.85, .y = 0.68 },
@@ -41,6 +43,8 @@
                     .interval = 0.01666666667,
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/particle" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.15, .max = 0.15 },
                         .speed = .{ .min = 9, .max = 24 },
                         .size = .{ .x = 3.3, .y = 0.69 },
@@ -69,6 +73,8 @@
                     .interval = 0.03333333333,
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/particle" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.3, .max = 0.3 },
                         .speed = .{ .min = 5, .max = 13 },
                         .size = .{ .x = 1, .y = 1 },
@@ -108,6 +114,8 @@
                     .offset = .{ .x = 0, .y = 4.05 },
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/fog" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.4166666667, .max = 0.5833333333 },
                         .speed = .{ .min = 1, .max = 3.6 },
                         .size = .{ .x = 1, .y = 1 },
@@ -141,6 +149,8 @@
                     .offset = .{ .x = 0, .y = 4.05 },
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/fog" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.4166666667, .max = 0.5833333333 },
                         .speed = .{ .min = 1, .max = 3.6 },
                         .size = .{ .x = 1, .y = 1 },
@@ -174,6 +184,8 @@
                     .offset = .{ .x = 0, .y = 4.6 },
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/particle" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.08333333333, .max = 0.08333333333 },
                         .speed = .{ .min = 22, .max = 54 },
                         .size = .{ .x = 0.5, .y = 0.5 },
@@ -197,6 +209,8 @@
                     .interval = 0.01666666667,
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/fog" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.4166666667, .max = 0.5833333333 },
                         .speed = .{ .min = 5.2, .max = 5.2 },
                         .size = .{ .x = 1, .y = 1 },
@@ -227,6 +241,8 @@
                     .interval = 0.01666666667,
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/fog" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.5, .max = 0.6666666667 },
                         .speed = .{ .min = 5.2, .max = 5.2 },
                         .size = .{ .x = 1, .y = 1 },
@@ -264,6 +280,8 @@
                     .offset = .{ .x = 0, .y = 0.8 },
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/shock" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.1666666667, .max = 0.1666666667 },
                         .speed = .{ .min = 0, .max = 0 },
                         .size = .{ .x = 32, .y = 32 },
@@ -289,6 +307,8 @@
                     .offset = .{ .x = 0, .y = 0.8 },
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/particle" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.1666666667, .max = 0.1666666667 },
                         .speed = .{ .min = 14, .max = 48 },
                         .size = .{ .x = 2.95, .y = 0.31 },
@@ -316,7 +336,16 @@
                     .interval = 0.1333333333,
                     .offset = .{ .x = 0, .y = -9.2 },
                     .options = .{
-                        .visual = .{ .frames = .{ .name = .@"battle/bolt" } },
+                        .visual = .{
+                            .ref = .{
+                                .frame = .{
+                                    .frames = .{ .name = .@"battle/bolt" },
+                                    .index = 0,
+                                },
+                            },
+                        },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.08333333333, .max = 0.08333333333 },
                         .speed = .{ .min = 0, .max = 0 },
                         .size = .{ .x = 20, .y = 4 },
@@ -337,7 +366,16 @@
                     .interval = 0.1333333333,
                     .offset = .{ .x = 0, .y = -9.2 },
                     .options = .{
-                        .visual = .{ .frames = .{ .name = .@"battle/bolt" } },
+                        .visual = .{
+                            .ref = .{
+                                .frame = .{
+                                    .frames = .{ .name = .@"battle/bolt" },
+                                    .index = 1,
+                                },
+                            },
+                        },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.08333333333, .max = 0.08333333333 },
                         .speed = .{ .min = 0, .max = 0 },
                         .size = .{ .x = 20, .y = 4.6 },
@@ -358,7 +396,16 @@
                     .interval = 0.1333333333,
                     .offset = .{ .x = 0, .y = -9.2 },
                     .options = .{
-                        .visual = .{ .frames = .{ .name = .@"battle/bolt" } },
+                        .visual = .{
+                            .ref = .{
+                                .frame = .{
+                                    .frames = .{ .name = .@"battle/bolt" },
+                                    .index = 2,
+                                },
+                            },
+                        },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.08333333333, .max = 0.08333333333 },
                         .speed = .{ .min = 0, .max = 0 },
                         .size = .{ .x = 20, .y = 5.2 },
@@ -379,7 +426,16 @@
                     .interval = 0.1333333333,
                     .offset = .{ .x = 0, .y = -9.2 },
                     .options = .{
-                        .visual = .{ .frames = .{ .name = .@"battle/bolt" } },
+                        .visual = .{
+                            .ref = .{
+                                .frame = .{
+                                    .frames = .{ .name = .@"battle/bolt" },
+                                    .index = 3,
+                                },
+                            },
+                        },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.08333333333, .max = 0.08333333333 },
                         .speed = .{ .min = 0, .max = 0 },
                         .size = .{ .x = 20, .y = 5.8 },
@@ -401,6 +457,8 @@
                     .offset = .{ .x = 0, .y = -9.2 },
                     .options = .{
                         .visual = .{ .frames = .{ .name = .@"battle/bolt" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.1333333333, .max = 0.1333333333 },
                         .speed = .{ .min = 0, .max = 0 },
                         .size = .{ .x = 20, .y = 5.4 },
@@ -427,6 +485,8 @@
                     .burst = 120,
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/particle" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.4166666667, .max = 0.4166666667 },
                         .speed = .{ .min = 30, .max = 39 },
                         .size = .{ .x = 8, .y = 0.53 },
@@ -467,6 +527,8 @@
                     .offset = .{ .x = 0, .y = 3 },
                     .options = .{
                         .visual = .{ .ref = .{ .name = .@"battle/star" } },
+                        .filter = .linear,
+                        .additive = true,
                         .life = .{ .min = 0.9666666667, .max = 1.033333333 },
                         .speed = .{ .min = 11, .max = 13 },
                         .area = .{
