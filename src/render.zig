@@ -68,10 +68,10 @@ pub fn draw(world: *const World) void {
 
     const clearColor = current.clearColor();
     zhu.batch.useTarget(clearColor, .{ .target = &canvas });
-    current.drawBack(.{});
+    current.drawBack();
     current.drawGround();
     drawSprites(world);
-    current.drawFront(.{});
+    current.drawFront();
     drawTarget(world, current.grid.cellSize());
     zhu.batch.drawCamera(lightCanvas.image, .zero, .window, .{});
     drawEmissive(world);

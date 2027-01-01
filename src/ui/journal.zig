@@ -175,15 +175,15 @@ pub const map = struct {
     var selected: usize = 0;
     var frame: Rect = undefined;
     var preview: Rect = undefined;
-    var scale: f32 = undefined;
+    var camera: zhu.Camera = undefined;
 
     pub fn open(world: *World, origin: Vector) void {
         frame = style.frame.offset(origin);
         const area = world.getResourcePtr(resource.Map);
         const size = area.grid.size();
-        const ratio = frame.size.div(size);
-        scale = @min(ratio.x, ratio.y);
-        preview = frame.place(size.scale(scale), .all(0.5));
+        preview = frame.fit(size, .center);
+        const scale = preview.size.x / size.x;
+        camera = .windowScale(preview.min, .all(scale));
 
         world.clear(MarkerView);
         const quests = world.getResourcePtr(resource.Quest);
@@ -235,9 +235,11 @@ pub const map = struct {
 
     fn markerRect(position: Vector) Rect {
         const size = Vector.all(style.markerSize);
-        const point = preview.min.add(position.scale(scale));
+        const point = camera.toWindow(position);
         const pos = point.sub(size.mul(.xy(0.5, 1)));
-        return .init(pos.clamp(frame.min, frame.max().sub(size)).round(), size);
+        var marker = Rect.init(pos, size).clamp(frame);
+        marker.min = marker.min.round();
+        return marker;
     }
 
     fn pointed(rect: Rect) bool {
@@ -313,20 +315,21 @@ pub const map = struct {
     }
 
     fn drawPreview(world: *const World, area: *const resource.Map) void {
-        const old = zhu.batch.useScissor(preview);
-        defer _ = zhu.batch.useScissor(old);
+        const clip = zhu.batch.clipRect(preview) orelse return;
+        const previousClip = zhu.batch.useScissor(clip);
+        defer _ = zhu.batch.useScissor(previousClip);
+        const previousCamera = zhu.batch.useCamera(camera);
+        defer _ = zhu.batch.useCamera(previousCamera);
+
         if (area.props.backgroundColor) |color| {
-            zhu.batch.drawShape(preview, .{ .color = color });
+            const bounds = Rect.init(.zero, area.grid.size());
+            zhu.batch.drawShape(bounds, .{ .color = color });
         }
 
-        const transform: zhu.batch.ModifyOption = .{
-            .offset = preview.min,
-            .scale = scale,
-        };
         // 学校的背景和前景是图片层，预览只显示阻挡瓦片。
-        if (area.id == .school) return area.drawSolid(transform);
-        area.drawBack(transform);
-        area.drawSolid(transform);
+        if (area.id == .school) return area.drawSolid();
+        area.drawBack();
+        area.drawSolid();
 
         const render = component.render;
         const visible = .{ component.Position, Sprite, Preview };
@@ -334,15 +337,13 @@ pub const map = struct {
         while (query.next()) |row| {
             const sprite = row.get(Sprite);
             const position = row.get(component.Position).add(sprite.offset);
-            const size = sprite.size orelse sprite.image.size;
-            const pos = preview.min.add(position.scale(scale));
-            zhu.batch.drawImage(sprite.image, pos, .{
-                .size = size.scale(scale),
+            zhu.batch.drawImage(sprite.image, position, .{
+                .size = sprite.size,
                 .color = row.get(render.Render).color,
                 .flip = .{ .x = sprite.flip },
             });
         }
-        area.drawFront(transform);
+        area.drawFront();
     }
 };
 

@@ -127,25 +127,23 @@ pub fn advanceAnimations(self: *Map, delta: f32) void {
     }
 }
 
-pub fn drawBack(self: *const Map, options: zhu.batch.ModifyOption) void {
+pub fn drawBack(self: *const Map) void {
     const back = self.vertexes.items[0..self.frontStart];
-    if (back.len != 0) zhu.batch.drawVertices(mapImage, back, options);
+    zhu.batch.drawVertices(mapImage, back, .{});
 }
 
-pub fn drawSolid(self: *const Map, options: zhu.batch.ModifyOption) void {
-    const solid = self.solidVertexes.items;
-    if (solid.len != 0) zhu.batch.drawVertices(mapImage, solid, options);
+pub fn drawSolid(self: *const Map) void {
+    zhu.batch.drawVertices(mapImage, self.solidVertexes.items, .{});
 }
 
 pub fn drawGround(self: *const Map) void {
     std.debug.assert(!self.groundDirty);
-    if (self.groundVertexes.items.len == 0) return;
     zhu.batch.drawVertices(self.soil.?.image, self.groundVertexes.items, .{});
 }
 
-pub fn drawFront(self: *const Map, options: zhu.batch.ModifyOption) void {
+pub fn drawFront(self: *const Map) void {
     const front = self.vertexes.items[self.frontStart..];
-    if (front.len != 0) zhu.batch.drawVertices(mapImage, front, options);
+    zhu.batch.drawVertices(mapImage, front, .{});
 }
 
 pub fn getTile(self: *const Map, position: zhu.Vector2) ?*Tile {
