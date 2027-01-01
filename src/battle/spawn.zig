@@ -37,11 +37,17 @@ pub const Units = struct {
     }
 };
 
-pub const Offset = struct { value: zhu.Vector2 = .zero };
-pub const Alpha = struct { value: f32 = 1 };
-pub const Scale = struct { value: f32 = 1 };
+pub const Visual = struct {
+    offset: zhu.Vector2 = .zero,
+    alpha: f32 = 1,
+    scale: f32 = 1,
+};
 
-pub const DamagePopup = struct { change: i32 };
+pub const DamagePopup = struct {
+    buffer: [12]u8,
+    len: u8,
+    color: zhu.Color,
+};
 
 const PopupMotion = struct {
     duration: f32,
@@ -79,15 +85,20 @@ const PopupMotion = struct {
 };
 
 pub fn damagePopup(world: *World, anchor: Position, change: i32, elapsed: f32) void {
-    const motion = if (change > 0) PopupMotion.heal else PopupMotion.damage;
+    const heal = change > 0;
+    const motion = if (heal) PopupMotion.heal else PopupMotion.damage;
     const timer: zhu.Timer = .{ .duration = motion.duration, .elapsed = elapsed };
     if (!timer.isRunning()) return;
 
-    const popup = DamagePopup{ .change = change };
+    var popup: DamagePopup = undefined;
+    const prefix = if (heal) "+" else "";
+    const text = zhu.format(&popup.buffer, "{s}{d}", .{ prefix, @abs(change) });
+    popup.len = @intCast(text.len);
+    popup.color = if (heal) .rgb(77, 255, 107) else .rgb(255, 46, 41);
     _ = world.spawn(.{
         anchor,      timer,       popup,
         motion.move, motion.fade, motion.zoom,
-        Offset{},    Alpha{},     Scale{},
+        Visual{},
     });
 }
 

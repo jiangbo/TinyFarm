@@ -110,26 +110,26 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
 }
 
 pub fn updateMoves(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Offset });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Visual });
     while (query.next()) |row| {
         const timer, const move = row.gets(.{ zhu.Timer, zhu.motion.Move });
-        row.getPtr(spawn.Offset).value = move.sample(timer.progress());
+        row.getPtr(spawn.Visual).offset = move.sample(timer.progress());
     }
 }
 
 pub fn updateFades(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, spawn.Alpha });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, spawn.Visual });
     while (query.next()) |row| {
         const timer, const fade = row.gets(.{ zhu.Timer, zhu.motion.Fade });
-        row.getPtr(spawn.Alpha).value = fade.sample(timer.progress());
+        row.getPtr(spawn.Visual).alpha = fade.sample(timer.progress());
     }
 }
 
 pub fn updateZooms(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, spawn.Scale });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, spawn.Visual });
     while (query.next()) |row| {
         const timer, const zoom = row.gets(.{ zhu.Timer, zhu.motion.Zoom });
-        row.getPtr(spawn.Scale).value = zoom.sample(timer.progress());
+        row.getPtr(spawn.Visual).scale = zoom.sample(timer.progress());
     }
 }
 
@@ -293,33 +293,17 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
 }
 
 pub fn drawPopups(world: *const ecs.World) void {
-    const components = .{
-        DamagePopup, component.Position, spawn.Offset, spawn.Alpha, spawn.Scale,
-    };
+    const components = .{ DamagePopup, component.Position, spawn.Visual };
     var query = world.queryBy(zhu.Timer, components, .{});
     while (query.next()) |row| {
-        const anchor = row.get(component.Position);
-        const pos = anchor.add(row.get(spawn.Offset).value);
-        const alpha = row.get(spawn.Alpha).value;
-        const scale = row.get(spawn.Scale).value;
-        drawPopup(pos, row.get(DamagePopup), alpha, scale);
-    }
-}
-
-fn drawPopup(pos: Vector2, popup: DamagePopup, alpha: f32, scale: f32) void {
-    const heal = popup.change > 0;
-    const color = if (heal) Color.rgb(77, 255, 107) else Color.rgb(255, 46, 41);
-    const option: zhu.text.Option = .{
-        .anchor = .center,
-        .color = color.scaleAlpha(alpha),
-        .scale = zhu.text.sizeToScale(20).scale(scale),
-        .shadow = .{ .color = .rgba(5, 5, 8, 199) },
-    };
-    const amount = @abs(popup.change);
-    if (heal) {
-        zhu.text.drawFmt("+{d}", .{amount}, pos, option);
-    } else {
-        zhu.text.drawFmt("{d}", .{amount}, pos, option);
+        const popup, const anchor, const visual = row.gets(components);
+        const pos = anchor.add(visual.offset);
+        zhu.text.draw(popup.buffer[0..popup.len], pos, .{
+            .anchor = .center,
+            .color = popup.color.scaleAlpha(visual.alpha),
+            .scale = zhu.text.sizeToScale(20).scale(visual.scale),
+            .shadow = .{ .color = .rgba(5, 5, 8, 199) },
+        });
     }
 }
 
