@@ -64,16 +64,12 @@ const Timeline = struct {
     }
 };
 
-// 3 倍速下最短的道具动作耗时 0.46 / 3 秒，飘字最多保留 0.85 秒。
-var popups: [6]DamagePopup = undefined;
-var popupCount: usize = 0;
 var current: ?Timeline = null;
 // 血条在动作结束后仍可继续显示，选中目标时保持不透明。
 var barTime: [spawn.maxMonsters]f32 = @splat(0);
 const fadeTime = 0.35;
 
 pub fn enter() void {
-    popupCount = 0;
     current = null;
     barTime = @splat(0);
 }
@@ -113,17 +109,26 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
     if (selected) time.* = @max(time.*, fadeTime);
 }
 
-// 只在动作结束的那一帧交回行动结果。
-pub fn update(world: *const ecs.World, delta: f32) ?State.Result {
-    var live: usize = 0;
-    for (popups[0..popupCount]) |*popup| {
+pub fn updatePopups(world: *ecs.World, delta: f32) void {
+    var removed = false;
+    var query = world.query(.{DamagePopup}).reverse();
+    while (query.next()) |row| {
+        const popup = row.getPtr(DamagePopup);
         popup.elapsed += delta;
-        if (popup.elapsed >= popup.duration()) continue;
-        popups[live] = popup.*;
-        live += 1;
+        if (popup.elapsed < popup.duration()) continue;
+        world.destroyEntity(row.entity);
+        removed = true;
     }
-    popupCount = live;
+    // 交换删除会打乱绘制顺序，让新飘字始终盖在旧飘字上。
+    if (removed) world.sort(DamagePopup, {}, olderFirst);
+}
 
+fn olderFirst(_: void, a: DamagePopup, b: DamagePopup) bool {
+    return a.elapsed > b.elapsed;
+}
+
+// 只在动作结束的那一帧交回行动结果。
+pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     const timeline = if (current) |*value| value else return null;
     const speed = settings.animationSpeed();
     const impact = timeline.timing.impact;
@@ -140,7 +145,7 @@ pub fn update(world: *const ecs.World, delta: f32) ?State.Result {
     return result;
 }
 
-fn onImpact(world: *const ecs.World, result: State.Result, elapsed: f32) void {
+fn onImpact(world: *ecs.World, result: State.Result, elapsed: f32) void {
     const target = result.target orelse return;
     const anchor = position(world, target.side, target.index);
     effect.play(result, anchor, elapsed);
@@ -149,14 +154,10 @@ fn onImpact(world: *const ecs.World, result: State.Result, elapsed: f32) void {
         barTime[target.index] = 2 + fadeTime;
     }
     if (!settings.showDamagePopup) return;
-    const popup: DamagePopup = .{
-        .anchor = anchor,
+    spawn.damagePopup(world, anchor, .{
         .change = target.hpChange,
         .elapsed = elapsed,
-    };
-    if (elapsed >= popup.duration()) return;
-    popups[popupCount] = popup;
-    popupCount += 1;
+    });
 }
 
 // 结算已写入真实 HP，命中前只有目标需要回显旧值。
@@ -288,11 +289,14 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
     zhu.batch.drawShape(fill, .{ .color = color.scaleAlpha(alpha) });
 }
 
-pub fn drawPopups() void {
-    for (popups[0..popupCount]) |popup| drawPopup(popup);
+pub fn drawPopups(world: *const ecs.World) void {
+    var query = world.queryBy(DamagePopup, .{component.Position}, .{});
+    while (query.next()) |row| {
+        drawPopup(row.get(component.Position), row.get(DamagePopup));
+    }
 }
 
-fn drawPopup(popup: DamagePopup) void {
+fn drawPopup(anchor: component.Position, popup: DamagePopup) void {
     const elapsed = popup.elapsed;
     const heal = popup.change > 0;
     const duration = popup.duration();
@@ -307,7 +311,7 @@ fn drawPopup(popup: DamagePopup) void {
         .{ .at = duration, .value = 1, .ease = .smoothstep },
     }, elapsed);
     const offset = zhu.Progress.init(t).ease(.cubeOut).scale(rise);
-    const pos = popup.anchor.addY(-52 - offset);
+    const pos = anchor.addY(-52 - offset);
     const color = if (heal) Color.rgb(77, 255, 107) else Color.rgb(255, 46, 41);
     const option: zhu.text.Option = .{
         .anchor = .center,

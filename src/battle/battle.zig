@@ -148,6 +148,7 @@ fn beginTurn() void {
 
 pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     effect.update(delta);
+    animation.updatePopups(&world, delta);
     const finished = animation.update(&world, delta);
     _ = monster.animator.update(delta);
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
@@ -307,7 +308,7 @@ pub fn draw() void {
         const top = pos.addY(monster.offset.y);
         animation.drawBar(&state, i, top, menu.isTarget(.enemy, i));
     }
-    animation.drawPopups();
+    animation.drawPopups(&world);
     menu.draw(&state);
     switch (state.outcome) {
         .victory => menu.victory.draw(&state, &rewards),

@@ -38,7 +38,6 @@ pub const Units = struct {
 };
 
 pub const DamagePopup = struct {
-    anchor: zhu.Vector2,
     change: i32,
     elapsed: f32,
 
@@ -46,6 +45,11 @@ pub const DamagePopup = struct {
         return if (self.change > 0) 0.75 else 0.85;
     }
 };
+
+pub fn damagePopup(world: *World, anchor: Position, popup: DamagePopup) void {
+    if (popup.elapsed >= popup.duration()) return;
+    _ = world.spawn(.{ anchor, popup });
+}
 
 pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.Troop {
     var units: Units = undefined;
