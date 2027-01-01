@@ -1,6 +1,7 @@
 const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
+const config = @import("../config.zig");
 const component = @import("../component.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
@@ -52,15 +53,16 @@ const Timing = struct {
 };
 
 const Timeline = struct {
+    actor: ecs.Entity,
+    target: ?ecs.Entity,
     timing: Timing,
     result: State.Result,
     forward: Vector2,
     elapsed: f32 = 0,
 
-    fn targetFor(self: Timeline, side: spawn.Side, index: usize) ?State.Result.Target {
-        const target = self.result.target orelse return null;
-        if (target.side != side or target.index != index) return null;
-        return target;
+    fn targetFor(self: *const Timeline, entity: ecs.Entity) ?State.Result.Target {
+        if (self.target != entity) return null;
+        return self.result.target;
     }
 };
 
@@ -80,14 +82,18 @@ pub fn nextTurn() ?State.NextTurn {
     return timeline.result.next;
 }
 
-pub fn begin(world: *const ecs.World, state: *const State, result: State.Result) void {
-    const actor = state.order()[state.currentTurn];
+pub fn begin(state: *const State, result: State.Result) void {
+    const turn = state.order()[state.currentTurn];
+    const actor = state.entity(turn.side, turn.index);
     const timing = Timing.forAction(result.action);
-    var forward = Vector2.xy(if (actor.side == .party) -14 else 14, 0);
-    if (result.target) |target| {
-        if (target.side != actor.side or target.index != actor.index) {
-            const from = position(world, actor.side, actor.index);
-            const delta = position(world, target.side, target.index).sub(from);
+    var target: ?ecs.Entity = null;
+    var forward = Vector2.xy(if (turn.side == .party) -14 else 14, 0);
+    if (result.target) |dest| {
+        const entity = state.entity(dest.side, dest.index);
+        target = entity;
+        if (entity != actor) {
+            const from = state.world.get(actor, component.Position);
+            const delta = state.world.get(entity, component.Position).sub(from);
             const distance = delta.length();
             var step: f32 = 14;
             if (timing.motion == .attack) {
@@ -96,7 +102,13 @@ pub fn begin(world: *const ecs.World, state: *const State, result: State.Result)
             forward = delta.scale(step / distance);
         }
     }
-    current = .{ .timing = timing, .result = result, .forward = forward };
+    current = .{
+        .actor = actor,
+        .target = target,
+        .timing = timing,
+        .result = result,
+        .forward = forward,
+    };
 }
 
 // 血条在动作结束后仍可继续显示，选中目标时保持不透明。
@@ -150,7 +162,7 @@ pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     if (before < impact and timeline.elapsed >= impact) {
         // 命中后的粒子、飘字和血条都按实际时间播放。
         const elapsed = (timeline.elapsed - impact) / speed;
-        onImpact(world, timeline.result, elapsed);
+        onImpact(world, timeline, elapsed);
     }
     if (timeline.elapsed < timeline.timing.duration) return null;
     const result = timeline.result;
@@ -158,24 +170,22 @@ pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     return result;
 }
 
-fn onImpact(world: *ecs.World, result: State.Result, elapsed: f32) void {
-    const target = result.target orelse return;
-    const units = world.getResourcePtr(spawn.Units);
-    const entity = units.get(target.side, target.index);
+fn onImpact(world: *ecs.World, timeline: *const Timeline, elapsed: f32) void {
+    const entity = timeline.target orelse return;
     const anchor = world.get(entity, component.Position);
-    effect.play(result, anchor, elapsed);
-    if (target.hpChange == 0) return;
+    effect.play(timeline.result, anchor, elapsed);
+    const change = timeline.result.target.?.hpChange;
+    if (change == 0) return;
     if (spawn.healthBar(world, entity)) |bar| bar.remaining = 2 + fadeTime;
     if (!settings.showDamagePopup) return;
-    spawn.damagePopup(world, anchor, target.hpChange, elapsed);
+    spawn.damagePopup(world, anchor, change, elapsed);
 }
 
 // 结算已写入真实 HP，命中前只有目标需要回显旧值。
-pub fn hp(state: *const State, side: spawn.Side, index: usize) i32 {
-    const value = state.vitals(side, index).hp;
+pub fn hp(entity: ecs.Entity, value: i32) i32 {
     const timeline = current orelse return value;
     if (timeline.elapsed >= timeline.timing.impact) return value;
-    const target = timeline.targetFor(side, index) orelse return value;
+    const target = timeline.targetFor(entity) orelse return value;
     return value - target.hpChange;
 }
 
@@ -232,16 +242,13 @@ const Pose = struct {
     }
 };
 
-pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
+pub fn pose(entity: ecs.Entity, alive: bool) Pose {
     var result: Pose = .{};
     var fall = zhu.motion.Progress.init(1);
     var flash = false;
     if (current) |timeline| {
-        const actor = state.order()[state.currentTurn];
-        if (actor.side == side and actor.index == index) {
-            result.move(timeline);
-        }
-        if (timeline.targetFor(side, index)) |target| {
+        if (timeline.actor == entity) result.move(timeline);
+        if (timeline.targetFor(entity)) |target| {
             const timing = timeline.timing;
             const t = (timeline.elapsed - timing.impact) / 0.30;
             const hit = target.hpChange < 0 or target.addedStatus != null;
@@ -255,7 +262,7 @@ pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
                 .ease(.smoothstep);
         }
     }
-    if (hp(state, side, index) <= 0) {
+    if (!alive) {
         result.offset.y += fall.scale(10);
         result.option.radian = fall.scale(pi / 2.0);
         const base = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
@@ -266,24 +273,27 @@ pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
     return result;
 }
 
-pub fn drawHealthBars(world: *const ecs.World, state: *const State) void {
-    const units = world.getResourcePtr(spawn.Units);
-    const enemies = units.enemies[0..state.unitCount(.enemy)];
+pub fn drawHealthBars(world: *const ecs.World) void {
     const target = world.current(spawn.Targeted);
-    for (enemies, 0..) |entity, index| {
-        const bar = world.get(entity, ?spawn.HealthBar) orelse continue;
+    var query = world.query(.{
+        spawn.HealthBar, component.Position, spawn.Sprite, spawn.Vitals, config.Stats,
+    });
+    while (query.next()) |row| {
+        const bar = row.get(spawn.HealthBar);
         const alpha = @min(1, bar.remaining / fadeTime);
-        const sprite = world.getPtr(entity, spawn.Sprite);
-        const top = world.get(entity, component.Position).addY(sprite.offset.y);
+        const sprite = row.getPtr(spawn.Sprite);
+        const top = row.get(component.Position).addY(sprite.offset.y);
         const rect = zhu.Rect.init(top.add(.xy(-16, -5)), .xy(32, 5));
         var border = Color.rgba(5, 8, 10, 217);
-        if (entity == target) border = .rgb(255, 235, 122);
+        if (row.entity == target) border = .rgb(255, 235, 122);
         zhu.batch.drawShape(rect, .{ .color = border.scaleAlpha(alpha) });
 
         var fill = rect.pad(.all(1));
         const background = Color.rgba(5, 6, 8, 158);
         zhu.batch.drawShape(fill, .{ .color = background.scaleAlpha(alpha) });
-        const ratio = healthRatio(state, index);
+        const value = row.get(spawn.Vitals).hp;
+        const maxHp = row.getPtr(config.Stats).mhp;
+        const ratio = healthRatio(row.entity, value, maxHp);
         if (ratio <= 0) continue;
         fill.size.x *= ratio;
         var color = Color.rgb(56, 219, 82);
@@ -293,14 +303,14 @@ pub fn drawHealthBars(world: *const ecs.World, state: *const State) void {
     }
 }
 
-fn healthRatio(state: *const State, index: usize) f32 {
-    const maxHp: f32 = @floatFromInt(state.stats(.enemy, index).mhp);
-    const value: f32 = @floatFromInt(hp(state, .enemy, index));
+fn healthRatio(entity: ecs.Entity, currentHp: i32, maximum: i32) f32 {
+    const maxHp: f32 = @floatFromInt(maximum);
+    const value: f32 = @floatFromInt(hp(entity, currentHp));
     const ratio = value / maxHp;
     const timeline = current orelse return ratio;
     const sinceHit = timeline.elapsed - timeline.timing.impact;
     if (sinceHit < 0) return ratio;
-    const target = timeline.targetFor(.enemy, index) orelse return ratio;
+    const target = timeline.targetFor(entity) orelse return ratio;
     const change: f32 = @floatFromInt(target.hpChange);
     const previous = ratio - change / maxHp;
     const step = sinceHit / settings.animationSpeed() * 10;
@@ -320,9 +330,4 @@ pub fn drawPopups(world: *const ecs.World) void {
             .shadow = .{ .color = .rgba(5, 5, 8, 199) },
         });
     }
-}
-
-fn position(world: *const ecs.World, side: spawn.Side, index: usize) Vector2 {
-    const units = world.getResourcePtr(spawn.Units);
-    return world.get(units.get(side, index), component.Position);
 }

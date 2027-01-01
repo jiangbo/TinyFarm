@@ -698,7 +698,9 @@ fn drawTurnOrder(state: *const State) void {
         const current = state.outcome == .ongoing and i == state.currentTurn;
         const origin = if (current) pos.add(style.currentOffset) else pos;
         var tint: zhu.Color = .white;
-        if (animation.hp(state, turn.side, turn.index) <= 0) {
+        const entity = state.entity(turn.side, turn.index);
+        const vitals = state.world.get(entity, spawn.Vitals);
+        if (animation.hp(entity, vitals.hp) <= 0) {
             tint = style.koTint;
         } else if (state.outcome == .ongoing and i < state.currentTurn) {
             tint = style.actedTint;
@@ -729,8 +731,9 @@ const koOpacity = 0.5;
 fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
     const id = state.party.activeMembers()[index];
     const style = layout.party;
-    const member = state.vitals(.party, index);
-    const hp = animation.hp(state, .party, index);
+    const entity = state.entity(.party, index);
+    const member = state.world.get(entity, spawn.Vitals);
+    const hp = animation.hp(entity, member.hp);
     const ko = hp <= 0;
     var pos = base;
     var card = style.card;
@@ -755,7 +758,7 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
 
     const portrait = style.portrait.offset(pos);
     zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
-    const stats = state.stats(.party, index);
+    const stats = state.world.get(entity, config.Stats);
     drawStat(pos, style.hp, hp, stats.mhp, ko);
     drawStat(pos, style.mp, member.mp, stats.mmp, ko);
 }

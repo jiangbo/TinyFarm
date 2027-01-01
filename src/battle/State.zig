@@ -113,7 +113,7 @@ const Turn = struct {
     }
 };
 
-world: *const World,
+world: *World,
 enemyTroop: Troop,
 avatar: Avatar,
 party: *Party,
@@ -124,7 +124,7 @@ round: u32 = 1,
 guarding: std.EnumSet(ActorId) = .{},
 outcome: Outcome = .ongoing,
 
-pub fn init(world: *const World, sceneWorld: *const World, troop: Troop) Self {
+pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
     var self: Self = .{
         .world = world,
         .enemyTroop = troop,
@@ -162,7 +162,7 @@ pub fn unitCount(self: *const Self, side: Side) usize {
     };
 }
 
-fn entity(self: *const Self, side: Side, index: usize) ecs.Entity {
+pub fn entity(self: *const Self, side: Side, index: usize) ecs.Entity {
     return self.world.getResourcePtr(spawn.Units).get(side, index);
 }
 

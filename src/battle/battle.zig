@@ -94,13 +94,11 @@ fn olderFirst(_: void, a: zhu.Timer, b: zhu.Timer) bool {
 }
 
 fn updateSprites(delta: f32) void {
-    const units = world.getResourcePtr(spawn.Units);
-    for (std.enums.values(spawn.Side)) |side| {
-        for (0..state.unitCount(side)) |i| {
-            if (animation.hp(&state, side, i) <= 0) continue;
-            const sprite = world.getPtr(units.get(side, i), Sprite);
-            _ = sprite.animator.update(delta);
-        }
+    var query = world.query(.{ Sprite, spawn.Vitals });
+    while (query.next()) |row| {
+        const value = row.get(spawn.Vitals).hp;
+        if (animation.hp(row.entity, value) <= 0) continue;
+        _ = row.getPtr(Sprite).animator.update(delta);
     }
 }
 
@@ -150,7 +148,7 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     const result = state.resolve(action);
     menu.showResult(&world, &state, result);
     const resolved = result orelse return .ongoing;
-    animation.begin(&world, &state, resolved);
+    animation.begin(&state, resolved);
     return .ongoing;
 }
 
@@ -256,7 +254,7 @@ pub fn draw() void {
     for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     effect.draw();
-    animation.drawHealthBars(&world, &state);
+    animation.drawHealthBars(&world);
     animation.drawPopups(&world);
     menu.draw(&state);
     switch (state.outcome) {
@@ -267,13 +265,12 @@ pub fn draw() void {
 }
 
 fn drawUnit(side: spawn.Side, i: usize) void {
-    const units = world.getResourcePtr(spawn.Units);
-    const entity = units.get(side, i);
+    const entity = state.entity(side, i);
     const sprite = world.getPtr(entity, Sprite);
-    const pose = animation.pose(&state, side, i);
+    const alive = animation.hp(entity, world.get(entity, spawn.Vitals).hp) > 0;
+    const pose = animation.pose(entity, alive);
     var pos = world.get(entity, component.Position).add(pose.offset);
     var option = pose.option;
-    const alive = animation.hp(&state, side, i) > 0;
     if (side == .party) {
         if (state.outcome == .victory and alive) {
             const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
