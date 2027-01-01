@@ -126,7 +126,6 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
     const nav = if (editing) widget.Nav.none else widget.Nav.read(.press);
     if (!editing and widget.Nav.triggered(.cancel, .release)) return .cancel;
     const event = group.update(origin, .{ .nav = nav }).event orelse return null;
-    nameInput.blur();
     // 每行的左右箭头占两个连续编号，之后的编号对应底部操作按钮。
     const start = slots().len * 2;
     if (event < start) {
@@ -145,6 +144,7 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
         1 => draft.choices = .initFill(0),
         2 => {
             if (mode == .create) {
+                nameInput.blur();
                 var name = std.mem.trim(u8, nameInput.value(), " ");
                 if (name.len == 0) name = zhu.i18n.get(.@"actor.player.name");
                 @memcpy(draft.name[0..name.len], name);
@@ -152,7 +152,10 @@ pub fn update(world: *ecs.World, delta: f32) ?Result {
             world.getResourcePtr(Avatar).* = draft;
             return .confirm;
         },
-        3 => return .cancel,
+        3 => {
+            nameInput.blur();
+            return .cancel;
+        },
         else => unreachable,
     }
     return null;
