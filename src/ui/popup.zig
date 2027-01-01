@@ -67,7 +67,7 @@ const ActionButtons = struct {
     const Transition = struct { offset: zhu.Vector2, color: zhu.Color };
 
     group: widget.ButtonGroup,
-    transitions: [2]zhu.Tween(Transition),
+    transitions: [2]zhu.motion.Tween(Transition),
 
     fn init(items: *const [2]widget.ButtonGroup.Item) ActionButtons {
         var result: ActionButtons = .{

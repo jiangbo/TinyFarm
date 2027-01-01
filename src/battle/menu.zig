@@ -864,9 +864,10 @@ pub const victory = struct {
         const card = view.card.offset(view.panel.min);
         drawResult(view.panel, view.title, card);
         const progress = switch (phase) {
-            .intro => zhu.Progress.init(0),
-            .counting => zhu.Progress.range(0, countTime, phaseTime).ease(.smoothstep),
-            .ready => zhu.Progress.init(1),
+            .intro => zhu.motion.Progress.init(0),
+            .counting => zhu.motion.Progress.range(0, countTime, phaseTime)
+                .ease(.smoothstep),
+            .ready => zhu.motion.Progress.init(1),
         };
         drawAmount(.@"common.gold", rewards.gold, progress, card.min);
         drawAmount(.@"common.exp", rewards.exp, progress, card.min.addY(view.rowStep));
@@ -913,7 +914,7 @@ pub const victory = struct {
     fn drawAmount(
         name: zhu.i18n.Name,
         amount: u32,
-        progress: zhu.Progress,
+        progress: zhu.motion.Progress,
         origin: zhu.Vector2,
     ) void {
         const total: f64 = @floatFromInt(amount);

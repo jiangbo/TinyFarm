@@ -142,7 +142,7 @@ fn capture(world: *const World) Save {
     const character = world.get(player, ?actor.Actor) orelse actor.Actor{};
 
     return .{
-        .timestamp = zhu.timestamp().toSeconds(),
+        .timestamp = zhu.time.timestamp().toSeconds(),
         .clock = world.getResource(resource.Clock),
         .player = .{
             .map = world.getResourcePtr(resource.Map).id,

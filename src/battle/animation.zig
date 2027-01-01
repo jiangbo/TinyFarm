@@ -110,10 +110,26 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
 }
 
 pub fn updateMoves(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, spawn.Move, spawn.Offset });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Offset });
     while (query.next()) |row| {
-        const timer, const move = row.gets(.{ zhu.Timer, spawn.Move });
-        row.getPtr(spawn.Offset).value = move.offset(timer);
+        const timer, const move = row.gets(.{ zhu.Timer, zhu.motion.Move });
+        row.getPtr(spawn.Offset).value = move.sample(timer.progress());
+    }
+}
+
+pub fn updateFades(world: *ecs.World) void {
+    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, spawn.Alpha });
+    while (query.next()) |row| {
+        const timer, const fade = row.gets(.{ zhu.Timer, zhu.motion.Fade });
+        row.getPtr(spawn.Alpha).value = fade.sample(timer.progress());
+    }
+}
+
+pub fn updateZooms(world: *ecs.World) void {
+    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, spawn.Scale });
+    while (query.next()) |row| {
+        const timer, const zoom = row.gets(.{ zhu.Timer, zhu.motion.Zoom });
+        row.getPtr(spawn.Scale).value = zoom.sample(timer.progress());
     }
 }
 
@@ -166,7 +182,7 @@ const Pose = struct {
         const duration = timeline.timing.duration;
         switch (timeline.timing.motion) {
             .attack => {
-                var seq = zhu.Sequence.init(elapsed);
+                var seq = zhu.motion.Sequence.init(elapsed);
                 if (seq.step(Timing.windup)) |p| {
                     const prepare = p.ease(.smoothstep);
                     self.offset = forward.scale(prepare.scale(-0.2));
@@ -184,19 +200,19 @@ const Pose = struct {
             .cast => {
                 const t = elapsed / duration;
                 const step = @min(t / 0.30, (1 - t) / 0.24);
-                const pulse = zhu.Progress.init(t).pulse();
+                const pulse = zhu.motion.Progress.init(t).pulse();
                 self.offset = forward.scale(zhu.applyEase(.smoothstep, step));
                 self.offset.y += pulse.scale(-2);
                 self.option.scale = .all(pulse.mix(1, 1.018));
                 self.option = self.option.withFloatColor(1.08, 1.05, 1.18, 1);
             },
             .item => {
-                const pulse = zhu.Progress.init(elapsed / duration).pulse();
+                const pulse = zhu.motion.Progress.init(elapsed / duration).pulse();
                 self.offset.y = pulse.scale(-4);
                 self.option.scale = .all(pulse.mix(1, 1.035));
             },
             .escape => {
-                const time = zhu.Progress.init(elapsed / duration);
+                const time = zhu.motion.Progress.init(elapsed / duration);
                 const pulse = time.pulse();
                 if (timeline.result.next == .escaped) {
                     self.offset.x = time.scale(36);
@@ -211,7 +227,7 @@ const Pose = struct {
 
 pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
     var result: Pose = .{};
-    var fall = zhu.Progress.init(1);
+    var fall = zhu.motion.Progress.init(1);
     var flash = false;
     if (current) |timeline| {
         const actor = state.order()[state.currentTurn];
@@ -228,7 +244,7 @@ pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
                 flash = true;
             }
             const start = @max(0.36, timing.impact);
-            fall = zhu.Progress.range(start, timing.duration, timeline.elapsed)
+            fall = zhu.motion.Progress.range(start, timing.duration, timeline.elapsed)
                 .ease(.smoothstep);
         }
     }
@@ -277,25 +293,21 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
 }
 
 pub fn drawPopups(world: *const ecs.World) void {
-    const components = .{ DamagePopup, component.Position, spawn.Offset };
+    const components = .{
+        DamagePopup, component.Position, spawn.Offset, spawn.Alpha, spawn.Scale,
+    };
     var query = world.queryBy(zhu.Timer, components, .{});
     while (query.next()) |row| {
-        const popup, const anchor, const offset = row.gets(components);
-        drawPopup(anchor.add(offset.value), popup, row.get(zhu.Timer));
+        const anchor = row.get(component.Position);
+        const pos = anchor.add(row.get(spawn.Offset).value);
+        const alpha = row.get(spawn.Alpha).value;
+        const scale = row.get(spawn.Scale).value;
+        drawPopup(pos, row.get(DamagePopup), alpha, scale);
     }
 }
 
-fn drawPopup(pos: Vector2, popup: DamagePopup, timer: zhu.Timer) void {
+fn drawPopup(pos: Vector2, popup: DamagePopup, alpha: f32, scale: f32) void {
     const heal = popup.change > 0;
-    const t = timer.progress();
-    const fade: f32 = if (heal) 0.60 else 0.65;
-    const alpha = zhu.Progress.range(fade, 1, t).ease(.smoothstep).mix(1, 0);
-    const peak: f32 = if (heal) 1.14 else 1.24;
-    const scale = zhu.sampleKeys(f32, &.{
-        .{ .at = 0, .value = 0.78 },
-        .{ .at = 0.12, .value = peak, .ease = .smoothstep },
-        .{ .at = timer.duration, .value = 1, .ease = .smoothstep },
-    }, timer.elapsed);
     const color = if (heal) Color.rgb(77, 255, 107) else Color.rgb(255, 46, 41);
     const option: zhu.text.Option = .{
         .anchor = .center,

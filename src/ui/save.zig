@@ -94,7 +94,7 @@ fn slotLabel(buffer: []u8, summary: save.Summary) []const u8 {
         return zhu.i18n.format(buffer, .@"save_slot.status.day", args);
     }
 
-    const date = zhu.localTimeSeconds(summary.timestamp);
+    const date = zhu.time.localSeconds(summary.timestamp);
     var time: [16]u8 = undefined;
     const fmt = "{d:0>2}-{d:0>2}-{d:0>2} {d:0>2}:{d:0>2}";
     const year = @abs(@mod(date.year, 100));

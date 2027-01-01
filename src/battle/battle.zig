@@ -168,6 +168,8 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     updateTimers(delta);
     const finished = animation.update(&world, delta);
     animation.updateMoves(&world);
+    animation.updateFades(&world);
+    animation.updateZooms(&world);
     _ = monster.animator.update(delta);
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();

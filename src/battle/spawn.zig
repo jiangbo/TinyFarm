@@ -38,35 +38,57 @@ pub const Units = struct {
 };
 
 pub const Offset = struct { value: zhu.Vector2 = .zero };
-
-pub const Move = struct {
-    from: zhu.Vector2,
-    to: zhu.Vector2,
-    ease: zhu.Ease,
-
-    pub fn offset(self: Move, timer: zhu.Timer) zhu.Vector2 {
-        return self.from.mix(self.to, timer.ease(self.ease));
-    }
-};
+pub const Alpha = struct { value: f32 = 1 };
+pub const Scale = struct { value: f32 = 1 };
 
 pub const DamagePopup = struct { change: i32 };
 
+const PopupMotion = struct {
+    duration: f32,
+    move: zhu.motion.Move,
+    fade: zhu.motion.Fade,
+    zoom: zhu.motion.Zoom,
+
+    const damage = init(false);
+    const heal = init(true);
+
+    fn init(healing: bool) PopupMotion {
+        const duration: f32 = if (healing) 0.75 else 0.85;
+        const rise: f32 = if (healing) 28 else 36;
+        const fadeStart: f32 = if (healing) 0.60 else 0.65;
+        const peak: f32 = if (healing) 1.14 else 1.24;
+        // 两种飘字都在 0.12 秒达到峰值。
+        const peakAt = 0.12 / duration;
+        return .{
+            .duration = duration,
+            .move = .{ .keys = &.{
+                .{ .at = 0, .value = .xy(0, -52) },
+                .{ .at = 1, .value = .xy(0, -52 - rise), .ease = .cubeOut },
+            } },
+            .fade = .{ .keys = &.{
+                .{ .at = fadeStart, .value = 1 },
+                .{ .at = 1, .value = 0, .ease = .smoothstep },
+            } },
+            .zoom = .{ .keys = &.{
+                .{ .at = 0, .value = 0.78 },
+                .{ .at = peakAt, .value = peak, .ease = .smoothstep },
+                .{ .at = 1, .value = 1, .ease = .smoothstep },
+            } },
+        };
+    }
+};
+
 pub fn damagePopup(world: *World, anchor: Position, change: i32, elapsed: f32) void {
-    const heal = change > 0;
-    const timer: zhu.Timer = .{
-        .duration = if (heal) 0.75 else 0.85,
-        .elapsed = elapsed,
-    };
+    const motion = if (change > 0) PopupMotion.heal else PopupMotion.damage;
+    const timer: zhu.Timer = .{ .duration = motion.duration, .elapsed = elapsed };
     if (!timer.isRunning()) return;
 
-    const rise: f32 = if (heal) 28 else 36;
-    const move: Move = .{
-        .from = .xy(0, -52),
-        .to = .xy(0, -52 - rise),
-        .ease = .cubeOut,
-    };
     const popup = DamagePopup{ .change = change };
-    _ = world.spawn(.{ anchor, timer, move, Offset{}, popup });
+    _ = world.spawn(.{
+        anchor,      timer,       popup,
+        motion.move, motion.fade, motion.zoom,
+        Offset{},    Alpha{},     Scale{},
+    });
 }
 
 pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.Troop {
