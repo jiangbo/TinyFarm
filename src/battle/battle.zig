@@ -174,7 +174,7 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
     const frame = monster.animator.frameIndex();
     for (0..state.enemyTroop.count()) |i| {
-        animation.updateBar(i, delta, menu.isTarget(.enemy, i));
+        animation.updateBar(i, delta, isTarget(.enemy, i));
         if (animation.hp(&state, .enemy, i) > 0) monsterFrames[i] = frame;
     }
     for (0..state.unitCount(.party)) |i| {
@@ -209,12 +209,12 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     var action: State.Action = undefined;
     if (state.actingMemberId() != null) {
         focusTimer.update(delta);
-        action = menu.update(&state, delta) orelse return .ongoing;
+        action = menu.update(&world, &state, delta) orelse return .ongoing;
     } else {
         action = state.enemyAction();
     }
     const result = state.resolve(action);
-    menu.showResult(&state, result);
+    menu.showResult(&world, &state, result);
     const resolved = result orelse return .ongoing;
     animation.begin(&world, &state, resolved);
     return .ongoing;
@@ -326,7 +326,7 @@ pub fn draw() void {
     for (0..count) |i| {
         const pos = animation.position(&world, .enemy, i);
         const top = pos.addY(monster.offset.y);
-        animation.drawBar(&state, i, top, menu.isTarget(.enemy, i));
+        animation.drawBar(&state, i, top, isTarget(.enemy, i));
     }
     animation.drawPopups(&world);
     menu.draw(&state);
@@ -335,6 +335,12 @@ pub fn draw() void {
         .defeat => menu.defeat.draw(),
         .ongoing, .escaped => {},
     }
+}
+
+fn isTarget(side: spawn.Side, index: usize) bool {
+    const target = world.current(spawn.Targeted) orelse return false;
+    const units = world.getResourcePtr(spawn.Units);
+    return units.get(side, index) == target;
 }
 
 fn drawUnit(side: spawn.Side, i: usize) void {
@@ -355,7 +361,7 @@ fn drawUnit(side: spawn.Side, i: usize) void {
             pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
         }
     }
-    const targeted = menu.isTarget(side, i);
+    const targeted = isTarget(side, i);
     if (alive) sprite.drawShadow(pos, targeted);
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
     option.size = spriteSize;

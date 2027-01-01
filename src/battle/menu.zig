@@ -1,5 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
+const World = @import("ecs").World;
 
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
@@ -186,16 +187,18 @@ pub fn beginTurn(state: *const State) void {
     }
 }
 
-pub fn showResult(state: *const State, result: ?State.Result) void {
+pub fn showResult(world: *World, state: *const State, result: ?State.Result) void {
     const action = result orelse {
         log.add(layout.log.damage, .@"battle.log.action_failed", .{});
         return;
     };
     depth = 0;
+    world.clearCurrent(spawn.Targeted);
     log.record(state, action);
 }
 
-pub fn update(state: *const State, delta: f32) ?State.Action {
+pub fn update(world: *World, state: *const State, delta: f32) ?State.Action {
+    defer syncTarget(world);
     focusTimer.update(delta);
     if (depth > 1 and backButton.update(panelOrigin, .{})) {
         pop();
@@ -377,12 +380,16 @@ const actorMenu = struct {
     }
 };
 
-pub fn isTarget(side: spawn.Side, index: usize) bool {
-    if (depth == 0 or currentMenu() != .target) return false;
-    if (side != targetMenu.side) return false;
-    const buttons = &targetMenu.buttons;
-    const cursor = buttons.hovered() orelse buttons.selected orelse return false;
-    return cursor == index;
+fn syncTarget(world: *World) void {
+    if (currentMenu() == .target) {
+        const buttons = &targetMenu.buttons;
+        if (buttons.hovered() orelse buttons.selected) |index| {
+            const units = world.getResourcePtr(spawn.Units);
+            world.setCurrent(units.get(targetMenu.side, index), spawn.Targeted);
+            return;
+        }
+    }
+    world.clearCurrent(spawn.Targeted);
 }
 
 const targetMenu = struct {

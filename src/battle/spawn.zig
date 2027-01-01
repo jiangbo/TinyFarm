@@ -37,6 +37,9 @@ pub const Units = struct {
     }
 };
 
+// 仅用作 current 的键，记录菜单当前指向的参战实体。
+pub const Targeted = struct {};
+
 pub const Visual = struct {
     offset: zhu.Vector2 = .zero,
     alpha: f32 = 1,
