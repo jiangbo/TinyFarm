@@ -95,13 +95,17 @@ pub const Vitals = struct {
 };
 
 pub const HealthBar = struct {
+    offsetY: f32,
     remaining: f32 = 0,
 };
 
 pub fn healthBar(world: *World, entity: ecs.Entity) ?*HealthBar {
     if (!resource.settings.battle.showEnemyHpBar) return null;
+    if (world.getPtr(entity, ?HealthBar)) |bar| return bar;
     if (!world.has(entity, config.Enemy.Id)) return null;
-    return world.getOrAdd(entity, HealthBar{});
+    const sprite = world.getPtr(entity, Sprite);
+    world.add(entity, HealthBar{ .offsetY = sprite.offset.y });
+    return world.getPtr(entity, HealthBar);
 }
 
 pub const Visual = struct {

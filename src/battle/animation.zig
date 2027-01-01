@@ -274,14 +274,11 @@ pub fn pose(entity: ecs.Entity, alive: bool) Pose {
 
 pub fn drawHealthBars(world: *const ecs.World) void {
     const target = world.current(spawn.Targeted);
-    var query = world.query(.{
-        spawn.HealthBar, component.Position, spawn.Sprite, spawn.Vitals,
-    });
+    var query = world.query(.{ spawn.HealthBar, component.Position, spawn.Vitals });
     while (query.next()) |row| {
         const bar = row.get(spawn.HealthBar);
         const alpha = @min(1, bar.remaining / fadeTime);
-        const sprite = row.getPtr(spawn.Sprite);
-        const top = row.get(component.Position).addY(sprite.offset.y);
+        const top = row.get(component.Position).addY(bar.offsetY);
         const rect = zhu.Rect.init(top.add(.xy(-16, -5)), .xy(32, 5));
         var border = Color.rgba(5, 8, 10, 217);
         if (row.entity == target) border = .rgb(255, 235, 122);
