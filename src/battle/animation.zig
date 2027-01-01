@@ -273,9 +273,9 @@ pub fn drawBar(state: *const State, index: usize, top: Vector2, selected: bool) 
         if (sinceHit >= 0) {
             if (timeline.targetFor(.enemy, index)) |target| {
                 const change: f32 = @floatFromInt(target.hpChange);
-                const diff = change / maxHp;
+                const previous = ratio - change / maxHp;
                 const step = sinceHit / settings.animationSpeed() * 10;
-                ratio += std.math.clamp(diff, -step, step) - diff;
+                ratio = zhu.approach(previous, ratio, step);
             }
         }
     }

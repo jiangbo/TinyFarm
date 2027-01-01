@@ -264,8 +264,8 @@ pub const map = struct {
         defer {
             const step = delta / 0.08;
             for (views, 0..) |*marker, index| {
-                const change = if (index == selected) step else -step;
-                marker.highlight = std.math.clamp(marker.highlight + change, 0, 1);
+                const target: f32 = if (index == selected) 1 else 0;
+                marker.highlight = zhu.approach(marker.highlight, target, step);
             }
         }
         // 选中的图标最后绘制，重叠时优先命中。

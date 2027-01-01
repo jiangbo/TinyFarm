@@ -272,8 +272,8 @@ fn select(buttons: *ButtonGroup) ?usize {
 fn updateHighlight(buttons: *const ButtonGroup, delta: f32) void {
     const step = delta / layout.command.highlightDuration;
     for (0..buttons.itemCount()) |i| {
-        const change = if (focused(buttons.buttonState(i))) step else -step;
-        highlight[i] = std.math.clamp(highlight[i] + change, 0, 1);
+        const target: f32 = if (focused(buttons.buttonState(i))) 1 else 0;
+        highlight[i] = zhu.approach(highlight[i], target, step);
     }
 }
 
