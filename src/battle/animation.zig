@@ -109,6 +109,22 @@ pub fn updateBar(index: usize, delta: f32, selected: bool) void {
     if (selected) time.* = @max(time.*, fadeTime);
 }
 
+pub fn updateHealthBar(world: *ecs.World, delta: f32) void {
+    const target = world.current(spawn.Targeted);
+    if (target) |entity| _ = spawn.healthBar(world, entity);
+
+    var query = world.query(.{spawn.HealthBar}).reverse();
+    while (query.next()) |row| {
+        const bar = row.getPtr(spawn.HealthBar);
+        bar.remaining -= delta;
+        if (row.entity == target) {
+            bar.remaining = @max(bar.remaining, fadeTime);
+        } else if (bar.remaining <= 0) {
+            world.remove(row.entity, spawn.HealthBar);
+        }
+    }
+}
+
 pub fn updateMoves(world: *ecs.World) void {
     var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Visual });
     while (query.next()) |row| {
@@ -153,12 +169,15 @@ pub fn update(world: *ecs.World, delta: f32) ?State.Result {
 
 fn onImpact(world: *ecs.World, result: State.Result, elapsed: f32) void {
     const target = result.target orelse return;
-    const anchor = position(world, target.side, target.index);
+    const units = world.getResourcePtr(spawn.Units);
+    const entity = units.get(target.side, target.index);
+    const anchor = world.get(entity, component.Position);
     effect.play(result, anchor, elapsed);
     if (target.hpChange == 0) return;
     if (settings.showEnemyHpBar and target.side == .enemy) {
         barTime[target.index] = 2 + fadeTime;
     }
+    if (spawn.healthBar(world, entity)) |bar| bar.remaining = 2 + fadeTime;
     if (!settings.showDamagePopup) return;
     spawn.damagePopup(world, anchor, target.hpChange, elapsed);
 }

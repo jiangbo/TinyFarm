@@ -40,6 +40,16 @@ pub const Units = struct {
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
 pub const Targeted = struct {};
 
+pub const HealthBar = struct {
+    remaining: f32 = 0,
+};
+
+pub fn healthBar(world: *World, entity: ecs.Entity) ?*HealthBar {
+    if (!resource.settings.battle.showEnemyHpBar) return null;
+    if (!world.has(entity, config.Enemy.Id)) return null;
+    return world.getOrAdd(entity, HealthBar{});
+}
+
 pub const Visual = struct {
     offset: zhu.Vector2 = .zero,
     alpha: f32 = 1,

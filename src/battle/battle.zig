@@ -164,6 +164,8 @@ fn olderFirst(_: void, a: zhu.Timer, b: zhu.Timer) bool {
 }
 
 pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
+    // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
+    defer animation.updateHealthBar(&world, delta);
     effect.update(delta);
     updateTimers(delta);
     const finished = animation.update(&world, delta);
