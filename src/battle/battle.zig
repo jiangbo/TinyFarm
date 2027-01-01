@@ -79,6 +79,7 @@ const Sprite = struct {
     }
 };
 
+var world: World = undefined;
 var state: State = undefined;
 var rewards: State.Rewards = undefined;
 var focusTimer: zhu.Timer = .init(0.18);
@@ -91,7 +92,8 @@ var monsterFrames: [State.maxMonsters]u32 = undefined;
 var playerCanvas: zhu.graphics.RenderTarget = .{};
 var playerPending = false;
 
-pub fn init() void {
+pub fn init(allocator: std.mem.Allocator) void {
+    world = World.init(allocator);
     effect.init();
     zhu.sound.fetch(.battleVictory);
     ground = zhu.assets.loadImage(.battleGround, .{});
@@ -101,24 +103,30 @@ pub fn init() void {
 
 pub fn deinit() void {
     playerCanvas.deinit();
+    world.deinit();
 }
 
-pub fn enter(world: *const World, enemy: ecs.Entity) void {
-    clearColor = world.getResourcePtr(resource.Map).clearColor();
-    const troop = world.get(enemy, Encounter).troop;
-    state = State.init(world, troop);
+pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
+    std.debug.assert(world.stats().alive == 0);
+    clearColor = sceneWorld.getResourcePtr(resource.Map).clearColor();
+    const troop = sceneWorld.get(enemy, Encounter).troop;
+    state = State.init(sceneWorld, troop);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
     for (state.party.activeMembers(), 0..) |id, i| {
+        _ = world.spawn(.{id});
         sprites[i] = Sprite.member(id);
     }
 
+    const enemyId = troop.enemyId();
+    for (0..troop.count()) |_| _ = world.spawn(.{enemyId});
+
     // 当前敌群只含一种怪物，全组同步播放待机动画。
     // 在角色副本上调整动作和朝向，保留地图上的巡逻状态。
-    var actor = world.get(enemy, Actor);
+    var actor = sceneWorld.get(enemy, Actor);
     actor.action = .idle;
     actor.facing = .right;
-    const offset = world.get(enemy, component.render.Sprite).offset;
+    const offset = sceneWorld.get(enemy, component.render.Sprite).offset;
     monster = Sprite.init(actor, actor.animation(), offset);
     monsterFrames = @splat(monster.animator.frameIndex());
     monster.shadowOffset = troop.enemy().visual.shadowOffset;
@@ -132,12 +140,16 @@ pub fn enter(world: *const World, enemy: ecs.Entity) void {
     beginTurn();
 }
 
+pub fn exit() void {
+    world.reset();
+}
+
 fn beginTurn() void {
     focusTimer.restart();
     menu.beginTurn(&state);
 }
 
-pub fn update(world: *World, delta: f32) State.Outcome {
+pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     effect.update(delta);
     const finished = animation.update(&state, delta);
     _ = monster.animator.update(delta);
@@ -154,12 +166,12 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     if (animation.active()) return .ongoing;
     if (state.outcome == .victory) {
         if (!menu.victory.update(delta)) return .ongoing;
-        settleVictory(world);
+        settleVictory(sceneWorld);
         return .victory;
     }
     if (state.outcome == .defeat) {
         if (!menu.defeat.update()) return .ongoing;
-        return leave(world);
+        return leave(sceneWorld);
     }
     if (finished) |result| {
         state.finishAction(result);
@@ -171,7 +183,7 @@ pub fn update(world: *World, delta: f32) State.Outcome {
                 zhu.sound.play(.battleVictory);
             },
             .defeat => menu.defeat.begin(),
-            .escaped => return leave(world),
+            .escaped => return leave(sceneWorld),
         }
         return .ongoing;
     }
@@ -190,8 +202,8 @@ pub fn update(world: *World, delta: f32) State.Outcome {
     return .ongoing;
 }
 
-fn settleVictory(world: *World) void {
-    const notice = world.getResourcePtr(resource.Notice).normal();
+fn settleVictory(sceneWorld: *World) void {
+    const notice = sceneWorld.getResourcePtr(resource.Notice).normal();
     notice.reset();
     const inventory = state.inventory;
     if (rewards.gold > 0 and rewards.gold <= std.math.maxInt(u32) - inventory.gold) {
@@ -226,7 +238,7 @@ fn settleVictory(world: *World) void {
         }
     }
 
-    const quests = world.getResourcePtr(resource.Quest);
+    const quests = sceneWorld.getResourcePtr(resource.Quest);
     const before = quests.*;
     const troop = state.enemyTroop;
     quests.recordDefeat(troop.enemyId(), @intCast(troop.count()));
@@ -240,23 +252,23 @@ fn settleVictory(world: *World) void {
             notice.addLineI18n(.@"reward.quest_updated", args);
         }
     }
-    const enemy = world.takeCurrent(Encounter).?;
-    const id = world.getResourcePtr(resource.Map).id;
-    const entry = world.getResourcePtr(resource.Maps).get(id);
-    entry.recordVictory(world.allocator, world.get(enemy, Encounter));
-    world.destroyEntity(enemy);
+    const enemy = sceneWorld.takeCurrent(Encounter).?;
+    const id = sceneWorld.getResourcePtr(resource.Map).id;
+    const entry = sceneWorld.getResourcePtr(resource.Maps).get(id);
+    entry.recordVictory(sceneWorld.allocator, sceneWorld.get(enemy, Encounter));
+    sceneWorld.destroyEntity(enemy);
 }
 
-fn leave(world: *World) State.Outcome {
-    const enemy = world.takeCurrent(Encounter).?;
+fn leave(sceneWorld: *World) State.Outcome {
+    const enemy = sceneWorld.takeCurrent(Encounter).?;
 
     // 敌人归位后等待冷却结束再巡逻。
-    const encounter = world.getPtr(enemy, Encounter);
+    const encounter = sceneWorld.getPtr(enemy, Encounter);
     encounter.cooldown = 1;
-    const wander = world.getPtr(enemy, component.actor.Wander);
-    world.getPtr(enemy, component.Position).* = wander.home;
-    world.getPtr(enemy, component.motion.Velocity).value = .zero;
-    world.getPtr(enemy, Actor).action = .idle;
+    const wander = sceneWorld.getPtr(enemy, component.actor.Wander);
+    sceneWorld.getPtr(enemy, component.Position).* = wander.home;
+    sceneWorld.getPtr(enemy, component.motion.Velocity).value = .zero;
+    sceneWorld.getPtr(enemy, Actor).action = .idle;
     wander.target = wander.home;
     wander.moving = false;
     wander.waitTimer = encounter.cooldown;
