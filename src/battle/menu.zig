@@ -265,13 +265,7 @@ fn focused(state: widget.Button.State) bool {
 }
 
 fn select(buttons: *ButtonGroup) ?usize {
-    // 战斗菜单四个方向都按顺序切换选项。
-    const input = widget.Nav.read(.press);
-    const nav: widget.Nav = .{
-        .up = input.up or input.left,
-        .down = input.down or input.right,
-        .confirm = input.confirm,
-    };
+    const nav = widget.Nav.read(.press).linear(.vertical);
     return buttons.update(listOrigin, .{ .nav = nav }).clicked;
 }
 
