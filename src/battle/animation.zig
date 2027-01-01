@@ -266,7 +266,7 @@ pub fn pose(state: *const State, side: spawn.Side, index: usize) Pose {
     return result;
 }
 
-pub fn drawHealthBars(world: *const ecs.World, state: *const State, offsetY: f32) void {
+pub fn drawHealthBars(world: *const ecs.World, state: *const State) void {
     const units = world.getResourcePtr(spawn.Units);
     const enemies = units.enemies[0..state.unitCount(.enemy)];
     const target = world.current(spawn.Targeted);
@@ -274,7 +274,8 @@ pub fn drawHealthBars(world: *const ecs.World, state: *const State, offsetY: f32
     for (enemies, 0..) |entity, index| {
         const bar = world.get(entity, ?spawn.HealthBar) orelse continue;
         const alpha = @min(1, bar.remaining / fadeTime);
-        const top = world.get(entity, component.Position).addY(offsetY);
+        const sprite = world.getPtr(entity, spawn.Sprite);
+        const top = world.get(entity, component.Position).addY(sprite.offset.y);
         const rect = zhu.Rect.init(top.add(.xy(-16, -5)), .xy(32, 5));
         var border = Color.rgba(5, 8, 10, 217);
         if (entity == target) border = .rgb(255, 235, 122);
@@ -321,7 +322,7 @@ pub fn drawPopups(world: *const ecs.World) void {
     }
 }
 
-pub fn position(world: *const ecs.World, side: spawn.Side, index: usize) Vector2 {
+fn position(world: *const ecs.World, side: spawn.Side, index: usize) Vector2 {
     const units = world.getResourcePtr(spawn.Units);
     return world.get(units.get(side, index), component.Position);
 }

@@ -13,83 +13,23 @@ const menu = @import("menu.zig");
 const spawn = @import("spawn.zig");
 
 const World = ecs.World;
-const Party = resource.Party;
-const ActorId = Party.ActorId;
+const Sprite = spawn.Sprite;
 const Encounter = component.map.Encounter;
 const Actor = component.actor.Actor;
-const scale = 2;
-const spriteSize = zhu.Vector2.all(32 * scale);
 
 // 预留区左半边放头像，右半边按两行两列放朝左的待机帧。
 const playerAtlas = zhu.image(.ZhuYuReserved);
 const playerParts = zhu.Sheet.init(playerAtlas, .all(64));
 const playerPortrait = playerParts.get(0);
 const playerFrames = zhu.Sheet.init(playerParts.get(1), .all(32));
-const playerActor: Actor = .{ .facing = .left, .rows = config.player.rows };
-const playerIdle = config.player.animations.idle.?;
-
-const Sprite = struct {
-    idle: zhu.Animation,
-    animator: zhu.Animator,
-    offset: zhu.Vector2,
-    row: u8,
-    flip: bool,
-    shadowOffset: zhu.Vector2 = .zero,
-
-    fn init(actor: Actor, idle: zhu.Animation, offset: zhu.Vector2) Sprite {
-        return .{
-            .idle = idle,
-            .animator = idle.animator(),
-            .offset = offset.scale(scale),
-            .row = actor.frameRow(),
-            .flip = actor.flip(),
-        };
-    }
-
-    fn member(id: ActorId) Sprite {
-        const npc = switch (id) {
-            .player => {
-                return Sprite.init(playerActor, playerIdle, config.player.offset);
-            },
-            .lyria => config.characters.lyria,
-            .tori => config.characters.tori,
-        };
-        const actor: Actor = .{ .facing = .left, .rows = npc.rows };
-        return Sprite.init(actor, npc.animations.idle.?, npc.offset);
-    }
-
-    fn drawShadow(self: *const Sprite, position: zhu.Vector2, targeted: bool) void {
-        // 阴影以图片底边为基准，配置偏移使用屏幕像素。
-        const foot = position.addY(self.offset.y + spriteSize.y - 15);
-        const shadowCenter = foot.add(self.shadowOffset);
-        const shadowSize = zhu.Vector2.xy(32, 12);
-        const circle = zhu.batch.getCircleImage();
-        zhu.batch.drawImage(circle, shadowCenter, .{
-            .anchor = .center,
-            .size = shadowSize,
-            .color = .rgba(8, 13, 20, 102),
-        });
-
-        if (targeted) {
-            zhu.batch.drawImage(circle, shadowCenter, .{
-                .anchor = .center,
-                .size = shadowSize.mul(.xy(1.16, 1.2)),
-                .color = .rgba(255, 173, 77, 163),
-            });
-        }
-    }
-};
 
 var world: World = undefined;
 var state: State = undefined;
 var rewards: State.Rewards = undefined;
 var focusTimer: zhu.Timer = .init(0.18);
-var sprites: [Party.maxSlots]Sprite = undefined;
 var clearColor: zhu.Color = undefined;
 var ground: zhu.Image = undefined;
 var backdrop: zhu.Image = undefined;
-var monster: Sprite = undefined;
-var monsterFrames: [spawn.maxMonsters]u32 = undefined;
 var playerCanvas: zhu.graphics.RenderTarget = .{};
 var playerPending = false;
 
@@ -114,24 +54,14 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     state = State.init(sceneWorld, troop);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
-    for (state.party.activeMembers(), 0..) |id, i| {
-        sprites[i] = Sprite.member(id);
-    }
 
-    // 当前敌群只含一种怪物，全组同步播放待机动画。
-    // 在角色副本上调整动作和朝向，保留地图上的巡逻状态。
-    var actor = sceneWorld.get(enemy, Actor);
-    actor.action = .idle;
-    actor.facing = .right;
-    const offset = sceneWorld.get(enemy, component.render.Sprite).offset;
-    monster = Sprite.init(actor, actor.animation(), offset);
-    monsterFrames = @splat(monster.animator.frameIndex());
-    monster.shadowOffset = troop.enemy().visual.shadowOffset;
-    actor.facing = .down;
     playerPending = true;
     effect.enter();
     animation.enter();
-    const portrait = monster.idle.image(actor.frameRow(), 0).?;
+    var actor = sceneWorld.get(enemy, Actor);
+    actor.action = .idle;
+    actor.facing = .down;
+    const portrait = actor.animation().image(actor.frameRow(), 0).?;
     menu.enter(playerPortrait, portrait);
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
@@ -163,6 +93,17 @@ fn olderFirst(_: void, a: zhu.Timer, b: zhu.Timer) bool {
     return a.elapsed > b.elapsed;
 }
 
+fn updateSprites(delta: f32) void {
+    const units = world.getResourcePtr(spawn.Units);
+    for (std.enums.values(spawn.Side)) |side| {
+        for (0..state.unitCount(side)) |i| {
+            if (animation.hp(&state, side, i) <= 0) continue;
+            const sprite = world.getPtr(units.get(side, i), Sprite);
+            _ = sprite.animator.update(delta);
+        }
+    }
+}
+
 pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
     defer animation.updateHealthBar(&world, delta);
@@ -172,15 +113,7 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     animation.updateMoves(&world);
     animation.updateFades(&world);
     animation.updateZooms(&world);
-    _ = monster.animator.update(delta);
-    // 只同步存活敌人的帧号，倒下的敌人保留各自最后一帧。
-    const frame = monster.animator.frameIndex();
-    for (0..state.enemyTroop.count()) |i| {
-        if (animation.hp(&state, .enemy, i) > 0) monsterFrames[i] = frame;
-    }
-    for (0..state.unitCount(.party)) |i| {
-        if (animation.hp(&state, .party, i) > 0) _ = sprites[i].animator.update(delta);
-    }
+    updateSprites(delta);
 
     if (animation.active()) return .ongoing;
     if (state.outcome == .victory) {
@@ -301,10 +234,10 @@ pub fn draw() void {
         zhu.batch.beginDraw(.all(0), .{ .target = &playerCanvas });
         _ = zhu.batch.useCamera(.window);
         state.avatar.drawPortrait(.zero, playerPortrait.size.x);
-        for (playerIdle.clip) |frame| {
+        for (Sprite.player.idle.clip) |frame| {
             const image = playerFrames.get(frame.index);
             state.avatar.draw(image.offset.sub(playerAtlas.offset), .{
-                .pose = .{ .row = playerActor.frameRow() },
+                .pose = .{ .row = Sprite.player.row },
                 .frame = frame.index,
                 .size = image.size,
             });
@@ -323,7 +256,7 @@ pub fn draw() void {
     for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     effect.draw();
-    animation.drawHealthBars(&world, &state, monster.offset.y);
+    animation.drawHealthBars(&world, &state);
     animation.drawPopups(&world);
     menu.draw(&state);
     switch (state.outcome) {
@@ -333,19 +266,12 @@ pub fn draw() void {
     }
 }
 
-fn isTarget(side: spawn.Side, index: usize) bool {
-    const target = world.current(spawn.Targeted) orelse return false;
-    const units = world.getResourcePtr(spawn.Units);
-    return units.get(side, index) == target;
-}
-
 fn drawUnit(side: spawn.Side, i: usize) void {
-    const sprite, const frame = switch (side) {
-        .enemy => .{ &monster, monsterFrames[i] },
-        .party => .{ &sprites[i], sprites[i].animator.frameIndex() },
-    };
+    const units = world.getResourcePtr(spawn.Units);
+    const entity = units.get(side, i);
+    const sprite = world.getPtr(entity, Sprite);
     const pose = animation.pose(&state, side, i);
-    var pos = animation.position(&world, side, i).add(pose.offset);
+    var pos = world.get(entity, component.Position).add(pose.offset);
     var option = pose.option;
     const alive = animation.hp(&state, side, i) > 0;
     if (side == .party) {
@@ -357,16 +283,38 @@ fn drawUnit(side: spawn.Side, i: usize) void {
             pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
         }
     }
-    const targeted = isTarget(side, i);
-    if (alive) sprite.drawShadow(pos, targeted);
+    const targeted = world.current(spawn.Targeted) == entity;
+    if (alive) drawShadow(sprite, pos, targeted);
+    const frame = sprite.animator.frameIndex();
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
-    option.size = spriteSize;
+    option.size = Sprite.size;
     option.flip.x = sprite.flip;
     if (targeted) {
         option.color = .rgb(255, 209, 107);
         option.colorScale = 1;
     }
     zhu.batch.drawImage(image, pos.add(sprite.offset), option);
+}
+
+fn drawShadow(sprite: *const Sprite, position: zhu.Vector2, targeted: bool) void {
+    // 阴影以图片底边为基准，配置偏移使用屏幕像素。
+    const foot = position.addY(sprite.offset.y + Sprite.size.y - 15);
+    const shadowCenter = foot.add(sprite.shadowOffset);
+    const shadowSize = zhu.Vector2.xy(32, 12);
+    const circle = zhu.batch.getCircleImage();
+    zhu.batch.drawImage(circle, shadowCenter, .{
+        .anchor = .center,
+        .size = shadowSize,
+        .color = .rgba(8, 13, 20, 102),
+    });
+
+    if (targeted) {
+        zhu.batch.drawImage(circle, shadowCenter, .{
+            .anchor = .center,
+            .size = shadowSize.mul(.xy(1.16, 1.2)),
+            .color = .rgba(255, 173, 77, 163),
+        });
+    }
 }
 
 fn drawLayer(image: zhu.Image, vertical: f32) void {

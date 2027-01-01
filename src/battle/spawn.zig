@@ -8,6 +8,7 @@ const resource = @import("../resource.zig");
 
 const World = ecs.World;
 const Position = component.Position;
+const Actor = component.actor.Actor;
 
 pub const Side = enum {
     enemy,
@@ -39,6 +40,43 @@ pub const Units = struct {
 
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
 pub const Targeted = struct {};
+
+pub const Sprite = struct {
+    const scale = 2;
+    pub const size = zhu.Vector2.all(32 * scale);
+    pub const player = init(
+        .{ .facing = .left, .rows = config.player.rows },
+        config.player.animations.idle.?,
+        config.player.offset,
+    );
+
+    idle: zhu.Animation,
+    animator: zhu.Animator,
+    offset: zhu.Vector2,
+    row: u8,
+    flip: bool,
+    shadowOffset: zhu.Vector2 = .zero,
+
+    fn init(actor: Actor, idle: zhu.Animation, offset: zhu.Vector2) Sprite {
+        return .{
+            .idle = idle,
+            .animator = idle.animator(),
+            .offset = offset.scale(scale),
+            .row = actor.frameRow(),
+            .flip = actor.flip(),
+        };
+    }
+
+    fn member(id: resource.Party.ActorId) Sprite {
+        const npc = switch (id) {
+            .player => return player,
+            .lyria => config.characters.lyria,
+            .tori => config.characters.tori,
+        };
+        const actor: Actor = .{ .facing = .left, .rows = npc.rows };
+        return Sprite.init(actor, npc.animations.idle.?, npc.offset);
+    }
+};
 
 pub const HealthBar = struct {
     remaining: f32 = 0,
@@ -120,14 +158,24 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     const party = sceneWorld.getResourcePtr(resource.Party);
     const members = party.activeMembers();
     for (members, 0..) |id, i| {
-        units.party[i] = world.spawn(.{ id, position(.party, i, members.len) });
+        const pos = position(.party, i, members.len);
+        units.party[i] = world.spawn(.{ id, pos, Sprite.member(id) });
     }
 
     const troop = sceneWorld.get(enemy, component.map.Encounter).troop;
+    // 在地图角色的副本上切换到战斗待机姿态。
+    var actor = sceneWorld.get(enemy, Actor);
+    actor.action = .idle;
+    actor.facing = .right;
+    const offset = sceneWorld.get(enemy, component.render.Sprite).offset;
+    var sprite = Sprite.init(actor, actor.animation(), offset);
+    sprite.shadowOffset = troop.enemy().visual.shadowOffset;
+
     const enemyId = troop.enemyId();
     const count = troop.count();
     for (0..count) |i| {
-        units.enemies[i] = world.spawn(.{ enemyId, position(.enemy, i, count) });
+        const pos = position(.enemy, i, count);
+        units.enemies[i] = world.spawn(.{ enemyId, pos, sprite });
     }
     world.addResource(units);
     return troop;
