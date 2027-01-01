@@ -170,7 +170,7 @@ pub fn vitals(self: *const Self, side: Side, index: usize) *Vitals {
     return self.world.getPtr(self.entity(side, index), Vitals);
 }
 
-pub fn stats(self: *const Self, side: Side, index: usize) config.Stats {
+fn stats(self: *const Self, side: Side, index: usize) config.Stats {
     return self.world.get(self.entity(side, index), config.Stats);
 }
 
@@ -229,8 +229,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
             const use = config.Item.get(item.id).battleUse orelse return null;
             std.debug.assert(use.scope == .oneAlly);
             if (!self.inventory.use(item.id, 1)) return null;
-            const maxHp = self.stats(target.side, target.index).mhp;
-            dest.recoverHp(@intCast(use.recoverHp), maxHp);
+            dest.recoverHp(@intCast(use.recoverHp));
         },
         .guard, .escape => unreachable,
     }
@@ -288,16 +287,19 @@ fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
     caster.mp -= skill.mpCost;
 
     const source = self.stats(actor.side, actor.index);
-    const dest = self.stats(result.side, result.index);
     switch (skill.effect) {
-        .physical => self.dealDamage(result, source.atk * 4 - dest.def * 2),
+        .physical => {
+            const dest = self.stats(result.side, result.index);
+            self.dealDamage(result, source.atk * 4 - dest.def * 2);
+        },
         .magical => |bonus| {
+            const dest = self.stats(result.side, result.index);
             const damage = source.mat * 3 + bonus - dest.mdf * 2;
             self.dealDamage(result, damage);
         },
         .heal => {
             const target = self.vitals(result.side, result.index);
-            target.recoverHp(source.mat * 2 + 40, dest.mhp);
+            target.recoverHp(source.mat * 2 + 40);
         },
         .none => {},
     }

@@ -81,10 +81,16 @@ pub const Sprite = struct {
 pub const Vitals = struct {
     hp: i32,
     mp: i32,
+    maxHp: i32,
+    maxMp: i32,
 
-    pub fn recoverHp(self: *Vitals, amount: i32, maxHp: i32) void {
+    fn init(stats: config.Stats, hp: i32, mp: i32) Vitals {
+        return .{ .hp = hp, .mp = mp, .maxHp = stats.mhp, .maxMp = stats.mmp };
+    }
+
+    pub fn recoverHp(self: *Vitals, amount: i32) void {
         std.debug.assert(amount >= 0);
-        self.hp = @min(maxHp, self.hp + amount);
+        self.hp = @min(self.maxHp, self.hp + amount);
     }
 };
 
@@ -170,8 +176,8 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     for (members, 0..) |id, i| {
         const pos = position(.party, i, members.len);
         const member = party.member(id);
-        const vitals: Vitals = .{ .hp = member.hp, .mp = member.mp };
         const stats = party.status.get(id).stats;
+        const vitals = Vitals.init(stats, member.hp, member.mp);
         units.party[i] = world.spawn(.{ id, pos, Sprite.member(id), vitals, stats });
     }
 
@@ -187,7 +193,7 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
 
     const enemyId = troop.enemyId();
     const stats = monster.stats;
-    const vitals: Vitals = .{ .hp = stats.mhp, .mp = stats.mmp };
+    const vitals = Vitals.init(stats, stats.mhp, stats.mmp);
     const count = troop.count();
     for (0..count) |i| {
         const pos = position(.enemy, i, count);

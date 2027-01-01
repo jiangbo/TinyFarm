@@ -439,9 +439,8 @@ const targetMenu = struct {
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
-                const maxHp = state.stats(side, i).mhp;
-                const hp = state.vitals(side, i).hp;
-                row.value.drawFmt("{d}/{d}", .{ hp, maxHp }, row.origin);
+                const vitals = state.vitals(side, i);
+                row.value.drawFmt("{d}/{d}", .{ vitals.hp, vitals.maxHp }, row.origin);
             }
         }
     }
@@ -758,9 +757,8 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
 
     const portrait = style.portrait.offset(pos);
     zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
-    const stats = state.world.get(entity, config.Stats);
-    drawStat(pos, style.hp, hp, stats.mhp, ko);
-    drawStat(pos, style.mp, member.mp, stats.mmp, ko);
+    drawStat(pos, style.hp, hp, member.maxHp, ko);
+    drawStat(pos, style.mp, member.mp, member.maxMp, ko);
 }
 
 // 与背包一样缩放完整头像，保留高帽和发饰。

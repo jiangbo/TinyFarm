@@ -1,7 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
-const config = @import("../config.zig");
 const component = @import("../component.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
@@ -276,7 +275,7 @@ pub fn pose(entity: ecs.Entity, alive: bool) Pose {
 pub fn drawHealthBars(world: *const ecs.World) void {
     const target = world.current(spawn.Targeted);
     var query = world.query(.{
-        spawn.HealthBar, component.Position, spawn.Sprite, spawn.Vitals, config.Stats,
+        spawn.HealthBar, component.Position, spawn.Sprite, spawn.Vitals,
     });
     while (query.next()) |row| {
         const bar = row.get(spawn.HealthBar);
@@ -291,9 +290,7 @@ pub fn drawHealthBars(world: *const ecs.World) void {
         var fill = rect.pad(.all(1));
         const background = Color.rgba(5, 6, 8, 158);
         zhu.batch.drawShape(fill, .{ .color = background.scaleAlpha(alpha) });
-        const value = row.get(spawn.Vitals).hp;
-        const maxHp = row.getPtr(config.Stats).mhp;
-        const ratio = healthRatio(row.entity, value, maxHp);
+        const ratio = healthRatio(row.entity, row.get(spawn.Vitals));
         if (ratio <= 0) continue;
         fill.size.x *= ratio;
         var color = Color.rgb(56, 219, 82);
@@ -303,9 +300,9 @@ pub fn drawHealthBars(world: *const ecs.World) void {
     }
 }
 
-fn healthRatio(entity: ecs.Entity, currentHp: i32, maximum: i32) f32 {
-    const maxHp: f32 = @floatFromInt(maximum);
-    const value: f32 = @floatFromInt(hp(entity, currentHp));
+fn healthRatio(entity: ecs.Entity, vitals: spawn.Vitals) f32 {
+    const maxHp: f32 = @floatFromInt(vitals.maxHp);
+    const value: f32 = @floatFromInt(hp(entity, vitals.hp));
     const ratio = value / maxHp;
     const timeline = current orelse return ratio;
     const sinceHit = timeline.elapsed - timeline.timing.impact;
