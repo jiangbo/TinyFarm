@@ -339,8 +339,6 @@ fn drawUnit(side: State.Side, i: usize) void {
 
 fn drawLayer(image: zhu.Image, vertical: f32) void {
     const screen = zhu.camera.size();
-    const ratio = image.size.div(screen);
-    const crop = screen.scale(@min(ratio.x, ratio.y));
-    const source = image.rect().place(crop, .xy(0.5, vertical));
+    const source = image.rect().fit(screen, .xy(0.5, vertical));
     zhu.batch.drawImage(image.sub(source), .zero, .{ .size = screen });
 }

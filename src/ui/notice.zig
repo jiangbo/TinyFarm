@@ -59,8 +59,8 @@ fn drawBubble(world: *const World, message: *const Notice.Message) void {
     const textSize = zhu.text.measure(text, option);
     const size = textSize.add(.all(16)).max(.xy(160, 48));
     const preferred = head.addXY(-size.x / 2, -4 - size.y);
-    const limit = zhu.camera.size().sub(size).max(.zero);
-    const rect = zhu.Rect.init(preferred.clamp(.zero, limit).round(), size);
+    var rect = zhu.Rect.init(preferred, size).clamp(zhu.camera.windowRect());
+    rect.min = rect.min.round();
     zhu.batch.drawNine(panel, rect, .{});
     zhu.text.draw(text, rect.min.addXY(8, 8), option);
 }

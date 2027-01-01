@@ -387,12 +387,15 @@ fn drawFocus(area: zhu.Rect) void {
 
 fn drawList(inv: *const Inventory) void {
     if (focus == .list) drawFocus(view.scroll.rect);
-    const clip = view.scroll.begin(origin) orelse return;
-    defer clip.end();
+    const viewport = view.scroll.rect.offset(origin);
+    const area = zhu.batch.clipRect(viewport) orelse return;
+    const previous = zhu.batch.useScissor(area);
+    defer _ = zhu.batch.useScissor(previous);
+
     const start = view.scroll.contentOrigin(origin);
     const list = &view.list;
     const grid = list.grid;
-    const range = grid.visibleRange(start, view.scroll.rect.offset(origin));
+    const range = grid.visibleRange(start, area);
     for (range.start..range.end) |i| {
         const rect = grid.rect(start, i);
         list.stateStyle(i).drawImage(.{ .rect = rect });

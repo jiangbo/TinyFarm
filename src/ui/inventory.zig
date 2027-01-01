@@ -526,10 +526,11 @@ const bagPage = struct {
         fn position(slot: Slot, size: zhu.Vector2) zhu.Vector2 {
             // 贴着槽位右侧展开，右侧不足时翻到左侧，始终留在槽位区域内。
             const anchor = bag.view.slotRect(slot).?;
-            const limit = bag.view.bag.bounds().max().sub(size);
+            const end = bag.view.bag.bounds().max();
+            const bounds = Rect.fromMax(bag.view.bar.position, end);
             var x = anchor.max().x + spec.slotGap;
-            if (x > limit.x) x = anchor.min.x - spec.slotGap - size.x;
-            return zhu.Vector2.xy(x, anchor.min.y).clamp(bag.view.bar.position, limit);
+            if (x > end.x - size.x) x = anchor.min.x - spec.slotGap - size.x;
+            return Rect.init(.xy(x, anchor.min.y), size).clamp(bounds).min;
         }
 
         fn update(world: *ecs.World) bool {
@@ -772,7 +773,7 @@ const equipmentPage = struct {
         const content = scroll.update(.zero, .{});
         if (content.scrolled and focus == .candidates) {
             const selected = grid.rect(content.origin, candidates.selected.?);
-            if (!content.clip.intersect(selected)) {
+            if (content.clip.overlap(selected) == null) {
                 focus = .parts;
                 return null;
             }
@@ -917,10 +918,12 @@ const equipmentPage = struct {
         var base: Stats = .{};
         if (current) |id| base = config.Item.get(id).equipment.?.bonuses;
         scroll.drawBar(.zero);
-        const clip = scroll.begin(.zero) orelse return;
-        defer clip.end();
+        const area = zhu.batch.clipRect(scroll.rect) orelse return;
+        const previous = zhu.batch.useScissor(area);
+        defer _ = zhu.batch.useScissor(previous);
+
         const start = scroll.contentOrigin(.zero);
-        const range = grid.visibleRange(start, scroll.rect);
+        const range = grid.visibleRange(start, area);
         for (range.start..range.end) |i| {
             const rect = grid.rect(start, i);
             const border = if (preview == i) gold else style.rowBorder;

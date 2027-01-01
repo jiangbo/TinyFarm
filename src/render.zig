@@ -93,7 +93,7 @@ fn drawSprites(world: *const World) void {
         const spriteSize = sprite.size orelse sprite.image.size;
         const spritePosition = position.add(sprite.offset);
         const spriteRect = zhu.Rect.init(spritePosition, spriteSize);
-        if (view.overlapArea(spriteRect) == null) continue;
+        if (view.overlap(spriteRect) == null) continue;
         // 主角用精灵矩形做可见性判断，到这里再按当前外观逐层绘制。
         if (row.entity == player) {
             const avatar = world.getResourcePtr(resource.Avatar);
