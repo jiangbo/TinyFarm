@@ -194,7 +194,8 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         },
     };
     if (target.index >= self.unitCount(target.side)) return null;
-    const dest = self.vitals(target.side, target.index);
+    const targetEntity = self.entity(target.side, target.index);
+    const dest = self.world.getPtr(targetEntity, Vitals);
     const before = dest.hp;
     if (before <= 0) return null;
     switch (action) {
@@ -215,6 +216,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .guard, .escape => unreachable,
     }
     target.hpChange = dest.hp - before;
+    self.world.add(targetEntity, spawn.ActionTarget{});
     return .{
         .action = action,
         .target = target,
@@ -291,6 +293,7 @@ fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target
 
 pub fn finishAction(self: *Self, result: Result) void {
     std.debug.assert(self.outcome == .ongoing);
+    self.world.clear(spawn.ActionTarget);
     self.outcome = result.next;
     if (result.next == .ongoing) {
         const next = result.next.ongoing;

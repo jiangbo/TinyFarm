@@ -42,6 +42,9 @@ pub const Units = struct {
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
 pub const Targeted = struct {};
 
+// 结算成功后挂在实际目标上，行动结束时移除。
+pub const ActionTarget = struct {};
+
 pub const Enemy = struct { id: config.Enemy.Id, number: u8 };
 
 pub const Turn = struct {

@@ -140,7 +140,7 @@ fn updateVisuals(world: *World) void {
         const entity = row.entity;
         const alive = row.get(spawn.Vitals).displayHp > 0;
         const visual = row.getPtr(Visual);
-        visual.* = render.pose(entity, alive);
+        visual.* = render.pose(world, entity, alive);
         if (state.outcome == .victory and alive and state.sideOf(entity) == .party) {
             const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
             visual.offset = visual.offset.add(.xy(-8, -2 + bob));

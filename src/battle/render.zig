@@ -80,17 +80,10 @@ const Timing = struct {
 };
 
 const Timeline = struct {
-    actor: ecs.Entity,
-    target: ?ecs.Entity,
     timing: Timing,
     result: State.Result,
     forward: Vector2,
     elapsed: f32 = 0,
-
-    fn targetFor(self: *const Timeline, entity: ecs.Entity) ?State.Result.Target {
-        if (self.target != entity) return null;
-        return self.result.target;
-    }
 };
 
 var current: ?Timeline = null;
@@ -130,11 +123,9 @@ pub fn nextTurn() ?State.NextTurn {
 pub fn begin(state: *const State, result: State.Result) void {
     const actor = state.currentActor();
     const timing = Timing.forAction(result.action);
-    var target: ?ecs.Entity = null;
     var forward = Vector2.xy(if (state.sideOf(actor) == .party) -14 else 14, 0);
     if (result.target) |dest| {
         const entity = state.entity(dest.side, dest.index);
-        target = entity;
         if (entity != actor) {
             const from = state.world.get(actor, component.Position);
             const delta = state.world.get(entity, component.Position).sub(from);
@@ -147,8 +138,6 @@ pub fn begin(state: *const State, result: State.Result) void {
         }
     }
     current = .{
-        .actor = actor,
-        .target = target,
         .timing = timing,
         .result = result,
         .forward = forward,
@@ -166,10 +155,13 @@ pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     if (timeline.elapsed >= impact) {
         // 命中当帧只推进命中后经过的实际时间。
         const elapsed = (timeline.elapsed - @max(before, impact)) / speed;
-        if (before < impact) onImpact(world, timeline, elapsed);
-        // 动作结束时直接填到目标比例。
-        const step = if (finished) 1 else elapsed * 10;
-        updateBarRatio(world, timeline.target, step);
+        const targets, _ = world.slice(spawn.ActionTarget);
+        for (targets) |entity| {
+            if (before < impact) onImpact(world, entity, timeline.result, elapsed);
+            // 动作结束时直接填到目标比例。
+            const step = if (finished) 1 else elapsed * 10;
+            updateBarRatio(world, entity, step);
+        }
     }
     if (!finished) return null;
     const result = timeline.result;
@@ -177,11 +169,15 @@ pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     return result;
 }
 
-fn onImpact(world: *ecs.World, timeline: *const Timeline, elapsed: f32) void {
-    const entity = timeline.target orelse return;
+fn onImpact(
+    world: *ecs.World,
+    entity: ecs.Entity,
+    result: State.Result,
+    elapsed: f32,
+) void {
     const anchor = world.get(entity, component.Position);
-    effect.play(timeline.result, anchor, elapsed);
-    const change = timeline.result.target.?.hpChange;
+    effect.play(result, anchor, elapsed);
+    const change = result.target.?.hpChange;
     if (change == 0) return;
     // 新血条先取命中前的显示比例，再同步目标血量。
     if (spawn.healthBar(world, entity)) |bar| {
@@ -193,8 +189,7 @@ fn onImpact(world: *ecs.World, timeline: *const Timeline, elapsed: f32) void {
     spawn.damagePopup(world, anchor, change, elapsed);
 }
 
-fn updateBarRatio(world: *ecs.World, target: ?ecs.Entity, step: f32) void {
-    const entity = target orelse return;
+fn updateBarRatio(world: *ecs.World, entity: ecs.Entity, step: f32) void {
     const bar = world.getPtr(entity, ?spawn.HealthBar) orelse return;
     const vitals = world.get(entity, spawn.Vitals);
     const ratio = zhu.ratio(vitals.displayHp, vitals.maxHp);
@@ -249,13 +244,14 @@ fn move(visual: *Visual, timeline: Timeline) void {
     }
 }
 
-pub fn pose(entity: ecs.Entity, alive: bool) Visual {
+pub fn pose(world: *const ecs.World, entity: ecs.Entity, alive: bool) Visual {
     var result: Visual = .{};
     var fall = zhu.motion.Progress.init(1);
     var flash = false;
     if (current) |timeline| {
-        if (timeline.actor == entity) move(&result, timeline);
-        if (timeline.targetFor(entity)) |target| {
+        if (world.current(spawn.Turn) == entity) move(&result, timeline);
+        if (world.has(entity, spawn.ActionTarget)) {
+            const target = timeline.result.target.?;
             const timing = timeline.timing;
             const t = (timeline.elapsed - timing.impact) / 0.30;
             const hit = target.hpChange < 0 or target.addedStatus != null;
