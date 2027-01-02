@@ -7,6 +7,7 @@ const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
 const World = ecs.World;
+const Visual = zhu.motion.Visual;
 const Position = component.Position;
 const Actor = component.actor.Actor;
 
@@ -134,21 +135,6 @@ pub fn healthBar(world: *World, entity: ecs.Entity) ?*HealthBar {
     world.add(entity, HealthBar{ .offsetY = sprite.offset.y });
     return world.getPtr(entity, HealthBar);
 }
-
-pub const Visual = struct {
-    offset: zhu.Vector2 = .zero,
-    alpha: f32 = 1,
-    scale: f32 = 1,
-    radian: f32 = 0,
-    color: zhu.Color = .white,
-    colorScale: f32 = 1,
-
-    pub fn tint(self: *Visual, r: f32, g: f32, b: f32) void {
-        const option = (zhu.batch.Option{}).withFloatColor(r, g, b, 1);
-        self.color = option.color;
-        self.colorScale = option.colorScale;
-    }
-};
 
 pub const DamagePopup = struct {
     buffer: [12]u8,

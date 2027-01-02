@@ -1,17 +1,22 @@
 const std = @import("std");
 const zhu = @import("zhu");
 const ecs = @import("ecs");
+
 const component = @import("../component.zig");
 const resource = @import("../resource.zig");
+
 const State = @import("State.zig");
 const effect = @import("effect.zig");
 const spawn = @import("spawn.zig");
+
 const widget = zhu.extend.widget;
+
+const Visual = zhu.motion.Visual;
 const Sprite = spawn.Sprite;
 const DamagePopup = spawn.DamagePopup;
-
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
+
 const pi = std.math.pi;
 const settings = &resource.settings.battle;
 
@@ -189,7 +194,7 @@ pub fn hp(entity: ecs.Entity, value: i32) i32 {
     return value - target.hpChange;
 }
 
-fn move(visual: *spawn.Visual, timeline: Timeline) void {
+fn move(visual: *Visual, timeline: Timeline) void {
     const elapsed = timeline.elapsed;
     const forward = timeline.forward;
     const duration = timeline.timing.duration;
@@ -199,13 +204,13 @@ fn move(visual: *spawn.Visual, timeline: Timeline) void {
             if (seq.step(Timing.windup)) |p| {
                 const prepare = p.ease(.smoothstep);
                 visual.offset = forward.scale(prepare.scale(-0.2));
-                visual.scale = prepare.mix(1, 1.015);
+                visual.scale = .all(prepare.mix(1, 1.015));
             } else if (seq.step(Timing.lunge)) |p| {
                 const lunge = p.ease(.smoothstep);
                 const jump = lunge.pulse();
                 const distance = lunge.mix(-0.2, 1);
                 visual.offset = forward.scale(distance).addY(jump.scale(-8));
-                visual.scale = jump.mix(1, 1.03);
+                visual.scale = .all(jump.mix(1, 1.03));
             } else if (seq.step(0.20)) |p| {
                 visual.offset = forward.scale(p.ease(.smoothstep).mix(1, 0));
             }
@@ -216,13 +221,13 @@ fn move(visual: *spawn.Visual, timeline: Timeline) void {
             const pulse = zhu.motion.Progress.init(t).pulse();
             visual.offset = forward.scale(zhu.applyEase(.smoothstep, step));
             visual.offset.y += pulse.scale(-2);
-            visual.scale = pulse.mix(1, 1.018);
-            visual.tint(1.08, 1.05, 1.18);
+            visual.scale = .all(pulse.mix(1, 1.018));
+            visual.color = .rgb(1.08, 1.05, 1.18);
         },
         .item => {
             const pulse = zhu.motion.Progress.init(elapsed / duration).pulse();
             visual.offset.y = pulse.scale(-4);
-            visual.scale = pulse.mix(1, 1.035);
+            visual.scale = .all(pulse.mix(1, 1.035));
         },
         .escape => {
             const time = zhu.motion.Progress.init(elapsed / duration);
@@ -232,13 +237,13 @@ fn move(visual: *spawn.Visual, timeline: Timeline) void {
             } else {
                 visual.offset.x = pulse.scale(16);
             }
-            visual.scale = pulse.mix(1, 1.035);
+            visual.scale = .all(pulse.mix(1, 1.035));
         },
     }
 }
 
-pub fn pose(entity: ecs.Entity, alive: bool) spawn.Visual {
-    var result: spawn.Visual = .{};
+pub fn pose(entity: ecs.Entity, alive: bool) Visual {
+    var result: Visual = .{};
     var fall = zhu.motion.Progress.init(1);
     var flash = false;
     if (current) |timeline| {
@@ -260,10 +265,11 @@ pub fn pose(entity: ecs.Entity, alive: bool) spawn.Visual {
     if (!alive) {
         result.offset.y += fall.scale(10);
         result.radian = fall.scale(pi / 2.0);
-        result.color = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
+        const color = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
+        result.color = color.toFloat();
         result.alpha = 0.65 * fall.mix(1, 0.38);
     } else if (flash) {
-        result.tint(1.32, 0.52, 0.52);
+        result.color = .rgb(1.32, 0.52, 0.52);
     }
     return result;
 }
@@ -306,19 +312,16 @@ pub fn draw(world: *const ecs.World) void {
 
 fn drawUnit(world: *const ecs.World, entity: ecs.Entity) void {
     const sprite = world.getPtr(entity, Sprite);
-    const visual = world.get(entity, spawn.Visual);
-    const pos = world.get(entity, component.Position).add(visual.offset);
-    if (sprite.shadow != .hidden) drawShadow(sprite, pos);
+    const visual = world.get(entity, Visual);
+    const position = world.get(entity, component.Position);
+    if (sprite.shadow != .hidden) drawShadow(sprite, position.add(visual.offset));
     const frame = sprite.animator.frameIndex();
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
-    zhu.batch.drawImage(image, pos.add(sprite.offset), .{
+    zhu.batch.drawImage(image, position, visual.applyBatch(.{
+        .offset = sprite.offset,
         .size = Sprite.size,
         .flip = .{ .x = sprite.flip },
-        .scale = .all(visual.scale),
-        .radian = visual.radian,
-        .color = visual.color.scaleAlpha(visual.alpha),
-        .colorScale = visual.colorScale,
-    });
+    }));
 }
 
 fn drawShadow(sprite: *const Sprite, position: zhu.Vector2) void {
@@ -388,17 +391,17 @@ fn healthRatio(entity: ecs.Entity, vitals: spawn.Vitals) f32 {
 }
 
 fn drawPopups(world: *const ecs.World) void {
-    const components = .{ DamagePopup, component.Position, spawn.Visual };
+    const components = .{ DamagePopup, component.Position, Visual };
     var query = world.queryBy(zhu.Timer, components, .{});
     while (query.next()) |row| {
         const popup, const anchor, const visual = row.gets(components);
-        const pos = anchor.add(visual.offset);
-        zhu.text.draw(popup.buffer[0..popup.len], pos, .{
+        const option = visual.applyText(.{
             .anchor = .center,
-            .color = popup.color.scaleAlpha(visual.alpha),
-            .scale = zhu.text.sizeToScale(20).scale(visual.scale),
+            .color = popup.color,
+            .scale = zhu.text.sizeToScale(20),
             .shadow = .{ .color = .rgba(5, 5, 8, 199) },
         });
+        zhu.text.draw(popup.buffer[0..popup.len], anchor, option);
     }
 }
 

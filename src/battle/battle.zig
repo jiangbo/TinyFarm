@@ -13,6 +13,7 @@ const menu = @import("menu.zig");
 const spawn = @import("spawn.zig");
 
 const World = ecs.World;
+const Visual = zhu.motion.Visual;
 const Sprite = spawn.Sprite;
 const Encounter = component.map.Encounter;
 const Actor = component.actor.Actor;
@@ -100,26 +101,26 @@ fn updateHealthBar(world: *World, delta: f32) void {
 }
 
 fn updateMoves(world: *World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Visual });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Move, Visual });
     while (query.next()) |row| {
         const timer, const move = row.gets(.{ zhu.Timer, zhu.motion.Move });
-        row.getPtr(spawn.Visual).offset = move.sample(timer.progress());
+        row.getPtr(Visual).offset = move.sample(timer.progress());
     }
 }
 
 fn updateFades(world: *World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, spawn.Visual });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, Visual });
     while (query.next()) |row| {
         const timer, const fade = row.gets(.{ zhu.Timer, zhu.motion.Fade });
-        row.getPtr(spawn.Visual).alpha = fade.sample(timer.progress());
+        row.getPtr(Visual).alpha = fade.sample(timer.progress());
     }
 }
 
 fn updateZooms(world: *World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, spawn.Visual });
+    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, Visual });
     while (query.next()) |row| {
         const timer, const zoom = row.gets(.{ zhu.Timer, zhu.motion.Zoom });
-        row.getPtr(spawn.Visual).scale = zoom.sample(timer.progress());
+        row.getPtr(Visual).scale = .all(zoom.sample(timer.progress()));
     }
 }
 
@@ -135,16 +136,16 @@ fn updateSprites(world: *World, delta: f32) void {
 fn updateVisuals(world: *World) void {
     const actor = state.actingMember();
     const target = world.current(spawn.Targeted);
-    var query = world.query(.{ Sprite, spawn.Vitals, spawn.Visual });
+    var query = world.query(.{ Sprite, spawn.Vitals, Visual });
     while (query.next()) |row| {
         const entity = row.entity;
         const alive = render.hp(entity, row.get(spawn.Vitals).hp) > 0;
-        const visual = row.getPtr(spawn.Visual);
+        const visual = row.getPtr(Visual);
         visual.* = render.pose(entity, alive);
         if (state.outcome == .victory and alive and state.sideOf(entity) == .party) {
             const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
             visual.offset = visual.offset.add(.xy(-8, -2 + bob));
-            visual.tint(1.10, 1.08, 0.90);
+            visual.color = .rgb(1.10, 1.08, 0.90);
         } else if (actor == entity) {
             const step = zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut));
             visual.offset = visual.offset.add(step);
@@ -154,8 +155,7 @@ fn updateVisuals(world: *World) void {
         sprite.shadow = if (alive) .normal else .hidden;
         if (target == entity) {
             if (alive) sprite.shadow = .highlighted;
-            visual.color = .rgb(255, 209, 107);
-            visual.colorScale = 1;
+            visual.color = zhu.Color.rgb(255, 209, 107).toFloat();
             visual.alpha = 1;
         }
     }
