@@ -127,8 +127,7 @@ fn updateZooms(world: *World) void {
 fn updateSprites(world: *World, delta: f32) void {
     var query = world.query(.{ Sprite, spawn.Vitals });
     while (query.next()) |row| {
-        const value = row.get(spawn.Vitals).hp;
-        if (render.hp(row.entity, value) <= 0) continue;
+        if (row.get(spawn.Vitals).displayHp <= 0) continue;
         _ = row.getPtr(Sprite).animator.update(delta);
     }
 }
@@ -139,7 +138,7 @@ fn updateVisuals(world: *World) void {
     var query = world.query(.{ Sprite, spawn.Vitals, Visual });
     while (query.next()) |row| {
         const entity = row.entity;
-        const alive = render.hp(entity, row.get(spawn.Vitals).hp) > 0;
+        const alive = row.get(spawn.Vitals).displayHp > 0;
         const visual = row.getPtr(Visual);
         visual.* = render.pose(entity, alive);
         if (state.outcome == .victory and alive and state.sideOf(entity) == .party) {

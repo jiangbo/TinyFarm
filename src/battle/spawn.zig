@@ -106,12 +106,19 @@ pub const Sprite = struct {
 
 pub const Vitals = struct {
     hp: i32,
+    displayHp: i32, // 行动结算先修改 hp，命中时再同步显示值。
     mp: i32,
     maxHp: i32,
     maxMp: i32,
 
     fn init(stats: config.Stats, hp: i32, mp: i32) Vitals {
-        return .{ .hp = hp, .mp = mp, .maxHp = stats.mhp, .maxMp = stats.mmp };
+        return .{
+            .hp = hp,
+            .displayHp = hp,
+            .mp = mp,
+            .maxHp = stats.mhp,
+            .maxMp = stats.mmp,
+        };
     }
 
     pub fn recoverHp(self: *Vitals, amount: i32) void {
@@ -124,6 +131,7 @@ pub const HealthBar = struct {
     pub const fadeTime = 0.35;
 
     offsetY: f32,
+    ratio: f32,
     remaining: f32 = 0,
 };
 
@@ -132,7 +140,11 @@ pub fn healthBar(world: *World, entity: ecs.Entity) ?*HealthBar {
     if (world.getPtr(entity, ?HealthBar)) |bar| return bar;
     if (!world.has(entity, Enemy)) return null;
     const sprite = world.getPtr(entity, Sprite);
-    world.add(entity, HealthBar{ .offsetY = sprite.offset.y });
+    const vitals = world.get(entity, Vitals);
+    world.add(entity, HealthBar{
+        .offsetY = sprite.offset.y,
+        .ratio = zhu.ratio(vitals.displayHp, vitals.maxHp),
+    });
     return world.getPtr(entity, HealthBar);
 }
 

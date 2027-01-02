@@ -162,12 +162,16 @@ pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     const impact = timeline.timing.impact;
     const before = timeline.elapsed;
     timeline.elapsed += delta * speed;
-    if (before < impact and timeline.elapsed >= impact) {
-        // 命中后的粒子、飘字和血条都按实际时间播放。
-        const elapsed = (timeline.elapsed - impact) / speed;
-        onImpact(world, timeline, elapsed);
+    const finished = timeline.elapsed >= timeline.timing.duration;
+    if (timeline.elapsed >= impact) {
+        // 命中当帧只推进命中后经过的实际时间。
+        const elapsed = (timeline.elapsed - @max(before, impact)) / speed;
+        if (before < impact) onImpact(world, timeline, elapsed);
+        // 动作结束时直接填到目标比例。
+        const step = if (finished) 1 else elapsed * 10;
+        updateBarRatio(world, timeline.target, step);
     }
-    if (timeline.elapsed < timeline.timing.duration) return null;
+    if (!finished) return null;
     const result = timeline.result;
     current = null;
     return result;
@@ -179,19 +183,22 @@ fn onImpact(world: *ecs.World, timeline: *const Timeline, elapsed: f32) void {
     effect.play(timeline.result, anchor, elapsed);
     const change = timeline.result.target.?.hpChange;
     if (change == 0) return;
+    // 新血条先取命中前的显示比例，再同步目标血量。
     if (spawn.healthBar(world, entity)) |bar| {
         bar.remaining = 2 + spawn.HealthBar.fadeTime;
     }
+    const vitals = world.getPtr(entity, spawn.Vitals);
+    vitals.displayHp = vitals.hp;
     if (!settings.showDamagePopup) return;
     spawn.damagePopup(world, anchor, change, elapsed);
 }
 
-// 结算已写入真实 HP，命中前只有目标需要回显旧值。
-pub fn hp(entity: ecs.Entity, value: i32) i32 {
-    const timeline = current orelse return value;
-    if (timeline.elapsed >= timeline.timing.impact) return value;
-    const target = timeline.targetFor(entity) orelse return value;
-    return value - target.hpChange;
+fn updateBarRatio(world: *ecs.World, target: ?ecs.Entity, step: f32) void {
+    const entity = target orelse return;
+    const bar = world.getPtr(entity, ?spawn.HealthBar) orelse return;
+    const vitals = world.get(entity, spawn.Vitals);
+    const ratio = zhu.ratio(vitals.displayHp, vitals.maxHp);
+    bar.ratio = zhu.approach(bar.ratio, ratio, step);
 }
 
 fn move(visual: *Visual, timeline: Timeline) void {
@@ -353,7 +360,7 @@ fn drawLayer(image: zhu.Image, vertical: f32) void {
 
 fn drawHealthBars(world: *const ecs.World) void {
     const target = world.current(spawn.Targeted);
-    var query = world.query(.{ spawn.HealthBar, component.Position, spawn.Vitals });
+    var query = world.query(.{ spawn.HealthBar, component.Position });
     while (query.next()) |row| {
         const bar = row.get(spawn.HealthBar);
         const alpha = @min(1, bar.remaining / spawn.HealthBar.fadeTime);
@@ -366,7 +373,7 @@ fn drawHealthBars(world: *const ecs.World) void {
         var fill = rect.pad(.all(1));
         const background = Color.rgba(5, 6, 8, 158);
         zhu.batch.drawShape(fill, .{ .color = background.scaleAlpha(alpha) });
-        const ratio = healthRatio(row.entity, row.get(spawn.Vitals));
+        const ratio = bar.ratio;
         if (ratio <= 0) continue;
         fill.size.x *= ratio;
         var color = Color.rgb(56, 219, 82);
@@ -374,20 +381,6 @@ fn drawHealthBars(world: *const ecs.World) void {
         if (ratio <= 0.25) color = .rgb(242, 46, 36);
         zhu.batch.drawShape(fill, .{ .color = color.scaleAlpha(alpha) });
     }
-}
-
-fn healthRatio(entity: ecs.Entity, vitals: spawn.Vitals) f32 {
-    const maxHp: f32 = @floatFromInt(vitals.maxHp);
-    const value: f32 = @floatFromInt(hp(entity, vitals.hp));
-    const ratio = value / maxHp;
-    const timeline = current orelse return ratio;
-    const sinceHit = timeline.elapsed - timeline.timing.impact;
-    if (sinceHit < 0) return ratio;
-    const target = timeline.targetFor(entity) orelse return ratio;
-    const change: f32 = @floatFromInt(target.hpChange);
-    const previous = ratio - change / maxHp;
-    const step = sinceHit / settings.animationSpeed() * 10;
-    return zhu.approach(previous, ratio, step);
 }
 
 fn drawPopups(world: *const ecs.World) void {
@@ -419,7 +412,7 @@ fn drawTurnOrder(world: *const ecs.World) void {
         const origin = if (isCurrent) pos.add(style.currentOffset) else pos;
         var tint: Color = .white;
         const vitals = world.get(entity, spawn.Vitals);
-        if (hp(entity, vitals.hp) <= 0) {
+        if (vitals.displayHp <= 0) {
             tint = style.koTint;
         } else if (acted) {
             tint = style.actedTint;

@@ -424,7 +424,8 @@ const targetMenu = struct {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
                 const vitals = state.world.get(entity, spawn.Vitals);
-                row.value.drawFmt("{d}/{d}", .{ vitals.hp, vitals.maxHp }, row.origin);
+                const args = .{ vitals.displayHp, vitals.maxHp };
+                row.value.drawFmt("{d}/{d}", args, row.origin);
             }
         }
     }
@@ -658,8 +659,7 @@ fn drawMember(world: *const World, entity: ecs.Entity, base: zhu.Vector2) void {
     const style = layout.party;
     const name = spawn.unitName(world, entity);
     const member = world.get(entity, spawn.Vitals);
-    const hp = render.hp(entity, member.hp);
-    const ko = hp <= 0;
+    const ko = member.displayHp <= 0;
     var pos = base;
     var card = style.card;
     var label = style.name;
@@ -684,7 +684,7 @@ fn drawMember(world: *const World, entity: ecs.Entity, base: zhu.Vector2) void {
     const portrait = style.portrait.offset(pos);
     const image = world.get(entity, spawn.Portrait).image;
     zhu.batch.drawImageRect(image, portrait, .{ .color = portraitColor });
-    drawStat(pos, style.hp, hp, member.maxHp, ko);
+    drawStat(pos, style.hp, member.displayHp, member.maxHp, ko);
     drawStat(pos, style.mp, member.mp, member.maxMp, ko);
 }
 
