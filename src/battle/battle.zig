@@ -292,9 +292,7 @@ pub fn draw() void {
 
     for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
-    effect.draw();
-    render.drawHealthBars(&battleWorld);
-    render.drawPopups(&battleWorld);
+    render.draw(&state);
     menu.draw(&state);
     switch (state.outcome) {
         .victory => menu.victory.draw(&state, &rewards),

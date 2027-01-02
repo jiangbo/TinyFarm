@@ -63,18 +63,6 @@ const layout: struct {
         status: zhu.Color,
         system: zhu.Color,
     },
-    turnOrder: struct {
-        position: zhu.Vector2,
-        step: f32,
-        frame: widget.Panel,
-        actedTint: zhu.Color,
-        koTint: zhu.Color,
-        enemyBorder: zhu.Color,
-        currentBorder: zhu.Color,
-        currentOffset: zhu.Vector2,
-        badge: widget.Panel,
-        number: widget.Label,
-    },
     party: struct {
         position: zhu.Vector2,
         step: f32,
@@ -213,7 +201,6 @@ pub fn update(world: *World, state: *const State, delta: f32) ?State.Action {
 }
 
 pub fn draw(state: *const State) void {
-    drawTurnOrder(state);
     drawTopStatus(state);
     log.draw();
     layout.panel.draw(.zero);
@@ -676,39 +663,6 @@ const log = struct {
         }
     }
 };
-
-fn drawTurnOrder(state: *const State) void {
-    const style = layout.turnOrder;
-    var pos = style.position;
-    for (state.order(), 0..) |entity, i| {
-        const enemy = state.world.get(entity, ?spawn.Enemy);
-        var frame = style.frame;
-        const current = state.outcome == .ongoing and i == state.currentTurn;
-        const origin = if (current) pos.add(style.currentOffset) else pos;
-        var tint: zhu.Color = .white;
-        const vitals = state.world.get(entity, spawn.Vitals);
-        if (render.hp(entity, vitals.hp) <= 0) {
-            tint = style.koTint;
-        } else if (state.outcome == .ongoing and i < state.currentTurn) {
-            tint = style.actedTint;
-        } else if (current) {
-            frame.paint.border.?.color = style.currentBorder;
-        } else if (enemy != null) {
-            frame.paint.border.?.color = style.enemyBorder;
-        }
-        frame.draw(origin);
-        const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
-        const image = state.world.get(entity, spawn.Portrait).image;
-        zhu.batch.drawImageRect(image, portrait, .{ .color = tint });
-        if (enemy) |monster| {
-            const badge = style.badge;
-            badge.draw(origin);
-            const center = badge.rect(origin).center();
-            style.number.drawFmt("{d}", .{monster.number}, center);
-        }
-        pos = pos.addX(style.step);
-    }
-}
 
 const koOpacity = 0.5;
 

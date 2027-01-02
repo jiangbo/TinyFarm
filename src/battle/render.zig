@@ -6,12 +6,28 @@ const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const effect = @import("effect.zig");
 const spawn = @import("spawn.zig");
+const widget = zhu.extend.widget;
 const DamagePopup = spawn.DamagePopup;
 
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
 const pi = std.math.pi;
 const settings = &resource.settings.battle;
+
+const layout: struct {
+    turnOrder: struct {
+        position: zhu.Vector2,
+        step: f32,
+        frame: widget.Panel,
+        actedTint: zhu.Color,
+        koTint: zhu.Color,
+        enemyBorder: zhu.Color,
+        currentBorder: zhu.Color,
+        currentOffset: zhu.Vector2,
+        badge: widget.Panel,
+        number: widget.Label,
+    },
+} = @import("render.zon");
 
 const Timing = struct {
     const windup = 0.08;
@@ -231,7 +247,14 @@ pub fn pose(entity: ecs.Entity, alive: bool) Pose {
     return result;
 }
 
-pub fn drawHealthBars(world: *const ecs.World) void {
+pub fn draw(state: *const State) void {
+    effect.draw();
+    drawHealthBars(state.world);
+    drawPopups(state.world);
+    drawTurnOrder(state);
+}
+
+fn drawHealthBars(world: *const ecs.World) void {
     const target = world.current(spawn.Targeted);
     var query = world.query(.{ spawn.HealthBar, component.Position, spawn.Vitals });
     while (query.next()) |row| {
@@ -270,7 +293,7 @@ fn healthRatio(entity: ecs.Entity, vitals: spawn.Vitals) f32 {
     return zhu.approach(previous, ratio, step);
 }
 
-pub fn drawPopups(world: *const ecs.World) void {
+fn drawPopups(world: *const ecs.World) void {
     const components = .{ DamagePopup, component.Position, spawn.Visual };
     var query = world.queryBy(zhu.Timer, components, .{});
     while (query.next()) |row| {
@@ -282,5 +305,38 @@ pub fn drawPopups(world: *const ecs.World) void {
             .scale = zhu.text.sizeToScale(20).scale(visual.scale),
             .shadow = .{ .color = .rgba(5, 5, 8, 199) },
         });
+    }
+}
+
+fn drawTurnOrder(state: *const State) void {
+    const style = layout.turnOrder;
+    var pos = style.position;
+    for (state.order(), 0..) |entity, i| {
+        const enemy = state.world.get(entity, ?spawn.Enemy);
+        var frame = style.frame;
+        const isCurrent = state.outcome == .ongoing and i == state.currentTurn;
+        const origin = if (isCurrent) pos.add(style.currentOffset) else pos;
+        var tint: Color = .white;
+        const vitals = state.world.get(entity, spawn.Vitals);
+        if (hp(entity, vitals.hp) <= 0) {
+            tint = style.koTint;
+        } else if (state.outcome == .ongoing and i < state.currentTurn) {
+            tint = style.actedTint;
+        } else if (isCurrent) {
+            frame.paint.border.?.color = style.currentBorder;
+        } else if (enemy != null) {
+            frame.paint.border.?.color = style.enemyBorder;
+        }
+        frame.draw(origin);
+        const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
+        const image = state.world.get(entity, spawn.Portrait).image;
+        zhu.batch.drawImageRect(image, portrait, .{ .color = tint });
+        if (enemy) |monster| {
+            const badge = style.badge;
+            badge.draw(origin);
+            const center = badge.rect(origin).center();
+            style.number.drawFmt("{d}", .{monster.number}, center);
+        }
+        pos = pos.addX(style.step);
     }
 }
