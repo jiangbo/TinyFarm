@@ -60,6 +60,8 @@ pub const Motion = struct {
 
 pub const Enemy = struct { id: config.Enemy.Id, number: u8 };
 
+pub const Round = struct { number: u32 = 1 };
+
 pub const Turn = struct {
     agi: i32,
 
@@ -284,6 +286,7 @@ pub fn enter(
     // 同敏捷时保持入场顺序，队员在前，敌人在后。
     world.sort(Turn, {}, Turn.faster);
     world.addResource(units);
+    world.addResource(Round{});
     return troop;
 }
 

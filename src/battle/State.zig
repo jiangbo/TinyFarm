@@ -105,7 +105,6 @@ pub fn victoryRewards(self: *const Self) Rewards {
 world: *World,
 enemyTroop: Troop,
 party: *Party,
-round: u32 = 1,
 pending: ?Result = null,
 outcome: Outcome = .ongoing,
 
@@ -302,7 +301,7 @@ pub fn finishAction(self: *Self) void {
         const next = result.next.ongoing;
         self.world.setCurrent(next.actor, spawn.Turn);
         if (next.newRound) {
-            self.round += 1;
+            self.world.getResourcePtr(spawn.Round).number += 1;
             self.world.clear(spawn.Guarding);
         }
         return;

@@ -162,7 +162,8 @@ pub fn beginTurn(state: *const State) void {
     depth = 0;
     const id = state.actingMemberId() orelse return;
     focusTimer.restart();
-    if (fightRound != state.round) {
+    const round = state.world.getResource(spawn.Round);
+    if (fightRound != round.number) {
         partyMenu.buttons.reset();
         push(.party);
     } else {
@@ -195,7 +196,7 @@ pub fn update(world: *World, state: *const State, delta: f32) ?State.Action {
         .skill => skillMenu.update(state, delta),
         .item => itemMenu.update(state, delta),
     }
-    if (request != null) fightRound = state.round;
+    if (request != null) fightRound = world.getResource(spawn.Round).number;
     return request;
 }
 
