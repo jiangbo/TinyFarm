@@ -1,6 +1,6 @@
 const std = @import("std");
 const zhu = @import("zhu");
-const World = @import("ecs").World;
+const ecs = @import("ecs");
 
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
@@ -9,6 +9,7 @@ const spawn = @import("spawn.zig");
 const animation = @import("animation.zig");
 const widget = zhu.extend.widget;
 
+const World = ecs.World;
 const ButtonGroup = widget.ButtonGroup;
 const ActorId = resource.Party.ActorId;
 const Item = config.Item;
@@ -435,11 +436,12 @@ const targetMenu = struct {
         for (0..buttons.itemCount()) |i| {
             const row = beginRow(&buttons, listOrigin, i, layout.command.listText);
             var buffer: [96]u8 = undefined;
-            row.name.drawText(unitName(state, side, i, &buffer), row.origin);
+            const entity = state.entity(side, i);
+            row.name.drawText(unitName(state, entity, &buffer), row.origin);
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
-                const vitals = state.vitals(side, i);
+                const vitals = state.world.get(entity, spawn.Vitals);
                 row.value.drawFmt("{d}/{d}", .{ vitals.hp, vitals.maxHp }, row.origin);
             }
         }
@@ -532,19 +534,12 @@ const itemMenu = struct {
     }
 };
 
-fn unitName(
-    state: *const State,
-    side: spawn.Side,
-    index: usize,
-    buffer: []u8,
-) []const u8 {
-    if (side == .party) {
-        const id = state.party.activeMembers()[index];
-        return state.avatar.memberName(id);
-    }
-    const name = zhu.i18n.get(state.enemyTroop.enemy().name);
-    if (index == 0) return name;
-    return zhu.format(buffer, "{s} {d}", .{ name, index + 1 });
+fn unitName(state: *const State, entity: ecs.Entity, buffer: []u8) []const u8 {
+    if (state.world.get(entity, ?ActorId)) |id| return state.avatar.memberName(id);
+    const enemy = state.world.get(entity, spawn.Enemy);
+    const name = zhu.i18n.get(config.Enemy.get(enemy.id).name);
+    if (enemy.number == 1) return name;
+    return zhu.format(buffer, "{s} {d}", .{ name, enemy.number });
 }
 
 fn drawTopStatus(state: *const State) void {
@@ -559,7 +554,8 @@ fn drawTopStatus(state: *const State) void {
         const index = if (next) |value| value.ongoing else state.currentTurn;
         const turn = state.order()[index];
         var buffer: [96]u8 = undefined;
-        const name = unitName(state, turn.side, turn.index, &buffer);
+        const entity = state.entity(turn.side, turn.index);
+        const name = unitName(state, entity, &buffer);
         const side = zhu.i18n.get(switch (turn.side) {
             .party => .@"battle.side.player",
             .enemy => .@"battle.side.enemy",
@@ -614,7 +610,8 @@ const log = struct {
     fn record(state: *const State, result: State.Result) void {
         const turn = state.order()[state.currentTurn];
         var actorBuffer: [96]u8 = undefined;
-        const actor = unitName(state, turn.side, turn.index, &actorBuffer);
+        const actorEntity = state.entity(turn.side, turn.index);
+        const actor = unitName(state, actorEntity, &actorBuffer);
         const normal = style.text.color;
         if (result.action == .guard) {
             return add(normal, .@"battle.log.guard", .{ .actor = actor });
@@ -631,7 +628,8 @@ const log = struct {
 
         const target = result.target.?;
         var targetBuffer: [96]u8 = undefined;
-        const name = unitName(state, target.side, target.index, &targetBuffer);
+        const targetEntity = state.entity(target.side, target.index);
+        const name = unitName(state, targetEntity, &targetBuffer);
         switch (result.action) {
             .attack => add(normal, .@"battle.log.attack", .{
                 .actor = actor,
@@ -689,7 +687,6 @@ const log = struct {
 fn drawTurnOrder(state: *const State) void {
     const style = layout.turnOrder;
     var pos = style.position;
-    const active = state.party.activeMembers();
     for (state.order(), 0..) |turn, i| {
         var frame = style.frame;
         const current = state.outcome == .ongoing and i == state.currentTurn;
@@ -709,7 +706,7 @@ fn drawTurnOrder(state: *const State) void {
         frame.draw(origin);
         const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
         const image = switch (turn.side) {
-            .party => memberPortrait(active[turn.index]),
+            .party => memberPortrait(state.world.get(entity, ActorId)),
             .enemy => monsterPortrait,
         };
         zhu.batch.drawImageRect(image, portrait, .{ .color = tint });
@@ -717,7 +714,8 @@ fn drawTurnOrder(state: *const State) void {
             const badge = style.badge;
             badge.draw(origin);
             const center = badge.rect(origin).center();
-            style.number.drawFmt("{d}", .{turn.index + 1}, center);
+            const enemy = state.world.get(entity, spawn.Enemy);
+            style.number.drawFmt("{d}", .{enemy.number}, center);
         }
         pos = pos.addX(style.step);
     }
@@ -726,9 +724,9 @@ fn drawTurnOrder(state: *const State) void {
 const koOpacity = 0.5;
 
 fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
-    const id = state.party.activeMembers()[index];
     const style = layout.party;
     const entity = state.entity(.party, index);
+    const id = state.world.get(entity, ActorId);
     const member = state.world.get(entity, spawn.Vitals);
     const hp = animation.hp(entity, member.hp);
     const ko = hp <= 0;
@@ -740,7 +738,7 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
         card.paint.color = card.paint.color.scaleAlpha(koOpacity);
         name.color = zhu.Color.rgb(102, 102, 102).scaleAlpha(koOpacity);
         portraitColor = portraitColor.scaleAlpha(koOpacity);
-    } else if (state.actingMemberId() == id) {
+    } else if (state.actingMember() == entity) {
         const progress = focusTimer.ease(.cubeOut);
         pos = pos.add(style.currentOffset.scale(progress));
         var border = style.currentBorder;

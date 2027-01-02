@@ -139,7 +139,7 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     }
 
     var action: State.Action = undefined;
-    if (state.actingMemberId() != null) {
+    if (state.actingMember() != null) {
         focusTimer.update(delta);
         action = menu.update(&world, &state, delta) orelse return .ongoing;
     } else {
@@ -276,7 +276,7 @@ fn drawUnit(side: spawn.Side, i: usize) void {
             const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
             pos = pos.add(.xy(-8, -2 + bob));
             option = option.withFloatColor(1.10, 1.08, 0.90, 1);
-        } else if (state.actingMemberId() == state.party.activeMembers()[i]) {
+        } else if (state.actingMember() == entity) {
             pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
         }
     }

@@ -41,6 +41,8 @@ pub const Units = struct {
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
 pub const Targeted = struct {};
 
+pub const Enemy = struct { id: config.Enemy.Id, number: u8 };
+
 pub const Guarding = struct {};
 
 pub const Sprite = struct {
@@ -104,7 +106,7 @@ pub const HealthBar = struct {
 pub fn healthBar(world: *World, entity: ecs.Entity) ?*HealthBar {
     if (!resource.settings.battle.showEnemyHpBar) return null;
     if (world.getPtr(entity, ?HealthBar)) |bar| return bar;
-    if (!world.has(entity, config.Enemy.Id)) return null;
+    if (!world.has(entity, Enemy)) return null;
     const sprite = world.getPtr(entity, Sprite);
     world.add(entity, HealthBar{ .offsetY = sprite.offset.y });
     return world.getPtr(entity, HealthBar);
@@ -203,7 +205,8 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     const count = troop.count();
     for (0..count) |i| {
         const pos = position(.enemy, i, count);
-        units.enemies[i] = world.spawn(.{ enemyId, pos, sprite, vitals, stats });
+        const identity = Enemy{ .id = enemyId, .number = @intCast(i + 1) };
+        units.enemies[i] = world.spawn(.{ identity, pos, sprite, vitals, stats });
     }
     world.addResource(units);
     return troop;

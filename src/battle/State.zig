@@ -333,9 +333,14 @@ pub fn finishAction(self: *Self, result: Result) void {
     self.world.clear(spawn.Guarding);
 }
 
-pub fn actingMemberId(self: *const Self) ?ActorId {
+pub fn actingMember(self: *const Self) ?ecs.Entity {
     if (self.outcome != .ongoing) return null;
     const turn = self.turnOrder[self.currentTurn];
     if (turn.side == .enemy) return null;
-    return self.party.activeMembers()[turn.index];
+    return self.entity(turn.side, turn.index);
+}
+
+pub fn actingMemberId(self: *const Self) ?ActorId {
+    const member = self.actingMember() orelse return null;
+    return self.world.get(member, ActorId);
 }
