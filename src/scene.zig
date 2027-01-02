@@ -109,10 +109,10 @@ pub fn update(delta: f32) void {
             pending = .{ .trigger = trigger orelse return };
         },
         .battle => {
-            const outcome = battle.update(&world, delta);
+            const outcome = battle.update(delta);
             if (outcome == .ongoing) return;
             if (outcome != .defeat) {
-                battle.exit();
+                battle.exit(&world);
                 current = .play;
                 zhu.music.play(.farm, .{ .fadeIn = 0.2 });
                 syncWorld();
@@ -156,7 +156,7 @@ fn updateFade(delta: f32) bool {
     const next = pending.?;
     if (event == .covered) {
         // 战败淡出期间仍需绘制战斗。
-        if (current == .battle) battle.exit();
+        if (current == .battle) battle.exit(&world);
         if (next == .trigger or next == .respawn) {
             world.getResourcePtr(resource.Maps).capture(&world);
         }

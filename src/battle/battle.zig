@@ -50,6 +50,7 @@ pub fn deinit() void {
 pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     std.debug.assert(world.stats().alive == 0);
     clearColor = sceneWorld.getResourcePtr(resource.Map).clearColor();
+    world.addResource(sceneWorld.getResourcePtr(resource.Inventory));
     const troop = spawn.enter(&world, sceneWorld, enemy);
     state = State.init(&world, sceneWorld, troop);
     // 战斗面板的第四个队员位置留给返回按钮。
@@ -67,7 +68,13 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     beginTurn();
 }
 
-pub fn exit() void {
+pub fn exit(sceneWorld: *World) void {
+    const enemy = sceneWorld.takeCurrent(Encounter).?;
+    switch (state.outcome) {
+        .victory => settleVictory(sceneWorld, enemy),
+        .escaped, .defeat => resetEnemy(sceneWorld, enemy),
+        .ongoing => unreachable,
+    }
     world.reset();
 }
 
@@ -102,7 +109,7 @@ fn updateSprites(delta: f32) void {
     }
 }
 
-pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
+pub fn update(delta: f32) State.Outcome {
     // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
     defer animation.updateHealthBar(&world, delta);
     effect.update(delta);
@@ -116,12 +123,11 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     if (animation.active()) return .ongoing;
     if (state.outcome == .victory) {
         if (!menu.victory.update(delta)) return .ongoing;
-        settleVictory(sceneWorld);
         return .victory;
     }
     if (state.outcome == .defeat) {
         if (!menu.defeat.update()) return .ongoing;
-        return leave(sceneWorld);
+        return .defeat;
     }
     if (finished) |result| {
         state.finishAction(result);
@@ -133,7 +139,7 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
                 zhu.sound.play(.battleVictory);
             },
             .defeat => menu.defeat.begin(),
-            .escaped => return leave(sceneWorld),
+            .escaped => return .escaped,
         }
         return .ongoing;
     }
@@ -152,10 +158,10 @@ pub fn update(sceneWorld: *World, delta: f32) State.Outcome {
     return .ongoing;
 }
 
-fn settleVictory(sceneWorld: *World) void {
+fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
     const notice = sceneWorld.getResourcePtr(resource.Notice).normal();
     notice.reset();
-    const inventory = state.inventory;
+    const inventory = world.getResource(*resource.Inventory);
     if (rewards.gold > 0 and rewards.gold <= std.math.maxInt(u32) - inventory.gold) {
         inventory.gold += rewards.gold;
         notice.addLineI18n(.@"reward.gold_gained", .{ .amount = rewards.gold });
@@ -202,16 +208,13 @@ fn settleVictory(sceneWorld: *World) void {
             notice.addLineI18n(.@"reward.quest_updated", args);
         }
     }
-    const enemy = sceneWorld.takeCurrent(Encounter).?;
     const id = sceneWorld.getResourcePtr(resource.Map).id;
     const entry = sceneWorld.getResourcePtr(resource.Maps).get(id);
     entry.recordVictory(sceneWorld.allocator, sceneWorld.get(enemy, Encounter));
     sceneWorld.destroyEntity(enemy);
 }
 
-fn leave(sceneWorld: *World) State.Outcome {
-    const enemy = sceneWorld.takeCurrent(Encounter).?;
-
+fn resetEnemy(sceneWorld: *World, enemy: ecs.Entity) void {
     // 敌人归位后等待冷却结束再巡逻。
     const encounter = sceneWorld.getPtr(enemy, Encounter);
     encounter.cooldown = 1;
@@ -223,7 +226,6 @@ fn leave(sceneWorld: *World) State.Outcome {
     wander.moving = false;
     wander.waitTimer = encounter.cooldown;
     wander.stuckTimer = 0;
-    return state.outcome;
 }
 
 pub fn draw() void {

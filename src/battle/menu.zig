@@ -498,12 +498,13 @@ const itemMenu = struct {
     var items: [maxBattleItems]Item.Stack = undefined;
 
     fn enter(state: *const State) void {
+        const inventory = state.world.getResource(*resource.Inventory);
         const lastItem = cursors.get(state.actingMemberId().?).item;
         var len: usize = 0;
         var selected: ?usize = null;
         for (std.enums.values(ItemId)) |id| {
             if (Item.get(id).battleUse == null) continue;
-            const count = state.inventory.bag.count(id);
+            const count = inventory.bag.count(id);
             if (count == 0) continue;
             if (id == lastItem) selected = len;
             items[len] = .init(id, @intCast(count));

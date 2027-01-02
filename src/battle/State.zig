@@ -14,7 +14,6 @@ const Vitals = spawn.Vitals;
 const Party = resource.Party;
 const ActorId = Party.ActorId;
 const Avatar = resource.Avatar;
-const Inventory = resource.Inventory;
 const Self = @This();
 
 pub const Outcome = enum { ongoing, victory, defeat, escaped };
@@ -118,7 +117,6 @@ world: *World,
 enemyTroop: Troop,
 avatar: Avatar,
 party: *Party,
-inventory: *Inventory,
 turnOrder: [Party.maxSlots + spawn.maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
 round: u32 = 1,
@@ -130,7 +128,6 @@ pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
         .enemyTroop = troop,
         .avatar = sceneWorld.getResource(Avatar),
         .party = sceneWorld.getResourcePtr(Party),
-        .inventory = sceneWorld.getResourcePtr(Inventory),
     };
 
     // 先填入队员再填入敌人，稳定排序使同敏捷单位保持入场顺序。
@@ -228,7 +225,8 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .item => |item| {
             const use = config.Item.get(item.id).battleUse orelse return null;
             std.debug.assert(use.scope == .oneAlly);
-            if (!self.inventory.use(item.id, 1)) return null;
+            const inventory = self.world.getResource(*resource.Inventory);
+            if (!inventory.use(item.id, 1)) return null;
             dest.recoverHp(@intCast(use.recoverHp));
         },
         .guard, .escape => unreachable,
