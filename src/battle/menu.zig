@@ -533,19 +533,7 @@ fn drawTopStatus(world: *const World) void {
     const old = zhu.batch.useScissor(view.area);
     defer _ = zhu.batch.useScissor(old);
 
-    const phase = world.getResourcePtr(State.Phase);
-    const outcome: State.Outcome = switch (phase.*) {
-        .choose => .ongoing,
-        .acting => |result| result.next,
-        .victory => .victory,
-        .defeat => .defeat,
-        .escaped => .escaped,
-    };
-    if (outcome == .ongoing) {
-        const entity = switch (phase.*) {
-            .acting => |result| result.next.ongoing.actor,
-            else => State.currentActor(world),
-        };
+    if (world.current(spawn.Turn)) |entity| {
         const name = spawn.unitName(world, entity);
         const side = zhu.i18n.get(switch (State.sideOf(world, entity)) {
             .party => .@"battle.side.player",
@@ -557,11 +545,12 @@ fn drawTopStatus(world: *const World) void {
         view.turn.drawI18n(.@"battle.turn.none", origin);
     }
 
-    const status: zhu.i18n.Name = switch (outcome) {
+    const status: zhu.i18n.Name = switch (world.getResourcePtr(State.Phase).*) {
+        .choose => menuPrompt(),
+        .acting => .@"battle.outcome.ongoing",
         .victory => .@"battle.outcome.victory",
         .defeat => .@"battle.outcome.defeat",
         .escaped => .@"battle.outcome.escaped",
-        .ongoing => menuPrompt(),
     };
     const args = .{ .status = zhu.i18n.get(status) };
     view.result.drawI18nNamed(.@"battle.result.format", args, origin);
@@ -606,7 +595,7 @@ const log = struct {
         }
         if (result.action == .escape) {
             add(normal, .@"battle.log.escape", .{ .actor = actor });
-            if (result.next == .escaped) {
+            if (result.escaped) {
                 add(style.system, .@"battle.log.escaped", .{});
             } else {
                 add(style.damage, .@"battle.log.escape_failed", .{});

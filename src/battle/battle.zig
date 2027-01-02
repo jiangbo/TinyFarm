@@ -282,7 +282,7 @@ fn applyMotion(world: *const World, visual: *Visual, motion: Motion) void {
         .escape => {
             const time = zhu.motion.Progress.init(elapsed / duration);
             const pulse = time.pulse();
-            if (world.getResourcePtr(Phase).acting.next == .escaped) {
+            if (world.getResourcePtr(Phase).acting.escaped) {
                 visual.offset.x = time.scale(36);
             } else {
                 visual.offset.x = pulse.scale(16);

@@ -41,17 +41,9 @@ pub const Action = union(enum) {
     }
 };
 
-pub const NextTurn = union(Outcome) {
-    ongoing: struct { actor: ecs.Entity, newRound: bool },
-    victory,
-    defeat,
-    escaped,
-};
-
 pub const Result = struct {
     action: Action,
-    // 行动结算时确定下一位行动者或结局，动画结束后再推进战斗。
-    next: NextTurn,
+    escaped: bool = false,
 };
 
 pub const Rewards = struct {
@@ -107,9 +99,8 @@ fn victoryRewards(world: *World) Rewards {
 }
 
 pub fn init(world: *World) void {
-    const first = selectTurn(world, null);
+    const first = advanceTurn(world);
     std.debug.assert(first == .ongoing);
-    world.setCurrent(first.ongoing.actor, spawn.Turn);
     world.addResource(@as(Phase, .choose));
 }
 
@@ -122,7 +113,8 @@ pub fn sideOf(world: *const World, unit: ecs.Entity) Side {
 }
 
 // 入场从队首选人，之后从当前行动者的下一位开始。
-fn selectTurn(world: *const World, after: ?ecs.Entity) NextTurn {
+fn advanceTurn(world: *World) Outcome {
+    const after = world.current(spawn.Turn);
     var first: ?ecs.Entity = null;
     var next: ?ecs.Entity = null;
     var passed = after == null;
@@ -138,22 +130,23 @@ fn selectTurn(world: *const World, after: ?ecs.Entity) NextTurn {
     }
     if (!alive.contains(.party)) return .defeat;
     if (!alive.contains(.enemy)) return .victory;
-    return .{ .ongoing = .{
-        .actor = next orelse first.?,
-        .newRound = next == null,
-    } };
+    if (next == null) {
+        world.getResourcePtr(spawn.Round).number += 1;
+        world.clear(spawn.Guarding);
+    }
+    world.setCurrent(next orelse first.?, spawn.Turn);
+    return .ongoing;
 }
 
 pub fn resolve(world: *World, action: Action) ?Result {
     const actor = currentActor(world);
     if (action == .guard) {
         world.add(actor, spawn.Guarding{});
-        return .{ .action = action, .next = selectTurn(world, actor) };
+        return .{ .action = action };
     }
     if (action == .escape) {
         const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
-        const next: NextTurn = if (escaped) .escaped else selectTurn(world, actor);
-        return .{ .action = action, .next = next };
+        return .{ .action = action, .escaped = escaped };
     }
 
     const entity = action.target().?;
@@ -182,7 +175,7 @@ pub fn resolve(world: *World, action: Action) ?Result {
     }
     target.hpChange = dest.hp - before;
     world.add(entity, target);
-    return .{ .action = action, .next = selectTurn(world, actor) };
+    return .{ .action = action };
 }
 
 pub fn enemyAction(world: *const World) Action {
@@ -267,20 +260,15 @@ fn useSkill(
 
 pub fn finishAction(world: *World) void {
     const phase = world.getResourcePtr(Phase);
-    const next = phase.acting.next;
     world.clear(ActionTarget);
-    if (next == .ongoing) {
-        world.setCurrent(next.ongoing.actor, spawn.Turn);
-        if (next.ongoing.newRound) {
-            world.getResourcePtr(spawn.Round).number += 1;
-            world.clear(spawn.Guarding);
-        }
+    const outcome: Outcome = if (phase.acting.escaped) .escaped else advanceTurn(world);
+    if (outcome == .ongoing) {
         phase.* = .choose;
         return;
     }
 
     world.clearCurrent(spawn.Turn);
-    if (next == .defeat) {
+    if (outcome == .defeat) {
         phase.* = .defeat;
         return; // 复活时回满 HP 和 MP。
     }
@@ -293,7 +281,7 @@ pub fn finishAction(world: *World) void {
         const id, const member = row.gets(components);
         party.setVitals(id, member.hp, member.mp);
     }
-    if (next == .victory) {
+    if (outcome == .victory) {
         phase.* = .{ .victory = victoryRewards(world) };
     } else {
         phase.* = .escaped;
