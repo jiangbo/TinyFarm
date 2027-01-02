@@ -8,7 +8,6 @@ const resource = @import("../resource.zig");
 const spawn = @import("spawn.zig");
 const Side = spawn.Side;
 const World = ecs.World;
-const Troop = config.Troop;
 const Skill = config.Skill;
 const Vitals = spawn.Vitals;
 const Party = resource.Party;
@@ -48,8 +47,8 @@ pub const Result = struct {
 };
 
 pub const Rewards = struct {
-    gold: u32,
-    exp: u32,
+    gold: u32 = 0,
+    exp: u32 = 0,
     drops: std.EnumArray(config.Item.Id, u32) = .initFill(0),
     party: Party,
 
@@ -83,14 +82,12 @@ pub const Rewards = struct {
 // 胜利时敌群已全灭。只抽取一次掉落，在队伍副本上预览升级，确认后写回。
 pub fn victoryRewards(self: *const Self) Rewards {
     std.debug.assert(self.outcome == .victory);
-    const enemy = self.enemyTroop.enemy();
-    const count: u32 = @intCast(self.enemyTroop.count());
-    var rewards: Rewards = .{
-        .gold = enemy.gold *| count,
-        .exp = enemy.exp *| count,
-        .party = self.party.*,
-    };
-    for (0..count) |_| {
+    var rewards: Rewards = .{ .party = self.party.* };
+    _, const enemies = self.world.slice(spawn.Enemy);
+    for (enemies) |identity| {
+        const enemy = config.Enemy.get(identity.id);
+        rewards.gold +|= enemy.gold;
+        rewards.exp +|= enemy.exp;
         for (enemy.drops) |drop| {
             if (zhu.random.float(0, 1) < drop.chance) {
                 rewards.drops.getPtr(drop.item).* += 1;
@@ -103,15 +100,13 @@ pub fn victoryRewards(self: *const Self) Rewards {
 }
 
 world: *World,
-enemyTroop: Troop,
 party: *Party,
 pending: ?Result = null,
 outcome: Outcome = .ongoing,
 
-pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
+pub fn init(world: *World, sceneWorld: *const World) Self {
     var self: Self = .{
         .world = world,
-        .enemyTroop = troop,
         .party = sceneWorld.getResourcePtr(Party),
     };
 
@@ -132,7 +127,7 @@ pub fn sideOf(self: *const Self, unit: ecs.Entity) Side {
 pub fn unitCount(self: *const Self, side: Side) usize {
     return switch (side) {
         .party => self.party.activeMembers().len,
-        .enemy => self.enemyTroop.count(),
+        .enemy => self.world.count(spawn.Enemy),
     };
 }
 

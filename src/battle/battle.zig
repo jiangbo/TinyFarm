@@ -41,8 +41,8 @@ pub fn deinit() void {
 pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     std.debug.assert(battleWorld.stats().alive == 0);
     battleWorld.addResource(sceneWorld.getResourcePtr(resource.Inventory));
-    const troop = spawn.enter(&battleWorld, sceneWorld, enemy, render.playerPortrait);
-    state = State.init(&battleWorld, sceneWorld, troop);
+    spawn.enter(&battleWorld, sceneWorld, enemy, render.playerPortrait);
+    state = State.init(&battleWorld, sceneWorld);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
 
@@ -432,8 +432,8 @@ fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
 
     const quests = sceneWorld.getResourcePtr(resource.Quest);
     const before = quests.*;
-    const troop = state.enemyTroop;
-    quests.recordDefeat(troop.enemyId(), @intCast(troop.count()));
+    _, const enemies = battleWorld.slice(spawn.Enemy);
+    for (enemies) |identity| quests.recordDefeat(identity.id, 1);
     for (std.enums.values(config.Quest.Id)) |id| {
         const entry = quests.get(id);
         if (entry.progress == before.get(id).progress) continue;

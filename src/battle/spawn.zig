@@ -230,7 +230,7 @@ pub fn enter(
     sceneWorld: *const World,
     enemy: ecs.Entity,
     playerPortrait: zhu.Image,
-) config.Troop {
+) void {
     var units: Units = undefined;
     const party = sceneWorld.getResourcePtr(resource.Party);
     const avatar = sceneWorld.getResourcePtr(resource.Avatar);
@@ -287,7 +287,6 @@ pub fn enter(
     world.sort(Turn, {}, Turn.faster);
     world.addResource(units);
     world.addResource(Round{});
-    return troop;
 }
 
 fn position(side: Side, index: usize, count: usize) Position {
