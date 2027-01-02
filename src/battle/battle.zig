@@ -15,6 +15,10 @@ const spawn = @import("spawn.zig");
 const World = ecs.World;
 const Visual = zhu.motion.Visual;
 const Sprite = spawn.Sprite;
+const Motion = spawn.Motion;
+const Color = zhu.Color;
+const pi = std.math.pi;
+const settings = &resource.settings.battle;
 const Encounter = component.map.Encounter;
 const Actor = component.actor.Actor;
 
@@ -132,6 +136,186 @@ fn updateSprites(world: *World, delta: f32) void {
     }
 }
 
+const windupTime = 0.08;
+const lungeTime = 0.14;
+
+fn forwardOffset(result: State.Result, attack: bool) zhu.Vector2 {
+    const actor = state.currentActor();
+    if (result.target) |dest| {
+        const entity = state.entity(dest.side, dest.index);
+        if (entity != actor) {
+            const from = state.world.get(actor, component.Position);
+            const delta = state.world.get(entity, component.Position).sub(from);
+            const distance = delta.length();
+            var step: f32 = 14;
+            if (attack) step = std.math.clamp(distance * 0.34, 18, 64);
+            return delta.scale(step / distance);
+        }
+    }
+    return .xy(if (state.sideOf(actor) == .party) -14 else 14, 0);
+}
+
+fn attackMotion(result: State.Result) Motion {
+    return .{
+        .kind = .{ .attack = forwardOffset(result, true) },
+        .impact = windupTime + lungeTime,
+        .duration = 0.72,
+    };
+}
+
+fn castMotion(result: State.Result, impact: f32, duration: f32) Motion {
+    return .{
+        .kind = .{ .cast = forwardOffset(result, false) },
+        .impact = impact,
+        .duration = duration,
+    };
+}
+
+fn beginMotion(result: State.Result) void {
+    const motion: Motion = switch (result.action) {
+        .attack => attackMotion(result),
+        .skill => |skill| switch (skill.id) {
+            .attack, .bash => attackMotion(result),
+            .fire_1, .thunder_1 => castMotion(result, 0.46, 0.92),
+            .heal_1 => castMotion(result, 0.42, 0.84),
+            .poison_spit => castMotion(result, 0.92 * 0.55, 0.92),
+        },
+        .guard => castMotion(result, 0.92 * 0.55, 0.92),
+        .item => .{ .kind = .item, .impact = 0.16, .duration = 0.46 },
+        .escape => .{ .kind = .escape, .impact = 0.16, .duration = 0.46 },
+    };
+    state.world.add(state.currentActor(), motion);
+}
+
+// 返回行动是否仍在播放。结束帧先补齐命中表现，再移除动作。
+fn updateMotion(world: *World, delta: f32) bool {
+    const result = state.pending orelse return false;
+    const actor = state.currentActor();
+    const motion = world.getPtr(actor, Motion);
+    const speed = settings.animationSpeed();
+    const impact = motion.impact;
+    const before = motion.elapsed;
+    motion.elapsed += delta * speed;
+    const finished = motion.elapsed >= motion.duration;
+    if (motion.elapsed >= impact) {
+        // 命中当帧只推进命中后经过的实际时间。
+        const elapsed = (motion.elapsed - @max(before, impact)) / speed;
+        const targets, _ = world.slice(spawn.ActionTarget);
+        for (targets) |entity| {
+            if (before < impact) onImpact(world, entity, result, elapsed);
+            const step = if (finished) 1 else elapsed * 10;
+            updateBarRatio(world, entity, step);
+        }
+    }
+    if (finished) world.remove(actor, Motion);
+    return !finished;
+}
+
+fn onImpact(
+    world: *World,
+    entity: ecs.Entity,
+    result: State.Result,
+    elapsed: f32,
+) void {
+    const anchor = world.get(entity, component.Position);
+    effect.play(result, anchor, elapsed);
+    const change = result.target.?.hpChange;
+    if (change == 0) return;
+    // 新血条先取命中前的显示比例，再同步目标血量。
+    if (spawn.healthBar(world, entity)) |bar| {
+        bar.remaining = 2 + spawn.HealthBar.fadeTime;
+    }
+    const vitals = world.getPtr(entity, spawn.Vitals);
+    vitals.displayHp = vitals.hp;
+    if (!settings.showDamagePopup) return;
+    spawn.damagePopup(world, anchor, change, elapsed);
+}
+
+fn updateBarRatio(world: *World, entity: ecs.Entity, step: f32) void {
+    const bar = world.getPtr(entity, ?spawn.HealthBar) orelse return;
+    const vitals = world.get(entity, spawn.Vitals);
+    const ratio = zhu.ratio(vitals.displayHp, vitals.maxHp);
+    bar.ratio = zhu.approach(bar.ratio, ratio, step);
+}
+
+fn applyMotion(visual: *Visual, motion: Motion) void {
+    const elapsed = motion.elapsed;
+    const duration = motion.duration;
+    switch (motion.kind) {
+        .attack => |forward| {
+            var seq = zhu.motion.Sequence.init(elapsed);
+            if (seq.step(windupTime)) |p| {
+                const prepare = p.ease(.smoothstep);
+                visual.offset = forward.scale(prepare.scale(-0.2));
+                visual.scale = .all(prepare.mix(1, 1.015));
+            } else if (seq.step(lungeTime)) |p| {
+                const lunge = p.ease(.smoothstep);
+                const jump = lunge.pulse();
+                const distance = lunge.mix(-0.2, 1);
+                visual.offset = forward.scale(distance).addY(jump.scale(-8));
+                visual.scale = .all(jump.mix(1, 1.03));
+            } else if (seq.step(0.20)) |p| {
+                visual.offset = forward.scale(p.ease(.smoothstep).mix(1, 0));
+            }
+        },
+        .cast => |forward| {
+            const t = elapsed / duration;
+            const step = @min(t / 0.30, (1 - t) / 0.24);
+            const pulse = zhu.motion.Progress.init(t).pulse();
+            visual.offset = forward.scale(zhu.applyEase(.smoothstep, step));
+            visual.offset.y += pulse.scale(-2);
+            visual.scale = .all(pulse.mix(1, 1.018));
+            visual.color = .rgb(1.08, 1.05, 1.18);
+        },
+        .item => {
+            const pulse = zhu.motion.Progress.init(elapsed / duration).pulse();
+            visual.offset.y = pulse.scale(-4);
+            visual.scale = .all(pulse.mix(1, 1.035));
+        },
+        .escape => {
+            const time = zhu.motion.Progress.init(elapsed / duration);
+            const pulse = time.pulse();
+            if (state.pending.?.next == .escaped) {
+                visual.offset.x = time.scale(36);
+            } else {
+                visual.offset.x = pulse.scale(16);
+            }
+            visual.scale = .all(pulse.mix(1, 1.035));
+        },
+    }
+}
+
+fn pose(world: *const World, entity: ecs.Entity, alive: bool) Visual {
+    var result: Visual = .{};
+    var fall = zhu.motion.Progress.init(1);
+    var flash = false;
+    if (world.get(entity, ?Motion)) |motion| applyMotion(&result, motion);
+    if (world.has(entity, spawn.ActionTarget)) {
+        const motion = world.get(state.currentActor(), Motion);
+        const target = state.pending.?.target.?;
+        const t = (motion.elapsed - motion.impact) / 0.30;
+        const hit = target.hpChange < 0 or target.addedStatus != null;
+        if (t >= 0 and t <= 1 and hit) {
+            const direction: f32 = if (@sin(t * pi * 10) >= 0) 1 else -1;
+            result.offset.x += direction * (1 - t) * 7;
+            flash = true;
+        }
+        const start = @max(0.36, motion.impact);
+        fall = zhu.motion.Progress.range(start, motion.duration, motion.elapsed)
+            .ease(.smoothstep);
+    }
+    if (!alive) {
+        result.offset.y += fall.scale(10);
+        result.radian = fall.scale(pi / 2.0);
+        const color = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
+        result.color = color.toFloat();
+        result.alpha = 0.65 * fall.mix(1, 0.38);
+    } else if (flash) {
+        result.color = .rgb(1.32, 0.52, 0.52);
+    }
+    return result;
+}
+
 fn updateVisuals(world: *World) void {
     const actor = state.actingMember();
     const target = world.current(spawn.Targeted);
@@ -140,7 +324,7 @@ fn updateVisuals(world: *World) void {
         const entity = row.entity;
         const alive = row.get(spawn.Vitals).displayHp > 0;
         const visual = row.getPtr(Visual);
-        visual.* = render.pose(world, entity, alive);
+        visual.* = pose(world, entity, alive);
         if (state.outcome == .victory and alive and state.sideOf(entity) == .party) {
             const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
             visual.offset = visual.offset.add(.xy(-8, -2 + bob));
@@ -166,13 +350,13 @@ pub fn update(delta: f32) State.Outcome {
     defer updateHealthBar(&battleWorld, delta);
     effect.update(delta);
     updateTimers(&battleWorld, delta);
-    const finished = render.update(&battleWorld, delta);
+    const playing = updateMotion(&battleWorld, delta);
     updateMoves(&battleWorld);
     updateFades(&battleWorld);
     updateZooms(&battleWorld);
     updateSprites(&battleWorld, delta);
 
-    if (render.active()) return .ongoing;
+    if (playing) return .ongoing;
     if (state.outcome == .victory) {
         if (!menu.victory.update(delta)) return .ongoing;
         return .victory;
@@ -181,8 +365,8 @@ pub fn update(delta: f32) State.Outcome {
         if (!menu.defeat.update()) return .ongoing;
         return .defeat;
     }
-    if (finished) |result| {
-        state.finishAction(result);
+    if (state.pending != null) {
+        state.finishAction();
         switch (state.outcome) {
             .ongoing => beginTurn(),
             .victory => {
@@ -203,10 +387,9 @@ pub fn update(delta: f32) State.Outcome {
     } else {
         action = state.enemyAction();
     }
-    const result = state.resolve(action);
-    menu.showResult(&battleWorld, &state, result);
-    const resolved = result orelse return .ongoing;
-    render.begin(&state, resolved);
+    state.pending = state.resolve(action);
+    menu.showResult(&battleWorld, &state, state.pending);
+    if (state.pending) |result| beginMotion(result);
     return .ongoing;
 }
 

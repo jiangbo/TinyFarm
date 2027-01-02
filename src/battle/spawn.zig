@@ -45,6 +45,19 @@ pub const Targeted = struct {};
 // 结算成功后挂在实际目标上，行动结束时移除。
 pub const ActionTarget = struct {};
 
+// 仅在行动期间挂在行动者上，命中和受击表现共用这段时间。
+pub const Motion = struct {
+    elapsed: f32 = 0,
+    impact: f32,
+    duration: f32,
+    kind: union(enum) {
+        attack: zhu.Vector2,
+        cast: zhu.Vector2,
+        item,
+        escape,
+    },
+};
+
 pub const Enemy = struct { id: config.Enemy.Id, number: u8 };
 
 pub const Turn = struct {

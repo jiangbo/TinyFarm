@@ -6,7 +6,6 @@ const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const spawn = @import("spawn.zig");
-const render = @import("render.zig");
 const widget = zhu.extend.widget;
 
 const World = ecs.World;
@@ -524,7 +523,7 @@ fn drawTopStatus(state: *const State) void {
     const old = zhu.batch.useScissor(view.area);
     defer _ = zhu.batch.useScissor(old);
 
-    const next = render.nextTurn();
+    const next = if (state.pending) |result| result.next else null;
     const outcome: State.Outcome = if (next) |value| value else state.outcome;
     if (outcome == .ongoing) {
         const entity = if (next) |value| value.ongoing.actor else state.currentActor();

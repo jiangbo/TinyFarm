@@ -106,6 +106,7 @@ world: *World,
 enemyTroop: Troop,
 party: *Party,
 round: u32 = 1,
+pending: ?Result = null,
 outcome: Outcome = .ongoing,
 
 pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
@@ -291,7 +292,9 @@ fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target
     return true;
 }
 
-pub fn finishAction(self: *Self, result: Result) void {
+pub fn finishAction(self: *Self) void {
+    const result = self.pending.?;
+    self.pending = null;
     std.debug.assert(self.outcome == .ongoing);
     self.world.clear(spawn.ActionTarget);
     self.outcome = result.next;
