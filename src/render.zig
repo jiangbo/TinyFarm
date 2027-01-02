@@ -28,7 +28,7 @@ pub fn init() void {
     canvas = zhu.graphics.createRenderTarget(size, .nearest);
     lightCanvas = zhu.graphics.createRenderTarget(size, .nearest);
     const mul = zhu.graphics.createQuadPipeline(.multiply);
-    zhu.setViewPipeline(lightCanvas.image.view, mul);
+    zhu.graphics.setViewPipeline(lightCanvas.image.view, mul);
 }
 
 pub fn deinit() void {

@@ -72,7 +72,7 @@ fn updatePending(world: *ecs.World, night: bool) void {
     while (query.next()) |row| {
         const enabled = if (night) world.has(row.entity, Night) //
             else world.has(row.entity, Day);
-        if (enabled) world.add(row.entity, Enabled{});
+        if (enabled) row.add(world, Enabled{});
     }
     world.clear(Pending);
 }
