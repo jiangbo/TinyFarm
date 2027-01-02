@@ -7,7 +7,7 @@ const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
 const State = @import("State.zig");
-const animation = @import("animation.zig");
+const render = @import("render.zig");
 const effect = @import("effect.zig");
 const menu = @import("menu.zig");
 const spawn = @import("spawn.zig");
@@ -58,7 +58,7 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
 
     playerPending = true;
     effect.enter();
-    animation.enter();
+    render.enter();
     var actor = sceneWorld.get(enemy, Actor);
     actor.action = .idle;
     actor.facing = .down;
@@ -104,23 +104,23 @@ fn updateSprites(delta: f32) void {
     var query = world.query(.{ Sprite, spawn.Vitals });
     while (query.next()) |row| {
         const value = row.get(spawn.Vitals).hp;
-        if (animation.hp(row.entity, value) <= 0) continue;
+        if (render.hp(row.entity, value) <= 0) continue;
         _ = row.getPtr(Sprite).animator.update(delta);
     }
 }
 
 pub fn update(delta: f32) State.Outcome {
     // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
-    defer animation.updateHealthBar(&world, delta);
+    defer render.updateHealthBar(&world, delta);
     effect.update(delta);
     updateTimers(delta);
-    const finished = animation.update(&world, delta);
-    animation.updateMoves(&world);
-    animation.updateFades(&world);
-    animation.updateZooms(&world);
+    const finished = render.update(&world, delta);
+    render.updateMoves(&world);
+    render.updateFades(&world);
+    render.updateZooms(&world);
     updateSprites(delta);
 
-    if (animation.active()) return .ongoing;
+    if (render.active()) return .ongoing;
     if (state.outcome == .victory) {
         if (!menu.victory.update(delta)) return .ongoing;
         return .victory;
@@ -154,7 +154,7 @@ pub fn update(delta: f32) State.Outcome {
     const result = state.resolve(action);
     menu.showResult(&world, &state, result);
     const resolved = result orelse return .ongoing;
-    animation.begin(&state, resolved);
+    render.begin(&state, resolved);
     return .ongoing;
 }
 
@@ -256,8 +256,8 @@ pub fn draw() void {
     for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     effect.draw();
-    animation.drawHealthBars(&world);
-    animation.drawPopups(&world);
+    render.drawHealthBars(&world);
+    render.drawPopups(&world);
     menu.draw(&state);
     switch (state.outcome) {
         .victory => menu.victory.draw(&state, &rewards),
@@ -269,8 +269,8 @@ pub fn draw() void {
 fn drawUnit(side: spawn.Side, i: usize) void {
     const entity = state.entity(side, i);
     const sprite = world.getPtr(entity, Sprite);
-    const alive = animation.hp(entity, world.get(entity, spawn.Vitals).hp) > 0;
-    const pose = animation.pose(entity, alive);
+    const alive = render.hp(entity, world.get(entity, spawn.Vitals).hp) > 0;
+    const pose = render.pose(entity, alive);
     var pos = world.get(entity, component.Position).add(pose.offset);
     var option = pose.option;
     if (side == .party) {

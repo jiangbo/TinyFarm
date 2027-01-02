@@ -6,7 +6,7 @@ const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 const State = @import("State.zig");
 const spawn = @import("spawn.zig");
-const animation = @import("animation.zig");
+const render = @import("render.zig");
 const widget = zhu.extend.widget;
 
 const World = ecs.World;
@@ -549,7 +549,7 @@ fn drawTopStatus(state: *const State) void {
     const old = zhu.batch.useScissor(view.area);
     defer _ = zhu.batch.useScissor(old);
 
-    const next = animation.nextTurn();
+    const next = render.nextTurn();
     const outcome: State.Outcome = if (next) |value| value else state.outcome;
     if (outcome == .ongoing) {
         const index = if (next) |value| value.ongoing else state.currentTurn;
@@ -692,7 +692,7 @@ fn drawTurnOrder(state: *const State) void {
         const origin = if (current) pos.add(style.currentOffset) else pos;
         var tint: zhu.Color = .white;
         const vitals = state.world.get(entity, spawn.Vitals);
-        if (animation.hp(entity, vitals.hp) <= 0) {
+        if (render.hp(entity, vitals.hp) <= 0) {
             tint = style.koTint;
         } else if (state.outcome == .ongoing and i < state.currentTurn) {
             tint = style.actedTint;
@@ -723,7 +723,7 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
     const entity = state.entity(.party, index);
     const id = state.world.get(entity, ActorId);
     const member = state.world.get(entity, spawn.Vitals);
-    const hp = animation.hp(entity, member.hp);
+    const hp = render.hp(entity, member.hp);
     const ko = hp <= 0;
     var pos = base;
     var card = style.card;
