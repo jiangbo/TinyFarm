@@ -452,15 +452,15 @@ const skillMenu = struct {
     var buttons = layout.listMenu.buttons;
 
     fn enter(state: *const State) void {
-        const actor = state.actingMemberId().?;
-        const turn = state.order()[state.currentTurn];
-        const mp = state.vitals(turn.side, turn.index).mp;
-        const skills = config.Actor.get(actor).skills;
+        const actor = state.currentActor();
+        const member = state.world.get(actor, ActorId);
+        const mp = state.world.get(actor, spawn.Vitals).mp;
+        const skills = config.Actor.get(member).skills;
         buttons.grid.count = skills.len;
         for (skills, 0..) |id, i| {
             buttons.setDisabled(i, mp < config.Skill.get(id).mpCost);
         }
-        pushList(.skill, &buttons, cursors.get(actor).skill);
+        pushList(.skill, &buttons, cursors.get(member).skill);
     }
 
     fn update(state: *const State, delta: f32) void {
@@ -553,11 +553,10 @@ fn drawTopStatus(state: *const State) void {
     const outcome: State.Outcome = if (next) |value| value else state.outcome;
     if (outcome == .ongoing) {
         const index = if (next) |value| value.ongoing else state.currentTurn;
-        const turn = state.order()[index];
+        const entity = state.order()[index];
         var buffer: [96]u8 = undefined;
-        const entity = state.entity(turn.side, turn.index);
         const name = unitName(state, entity, &buffer);
-        const side = zhu.i18n.get(switch (turn.side) {
+        const side = zhu.i18n.get(switch (state.sideOf(entity)) {
             .party => .@"battle.side.player",
             .enemy => .@"battle.side.enemy",
         });
@@ -609,10 +608,8 @@ const log = struct {
     }
 
     fn record(state: *const State, result: State.Result) void {
-        const turn = state.order()[state.currentTurn];
         var actorBuffer: [96]u8 = undefined;
-        const actorEntity = state.entity(turn.side, turn.index);
-        const actor = unitName(state, actorEntity, &actorBuffer);
+        const actor = unitName(state, state.currentActor(), &actorBuffer);
         const normal = style.text.color;
         if (result.action == .guard) {
             return add(normal, .@"battle.log.guard", .{ .actor = actor });
@@ -688,12 +685,12 @@ const log = struct {
 fn drawTurnOrder(state: *const State) void {
     const style = layout.turnOrder;
     var pos = style.position;
-    for (state.order(), 0..) |turn, i| {
+    for (state.order(), 0..) |entity, i| {
+        const enemy = state.world.get(entity, ?spawn.Enemy);
         var frame = style.frame;
         const current = state.outcome == .ongoing and i == state.currentTurn;
         const origin = if (current) pos.add(style.currentOffset) else pos;
         var tint: zhu.Color = .white;
-        const entity = state.entity(turn.side, turn.index);
         const vitals = state.world.get(entity, spawn.Vitals);
         if (animation.hp(entity, vitals.hp) <= 0) {
             tint = style.koTint;
@@ -701,22 +698,19 @@ fn drawTurnOrder(state: *const State) void {
             tint = style.actedTint;
         } else if (current) {
             frame.paint.border.?.color = style.currentBorder;
-        } else if (turn.side == .enemy) {
+        } else if (enemy != null) {
             frame.paint.border.?.color = style.enemyBorder;
         }
         frame.draw(origin);
         const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
-        const image = switch (turn.side) {
-            .party => memberPortrait(state.world.get(entity, ActorId)),
-            .enemy => monsterPortrait,
-        };
+        var image = monsterPortrait;
+        if (enemy == null) image = memberPortrait(state.world.get(entity, ActorId));
         zhu.batch.drawImageRect(image, portrait, .{ .color = tint });
-        if (turn.side == .enemy) {
+        if (enemy) |monster| {
             const badge = style.badge;
             badge.draw(origin);
             const center = badge.rect(origin).center();
-            const enemy = state.world.get(entity, spawn.Enemy);
-            style.number.drawFmt("{d}", .{enemy.number}, center);
+            style.number.drawFmt("{d}", .{monster.number}, center);
         }
         pos = pos.addX(style.step);
     }

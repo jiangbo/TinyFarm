@@ -103,21 +103,10 @@ pub fn victoryRewards(self: *const Self) Rewards {
     return rewards;
 }
 
-const Turn = struct {
-    side: Side,
-    index: usize,
-    agi: i32,
-
-    fn faster(_: void, a: Turn, b: Turn) bool {
-        return a.agi > b.agi;
-    }
-};
-
 world: *World,
 enemyTroop: Troop,
 avatar: Avatar,
 party: *Party,
-turnOrder: [Party.maxSlots + spawn.maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
 round: u32 = 1,
 outcome: Outcome = .ongoing,
@@ -130,26 +119,23 @@ pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
         .party = sceneWorld.getResourcePtr(Party),
     };
 
-    // 先填入队员再填入敌人，稳定排序使同敏捷单位保持入场顺序。
-    var count: usize = 0;
-    for ([_]Side{ .party, .enemy }) |side| {
-        for (0..self.unitCount(side)) |i| {
-            const agi = self.stats(side, i).agi;
-            self.turnOrder[count] = .{ .side = side, .index = i, .agi = @max(1, agi) };
-            count += 1;
-        }
-    }
-    const turns = self.turnOrder[0..count];
-    std.mem.sort(Turn, turns, {}, Turn.faster);
     const first = self.selectTurn(0);
     self.outcome = first;
     if (first == .ongoing) self.currentTurn = first.ongoing;
     return self;
 }
 
-pub fn order(self: *const Self) []const Turn {
-    const count = self.party.activeMembers().len + self.enemyTroop.count();
-    return self.turnOrder[0..count];
+pub fn order(self: *const Self) []const ecs.Entity {
+    const entities, _ = self.world.slice(spawn.Turn);
+    return entities;
+}
+
+pub fn currentActor(self: *const Self) ecs.Entity {
+    return self.order()[self.currentTurn];
+}
+
+pub fn sideOf(self: *const Self, unit: ecs.Entity) Side {
+    return if (self.world.has(unit, spawn.Enemy)) .enemy else .party;
 }
 
 pub fn unitCount(self: *const Self, side: Side) usize {
@@ -176,9 +162,9 @@ fn selectTurn(self: *const Self, start: usize) NextTurn {
     var first: ?usize = null;
     var next: ?usize = null;
     var alive: std.EnumSet(Side) = .{};
-    for (self.order(), 0..) |turn, i| {
-        if (self.vitals(turn.side, turn.index).hp <= 0) continue;
-        alive.insert(turn.side);
+    for (self.order(), 0..) |unit, i| {
+        if (self.world.get(unit, Vitals).hp <= 0) continue;
+        alive.insert(self.sideOf(unit));
         if (first == null) first = i;
         if (i >= start and next == null) next = i;
     }
@@ -188,20 +174,20 @@ fn selectTurn(self: *const Self, start: usize) NextTurn {
 }
 
 pub fn resolve(self: *Self, action: Action) ?Result {
-    const actor = self.turnOrder[self.currentTurn];
+    const actor = self.currentActor();
     const start = self.currentTurn + 1;
     var target: Result.Target = switch (action) {
-        .attack => |i| .{ .side = actor.side.opponent(), .index = i },
+        .attack => |i| .{ .side = self.sideOf(actor).opponent(), .index = i },
         .skill => |skill| .{
             .side = switch (Skill.get(skill.id).scope) {
-                .oneAlly => actor.side,
-                .oneEnemy => actor.side.opponent(),
+                .oneAlly => self.sideOf(actor),
+                .oneEnemy => self.sideOf(actor).opponent(),
             },
             .index = skill.target,
         },
         .item => |item| .{ .side = .party, .index = item.target },
         .guard => {
-            self.world.add(self.entity(actor.side, actor.index), spawn.Guarding{});
+            self.world.add(actor, spawn.Guarding{});
             return .{ .action = action, .next = self.selectTurn(start) };
         },
         .escape => {
@@ -216,11 +202,11 @@ pub fn resolve(self: *Self, action: Action) ?Result {
     if (before <= 0) return null;
     switch (action) {
         .attack => {
-            const damage = @max(1, self.stats(actor.side, actor.index).atk);
+            const damage = @max(1, self.world.get(actor, config.Stats).atk);
             self.dealDamage(&target, damage);
         },
         .skill => |skill| {
-            if (!self.useSkill(skill.id, &target)) return null;
+            if (!self.useSkill(actor, skill.id, &target)) return null;
         },
         .item => |item| {
             const use = config.Item.get(item.id).battleUse orelse return null;
@@ -240,11 +226,11 @@ pub fn resolve(self: *Self, action: Action) ?Result {
 }
 
 pub fn enemyAction(self: *const Self) Action {
-    const turn = self.turnOrder[self.currentTurn];
-    std.debug.assert(turn.side == .enemy);
-    const mp = self.vitals(turn.side, turn.index).mp;
+    const actor = self.currentActor();
+    const enemy = self.world.get(actor, spawn.Enemy);
+    const mp = self.world.get(actor, Vitals).mp;
     var best: ?config.Enemy.Action = null;
-    for (self.enemyTroop.enemy().actions) |action| {
+    for (config.Enemy.get(enemy.id).actions) |action| {
         const skill = Skill.get(action.skill);
         std.debug.assert(skill.scope == .oneEnemy);
         if (mp < skill.mpCost) continue;
@@ -274,15 +260,14 @@ fn dealDamage(self: *Self, target: *Result.Target, damage: i32) void {
     dest.hp = @max(0, dest.hp - amount);
 }
 
-fn useSkill(self: *Self, id: Skill.Id, result: *Result.Target) bool {
-    const actor = self.turnOrder[self.currentTurn];
+fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target) bool {
     const skill = Skill.get(id);
-    const caster = self.vitals(actor.side, actor.index);
+    const caster = self.world.getPtr(actor, Vitals);
     std.debug.assert(skill.mpCost >= 0);
     if (caster.mp < skill.mpCost) return false;
     caster.mp -= skill.mpCost;
 
-    const source = self.stats(actor.side, actor.index);
+    const source = self.world.get(actor, config.Stats);
     switch (skill.effect) {
         .physical => {
             const dest = self.stats(result.side, result.index);
@@ -333,9 +318,8 @@ pub fn finishAction(self: *Self, result: Result) void {
 
 pub fn actingMember(self: *const Self) ?ecs.Entity {
     if (self.outcome != .ongoing) return null;
-    const turn = self.turnOrder[self.currentTurn];
-    if (turn.side == .enemy) return null;
-    return self.entity(turn.side, turn.index);
+    const actor = self.currentActor();
+    return if (self.sideOf(actor) == .party) actor else null;
 }
 
 pub fn actingMemberId(self: *const Self) ?ActorId {

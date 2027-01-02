@@ -43,6 +43,18 @@ pub const Targeted = struct {};
 
 pub const Enemy = struct { id: config.Enemy.Id, number: u8 };
 
+pub const Turn = struct {
+    agi: i32,
+
+    fn init(agi: i32) Turn {
+        return .{ .agi = @max(1, agi) };
+    }
+
+    fn faster(_: void, a: Turn, b: Turn) bool {
+        return a.agi > b.agi;
+    }
+};
+
 pub const Guarding = struct {};
 
 pub const Sprite = struct {
@@ -186,7 +198,9 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
         const member = party.member(id);
         const stats = party.status.get(id).stats;
         const vitals = Vitals.init(stats, member.hp, member.mp);
-        units.party[i] = world.spawn(.{ id, pos, Sprite.member(id), vitals, stats });
+        const turn = Turn.init(stats.agi);
+        const sprite = Sprite.member(id);
+        units.party[i] = world.spawn(.{ id, pos, sprite, vitals, stats, turn });
     }
 
     const troop = sceneWorld.get(enemy, component.map.Encounter).troop;
@@ -202,12 +216,15 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     const enemyId = troop.enemyId();
     const stats = monster.stats;
     const vitals = Vitals.init(stats, stats.mhp, stats.mmp);
+    const turn = Turn.init(stats.agi);
     const count = troop.count();
     for (0..count) |i| {
         const pos = position(.enemy, i, count);
         const identity = Enemy{ .id = enemyId, .number = @intCast(i + 1) };
-        units.enemies[i] = world.spawn(.{ identity, pos, sprite, vitals, stats });
+        units.enemies[i] = world.spawn(.{ identity, pos, sprite, vitals, stats, turn });
     }
+    // 同敏捷时保持入场顺序，队员在前，敌人在后。
+    world.sort(Turn, {}, Turn.faster);
     world.addResource(units);
     return troop;
 }

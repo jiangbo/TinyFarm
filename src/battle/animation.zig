@@ -82,11 +82,10 @@ pub fn nextTurn() ?State.NextTurn {
 }
 
 pub fn begin(state: *const State, result: State.Result) void {
-    const turn = state.order()[state.currentTurn];
-    const actor = state.entity(turn.side, turn.index);
+    const actor = state.currentActor();
     const timing = Timing.forAction(result.action);
     var target: ?ecs.Entity = null;
-    var forward = Vector2.xy(if (turn.side == .party) -14 else 14, 0);
+    var forward = Vector2.xy(if (state.sideOf(actor) == .party) -14 else 14, 0);
     if (result.target) |dest| {
         const entity = state.entity(dest.side, dest.index);
         target = entity;
