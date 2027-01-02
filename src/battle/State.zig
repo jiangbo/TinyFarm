@@ -13,9 +13,16 @@ const Skill = config.Skill;
 const Vitals = spawn.Vitals;
 const Party = resource.Party;
 const ActorId = Party.ActorId;
-const Self = @This();
 
 pub const Outcome = enum { ongoing, victory, defeat, escaped };
+
+pub const Phase = union(enum) {
+    choose,
+    acting: Result,
+    victory: Rewards,
+    defeat,
+    escaped,
+};
 
 pub const Action = union(enum) {
     attack: ecs.Entity,
@@ -70,10 +77,9 @@ pub const Rewards = struct {
 };
 
 // 胜利时敌群已全灭。只抽取一次掉落，在队伍副本上预览升级，确认后写回。
-pub fn victoryRewards(self: *const Self) Rewards {
-    std.debug.assert(self.outcome == .victory);
+fn victoryRewards(world: *World) Rewards {
     var rewards: Rewards = .{};
-    _, const enemies = self.world.slice(spawn.Enemy);
+    _, const enemies = world.slice(spawn.Enemy);
     for (enemies) |identity| {
         const enemy = config.Enemy.get(identity.id);
         rewards.gold +|= enemy.gold;
@@ -84,8 +90,8 @@ pub fn victoryRewards(self: *const Self) Rewards {
             }
         }
     }
-    const party = self.world.getResourcePtr(Party);
-    _, const ids = self.world.slice(ActorId);
+    const party = world.getResourcePtr(Party);
+    _, const ids = world.slice(ActorId);
     for (ids) |id| {
         const old = party.status.get(id);
         party.gainExp(id, rewards.exp);
@@ -100,37 +106,31 @@ pub fn victoryRewards(self: *const Self) Rewards {
     return rewards;
 }
 
-world: *World,
-pending: ?Result = null,
-outcome: Outcome = .ongoing,
-
-pub fn init(world: *World) Self {
-    var self: Self = .{ .world = world };
-
-    const first = self.selectTurn(null);
-    self.outcome = first;
-    if (first == .ongoing) world.setCurrent(first.ongoing.actor, spawn.Turn);
-    return self;
+pub fn init(world: *World) void {
+    const first = selectTurn(world, null);
+    std.debug.assert(first == .ongoing);
+    world.setCurrent(first.ongoing.actor, spawn.Turn);
+    world.addResource(@as(Phase, .choose));
 }
 
-pub fn currentActor(self: *const Self) ecs.Entity {
-    return self.world.current(spawn.Turn).?;
+pub fn currentActor(world: *const World) ecs.Entity {
+    return world.current(spawn.Turn).?;
 }
 
-pub fn sideOf(self: *const Self, unit: ecs.Entity) Side {
-    return if (self.world.has(unit, spawn.Enemy)) .enemy else .party;
+pub fn sideOf(world: *const World, unit: ecs.Entity) Side {
+    return if (world.has(unit, spawn.Enemy)) .enemy else .party;
 }
 
 // 入场从队首选人，之后从当前行动者的下一位开始。
-fn selectTurn(self: *const Self, after: ?ecs.Entity) NextTurn {
+fn selectTurn(world: *const World, after: ?ecs.Entity) NextTurn {
     var first: ?ecs.Entity = null;
     var next: ?ecs.Entity = null;
     var passed = after == null;
     var alive: std.EnumSet(Side) = .{};
-    const order, _ = self.world.slice(spawn.Turn);
+    const order, _ = world.slice(spawn.Turn);
     for (order) |unit| {
-        if (self.world.get(unit, Vitals).hp > 0) {
-            alive.insert(self.sideOf(unit));
+        if (world.get(unit, Vitals).hp > 0) {
+            alive.insert(sideOf(world, unit));
             if (first == null) first = unit;
             if (passed and next == null) next = unit;
         }
@@ -144,51 +144,51 @@ fn selectTurn(self: *const Self, after: ?ecs.Entity) NextTurn {
     } };
 }
 
-pub fn resolve(self: *Self, action: Action) ?Result {
-    const actor = self.currentActor();
+pub fn resolve(world: *World, action: Action) ?Result {
+    const actor = currentActor(world);
     if (action == .guard) {
-        self.world.add(actor, spawn.Guarding{});
-        return .{ .action = action, .next = self.selectTurn(actor) };
+        world.add(actor, spawn.Guarding{});
+        return .{ .action = action, .next = selectTurn(world, actor) };
     }
     if (action == .escape) {
         const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
-        const next: NextTurn = if (escaped) .escaped else self.selectTurn(actor);
+        const next: NextTurn = if (escaped) .escaped else selectTurn(world, actor);
         return .{ .action = action, .next = next };
     }
 
     const entity = action.target().?;
     var target: ActionTarget = .{};
-    const dest = self.world.getPtr(entity, Vitals);
+    const dest = world.getPtr(entity, Vitals);
     const before = dest.hp;
     if (before <= 0) return null;
     switch (action) {
         .attack => {
-            std.debug.assert(self.sideOf(actor) != self.sideOf(entity));
-            const damage = @max(1, self.world.get(actor, config.Stats).atk);
-            self.dealDamage(entity, &target, damage);
+            std.debug.assert(sideOf(world, actor) != sideOf(world, entity));
+            const damage = @max(1, world.get(actor, config.Stats).atk);
+            dealDamage(world, entity, &target, damage);
         },
         .skill => |skill| {
-            if (!self.useSkill(actor, entity, skill.id, &target)) return null;
+            if (!useSkill(world, actor, entity, skill.id, &target)) return null;
         },
         .item => |item| {
-            std.debug.assert(self.world.has(entity, ActorId));
+            std.debug.assert(world.has(entity, ActorId));
             const use = config.Item.get(item.id).battleUse orelse return null;
             std.debug.assert(use.scope == .oneAlly);
-            const inventory = self.world.getResourcePtr(resource.Inventory);
+            const inventory = world.getResourcePtr(resource.Inventory);
             if (!inventory.use(item.id, 1)) return null;
             dest.recoverHp(@intCast(use.recoverHp));
         },
         .guard, .escape => unreachable,
     }
     target.hpChange = dest.hp - before;
-    self.world.add(entity, target);
-    return .{ .action = action, .next = self.selectTurn(actor) };
+    world.add(entity, target);
+    return .{ .action = action, .next = selectTurn(world, actor) };
 }
 
-pub fn enemyAction(self: *const Self) Action {
-    const actor = self.currentActor();
-    const enemy = self.world.get(actor, spawn.Enemy);
-    const mp = self.world.get(actor, Vitals).mp;
+pub fn enemyAction(world: *const World) Action {
+    const actor = currentActor(world);
+    const enemy = world.get(actor, spawn.Enemy);
+    const mp = world.get(actor, Vitals).mp;
     var best: ?config.Enemy.Action = null;
     for (config.Enemy.get(enemy.id).actions) |action| {
         const skill = Skill.get(action.skill);
@@ -199,9 +199,9 @@ pub fn enemyAction(self: *const Self) Action {
 
     var targets: [Party.maxSlots]ecs.Entity = undefined;
     var count: usize = 0;
-    const members, _ = self.world.slice(ActorId);
+    const members, _ = world.slice(ActorId);
     for (members) |member| {
-        if (self.world.get(member, Vitals).hp <= 0) continue;
+        if (world.get(member, Vitals).hp <= 0) continue;
         targets[count] = member;
         count += 1;
     }
@@ -213,46 +213,46 @@ pub fn enemyAction(self: *const Self) Action {
 }
 
 fn dealDamage(
-    self: *Self,
+    world: *World,
     entity: ecs.Entity,
     target: *ActionTarget,
     damage: i32,
 ) void {
     if (damage <= 0) return;
-    target.guarded = self.world.has(entity, spawn.Guarding);
+    target.guarded = world.has(entity, spawn.Guarding);
     const amount = if (target.guarded) @max(1, @divTrunc(damage, 2)) else damage;
-    const dest = self.world.getPtr(entity, Vitals);
+    const dest = world.getPtr(entity, Vitals);
     dest.hp = @max(0, dest.hp - amount);
 }
 
 fn useSkill(
-    self: *Self,
+    world: *World,
     actor: ecs.Entity,
     entity: ecs.Entity,
     id: Skill.Id,
     result: *ActionTarget,
 ) bool {
     const skill = Skill.get(id);
-    const ally = self.sideOf(actor) == self.sideOf(entity);
+    const ally = sideOf(world, actor) == sideOf(world, entity);
     std.debug.assert(ally == (skill.scope == .oneAlly));
-    const caster = self.world.getPtr(actor, Vitals);
+    const caster = world.getPtr(actor, Vitals);
     std.debug.assert(skill.mpCost >= 0);
     if (caster.mp < skill.mpCost) return false;
     caster.mp -= skill.mpCost;
 
-    const source = self.world.get(actor, config.Stats);
+    const source = world.get(actor, config.Stats);
     switch (skill.effect) {
         .physical => {
-            const dest = self.world.get(entity, config.Stats);
-            self.dealDamage(entity, result, source.atk * 4 - dest.def * 2);
+            const dest = world.get(entity, config.Stats);
+            dealDamage(world, entity, result, source.atk * 4 - dest.def * 2);
         },
         .magical => |bonus| {
-            const dest = self.world.get(entity, config.Stats);
+            const dest = world.get(entity, config.Stats);
             const damage = source.mat * 3 + bonus - dest.mdf * 2;
-            self.dealDamage(entity, result, damage);
+            dealDamage(world, entity, result, damage);
         },
         .heal => {
-            const target = self.world.getPtr(entity, Vitals);
+            const target = world.getPtr(entity, Vitals);
             target.recoverHp(source.mat * 2 + 40);
         },
         .none => {},
@@ -265,41 +265,47 @@ fn useSkill(
     return true;
 }
 
-pub fn finishAction(self: *Self) void {
-    const result = self.pending.?;
-    self.pending = null;
-    std.debug.assert(self.outcome == .ongoing);
-    self.world.clear(ActionTarget);
-    self.outcome = result.next;
-    if (result.next == .ongoing) {
-        const next = result.next.ongoing;
-        self.world.setCurrent(next.actor, spawn.Turn);
-        if (next.newRound) {
-            self.world.getResourcePtr(spawn.Round).number += 1;
-            self.world.clear(spawn.Guarding);
+pub fn finishAction(world: *World) void {
+    const phase = world.getResourcePtr(Phase);
+    const next = phase.acting.next;
+    world.clear(ActionTarget);
+    if (next == .ongoing) {
+        world.setCurrent(next.ongoing.actor, spawn.Turn);
+        if (next.ongoing.newRound) {
+            world.getResourcePtr(spawn.Round).number += 1;
+            world.clear(spawn.Guarding);
         }
+        phase.* = .choose;
         return;
     }
 
-    self.world.clearCurrent(spawn.Turn);
-    if (self.outcome == .defeat) return; // 复活时回满 HP 和 MP。
+    world.clearCurrent(spawn.Turn);
+    if (next == .defeat) {
+        phase.* = .defeat;
+        return; // 复活时回满 HP 和 MP。
+    }
 
     // 先将战后 HP、MP 同步到队伍副本，再计算升级带来的增量。
-    const party = self.world.getResourcePtr(Party);
+    const party = world.getResourcePtr(Party);
     const components = .{ ActorId, Vitals };
-    var query = self.world.query(components);
+    var query = world.query(components);
     while (query.next()) |row| {
         const id, const member = row.gets(components);
         party.setVitals(id, member.hp, member.mp);
     }
+    if (next == .victory) {
+        phase.* = .{ .victory = victoryRewards(world) };
+    } else {
+        phase.* = .escaped;
+    }
 }
 
-pub fn actingMember(self: *const Self) ?ecs.Entity {
-    const actor = self.world.current(spawn.Turn) orelse return null;
-    return if (self.sideOf(actor) == .party) actor else null;
+pub fn actingMember(world: *const World) ?ecs.Entity {
+    const actor = world.current(spawn.Turn) orelse return null;
+    return if (sideOf(world, actor) == .party) actor else null;
 }
 
-pub fn actingMemberId(self: *const Self) ?ActorId {
-    const member = self.actingMember() orelse return null;
-    return self.world.get(member, ActorId);
+pub fn actingMemberId(world: *const World) ?ActorId {
+    const member = actingMember(world) orelse return null;
+    return world.get(member, ActorId);
 }

@@ -13,6 +13,7 @@ const menu = @import("menu.zig");
 const spawn = @import("spawn.zig");
 
 const World = ecs.World;
+const Phase = State.Phase;
 const Visual = zhu.motion.Visual;
 const Sprite = spawn.Sprite;
 const Motion = spawn.Motion;
@@ -23,8 +24,6 @@ const Encounter = component.map.Encounter;
 const Actor = component.actor.Actor;
 
 var battleWorld: World = undefined;
-var state: State = undefined;
-var rewards: State.Rewards = undefined;
 var focusTimer: zhu.Timer = .init(0.18);
 pub fn init(allocator: std.mem.Allocator) void {
     battleWorld = World.init(allocator);
@@ -43,7 +42,7 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     battleWorld.addResource(sceneWorld.getResource(resource.Inventory));
     battleWorld.addResource(sceneWorld.getResource(resource.Party));
     spawn.enter(&battleWorld, sceneWorld, enemy, render.playerPortrait);
-    state = State.init(&battleWorld);
+    State.init(&battleWorld);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(battleWorld.count(resource.Party.ActorId) < 4);
 
@@ -51,7 +50,6 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     effect.enter();
     render.enter(sceneWorld.getResource(resource.Avatar), color);
     menu.enter();
-    std.debug.assert(state.outcome == .ongoing);
     beginTurn();
     updateVisuals(&battleWorld);
 }
@@ -61,21 +59,22 @@ pub fn exit(sceneWorld: *World) void {
     // 所有结局都保留道具消耗，胜利掉落再放入腾出空间后的背包。
     sceneWorld.getResourcePtr(resource.Inventory).* =
         battleWorld.getResource(resource.Inventory);
-    if (state.outcome != .defeat) {
+    const phase = battleWorld.getResourcePtr(Phase);
+    if (phase.* != .defeat) {
         sceneWorld.getResourcePtr(resource.Party).* =
             battleWorld.getResource(resource.Party);
     }
-    switch (state.outcome) {
-        .victory => settleVictory(sceneWorld, enemy),
+    switch (phase.*) {
+        .victory => |*rewards| settleVictory(sceneWorld, enemy, rewards),
         .escaped, .defeat => resetEnemy(sceneWorld, enemy),
-        .ongoing => unreachable,
+        .choose, .acting => unreachable,
     }
     battleWorld.reset();
 }
 
 fn beginTurn() void {
     focusTimer.restart();
-    menu.beginTurn(&state);
+    menu.beginTurn(&battleWorld);
 }
 
 // 战斗实体上独立挂载的 Timer 表示其生命周期。
@@ -148,18 +147,18 @@ const windupTime = 0.08;
 const lungeTime = 0.14;
 
 fn forwardOffset(target: ?ecs.Entity, attack: bool) zhu.Vector2 {
-    const actor = state.currentActor();
+    const actor = State.currentActor(&battleWorld);
     if (target) |dest| {
         if (dest != actor) {
-            const from = state.world.get(actor, component.Position);
-            const delta = state.world.get(dest, component.Position).sub(from);
+            const from = battleWorld.get(actor, component.Position);
+            const delta = battleWorld.get(dest, component.Position).sub(from);
             const distance = delta.length();
             var step: f32 = 14;
             if (attack) step = std.math.clamp(distance * 0.34, 18, 64);
             return delta.scale(step / distance);
         }
     }
-    return .xy(if (state.sideOf(actor) == .party) -14 else 14, 0);
+    return .xy(if (State.sideOf(&battleWorld, actor) == .party) -14 else 14, 0);
 }
 
 fn attackMotion(target: ecs.Entity) Motion {
@@ -191,13 +190,12 @@ fn beginMotion(action: State.Action) void {
         .item => .{ .kind = .item, .impact = 0.16, .duration = 0.46 },
         .escape => .{ .kind = .escape, .impact = 0.16, .duration = 0.46 },
     };
-    state.world.add(state.currentActor(), motion);
+    battleWorld.add(State.currentActor(&battleWorld), motion);
 }
 
 // 返回行动是否仍在播放。结束帧先补齐命中表现，再移除动作。
-fn updateMotion(world: *World, delta: f32) bool {
-    const result = state.pending orelse return false;
-    const actor = state.currentActor();
+fn updateMotion(world: *World, action: State.Action, delta: f32) bool {
+    const actor = State.currentActor(world);
     const motion = world.getPtr(actor, Motion);
     const speed = settings.animationSpeed();
     const impact = motion.impact;
@@ -210,7 +208,7 @@ fn updateMotion(world: *World, delta: f32) bool {
         const entities, const targets = world.slice(spawn.ActionTarget);
         for (entities, targets) |entity, target| {
             if (before < impact) {
-                onImpact(world, entity, result.action, target.hpChange, elapsed);
+                onImpact(world, entity, action, target.hpChange, elapsed);
             }
             const step = if (finished) 1 else elapsed * 10;
             updateBarRatio(world, entity, step);
@@ -247,7 +245,7 @@ fn updateBarRatio(world: *World, entity: ecs.Entity, step: f32) void {
     bar.ratio = zhu.approach(bar.ratio, ratio, step);
 }
 
-fn applyMotion(visual: *Visual, motion: Motion) void {
+fn applyMotion(world: *const World, visual: *Visual, motion: Motion) void {
     const elapsed = motion.elapsed;
     const duration = motion.duration;
     switch (motion.kind) {
@@ -284,7 +282,7 @@ fn applyMotion(visual: *Visual, motion: Motion) void {
         .escape => {
             const time = zhu.motion.Progress.init(elapsed / duration);
             const pulse = time.pulse();
-            if (state.pending.?.next == .escaped) {
+            if (world.getResourcePtr(Phase).acting.next == .escaped) {
                 visual.offset.x = time.scale(36);
             } else {
                 visual.offset.x = pulse.scale(16);
@@ -298,9 +296,9 @@ fn pose(world: *const World, entity: ecs.Entity, alive: bool) Visual {
     var result: Visual = .{};
     var fall = zhu.motion.Progress.init(1);
     var flash = false;
-    if (world.get(entity, ?Motion)) |motion| applyMotion(&result, motion);
+    if (world.get(entity, ?Motion)) |motion| applyMotion(world, &result, motion);
     if (world.get(entity, ?spawn.ActionTarget)) |target| {
-        const motion = world.get(state.currentActor(), Motion);
+        const motion = world.get(State.currentActor(world), Motion);
         const t = (motion.elapsed - motion.impact) / 0.30;
         const hit = target.hpChange < 0 or target.addedStatus != null;
         if (t >= 0 and t <= 1 and hit) {
@@ -325,7 +323,8 @@ fn pose(world: *const World, entity: ecs.Entity, alive: bool) Visual {
 }
 
 fn updateVisuals(world: *World) void {
-    const actor = state.actingMember();
+    const actor = State.actingMember(world);
+    const victory = world.getResourcePtr(Phase).* == .victory;
     const target = world.current(spawn.Targeted);
     var query = world.query(.{ Sprite, spawn.Vitals, Visual });
     while (query.next()) |row| {
@@ -333,7 +332,7 @@ fn updateVisuals(world: *World) void {
         const alive = row.get(spawn.Vitals).displayHp > 0;
         const visual = row.getPtr(Visual);
         visual.* = pose(world, entity, alive);
-        if (state.outcome == .victory and alive and state.sideOf(entity) == .party) {
+        if (victory and alive and State.sideOf(world, entity) == .party) {
             const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
             visual.offset = visual.offset.add(.xy(-8, -2 + bob));
             visual.color = .rgb(1.10, 1.08, 0.90);
@@ -353,55 +352,62 @@ fn updateVisuals(world: *World) void {
 }
 
 pub fn update(delta: f32) State.Outcome {
+    const world = &battleWorld;
+    const phase = world.getResourcePtr(Phase);
     // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
-    defer updateVisuals(&battleWorld);
-    defer updateHealthBar(&battleWorld, delta);
+    defer updateVisuals(world);
+    defer updateHealthBar(world, delta);
     effect.update(delta);
-    updateTimers(&battleWorld, delta);
-    const playing = updateMotion(&battleWorld, delta);
-    updateMoves(&battleWorld);
-    updateFades(&battleWorld);
-    updateZooms(&battleWorld);
-    updateSprites(&battleWorld, delta);
+    updateTimers(world, delta);
+    const playing = phase.* == .acting and
+        updateMotion(world, phase.acting.action, delta);
+    updateMoves(world);
+    updateFades(world);
+    updateZooms(world);
+    updateSprites(world, delta);
 
-    if (playing) return .ongoing;
-    if (state.outcome == .victory) {
-        if (!menu.victory.update(delta)) return .ongoing;
-        return .victory;
+    switch (phase.*) {
+        .choose => {
+            var action: State.Action = undefined;
+            if (State.actingMember(world) != null) {
+                focusTimer.update(delta);
+                action = menu.update(world, delta) orelse return .ongoing;
+            } else {
+                action = State.enemyAction(world);
+            }
+            const result = State.resolve(world, action);
+            menu.showResult(world, result);
+            if (result) |resolved| {
+                phase.* = .{ .acting = resolved };
+                beginMotion(action);
+            }
+        },
+        .acting => {
+            if (playing) return .ongoing;
+            State.finishAction(world);
+            switch (phase.*) {
+                .choose => beginTurn(),
+                .victory => {
+                    menu.victory.begin();
+                    zhu.sound.play(.battleVictory);
+                },
+                .defeat => menu.defeat.begin(),
+                .escaped => return .escaped,
+                .acting => unreachable,
+            }
+        },
+        .victory => if (menu.victory.update(delta)) return .victory,
+        .defeat => if (menu.defeat.update()) return .defeat,
+        .escaped => return .escaped,
     }
-    if (state.outcome == .defeat) {
-        if (!menu.defeat.update()) return .ongoing;
-        return .defeat;
-    }
-    if (state.pending != null) {
-        state.finishAction();
-        switch (state.outcome) {
-            .ongoing => beginTurn(),
-            .victory => {
-                rewards = state.victoryRewards();
-                menu.victory.begin();
-                zhu.sound.play(.battleVictory);
-            },
-            .defeat => menu.defeat.begin(),
-            .escaped => return .escaped,
-        }
-        return .ongoing;
-    }
-
-    var action: State.Action = undefined;
-    if (state.actingMember() != null) {
-        focusTimer.update(delta);
-        action = menu.update(&battleWorld, &state, delta) orelse return .ongoing;
-    } else {
-        action = state.enemyAction();
-    }
-    state.pending = state.resolve(action);
-    menu.showResult(&battleWorld, &state, state.pending);
-    if (state.pending) |result| beginMotion(result.action);
     return .ongoing;
 }
 
-fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
+fn settleVictory(
+    sceneWorld: *World,
+    enemy: ecs.Entity,
+    rewards: *const State.Rewards,
+) void {
     const notice = sceneWorld.getResourcePtr(resource.Notice).normal();
     notice.reset();
     const inventory = sceneWorld.getResourcePtr(resource.Inventory);
@@ -473,10 +479,10 @@ fn resetEnemy(sceneWorld: *World, enemy: ecs.Entity) void {
 
 pub fn draw() void {
     render.draw(&battleWorld);
-    menu.draw(&state);
-    switch (state.outcome) {
-        .victory => menu.victory.draw(&state, &rewards),
+    menu.draw(&battleWorld);
+    switch (battleWorld.getResourcePtr(Phase).*) {
+        .victory => |*rewards| menu.victory.draw(&battleWorld, rewards),
         .defeat => menu.defeat.draw(),
-        .ongoing, .escaped => {},
+        .choose, .acting, .escaped => {},
     }
 }
