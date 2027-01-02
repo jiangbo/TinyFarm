@@ -648,10 +648,8 @@ const log = struct {
             .guard, .escape => unreachable,
         }
         if (target.hpChange < 0) {
-            const guarded = target.side == .party and
-                state.guarding.contains(state.party.activeMembers()[target.index]);
             var key: zhu.i18n.Name = .@"battle.log.damage";
-            if (guarded) key = .@"battle.log.guarded_damage";
+            if (target.guarded) key = .@"battle.log.guarded_damage";
             add(style.damage, key, .{ .target = name, .amount = -target.hpChange });
         } else if (target.hpChange > 0) {
             add(style.recovery, .@"battle.log.recovery", .{

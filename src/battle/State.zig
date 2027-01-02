@@ -44,6 +44,7 @@ pub const Result = struct {
         side: Side,
         index: usize,
         hpChange: i32 = 0,
+        guarded: bool = false,
         addedStatus: ?Skill.Status = null,
     };
 };
@@ -121,7 +122,6 @@ inventory: *Inventory,
 turnOrder: [Party.maxSlots + spawn.maxMonsters]Turn = undefined,
 currentTurn: usize = 0,
 round: u32 = 1,
-guarding: std.EnumSet(ActorId) = .{},
 outcome: Outcome = .ongoing,
 
 pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
@@ -204,7 +204,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         },
         .item => |item| .{ .side = .party, .index = item.target },
         .guard => {
-            self.guarding.insert(self.actingMemberId().?);
+            self.world.add(self.entity(actor.side, actor.index), spawn.Guarding{});
             return .{ .action = action, .next = self.selectTurn(start) };
         },
         .escape => {
@@ -267,14 +267,12 @@ pub fn enemyAction(self: *const Self) Action {
     return .{ .attack = target };
 }
 
-fn dealDamage(self: *Self, target: *const Result.Target, damage: i32) void {
+fn dealDamage(self: *Self, target: *Result.Target, damage: i32) void {
     if (damage <= 0) return;
-    var amount = damage;
-    if (target.side == .party) {
-        const id = self.party.activeMembers()[target.index];
-        if (self.guarding.contains(id)) amount = @max(1, @divTrunc(damage, 2));
-    }
-    const dest = self.vitals(target.side, target.index);
+    const entityId = self.entity(target.side, target.index);
+    target.guarded = self.world.has(entityId, spawn.Guarding);
+    const amount = if (target.guarded) @max(1, @divTrunc(damage, 2)) else damage;
+    const dest = self.world.getPtr(entityId, Vitals);
     dest.hp = @max(0, dest.hp - amount);
 }
 
@@ -332,7 +330,7 @@ pub fn finishAction(self: *Self, result: Result) void {
     if (self.currentTurn > previous) return;
 
     self.round += 1;
-    self.guarding = .{};
+    self.world.clear(spawn.Guarding);
 }
 
 pub fn actingMemberId(self: *const Self) ?ActorId {

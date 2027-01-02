@@ -41,6 +41,8 @@ pub const Units = struct {
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
 pub const Targeted = struct {};
 
+pub const Guarding = struct {};
+
 pub const Sprite = struct {
     const scale = 2;
     pub const size = zhu.Vector2.all(32 * scale);
