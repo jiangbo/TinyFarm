@@ -23,7 +23,11 @@ pub const maxMonsters = blk: {
 pub const Targeted = struct {};
 
 // 结算成功后挂在实际目标上，行动结束时移除。
-pub const ActionTarget = struct {};
+pub const ActionTarget = struct {
+    hpChange: i32 = 0,
+    guarded: bool = false,
+    addedStatus: ?config.Skill.Status = null,
+};
 
 // 仅在行动期间挂在行动者上，命中和受击表现共用这段时间。
 pub const Motion = struct {

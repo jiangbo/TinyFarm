@@ -605,8 +605,9 @@ const log = struct {
             return;
         }
 
-        const target = result.target.?;
-        const name = spawn.unitName(state.world, target.entity);
+        const entity = result.action.target().?;
+        const target = state.world.get(entity, spawn.ActionTarget);
+        const name = spawn.unitName(state.world, entity);
         switch (result.action) {
             .attack => add(normal, .@"battle.log.attack", .{
                 .actor = actor,
@@ -632,7 +633,7 @@ const log = struct {
                 .amount = target.hpChange,
             });
         }
-        if (state.world.get(target.entity, spawn.Vitals).hp == 0) {
+        if (state.world.get(entity, spawn.Vitals).hp == 0) {
             add(style.system, .@"battle.log.defeated", .{ .target = name });
         } else if (target.addedStatus) |status| {
             const label = zhu.i18n.get(switch (status) {

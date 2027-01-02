@@ -147,12 +147,12 @@ fn updateSprites(world: *World, delta: f32) void {
 const windupTime = 0.08;
 const lungeTime = 0.14;
 
-fn forwardOffset(result: State.Result, attack: bool) zhu.Vector2 {
+fn forwardOffset(target: ?ecs.Entity, attack: bool) zhu.Vector2 {
     const actor = state.currentActor();
-    if (result.target) |dest| {
-        if (dest.entity != actor) {
+    if (target) |dest| {
+        if (dest != actor) {
             const from = state.world.get(actor, component.Position);
-            const delta = state.world.get(dest.entity, component.Position).sub(from);
+            const delta = state.world.get(dest, component.Position).sub(from);
             const distance = delta.length();
             var step: f32 = 14;
             if (attack) step = std.math.clamp(distance * 0.34, 18, 64);
@@ -162,32 +162,32 @@ fn forwardOffset(result: State.Result, attack: bool) zhu.Vector2 {
     return .xy(if (state.sideOf(actor) == .party) -14 else 14, 0);
 }
 
-fn attackMotion(result: State.Result) Motion {
+fn attackMotion(target: ecs.Entity) Motion {
     return .{
-        .kind = .{ .attack = forwardOffset(result, true) },
+        .kind = .{ .attack = forwardOffset(target, true) },
         .impact = windupTime + lungeTime,
         .duration = 0.72,
     };
 }
 
-fn castMotion(result: State.Result, impact: f32, duration: f32) Motion {
+fn castMotion(target: ?ecs.Entity, impact: f32, duration: f32) Motion {
     return .{
-        .kind = .{ .cast = forwardOffset(result, false) },
+        .kind = .{ .cast = forwardOffset(target, false) },
         .impact = impact,
         .duration = duration,
     };
 }
 
-fn beginMotion(result: State.Result) void {
-    const motion: Motion = switch (result.action) {
-        .attack => attackMotion(result),
+fn beginMotion(action: State.Action) void {
+    const motion: Motion = switch (action) {
+        .attack => |entity| attackMotion(entity),
         .skill => |skill| switch (skill.id) {
-            .attack, .bash => attackMotion(result),
-            .fire_1, .thunder_1 => castMotion(result, 0.46, 0.92),
-            .heal_1 => castMotion(result, 0.42, 0.84),
-            .poison_spit => castMotion(result, 0.92 * 0.55, 0.92),
+            .attack, .bash => attackMotion(skill.target),
+            .fire_1, .thunder_1 => castMotion(skill.target, 0.46, 0.92),
+            .heal_1 => castMotion(skill.target, 0.42, 0.84),
+            .poison_spit => castMotion(skill.target, 0.92 * 0.55, 0.92),
         },
-        .guard => castMotion(result, 0.92 * 0.55, 0.92),
+        .guard => castMotion(null, 0.92 * 0.55, 0.92),
         .item => .{ .kind = .item, .impact = 0.16, .duration = 0.46 },
         .escape => .{ .kind = .escape, .impact = 0.16, .duration = 0.46 },
     };
@@ -207,9 +207,11 @@ fn updateMotion(world: *World, delta: f32) bool {
     if (motion.elapsed >= impact) {
         // 命中当帧只推进命中后经过的实际时间。
         const elapsed = (motion.elapsed - @max(before, impact)) / speed;
-        const targets, _ = world.slice(spawn.ActionTarget);
-        for (targets) |entity| {
-            if (before < impact) onImpact(world, entity, result, elapsed);
+        const entities, const targets = world.slice(spawn.ActionTarget);
+        for (entities, targets) |entity, target| {
+            if (before < impact) {
+                onImpact(world, entity, result.action, target.hpChange, elapsed);
+            }
             const step = if (finished) 1 else elapsed * 10;
             updateBarRatio(world, entity, step);
         }
@@ -221,12 +223,12 @@ fn updateMotion(world: *World, delta: f32) bool {
 fn onImpact(
     world: *World,
     entity: ecs.Entity,
-    result: State.Result,
+    action: State.Action,
+    change: i32,
     elapsed: f32,
 ) void {
     const anchor = world.get(entity, component.Position);
-    effect.play(result, anchor, elapsed);
-    const change = result.target.?.hpChange;
+    effect.play(action, change, anchor, elapsed);
     if (change == 0) return;
     // 新血条先取命中前的显示比例，再同步目标血量。
     if (spawn.healthBar(world, entity)) |bar| {
@@ -297,9 +299,8 @@ fn pose(world: *const World, entity: ecs.Entity, alive: bool) Visual {
     var fall = zhu.motion.Progress.init(1);
     var flash = false;
     if (world.get(entity, ?Motion)) |motion| applyMotion(&result, motion);
-    if (world.has(entity, spawn.ActionTarget)) {
+    if (world.get(entity, ?spawn.ActionTarget)) |target| {
         const motion = world.get(state.currentActor(), Motion);
-        const target = state.pending.?.target.?;
         const t = (motion.elapsed - motion.impact) / 0.30;
         const hit = target.hpChange < 0 or target.addedStatus != null;
         if (t >= 0 and t <= 1 and hit) {
@@ -396,7 +397,7 @@ pub fn update(delta: f32) State.Outcome {
     }
     state.pending = state.resolve(action);
     menu.showResult(&battleWorld, &state, state.pending);
-    if (state.pending) |result| beginMotion(result);
+    if (state.pending) |result| beginMotion(result.action);
     return .ongoing;
 }
 

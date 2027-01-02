@@ -7,6 +7,7 @@ const resource = @import("../resource.zig");
 
 const spawn = @import("spawn.zig");
 const Side = spawn.Side;
+const ActionTarget = spawn.ActionTarget;
 const World = ecs.World;
 const Skill = config.Skill;
 const Vitals = spawn.Vitals;
@@ -22,6 +23,15 @@ pub const Action = union(enum) {
     item: struct { id: config.Item.Id, target: ecs.Entity },
     guard,
     escape,
+
+    pub fn target(self: Action) ?ecs.Entity {
+        return switch (self) {
+            .attack => |entity| entity,
+            .skill => |skill| skill.target,
+            .item => |item| item.target,
+            .guard, .escape => null,
+        };
+    }
 };
 
 pub const NextTurn = union(Outcome) {
@@ -33,16 +43,8 @@ pub const NextTurn = union(Outcome) {
 
 pub const Result = struct {
     action: Action,
-    target: ?Target = null,
     // 行动结算时确定下一位行动者或结局，动画结束后再推进战斗。
     next: NextTurn,
-
-    pub const Target = struct {
-        entity: ecs.Entity,
-        hpChange: i32 = 0,
-        guarded: bool = false,
-        addedStatus: ?Skill.Status = null,
-    };
 };
 
 pub const Rewards = struct {
@@ -144,21 +146,18 @@ fn selectTurn(self: *const Self, after: ?ecs.Entity) NextTurn {
 
 pub fn resolve(self: *Self, action: Action) ?Result {
     const actor = self.currentActor();
-    const entity = switch (action) {
-        .attack => |target| target,
-        .skill => |skill| skill.target,
-        .item => |item| item.target,
-        .guard => {
-            self.world.add(actor, spawn.Guarding{});
-            return .{ .action = action, .next = self.selectTurn(actor) };
-        },
-        .escape => {
-            const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
-            const next: NextTurn = if (escaped) .escaped else self.selectTurn(actor);
-            return .{ .action = action, .next = next };
-        },
-    };
-    var target: Result.Target = .{ .entity = entity };
+    if (action == .guard) {
+        self.world.add(actor, spawn.Guarding{});
+        return .{ .action = action, .next = self.selectTurn(actor) };
+    }
+    if (action == .escape) {
+        const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
+        const next: NextTurn = if (escaped) .escaped else self.selectTurn(actor);
+        return .{ .action = action, .next = next };
+    }
+
+    const entity = action.target().?;
+    var target: ActionTarget = .{};
     const dest = self.world.getPtr(entity, Vitals);
     const before = dest.hp;
     if (before <= 0) return null;
@@ -166,10 +165,10 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .attack => {
             std.debug.assert(self.sideOf(actor) != self.sideOf(entity));
             const damage = @max(1, self.world.get(actor, config.Stats).atk);
-            self.dealDamage(&target, damage);
+            self.dealDamage(entity, &target, damage);
         },
         .skill => |skill| {
-            if (!self.useSkill(actor, skill.id, &target)) return null;
+            if (!self.useSkill(actor, entity, skill.id, &target)) return null;
         },
         .item => |item| {
             std.debug.assert(self.world.has(entity, ActorId));
@@ -182,12 +181,8 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .guard, .escape => unreachable,
     }
     target.hpChange = dest.hp - before;
-    self.world.add(entity, spawn.ActionTarget{});
-    return .{
-        .action = action,
-        .target = target,
-        .next = self.selectTurn(actor),
-    };
+    self.world.add(entity, target);
+    return .{ .action = action, .next = self.selectTurn(actor) };
 }
 
 pub fn enemyAction(self: *const Self) Action {
@@ -217,17 +212,28 @@ pub fn enemyAction(self: *const Self) Action {
     return .{ .attack = target };
 }
 
-fn dealDamage(self: *Self, target: *Result.Target, damage: i32) void {
+fn dealDamage(
+    self: *Self,
+    entity: ecs.Entity,
+    target: *ActionTarget,
+    damage: i32,
+) void {
     if (damage <= 0) return;
-    target.guarded = self.world.has(target.entity, spawn.Guarding);
+    target.guarded = self.world.has(entity, spawn.Guarding);
     const amount = if (target.guarded) @max(1, @divTrunc(damage, 2)) else damage;
-    const dest = self.world.getPtr(target.entity, Vitals);
+    const dest = self.world.getPtr(entity, Vitals);
     dest.hp = @max(0, dest.hp - amount);
 }
 
-fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target) bool {
+fn useSkill(
+    self: *Self,
+    actor: ecs.Entity,
+    entity: ecs.Entity,
+    id: Skill.Id,
+    result: *ActionTarget,
+) bool {
     const skill = Skill.get(id);
-    const ally = self.sideOf(actor) == self.sideOf(result.entity);
+    const ally = self.sideOf(actor) == self.sideOf(entity);
     std.debug.assert(ally == (skill.scope == .oneAlly));
     const caster = self.world.getPtr(actor, Vitals);
     std.debug.assert(skill.mpCost >= 0);
@@ -237,16 +243,16 @@ fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target
     const source = self.world.get(actor, config.Stats);
     switch (skill.effect) {
         .physical => {
-            const dest = self.world.get(result.entity, config.Stats);
-            self.dealDamage(result, source.atk * 4 - dest.def * 2);
+            const dest = self.world.get(entity, config.Stats);
+            self.dealDamage(entity, result, source.atk * 4 - dest.def * 2);
         },
         .magical => |bonus| {
-            const dest = self.world.get(result.entity, config.Stats);
+            const dest = self.world.get(entity, config.Stats);
             const damage = source.mat * 3 + bonus - dest.mdf * 2;
-            self.dealDamage(result, damage);
+            self.dealDamage(entity, result, damage);
         },
         .heal => {
-            const target = self.world.getPtr(result.entity, Vitals);
+            const target = self.world.getPtr(entity, Vitals);
             target.recoverHp(source.mat * 2 + 40);
         },
         .none => {},
@@ -263,7 +269,7 @@ pub fn finishAction(self: *Self) void {
     const result = self.pending.?;
     self.pending = null;
     std.debug.assert(self.outcome == .ongoing);
-    self.world.clear(spawn.ActionTarget);
+    self.world.clear(ActionTarget);
     self.outcome = result.next;
     if (result.next == .ongoing) {
         const next = result.next.ongoing;
