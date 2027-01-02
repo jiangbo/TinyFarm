@@ -232,7 +232,7 @@ pub fn enter(
     playerPortrait: zhu.Image,
 ) void {
     var units: Units = undefined;
-    const party = sceneWorld.getResourcePtr(resource.Party);
+    const party = world.getResourcePtr(resource.Party);
     const avatar = sceneWorld.getResourcePtr(resource.Avatar);
     const members = party.activeMembers();
     for (members, 0..) |id, i| {

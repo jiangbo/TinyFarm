@@ -40,9 +40,10 @@ pub fn deinit() void {
 
 pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     std.debug.assert(battleWorld.stats().alive == 0);
-    battleWorld.addResource(sceneWorld.getResourcePtr(resource.Inventory));
+    battleWorld.addResource(sceneWorld.getResource(resource.Inventory));
+    battleWorld.addResource(sceneWorld.getResource(resource.Party));
     spawn.enter(&battleWorld, sceneWorld, enemy, render.playerPortrait);
-    state = State.init(&battleWorld, sceneWorld);
+    state = State.init(&battleWorld);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
 
@@ -57,6 +58,13 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
 
 pub fn exit(sceneWorld: *World) void {
     const enemy = sceneWorld.takeCurrent(Encounter).?;
+    // 所有结局都保留道具消耗，胜利掉落再放入腾出空间后的背包。
+    sceneWorld.getResourcePtr(resource.Inventory).* =
+        battleWorld.getResource(resource.Inventory);
+    if (state.outcome != .defeat) {
+        sceneWorld.getResourcePtr(resource.Party).* =
+            battleWorld.getResource(resource.Party);
+    }
     switch (state.outcome) {
         .victory => settleVictory(sceneWorld, enemy),
         .escaped, .defeat => resetEnemy(sceneWorld, enemy),
@@ -396,7 +404,7 @@ pub fn update(delta: f32) State.Outcome {
 fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
     const notice = sceneWorld.getResourcePtr(resource.Notice).normal();
     notice.reset();
-    const inventory = battleWorld.getResource(*resource.Inventory);
+    const inventory = sceneWorld.getResourcePtr(resource.Inventory);
     if (rewards.gold > 0 and rewards.gold <= std.math.maxInt(u32) - inventory.gold) {
         inventory.gold += rewards.gold;
         notice.addLineI18n(.@"reward.gold_gained", .{ .amount = rewards.gold });
@@ -406,14 +414,13 @@ fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
     }
     const members, const ids = battleWorld.slice(resource.Party.ActorId);
     for (members, ids) |entity, id| {
-        const level = rewards.levelUp(state.party, id) orelse continue;
+        const level = rewards.levelUps.get(id) orelse continue;
         var stats: [48]u8 = undefined;
         var line: [160]u8 = undefined;
         const name = spawn.unitName(&battleWorld, entity);
         const args = .{ name, level.level, level.stats(&stats) };
         notice.addLine(zhu.format(&line, "{s} Lv.{d} {s}", args));
     }
-    state.party.* = rewards.party;
 
     for (std.enums.values(config.Item.Id)) |id| {
         const count = rewards.drops.get(id);

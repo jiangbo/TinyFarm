@@ -50,18 +50,7 @@ pub const Rewards = struct {
     gold: u32 = 0,
     exp: u32 = 0,
     drops: std.EnumArray(config.Item.Id, u32) = .initFill(0),
-    party: Party,
-
-    pub fn levelUp(self: *const Rewards, before: *const Party, id: ActorId) ?LevelUp {
-        const old = before.status.get(id);
-        const new = self.party.status.get(id);
-        if (new.progress.level == old.progress.level) return null;
-        return .{
-            .level = new.progress.level,
-            .hp = new.stats.mhp - old.stats.mhp,
-            .mp = new.stats.mmp - old.stats.mmp,
-        };
-    }
+    levelUps: std.EnumArray(ActorId, ?LevelUp) = .initFill(null),
 
     const LevelUp = struct {
         level: u16,
@@ -82,7 +71,7 @@ pub const Rewards = struct {
 // 胜利时敌群已全灭。只抽取一次掉落，在队伍副本上预览升级，确认后写回。
 pub fn victoryRewards(self: *const Self) Rewards {
     std.debug.assert(self.outcome == .victory);
-    var rewards: Rewards = .{ .party = self.party.* };
+    var rewards: Rewards = .{};
     _, const enemies = self.world.slice(spawn.Enemy);
     for (enemies) |identity| {
         const enemy = config.Enemy.get(identity.id);
@@ -94,21 +83,28 @@ pub fn victoryRewards(self: *const Self) Rewards {
             }
         }
     }
-    // Party 在招募和读档时保证参战名单中的角色唯一，包括已倒下的队员。
-    for (self.party.activeMembers()) |id| rewards.party.gainExp(id, rewards.exp);
+    const party = self.world.getResourcePtr(Party);
+    _, const ids = self.world.slice(ActorId);
+    for (ids) |id| {
+        const old = party.status.get(id);
+        party.gainExp(id, rewards.exp);
+        const new = party.status.get(id);
+        if (new.progress.level == old.progress.level) continue;
+        rewards.levelUps.set(id, .{
+            .level = new.progress.level,
+            .hp = new.stats.mhp - old.stats.mhp,
+            .mp = new.stats.mmp - old.stats.mmp,
+        });
+    }
     return rewards;
 }
 
 world: *World,
-party: *Party,
 pending: ?Result = null,
 outcome: Outcome = .ongoing,
 
-pub fn init(world: *World, sceneWorld: *const World) Self {
-    var self: Self = .{
-        .world = world,
-        .party = sceneWorld.getResourcePtr(Party),
-    };
+pub fn init(world: *World) Self {
+    var self: Self = .{ .world = world };
 
     const first = self.selectTurn(null);
     self.outcome = first;
@@ -126,7 +122,7 @@ pub fn sideOf(self: *const Self, unit: ecs.Entity) Side {
 
 pub fn unitCount(self: *const Self, side: Side) usize {
     return switch (side) {
-        .party => self.party.activeMembers().len,
+        .party => self.world.count(ActorId),
         .enemy => self.world.count(spawn.Enemy),
     };
 }
@@ -204,7 +200,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .item => |item| {
             const use = config.Item.get(item.id).battleUse orelse return null;
             std.debug.assert(use.scope == .oneAlly);
-            const inventory = self.world.getResource(*resource.Inventory);
+            const inventory = self.world.getResourcePtr(resource.Inventory);
             if (!inventory.use(item.id, 1)) return null;
             dest.recoverHp(@intCast(use.recoverHp));
         },
@@ -305,12 +301,13 @@ pub fn finishAction(self: *Self) void {
     self.world.clearCurrent(spawn.Turn);
     if (self.outcome == .defeat) return; // 复活时回满 HP 和 MP。
 
-    // 逃跑和胜利时写回战斗消耗，胜利时须在预览升级前完成。
+    // 先将战后 HP、MP 同步到队伍副本，再计算升级带来的增量。
+    const party = self.world.getResourcePtr(Party);
     const components = .{ ActorId, Vitals };
     var query = self.world.query(components);
     while (query.next()) |row| {
         const id, const member = row.gets(components);
-        self.party.setVitals(id, member.hp, member.mp);
+        party.setVitals(id, member.hp, member.mp);
     }
 }
 

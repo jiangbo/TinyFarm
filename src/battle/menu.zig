@@ -481,7 +481,7 @@ const itemMenu = struct {
     var items: [maxBattleItems]Item.Stack = undefined;
 
     fn enter(state: *const State) void {
-        const inventory = state.world.getResource(*resource.Inventory);
+        const inventory = state.world.getResourcePtr(resource.Inventory);
         const lastItem = cursors.get(state.actingMemberId().?).item;
         var len: usize = 0;
         var selected: ?usize = null;
@@ -821,7 +821,7 @@ pub const victory = struct {
         var levels: usize = 0;
         const members, const ids = state.world.slice(ActorId);
         for (members, ids) |entity, id| {
-            const level = rewards.levelUp(state.party, id) orelse continue;
+            const level = rewards.levelUps.get(id) orelse continue;
             const name = spawn.unitName(state.world, entity);
             view.member.drawNamed("{name} Lv.{level}", .{
                 .name = zhu.text.styled(name, .{ .color = view.label.option.color }),
