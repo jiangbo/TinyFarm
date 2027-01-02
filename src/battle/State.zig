@@ -27,7 +27,7 @@ pub const Action = union(enum) {
 };
 
 pub const NextTurn = union(Outcome) {
-    ongoing: usize,
+    ongoing: struct { actor: ecs.Entity, newRound: bool },
     victory,
     defeat,
     escaped,
@@ -107,7 +107,6 @@ world: *World,
 enemyTroop: Troop,
 avatar: Avatar,
 party: *Party,
-currentTurn: usize = 0,
 round: u32 = 1,
 outcome: Outcome = .ongoing,
 
@@ -119,19 +118,14 @@ pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
         .party = sceneWorld.getResourcePtr(Party),
     };
 
-    const first = self.selectTurn(0);
+    const first = self.selectTurn(null);
     self.outcome = first;
-    if (first == .ongoing) self.currentTurn = first.ongoing;
+    if (first == .ongoing) world.setCurrent(first.ongoing.actor, spawn.Turn);
     return self;
 }
 
-pub fn order(self: *const Self) []const ecs.Entity {
-    const entities, _ = self.world.slice(spawn.Turn);
-    return entities;
-}
-
 pub fn currentActor(self: *const Self) ecs.Entity {
-    return self.order()[self.currentTurn];
+    return self.world.current(spawn.Turn).?;
 }
 
 pub fn sideOf(self: *const Self, unit: ecs.Entity) Side {
@@ -157,25 +151,31 @@ fn stats(self: *const Self, side: Side, index: usize) config.Stats {
     return self.world.get(self.entity(side, index), config.Stats);
 }
 
-// 同一次遍历检查双方存活情况，优先选择起点之后的单位。
-fn selectTurn(self: *const Self, start: usize) NextTurn {
-    var first: ?usize = null;
-    var next: ?usize = null;
+// 入场从队首选人，之后从当前行动者的下一位开始。
+fn selectTurn(self: *const Self, after: ?ecs.Entity) NextTurn {
+    var first: ?ecs.Entity = null;
+    var next: ?ecs.Entity = null;
+    var passed = after == null;
     var alive: std.EnumSet(Side) = .{};
-    for (self.order(), 0..) |unit, i| {
-        if (self.world.get(unit, Vitals).hp <= 0) continue;
-        alive.insert(self.sideOf(unit));
-        if (first == null) first = i;
-        if (i >= start and next == null) next = i;
+    const order, _ = self.world.slice(spawn.Turn);
+    for (order) |unit| {
+        if (self.world.get(unit, Vitals).hp > 0) {
+            alive.insert(self.sideOf(unit));
+            if (first == null) first = unit;
+            if (passed and next == null) next = unit;
+        }
+        if (unit == after) passed = true;
     }
     if (!alive.contains(.party)) return .defeat;
     if (!alive.contains(.enemy)) return .victory;
-    return .{ .ongoing = next orelse first.? };
+    return .{ .ongoing = .{
+        .actor = next orelse first.?,
+        .newRound = next == null,
+    } };
 }
 
 pub fn resolve(self: *Self, action: Action) ?Result {
     const actor = self.currentActor();
-    const start = self.currentTurn + 1;
     var target: Result.Target = switch (action) {
         .attack => |i| .{ .side = self.sideOf(actor).opponent(), .index = i },
         .skill => |skill| .{
@@ -188,11 +188,11 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .item => |item| .{ .side = .party, .index = item.target },
         .guard => {
             self.world.add(actor, spawn.Guarding{});
-            return .{ .action = action, .next = self.selectTurn(start) };
+            return .{ .action = action, .next = self.selectTurn(actor) };
         },
         .escape => {
             const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
-            const next: NextTurn = if (escaped) .escaped else self.selectTurn(start);
+            const next: NextTurn = if (escaped) .escaped else self.selectTurn(actor);
             return .{ .action = action, .next = next };
         },
     };
@@ -221,7 +221,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
     return .{
         .action = action,
         .target = target,
-        .next = self.selectTurn(start),
+        .next = self.selectTurn(actor),
     };
 }
 
@@ -295,30 +295,30 @@ fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target
 pub fn finishAction(self: *Self, result: Result) void {
     std.debug.assert(self.outcome == .ongoing);
     self.outcome = result.next;
-    const previous = self.currentTurn;
-    switch (result.next) {
-        .ongoing => |next| self.currentTurn = next,
-        .defeat => return, // 复活时回满 HP 和 MP。
-        .victory, .escaped => {
-            // 胜利时须在预览升级前写回战斗消耗。
-            const components = .{ ActorId, Vitals };
-            var query = self.world.query(components);
-            while (query.next()) |row| {
-                const id, const member = row.gets(components);
-                self.party.setVitals(id, member.hp, member.mp);
-            }
-            return;
-        },
+    if (result.next == .ongoing) {
+        const next = result.next.ongoing;
+        self.world.setCurrent(next.actor, spawn.Turn);
+        if (next.newRound) {
+            self.round += 1;
+            self.world.clear(spawn.Guarding);
+        }
+        return;
     }
-    if (self.currentTurn > previous) return;
 
-    self.round += 1;
-    self.world.clear(spawn.Guarding);
+    self.world.clearCurrent(spawn.Turn);
+    if (self.outcome == .defeat) return; // 复活时回满 HP 和 MP。
+
+    // 逃跑和胜利时写回战斗消耗，胜利时须在预览升级前完成。
+    const components = .{ ActorId, Vitals };
+    var query = self.world.query(components);
+    while (query.next()) |row| {
+        const id, const member = row.gets(components);
+        self.party.setVitals(id, member.hp, member.mp);
+    }
 }
 
 pub fn actingMember(self: *const Self) ?ecs.Entity {
-    if (self.outcome != .ongoing) return null;
-    const actor = self.currentActor();
+    const actor = self.world.current(spawn.Turn) orelse return null;
     return if (self.sideOf(actor) == .party) actor else null;
 }
 

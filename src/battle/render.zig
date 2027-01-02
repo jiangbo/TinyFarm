@@ -247,11 +247,11 @@ pub fn pose(entity: ecs.Entity, alive: bool) Pose {
     return result;
 }
 
-pub fn draw(state: *const State) void {
+pub fn draw(world: *const ecs.World) void {
     effect.draw();
-    drawHealthBars(state.world);
-    drawPopups(state.world);
-    drawTurnOrder(state);
+    drawHealthBars(world);
+    drawPopups(world);
+    drawTurnOrder(world);
 }
 
 fn drawHealthBars(world: *const ecs.World) void {
@@ -308,19 +308,23 @@ fn drawPopups(world: *const ecs.World) void {
     }
 }
 
-fn drawTurnOrder(state: *const State) void {
+fn drawTurnOrder(world: *const ecs.World) void {
     const style = layout.turnOrder;
     var pos = style.position;
-    for (state.order(), 0..) |entity, i| {
-        const enemy = state.world.get(entity, ?spawn.Enemy);
+    const actor = world.current(spawn.Turn);
+    var acted = actor != null;
+    const order, _ = world.slice(spawn.Turn);
+    for (order) |entity| {
+        const enemy = world.get(entity, ?spawn.Enemy);
         var frame = style.frame;
-        const isCurrent = state.outcome == .ongoing and i == state.currentTurn;
+        const isCurrent = entity == actor;
+        if (isCurrent) acted = false;
         const origin = if (isCurrent) pos.add(style.currentOffset) else pos;
         var tint: Color = .white;
-        const vitals = state.world.get(entity, spawn.Vitals);
+        const vitals = world.get(entity, spawn.Vitals);
         if (hp(entity, vitals.hp) <= 0) {
             tint = style.koTint;
-        } else if (state.outcome == .ongoing and i < state.currentTurn) {
+        } else if (acted) {
             tint = style.actedTint;
         } else if (isCurrent) {
             frame.paint.border.?.color = style.currentBorder;
@@ -329,7 +333,7 @@ fn drawTurnOrder(state: *const State) void {
         }
         frame.draw(origin);
         const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
-        const image = state.world.get(entity, spawn.Portrait).image;
+        const image = world.get(entity, spawn.Portrait).image;
         zhu.batch.drawImageRect(image, portrait, .{ .color = tint });
         if (enemy) |monster| {
             const badge = style.badge;

@@ -534,8 +534,7 @@ fn drawTopStatus(state: *const State) void {
     const next = render.nextTurn();
     const outcome: State.Outcome = if (next) |value| value else state.outcome;
     if (outcome == .ongoing) {
-        const index = if (next) |value| value.ongoing else state.currentTurn;
-        const entity = state.order()[index];
+        const entity = if (next) |value| value.ongoing.actor else state.currentActor();
         var buffer: [96]u8 = undefined;
         const name = unitName(state, entity, &buffer);
         const side = zhu.i18n.get(switch (state.sideOf(entity)) {
