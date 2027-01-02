@@ -7,12 +7,19 @@ const State = @import("State.zig");
 const effect = @import("effect.zig");
 const spawn = @import("spawn.zig");
 const widget = zhu.extend.widget;
+const Sprite = spawn.Sprite;
 const DamagePopup = spawn.DamagePopup;
 
 const Vector2 = zhu.Vector2;
 const Color = zhu.Color;
 const pi = std.math.pi;
 const settings = &resource.settings.battle;
+
+// 预留区左半边放头像，右半边按两行两列放朝左的待机帧。
+const playerAtlas = zhu.image(.ZhuYuReserved);
+const playerParts = zhu.Sheet.init(playerAtlas, .all(64));
+pub const playerPortrait = playerParts.get(0);
+const playerFrames = zhu.Sheet.init(playerParts.get(1), .all(32));
 
 const layout: struct {
     turnOrder: struct {
@@ -82,8 +89,27 @@ const Timeline = struct {
 };
 
 var current: ?Timeline = null;
+var clearColor: zhu.Color = undefined;
+var ground: zhu.Image = undefined;
+var backdrop: zhu.Image = undefined;
+var playerCanvas: zhu.graphics.RenderTarget = .{};
+var pendingAvatar: ?resource.Avatar = null;
 
-pub fn enter() void {
+pub fn init() void {
+    std.debug.assert(!playerCanvas.image.isValid());
+    ground = zhu.assets.loadImage(.battleGround, .{});
+    backdrop = zhu.assets.loadImage(.battleBackdrop, .{});
+    playerCanvas = zhu.graphics.createRenderTarget(playerAtlas.size, .nearest);
+}
+
+pub fn deinit() void {
+    std.debug.assert(playerCanvas.image.isReady());
+    playerCanvas.deinit();
+}
+
+pub fn enter(avatar: resource.Avatar, color: Color) void {
+    pendingAvatar = avatar;
+    clearColor = color;
     current = null;
 }
 
@@ -243,10 +269,83 @@ pub fn pose(entity: ecs.Entity, alive: bool) spawn.Visual {
 }
 
 pub fn draw(world: *const ecs.World) void {
+    // 战斗期间外观固定，图集加载完成后只合成一次。
+    if (pendingAvatar != null and playerAtlas.isReady()) {
+        const avatar = pendingAvatar.?;
+        zhu.batch.beginDraw(.all(0), .{ .target = &playerCanvas });
+        _ = zhu.batch.useCamera(.window);
+        avatar.drawPortrait(.zero, playerPortrait.size.x);
+        for (Sprite.player.idle.clip) |frame| {
+            const image = playerFrames.get(frame.index);
+            avatar.draw(image.offset.sub(playerAtlas.offset), .{
+                .pose = .{ .row = Sprite.player.row },
+                .frame = frame.index,
+                .size = image.size,
+            });
+        }
+        zhu.batch.copyImage(playerCanvas.image, playerAtlas);
+        pendingAvatar = null;
+        zhu.batch.useTarget(clearColor, .{});
+    } else {
+        zhu.batch.beginDraw(clearColor, .{});
+        _ = zhu.batch.useCamera(.window);
+    }
+
+    drawLayer(ground, 1);
+    drawLayer(backdrop, 0.4);
+
+    const enemies, _ = world.slice(spawn.Enemy);
+    const members, _ = world.slice(resource.Party.ActorId);
+    for (enemies) |entity| drawUnit(world, entity);
+    for (members) |entity| drawUnit(world, entity);
     effect.draw();
     drawHealthBars(world);
     drawPopups(world);
     drawTurnOrder(world);
+}
+
+fn drawUnit(world: *const ecs.World, entity: ecs.Entity) void {
+    const sprite = world.getPtr(entity, Sprite);
+    const visual = world.get(entity, spawn.Visual);
+    const pos = world.get(entity, component.Position).add(visual.offset);
+    if (sprite.shadow != .hidden) drawShadow(sprite, pos);
+    const frame = sprite.animator.frameIndex();
+    const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
+    zhu.batch.drawImage(image, pos.add(sprite.offset), .{
+        .size = Sprite.size,
+        .flip = .{ .x = sprite.flip },
+        .scale = .all(visual.scale),
+        .radian = visual.radian,
+        .color = visual.color.scaleAlpha(visual.alpha),
+        .colorScale = visual.colorScale,
+    });
+}
+
+fn drawShadow(sprite: *const Sprite, position: zhu.Vector2) void {
+    // 阴影以图片底边为基准，配置偏移使用屏幕像素。
+    const foot = position.addY(sprite.offset.y + Sprite.size.y - 15);
+    const shadowCenter = foot.add(sprite.shadowOffset);
+    const shadowSize = zhu.Vector2.xy(32, 12);
+    const circle = zhu.batch.getCircleImage();
+    zhu.batch.drawImage(circle, shadowCenter, .{
+        .anchor = .center,
+        .size = shadowSize,
+        .color = .rgba(8, 13, 20, 102),
+    });
+
+    if (sprite.shadow == .highlighted) {
+        zhu.batch.drawImage(circle, shadowCenter, .{
+            .anchor = .center,
+            .size = shadowSize.mul(.xy(1.16, 1.2)),
+            .color = .rgba(255, 173, 77, 163),
+        });
+    }
+}
+
+fn drawLayer(image: zhu.Image, vertical: f32) void {
+    const screen = zhu.camera.size();
+    const source = image.rect().fit(screen, .xy(0.5, vertical));
+    zhu.batch.drawImage(image.sub(source), .zero, .{ .size = screen });
 }
 
 fn drawHealthBars(world: *const ecs.World) void {

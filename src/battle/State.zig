@@ -13,7 +13,6 @@ const Skill = config.Skill;
 const Vitals = spawn.Vitals;
 const Party = resource.Party;
 const ActorId = Party.ActorId;
-const Avatar = resource.Avatar;
 const Self = @This();
 
 pub const Outcome = enum { ongoing, victory, defeat, escaped };
@@ -105,7 +104,6 @@ pub fn victoryRewards(self: *const Self) Rewards {
 
 world: *World,
 enemyTroop: Troop,
-avatar: Avatar,
 party: *Party,
 round: u32 = 1,
 outcome: Outcome = .ongoing,
@@ -114,7 +112,6 @@ pub fn init(world: *World, sceneWorld: *const World, troop: Troop) Self {
     var self: Self = .{
         .world = world,
         .enemyTroop = troop,
-        .avatar = sceneWorld.getResource(Avatar),
         .party = sceneWorld.getResourcePtr(Party),
     };
 
