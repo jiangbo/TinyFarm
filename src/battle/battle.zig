@@ -177,7 +177,25 @@ fn castMotion(target: ?ecs.Entity, impact: f32, duration: f32) Motion {
     };
 }
 
+fn impactEffect(action: State.Action, hpChange: i32) ?effect.Kind {
+    return switch (action) {
+        .attack => .hit,
+        .skill => |skill| switch (skill.id) {
+            .attack => .hit,
+            .bash => if (hpChange < 0) .hit else null,
+            .fire_1 => .fire,
+            .thunder_1 => .thunder,
+            .heal_1 => .heal,
+            .poison_spit => null,
+        },
+        .guard, .escape, .item => null,
+    };
+}
+
 fn beginMotion(action: State.Action) void {
+    _, const targets = battleWorld.slice(spawn.ActionTarget);
+    for (targets) |*target| target.effect = impactEffect(action, target.hpChange);
+
     const motion: Motion = switch (action) {
         .attack => |entity| attackMotion(entity),
         .skill => |skill| switch (skill.id) {
@@ -194,7 +212,7 @@ fn beginMotion(action: State.Action) void {
 }
 
 // 返回行动是否仍在播放。结束帧先补齐命中表现，再移除动作。
-fn updateMotion(world: *World, action: State.Action, delta: f32) bool {
+fn updateMotion(world: *World, delta: f32) bool {
     const actor = State.currentActor(world);
     const motion = world.getPtr(actor, Motion);
     const speed = settings.animationSpeed();
@@ -208,7 +226,7 @@ fn updateMotion(world: *World, action: State.Action, delta: f32) bool {
         const entities, const targets = world.slice(spawn.ActionTarget);
         for (entities, targets) |entity, target| {
             if (before < impact) {
-                onImpact(world, entity, action, target.hpChange, elapsed);
+                onImpact(world, entity, target, elapsed);
             }
             const step = if (finished) 1 else elapsed * 10;
             updateBarRatio(world, entity, step);
@@ -221,12 +239,12 @@ fn updateMotion(world: *World, action: State.Action, delta: f32) bool {
 fn onImpact(
     world: *World,
     entity: ecs.Entity,
-    action: State.Action,
-    change: i32,
+    target: spawn.ActionTarget,
     elapsed: f32,
 ) void {
     const anchor = world.get(entity, component.Position);
-    effect.play(action, change, anchor, elapsed);
+    if (target.effect) |kind| effect.play(kind, anchor, elapsed);
+    const change = target.hpChange;
     if (change == 0) return;
     // 新血条先取命中前的显示比例，再同步目标血量。
     if (spawn.healthBar(world, entity)) |bar| {
@@ -359,8 +377,7 @@ pub fn update(delta: f32) State.Outcome {
     defer updateHealthBar(world, delta);
     effect.update(delta);
     updateTimers(world, delta);
-    const playing = phase.* == .acting and
-        updateMotion(world, phase.acting.action, delta);
+    const playing = phase.* == .acting and updateMotion(world, delta);
     updateMoves(world);
     updateFades(world);
     updateZooms(world);
@@ -375,12 +392,9 @@ pub fn update(delta: f32) State.Outcome {
             } else {
                 action = State.enemyAction(world);
             }
-            const result = State.resolve(world, action);
-            menu.showResult(world, result);
-            if (result) |resolved| {
-                phase.* = .{ .acting = resolved };
-                beginMotion(action);
-            }
+            const resolved = State.resolve(world, action);
+            menu.showResult(world, if (resolved) action else null);
+            if (resolved) beginMotion(action);
         },
         .acting => {
             if (playing) return .ongoing;

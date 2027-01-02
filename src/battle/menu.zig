@@ -171,7 +171,7 @@ pub fn beginTurn(world: *const World) void {
     }
 }
 
-pub fn showResult(world: *World, result: ?State.Result) void {
+pub fn showResult(world: *World, result: ?State.Action) void {
     const action = result orelse {
         log.add(layout.log.damage, .@"battle.log.action_failed", .{});
         return;
@@ -587,15 +587,15 @@ const log = struct {
         count += 1;
     }
 
-    fn record(world: *const World, result: State.Result) void {
+    fn record(world: *const World, action: State.Action) void {
         const actor = spawn.unitName(world, State.currentActor(world));
         const normal = style.text.color;
-        if (result.action == .guard) {
+        if (action == .guard) {
             return add(normal, .@"battle.log.guard", .{ .actor = actor });
         }
-        if (result.action == .escape) {
+        if (action == .escape) {
             add(normal, .@"battle.log.escape", .{ .actor = actor });
-            if (result.escaped) {
+            if (world.getResourcePtr(State.Phase).acting.escaped) {
                 add(style.system, .@"battle.log.escaped", .{});
             } else {
                 add(style.damage, .@"battle.log.escape_failed", .{});
@@ -603,10 +603,10 @@ const log = struct {
             return;
         }
 
-        const entity = result.action.target().?;
+        const entity = action.target().?;
         const target = world.get(entity, spawn.ActionTarget);
         const name = spawn.unitName(world, entity);
-        switch (result.action) {
+        switch (action) {
             .attack => add(normal, .@"battle.log.attack", .{
                 .actor = actor,
                 .target = name,

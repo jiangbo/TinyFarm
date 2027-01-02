@@ -1,11 +1,10 @@
 const std = @import("std");
 const zhu = @import("zhu");
-const State = @import("State.zig");
 
 const Vector2 = zhu.Vector2;
 const Emitter = zhu.extend.effect.Emitter;
 const Group = zhu.extend.effect.EmitterGroup;
-const Kind = enum { hit, fire, thunder, heal };
+pub const Kind = enum { hit, fire, thunder, heal };
 const Config = struct {
     sound: zhu.audio.Name,
     scale: f32,
@@ -38,19 +37,7 @@ pub fn enter() void {
     for (&instances) |*instance| instance.kind = null;
 }
 
-pub fn play(action: State.Action, hpChange: i32, position: Vector2, elapsed: f32) void {
-    const kind: Kind = switch (action) {
-        .attack => .hit,
-        .skill => |skill| switch (skill.id) {
-            .attack => .hit,
-            .bash => if (hpChange < 0) .hit else return,
-            .fire_1 => .fire,
-            .thunder_1 => .thunder,
-            .heal_1 => .heal,
-            .poison_spit => return,
-        },
-        .guard, .escape, .item => return,
-    };
+pub fn play(kind: Kind, position: Vector2, elapsed: f32) void {
     const config = configs.get(kind);
     zhu.sound.play(config.sound);
     for (&instances) |*instance| {

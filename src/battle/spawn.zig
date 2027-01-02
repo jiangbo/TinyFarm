@@ -3,6 +3,7 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
+const effect = @import("effect.zig");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
@@ -25,6 +26,7 @@ pub const Targeted = struct {};
 // 结算成功后挂在实际目标上，行动结束时移除。
 pub const ActionTarget = struct {
     hpChange: i32 = 0,
+    effect: ?effect.Kind = null,
     guarded: bool = false,
     addedStatus: ?config.Skill.Status = null,
 };

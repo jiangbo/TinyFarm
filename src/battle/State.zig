@@ -18,7 +18,7 @@ pub const Outcome = enum { ongoing, victory, defeat, escaped };
 
 pub const Phase = union(enum) {
     choose,
-    acting: Result,
+    acting: struct { escaped: bool },
     victory: Rewards,
     defeat,
     escaped,
@@ -39,11 +39,6 @@ pub const Action = union(enum) {
             .guard, .escape => null,
         };
     }
-};
-
-pub const Result = struct {
-    action: Action,
-    escaped: bool = false,
 };
 
 pub const Rewards = struct {
@@ -138,22 +133,27 @@ fn advanceTurn(world: *World) Outcome {
     return .ongoing;
 }
 
-pub fn resolve(world: *World, action: Action) ?Result {
+// 返回行动是否已执行。逃跑失败也会消耗本次行动。
+pub fn resolve(world: *World, action: Action) bool {
     const actor = currentActor(world);
-    if (action == .guard) {
-        world.add(actor, spawn.Guarding{});
-        return .{ .action = action };
+    var escaped = false;
+    switch (action) {
+        .guard => world.add(actor, spawn.Guarding{}),
+        .escape => escaped = zhu.random.intMost(u8, 1, 100) <= 50,
+        .attack, .skill, .item => {
+            if (!resolveTarget(world, actor, action)) return false;
+        },
     }
-    if (action == .escape) {
-        const escaped = zhu.random.intMost(u8, 1, 100) <= 50;
-        return .{ .action = action, .escaped = escaped };
-    }
+    world.getResourcePtr(Phase).* = .{ .acting = .{ .escaped = escaped } };
+    return true;
+}
 
+fn resolveTarget(world: *World, actor: ecs.Entity, action: Action) bool {
     const entity = action.target().?;
     var target: ActionTarget = .{};
     const dest = world.getPtr(entity, Vitals);
     const before = dest.hp;
-    if (before <= 0) return null;
+    if (before <= 0) return false;
     switch (action) {
         .attack => {
             std.debug.assert(sideOf(world, actor) != sideOf(world, entity));
@@ -161,21 +161,21 @@ pub fn resolve(world: *World, action: Action) ?Result {
             dealDamage(world, entity, &target, damage);
         },
         .skill => |skill| {
-            if (!useSkill(world, actor, entity, skill.id, &target)) return null;
+            if (!useSkill(world, actor, entity, skill.id, &target)) return false;
         },
         .item => |item| {
             std.debug.assert(world.has(entity, ActorId));
-            const use = config.Item.get(item.id).battleUse orelse return null;
+            const use = config.Item.get(item.id).battleUse orelse return false;
             std.debug.assert(use.scope == .oneAlly);
             const inventory = world.getResourcePtr(resource.Inventory);
-            if (!inventory.use(item.id, 1)) return null;
+            if (!inventory.use(item.id, 1)) return false;
             dest.recoverHp(@intCast(use.recoverHp));
         },
         .guard, .escape => unreachable,
     }
     target.hpChange = dest.hp - before;
     world.add(entity, target);
-    return .{ .action = action };
+    return true;
 }
 
 pub fn enemyAction(world: *const World) Action {
