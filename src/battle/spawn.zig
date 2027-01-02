@@ -3,7 +3,6 @@ const zhu = @import("zhu");
 const ecs = @import("ecs");
 
 const component = @import("../component.zig");
-const effect = @import("effect.zig");
 const config = @import("../config.zig");
 const resource = @import("../resource.zig");
 
@@ -23,10 +22,12 @@ pub const maxMonsters = blk: {
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
 pub const Targeted = struct {};
 
+pub const EffectKind = enum { hit, fire, thunder, heal };
+
 // 结算成功后挂在实际目标上，行动结束时移除。
 pub const ActionTarget = struct {
     hpChange: i32 = 0,
-    effect: ?effect.Kind = null,
+    effect: ?EffectKind = null,
     guarded: bool = false,
     addedStatus: ?config.Skill.Status = null,
 };

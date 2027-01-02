@@ -177,7 +177,7 @@ fn castMotion(target: ?ecs.Entity, impact: f32, duration: f32) Motion {
     };
 }
 
-fn impactEffect(action: State.Action, hpChange: i32) ?effect.Kind {
+fn impactEffect(action: State.Action, hpChange: i32) ?spawn.EffectKind {
     return switch (action) {
         .attack => .hit,
         .skill => |skill| switch (skill.id) {
@@ -371,18 +371,23 @@ fn updateVisuals(world: *World) void {
 
 pub fn update(delta: f32) State.Outcome {
     const world = &battleWorld;
-    const phase = world.getResourcePtr(Phase);
-    // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
-    defer updateVisuals(world);
-    defer updateHealthBar(world, delta);
+    // 命中新建的特效和飘字已计入命中后的时间，避免重复推进。
     effect.update(delta);
     updateTimers(world, delta);
-    const playing = phase.* == .acting and updateMotion(world, delta);
+
+    const outcome = updatePhase(world, delta);
+
     updateMoves(world);
     updateFades(world);
     updateZooms(world);
     updateSprites(world, delta);
+    updateHealthBar(world, delta);
+    updateVisuals(world);
+    return outcome;
+}
 
+fn updatePhase(world: *World, delta: f32) State.Outcome {
+    const phase = world.getResourcePtr(Phase);
     switch (phase.*) {
         .choose => {
             var action: State.Action = undefined;
@@ -397,7 +402,7 @@ pub fn update(delta: f32) State.Outcome {
             if (resolved) beginMotion(action);
         },
         .acting => {
-            if (playing) return .ongoing;
+            if (updateMotion(world, delta)) return .ongoing;
             State.finishAction(world);
             switch (phase.*) {
                 .choose => beginTurn(),

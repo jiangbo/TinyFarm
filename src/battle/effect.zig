@@ -1,10 +1,10 @@
 const std = @import("std");
 const zhu = @import("zhu");
 
+const EffectKind = @import("spawn.zig").EffectKind;
 const Vector2 = zhu.Vector2;
 const Emitter = zhu.extend.effect.Emitter;
 const Group = zhu.extend.effect.EmitterGroup;
-pub const Kind = enum { hit, fire, thunder, heal };
 const Config = struct {
     sound: zhu.audio.Name,
     scale: f32,
@@ -12,7 +12,7 @@ const Config = struct {
     particles: Group.Config,
     plumes: Group.Config = .{ .layers = &.{} },
 };
-const configs = zhu.enums.array.fromFields(Kind, Config, @import("effect.zon"));
+const configs = zhu.enums.array.fromFields(EffectKind, Config, @import("effect.zon"));
 const capacity = blk: {
     var particles: usize = 0;
     var emitters: usize = 0;
@@ -37,7 +37,7 @@ pub fn enter() void {
     for (&instances) |*instance| instance.kind = null;
 }
 
-pub fn play(kind: Kind, position: Vector2, elapsed: f32) void {
+pub fn play(kind: EffectKind, position: Vector2, elapsed: f32) void {
     const config = configs.get(kind);
     zhu.sound.play(config.sound);
     for (&instances) |*instance| {
@@ -62,7 +62,7 @@ pub fn draw() void {
 }
 
 const Instance = struct {
-    kind: ?Kind = null,
+    kind: ?EffectKind = null,
     origin: Vector2 = undefined,
     clock: zhu.FixedStep = undefined,
     particles: [capacity.particles]zhu.extend.effect.Particle = undefined,
@@ -71,7 +71,12 @@ const Instance = struct {
     plumes: Group = undefined,
     ribbons: [6]Vector2 = undefined,
 
-    fn begin(self: *Instance, kind: Kind, config: Config, position: Vector2) void {
+    fn begin(
+        self: *Instance,
+        kind: EffectKind,
+        config: Config,
+        position: Vector2,
+    ) void {
         self.kind = kind;
         self.origin = position.addY(config.offsetY);
         self.clock = .{ .maxSteps = 120 };
@@ -110,7 +115,7 @@ const Instance = struct {
         }
     }
 
-    fn draw(self: *const Instance, kind: Kind) void {
+    fn draw(self: *const Instance, kind: EffectKind) void {
         const start = zhu.batch.vertexCount();
         if (kind == .heal) {
             const layers = self.group.emitters;
