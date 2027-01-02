@@ -163,65 +163,60 @@ pub fn hp(entity: ecs.Entity, value: i32) i32 {
     return value - target.hpChange;
 }
 
-const Pose = struct {
-    offset: Vector2 = .zero,
-    option: zhu.batch.Option = .{},
-
-    fn move(self: *Pose, timeline: Timeline) void {
-        const elapsed = timeline.elapsed;
-        const forward = timeline.forward;
-        const duration = timeline.timing.duration;
-        switch (timeline.timing.motion) {
-            .attack => {
-                var seq = zhu.motion.Sequence.init(elapsed);
-                if (seq.step(Timing.windup)) |p| {
-                    const prepare = p.ease(.smoothstep);
-                    self.offset = forward.scale(prepare.scale(-0.2));
-                    self.option.scale = .all(prepare.mix(1, 1.015));
-                } else if (seq.step(Timing.lunge)) |p| {
-                    const lunge = p.ease(.smoothstep);
-                    const jump = lunge.pulse();
-                    const distance = lunge.mix(-0.2, 1);
-                    self.offset = forward.scale(distance).addY(jump.scale(-8));
-                    self.option.scale = .all(jump.mix(1, 1.03));
-                } else if (seq.step(0.20)) |p| {
-                    self.offset = forward.scale(p.ease(.smoothstep).mix(1, 0));
-                }
-            },
-            .cast => {
-                const t = elapsed / duration;
-                const step = @min(t / 0.30, (1 - t) / 0.24);
-                const pulse = zhu.motion.Progress.init(t).pulse();
-                self.offset = forward.scale(zhu.applyEase(.smoothstep, step));
-                self.offset.y += pulse.scale(-2);
-                self.option.scale = .all(pulse.mix(1, 1.018));
-                self.option = self.option.withFloatColor(1.08, 1.05, 1.18, 1);
-            },
-            .item => {
-                const pulse = zhu.motion.Progress.init(elapsed / duration).pulse();
-                self.offset.y = pulse.scale(-4);
-                self.option.scale = .all(pulse.mix(1, 1.035));
-            },
-            .escape => {
-                const time = zhu.motion.Progress.init(elapsed / duration);
-                const pulse = time.pulse();
-                if (timeline.result.next == .escaped) {
-                    self.offset.x = time.scale(36);
-                } else {
-                    self.offset.x = pulse.scale(16);
-                }
-                self.option.scale = .all(pulse.mix(1, 1.035));
-            },
-        }
+fn move(visual: *spawn.Visual, timeline: Timeline) void {
+    const elapsed = timeline.elapsed;
+    const forward = timeline.forward;
+    const duration = timeline.timing.duration;
+    switch (timeline.timing.motion) {
+        .attack => {
+            var seq = zhu.motion.Sequence.init(elapsed);
+            if (seq.step(Timing.windup)) |p| {
+                const prepare = p.ease(.smoothstep);
+                visual.offset = forward.scale(prepare.scale(-0.2));
+                visual.scale = prepare.mix(1, 1.015);
+            } else if (seq.step(Timing.lunge)) |p| {
+                const lunge = p.ease(.smoothstep);
+                const jump = lunge.pulse();
+                const distance = lunge.mix(-0.2, 1);
+                visual.offset = forward.scale(distance).addY(jump.scale(-8));
+                visual.scale = jump.mix(1, 1.03);
+            } else if (seq.step(0.20)) |p| {
+                visual.offset = forward.scale(p.ease(.smoothstep).mix(1, 0));
+            }
+        },
+        .cast => {
+            const t = elapsed / duration;
+            const step = @min(t / 0.30, (1 - t) / 0.24);
+            const pulse = zhu.motion.Progress.init(t).pulse();
+            visual.offset = forward.scale(zhu.applyEase(.smoothstep, step));
+            visual.offset.y += pulse.scale(-2);
+            visual.scale = pulse.mix(1, 1.018);
+            visual.tint(1.08, 1.05, 1.18);
+        },
+        .item => {
+            const pulse = zhu.motion.Progress.init(elapsed / duration).pulse();
+            visual.offset.y = pulse.scale(-4);
+            visual.scale = pulse.mix(1, 1.035);
+        },
+        .escape => {
+            const time = zhu.motion.Progress.init(elapsed / duration);
+            const pulse = time.pulse();
+            if (timeline.result.next == .escaped) {
+                visual.offset.x = time.scale(36);
+            } else {
+                visual.offset.x = pulse.scale(16);
+            }
+            visual.scale = pulse.mix(1, 1.035);
+        },
     }
-};
+}
 
-pub fn pose(entity: ecs.Entity, alive: bool) Pose {
-    var result: Pose = .{};
+pub fn pose(entity: ecs.Entity, alive: bool) spawn.Visual {
+    var result: spawn.Visual = .{};
     var fall = zhu.motion.Progress.init(1);
     var flash = false;
     if (current) |timeline| {
-        if (timeline.actor == entity) result.move(timeline);
+        if (timeline.actor == entity) move(&result, timeline);
         if (timeline.targetFor(entity)) |target| {
             const timing = timeline.timing;
             const t = (timeline.elapsed - timing.impact) / 0.30;
@@ -238,11 +233,11 @@ pub fn pose(entity: ecs.Entity, alive: bool) Pose {
     }
     if (!alive) {
         result.offset.y += fall.scale(10);
-        result.option.radian = fall.scale(pi / 2.0);
-        const base = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
-        result.option.color = base.scaleAlpha(0.65 * fall.mix(1, 0.38));
+        result.radian = fall.scale(pi / 2.0);
+        result.color = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
+        result.alpha = 0.65 * fall.mix(1, 0.38);
     } else if (flash) {
-        result.option = result.option.withFloatColor(1.32, 0.52, 0.52, 1);
+        result.tint(1.32, 0.52, 0.52);
     }
     return result;
 }

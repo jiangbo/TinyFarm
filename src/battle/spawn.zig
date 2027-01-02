@@ -79,6 +79,7 @@ pub const Sprite = struct {
     offset: zhu.Vector2,
     row: u8,
     flip: bool,
+    shadow: enum { hidden, normal, highlighted } = .normal,
     shadowOffset: zhu.Vector2 = .zero,
 
     fn init(actor: Actor, idle: zhu.Animation, offset: zhu.Vector2) Sprite {
@@ -138,6 +139,15 @@ pub const Visual = struct {
     offset: zhu.Vector2 = .zero,
     alpha: f32 = 1,
     scale: f32 = 1,
+    radian: f32 = 0,
+    color: zhu.Color = .white,
+    colorScale: f32 = 1,
+
+    pub fn tint(self: *Visual, r: f32, g: f32, b: f32) void {
+        const option = (zhu.batch.Option{}).withFloatColor(r, g, b, 1);
+        self.color = option.color;
+        self.colorScale = option.colorScale;
+    }
 };
 
 pub const DamagePopup = struct {
@@ -221,7 +231,7 @@ pub fn enter(
         const image = if (portraitName) |value| zhu.image(value) else playerPortrait;
         const portrait = Portrait{ .image = image };
         units.party[i] = world.spawn(.{
-            id, name, pos, sprite, portrait, vitals, stats, turn,
+            id, name, pos, sprite, Visual{}, portrait, vitals, stats, turn,
         });
     }
 
@@ -254,7 +264,7 @@ pub fn enter(
         }
         const name = world.stringId(Name, text);
         units.enemies[i] = world.spawn(.{
-            identity, name, pos, sprite, portrait, vitals, stats, turn,
+            identity, name, pos, sprite, Visual{}, portrait, vitals, stats, turn,
         });
     }
     // 同敏捷时保持入场顺序，队员在前，敌人在后。

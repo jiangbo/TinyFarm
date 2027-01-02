@@ -62,6 +62,7 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     menu.enter();
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
+    updateVisuals(&battleWorld);
 }
 
 pub fn exit(sceneWorld: *World) void {
@@ -146,8 +147,38 @@ fn updateSprites(world: *World, delta: f32) void {
     }
 }
 
+fn updateVisuals(world: *World) void {
+    const actor = state.actingMember();
+    const target = world.current(spawn.Targeted);
+    var query = world.query(.{ Sprite, spawn.Vitals, spawn.Visual });
+    while (query.next()) |row| {
+        const entity = row.entity;
+        const alive = render.hp(entity, row.get(spawn.Vitals).hp) > 0;
+        const visual = row.getPtr(spawn.Visual);
+        visual.* = render.pose(entity, alive);
+        if (state.outcome == .victory and alive and state.sideOf(entity) == .party) {
+            const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
+            visual.offset = visual.offset.add(.xy(-8, -2 + bob));
+            visual.tint(1.10, 1.08, 0.90);
+        } else if (actor == entity) {
+            const step = zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut));
+            visual.offset = visual.offset.add(step);
+        }
+
+        const sprite = row.getPtr(Sprite);
+        sprite.shadow = if (alive) .normal else .hidden;
+        if (target == entity) {
+            if (alive) sprite.shadow = .highlighted;
+            visual.color = .rgb(255, 209, 107);
+            visual.colorScale = 1;
+            visual.alpha = 1;
+        }
+    }
+}
+
 pub fn update(delta: f32) State.Outcome {
     // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
+    defer updateVisuals(&battleWorld);
     defer updateHealthBar(&battleWorld, delta);
     effect.update(delta);
     updateTimers(&battleWorld, delta);
@@ -291,8 +322,10 @@ pub fn draw() void {
     drawLayer(ground, 1);
     drawLayer(backdrop, 0.4);
 
-    for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
-    for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
+    const enemies, _ = battleWorld.slice(spawn.Enemy);
+    const members, _ = battleWorld.slice(resource.Party.ActorId);
+    for (enemies) |entity| drawUnit(entity);
+    for (members) |entity| drawUnit(entity);
     render.draw(&battleWorld);
     menu.draw(&state);
     switch (state.outcome) {
@@ -302,36 +335,24 @@ pub fn draw() void {
     }
 }
 
-fn drawUnit(side: spawn.Side, i: usize) void {
-    const entity = state.entity(side, i);
+fn drawUnit(entity: ecs.Entity) void {
     const sprite = battleWorld.getPtr(entity, Sprite);
-    const alive = render.hp(entity, battleWorld.get(entity, spawn.Vitals).hp) > 0;
-    const pose = render.pose(entity, alive);
-    var pos = battleWorld.get(entity, component.Position).add(pose.offset);
-    var option = pose.option;
-    if (side == .party) {
-        if (state.outcome == .victory and alive) {
-            const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
-            pos = pos.add(.xy(-8, -2 + bob));
-            option = option.withFloatColor(1.10, 1.08, 0.90, 1);
-        } else if (state.actingMember() == entity) {
-            pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
-        }
-    }
-    const targeted = battleWorld.current(spawn.Targeted) == entity;
-    if (alive) drawShadow(sprite, pos, targeted);
+    const visual = battleWorld.get(entity, spawn.Visual);
+    const pos = battleWorld.get(entity, component.Position).add(visual.offset);
+    if (sprite.shadow != .hidden) drawShadow(sprite, pos);
     const frame = sprite.animator.frameIndex();
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
-    option.size = Sprite.size;
-    option.flip.x = sprite.flip;
-    if (targeted) {
-        option.color = .rgb(255, 209, 107);
-        option.colorScale = 1;
-    }
-    zhu.batch.drawImage(image, pos.add(sprite.offset), option);
+    zhu.batch.drawImage(image, pos.add(sprite.offset), .{
+        .size = Sprite.size,
+        .flip = .{ .x = sprite.flip },
+        .scale = .all(visual.scale),
+        .radian = visual.radian,
+        .color = visual.color.scaleAlpha(visual.alpha),
+        .colorScale = visual.colorScale,
+    });
 }
 
-fn drawShadow(sprite: *const Sprite, position: zhu.Vector2, targeted: bool) void {
+fn drawShadow(sprite: *const Sprite, position: zhu.Vector2) void {
     // 阴影以图片底边为基准，配置偏移使用屏幕像素。
     const foot = position.addY(sprite.offset.y + Sprite.size.y - 15);
     const shadowCenter = foot.add(sprite.shadowOffset);
@@ -343,7 +364,7 @@ fn drawShadow(sprite: *const Sprite, position: zhu.Vector2, targeted: bool) void
         .color = .rgba(8, 13, 20, 102),
     });
 
-    if (targeted) {
+    if (sprite.shadow == .highlighted) {
         zhu.batch.drawImage(circle, shadowCenter, .{
             .anchor = .center,
             .size = shadowSize.mul(.xy(1.16, 1.2)),
