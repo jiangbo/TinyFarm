@@ -15,9 +15,6 @@ const ActorId = resource.Party.ActorId;
 const Item = config.Item;
 const ItemId = Item.Id;
 
-var playerPortrait: zhu.Image = undefined;
-var monsterPortrait: zhu.Image = undefined;
-
 const StatStyle = struct {
     position: zhu.Vector2,
     label: zhu.i18n.Name,
@@ -168,9 +165,7 @@ const Cursor = struct {
 var cursors: std.EnumArray(ActorId, Cursor) = .initFill(.{});
 var fightRound: ?u32 = null;
 
-pub fn enter(player: zhu.Image, monster: zhu.Image) void {
-    playerPortrait = player;
-    monsterPortrait = monster;
+pub fn enter() void {
     cursors = .initFill(.{});
     fightRound = null;
     log.count = 0;
@@ -703,8 +698,7 @@ fn drawTurnOrder(state: *const State) void {
         }
         frame.draw(origin);
         const portrait = frame.rect(origin).pad(.all(frame.paint.border.?.width));
-        var image = monsterPortrait;
-        if (enemy == null) image = memberPortrait(state.world.get(entity, ActorId));
+        const image = state.world.get(entity, spawn.Portrait).image;
         zhu.batch.drawImageRect(image, portrait, .{ .color = tint });
         if (enemy) |monster| {
             const badge = style.badge;
@@ -747,15 +741,10 @@ fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
     _ = zhu.text.drawIn(state.avatar.memberName(id), rect, name);
 
     const portrait = style.portrait.offset(pos);
-    zhu.batch.drawImageRect(memberPortrait(id), portrait, .{ .color = portraitColor });
+    const image = state.world.get(entity, spawn.Portrait).image;
+    zhu.batch.drawImageRect(image, portrait, .{ .color = portraitColor });
     drawStat(pos, style.hp, hp, member.maxHp, ko);
     drawStat(pos, style.mp, member.mp, member.maxMp, ko);
-}
-
-// 与背包一样缩放完整头像，保留高帽和发饰。
-fn memberPortrait(id: ActorId) zhu.Image {
-    const image = config.Actor.get(id).portrait orelse return playerPortrait;
-    return zhu.image(image);
 }
 
 fn drawStat(pos: zhu.Vector2, stat: StatStyle, current: i32, max: i32, ko: bool) void {

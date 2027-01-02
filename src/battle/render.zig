@@ -66,7 +66,6 @@ const Timeline = struct {
 };
 
 var current: ?Timeline = null;
-const fadeTime = 0.35;
 
 pub fn enter() void {
     current = null;
@@ -109,47 +108,6 @@ pub fn begin(state: *const State, result: State.Result) void {
     };
 }
 
-// 血条在动作结束后仍可继续显示，选中目标时保持不透明。
-pub fn updateHealthBar(world: *ecs.World, delta: f32) void {
-    const target = world.current(spawn.Targeted);
-    if (target) |entity| _ = spawn.healthBar(world, entity);
-
-    var query = world.query(.{spawn.HealthBar}).reverse();
-    while (query.next()) |row| {
-        const bar = row.getPtr(spawn.HealthBar);
-        bar.remaining -= delta;
-        if (row.entity == target) {
-            bar.remaining = @max(bar.remaining, fadeTime);
-        } else if (bar.remaining <= 0) {
-            world.remove(row.entity, spawn.HealthBar);
-        }
-    }
-}
-
-pub fn updateMoves(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Visual });
-    while (query.next()) |row| {
-        const timer, const move = row.gets(.{ zhu.Timer, zhu.motion.Move });
-        row.getPtr(spawn.Visual).offset = move.sample(timer.progress());
-    }
-}
-
-pub fn updateFades(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, spawn.Visual });
-    while (query.next()) |row| {
-        const timer, const fade = row.gets(.{ zhu.Timer, zhu.motion.Fade });
-        row.getPtr(spawn.Visual).alpha = fade.sample(timer.progress());
-    }
-}
-
-pub fn updateZooms(world: *ecs.World) void {
-    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, spawn.Visual });
-    while (query.next()) |row| {
-        const timer, const zoom = row.gets(.{ zhu.Timer, zhu.motion.Zoom });
-        row.getPtr(spawn.Visual).scale = zoom.sample(timer.progress());
-    }
-}
-
 // 只在动作结束的那一帧交回行动结果。
 pub fn update(world: *ecs.World, delta: f32) ?State.Result {
     const timeline = if (current) |*value| value else return null;
@@ -174,7 +132,9 @@ fn onImpact(world: *ecs.World, timeline: *const Timeline, elapsed: f32) void {
     effect.play(timeline.result, anchor, elapsed);
     const change = timeline.result.target.?.hpChange;
     if (change == 0) return;
-    if (spawn.healthBar(world, entity)) |bar| bar.remaining = 2 + fadeTime;
+    if (spawn.healthBar(world, entity)) |bar| {
+        bar.remaining = 2 + spawn.HealthBar.fadeTime;
+    }
     if (!settings.showDamagePopup) return;
     spawn.damagePopup(world, anchor, change, elapsed);
 }
@@ -276,7 +236,7 @@ pub fn drawHealthBars(world: *const ecs.World) void {
     var query = world.query(.{ spawn.HealthBar, component.Position, spawn.Vitals });
     while (query.next()) |row| {
         const bar = row.get(spawn.HealthBar);
-        const alpha = @min(1, bar.remaining / fadeTime);
+        const alpha = @min(1, bar.remaining / spawn.HealthBar.fadeTime);
         const top = row.get(component.Position).addY(bar.offsetY);
         const rect = zhu.Rect.init(top.add(.xy(-16, -5)), .xy(32, 5));
         var border = Color.rgba(5, 8, 10, 217);

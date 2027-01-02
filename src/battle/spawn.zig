@@ -57,6 +57,8 @@ pub const Turn = struct {
 
 pub const Guarding = struct {};
 
+pub const Portrait = struct { image: zhu.Image };
+
 pub const Sprite = struct {
     const scale = 2;
     pub const size = zhu.Vector2.all(32 * scale);
@@ -111,6 +113,8 @@ pub const Vitals = struct {
 };
 
 pub const HealthBar = struct {
+    pub const fadeTime = 0.35;
+
     offsetY: f32,
     remaining: f32 = 0,
 };
@@ -189,7 +193,12 @@ pub fn damagePopup(world: *World, anchor: Position, change: i32, elapsed: f32) v
     });
 }
 
-pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.Troop {
+pub fn enter(
+    world: *World,
+    sceneWorld: *const World,
+    enemy: ecs.Entity,
+    playerPortrait: zhu.Image,
+) config.Troop {
     var units: Units = undefined;
     const party = sceneWorld.getResourcePtr(resource.Party);
     const members = party.activeMembers();
@@ -200,13 +209,21 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
         const vitals = Vitals.init(stats, member.hp, member.mp);
         const turn = Turn.init(stats.agi);
         const sprite = Sprite.member(id);
-        units.party[i] = world.spawn(.{ id, pos, sprite, vitals, stats, turn });
+        const name = config.Actor.get(id).portrait;
+        const image = if (name) |value| zhu.image(value) else playerPortrait;
+        const portrait = Portrait{ .image = image };
+        units.party[i] = world.spawn(.{
+            id, pos, sprite, portrait, vitals, stats, turn,
+        });
     }
 
     const troop = sceneWorld.get(enemy, component.map.Encounter).troop;
     // 在地图角色的副本上切换到战斗待机姿态。
     var actor = sceneWorld.get(enemy, Actor);
     actor.action = .idle;
+    actor.facing = .down;
+    const image = actor.animation().image(actor.frameRow(), 0).?;
+    const portrait = Portrait{ .image = image };
     actor.facing = .right;
     const offset = sceneWorld.get(enemy, component.render.Sprite).offset;
     var sprite = Sprite.init(actor, actor.animation(), offset);
@@ -221,7 +238,9 @@ pub fn enter(world: *World, sceneWorld: *const World, enemy: ecs.Entity) config.
     for (0..count) |i| {
         const pos = position(.enemy, i, count);
         const identity = Enemy{ .id = enemyId, .number = @intCast(i + 1) };
-        units.enemies[i] = world.spawn(.{ identity, pos, sprite, vitals, stats, turn });
+        units.enemies[i] = world.spawn(.{
+            identity, pos, sprite, portrait, vitals, stats, turn,
+        });
     }
     // 同敏捷时保持入场顺序，队员在前，敌人在后。
     world.sort(Turn, {}, Turn.faster);

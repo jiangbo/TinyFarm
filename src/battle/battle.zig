@@ -23,7 +23,7 @@ const playerParts = zhu.Sheet.init(playerAtlas, .all(64));
 const playerPortrait = playerParts.get(0);
 const playerFrames = zhu.Sheet.init(playerParts.get(1), .all(32));
 
-var world: World = undefined;
+var battleWorld: World = undefined;
 var state: State = undefined;
 var rewards: State.Rewards = undefined;
 var focusTimer: zhu.Timer = .init(0.18);
@@ -34,7 +34,7 @@ var playerCanvas: zhu.graphics.RenderTarget = .{};
 var playerPending = false;
 
 pub fn init(allocator: std.mem.Allocator) void {
-    world = World.init(allocator);
+    battleWorld = World.init(allocator);
     effect.init();
     zhu.sound.fetch(.battleVictory);
     ground = zhu.assets.loadImage(.battleGround, .{});
@@ -44,26 +44,22 @@ pub fn init(allocator: std.mem.Allocator) void {
 
 pub fn deinit() void {
     playerCanvas.deinit();
-    world.deinit();
+    battleWorld.deinit();
 }
 
 pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
-    std.debug.assert(world.stats().alive == 0);
+    std.debug.assert(battleWorld.stats().alive == 0);
     clearColor = sceneWorld.getResourcePtr(resource.Map).clearColor();
-    world.addResource(sceneWorld.getResourcePtr(resource.Inventory));
-    const troop = spawn.enter(&world, sceneWorld, enemy);
-    state = State.init(&world, sceneWorld, troop);
+    battleWorld.addResource(sceneWorld.getResourcePtr(resource.Inventory));
+    const troop = spawn.enter(&battleWorld, sceneWorld, enemy, playerPortrait);
+    state = State.init(&battleWorld, sceneWorld, troop);
     // 战斗面板的第四个队员位置留给返回按钮。
     std.debug.assert(state.unitCount(.party) < 4);
 
     playerPending = true;
     effect.enter();
     render.enter();
-    var actor = sceneWorld.get(enemy, Actor);
-    actor.action = .idle;
-    actor.facing = .down;
-    const portrait = actor.animation().image(actor.frameRow(), 0).?;
-    menu.enter(playerPortrait, portrait);
+    menu.enter();
     std.debug.assert(state.outcome == .ongoing);
     beginTurn();
 }
@@ -75,7 +71,7 @@ pub fn exit(sceneWorld: *World) void {
         .escaped, .defeat => resetEnemy(sceneWorld, enemy),
         .ongoing => unreachable,
     }
-    world.reset();
+    battleWorld.reset();
 }
 
 fn beginTurn() void {
@@ -84,7 +80,7 @@ fn beginTurn() void {
 }
 
 // 战斗实体上独立挂载的 Timer 表示其生命周期。
-fn updateTimers(delta: f32) void {
+fn updateTimers(world: *World, delta: f32) void {
     var removed = false;
     var query = world.query(.{zhu.Timer}).reverse();
     while (query.next()) |row| {
@@ -100,7 +96,48 @@ fn olderFirst(_: void, a: zhu.Timer, b: zhu.Timer) bool {
     return a.elapsed > b.elapsed;
 }
 
-fn updateSprites(delta: f32) void {
+// 血条在动作结束后仍可继续显示，选中目标时保持不透明。
+fn updateHealthBar(world: *World, delta: f32) void {
+    const target = world.current(spawn.Targeted);
+    if (target) |entity| _ = spawn.healthBar(world, entity);
+
+    var query = world.query(.{spawn.HealthBar}).reverse();
+    while (query.next()) |row| {
+        const bar = row.getPtr(spawn.HealthBar);
+        bar.remaining -= delta;
+        if (row.entity == target) {
+            bar.remaining = @max(bar.remaining, spawn.HealthBar.fadeTime);
+        } else if (bar.remaining <= 0) {
+            world.remove(row.entity, spawn.HealthBar);
+        }
+    }
+}
+
+fn updateMoves(world: *World) void {
+    var query = world.query(.{ zhu.Timer, zhu.motion.Move, spawn.Visual });
+    while (query.next()) |row| {
+        const timer, const move = row.gets(.{ zhu.Timer, zhu.motion.Move });
+        row.getPtr(spawn.Visual).offset = move.sample(timer.progress());
+    }
+}
+
+fn updateFades(world: *World) void {
+    var query = world.query(.{ zhu.Timer, zhu.motion.Fade, spawn.Visual });
+    while (query.next()) |row| {
+        const timer, const fade = row.gets(.{ zhu.Timer, zhu.motion.Fade });
+        row.getPtr(spawn.Visual).alpha = fade.sample(timer.progress());
+    }
+}
+
+fn updateZooms(world: *World) void {
+    var query = world.query(.{ zhu.Timer, zhu.motion.Zoom, spawn.Visual });
+    while (query.next()) |row| {
+        const timer, const zoom = row.gets(.{ zhu.Timer, zhu.motion.Zoom });
+        row.getPtr(spawn.Visual).scale = zoom.sample(timer.progress());
+    }
+}
+
+fn updateSprites(world: *World, delta: f32) void {
     var query = world.query(.{ Sprite, spawn.Vitals });
     while (query.next()) |row| {
         const value = row.get(spawn.Vitals).hp;
@@ -111,14 +148,14 @@ fn updateSprites(delta: f32) void {
 
 pub fn update(delta: f32) State.Outcome {
     // 菜单处理完输入后再读取目标，动画播放期间也要继续计时。
-    defer render.updateHealthBar(&world, delta);
+    defer updateHealthBar(&battleWorld, delta);
     effect.update(delta);
-    updateTimers(delta);
-    const finished = render.update(&world, delta);
-    render.updateMoves(&world);
-    render.updateFades(&world);
-    render.updateZooms(&world);
-    updateSprites(delta);
+    updateTimers(&battleWorld, delta);
+    const finished = render.update(&battleWorld, delta);
+    updateMoves(&battleWorld);
+    updateFades(&battleWorld);
+    updateZooms(&battleWorld);
+    updateSprites(&battleWorld, delta);
 
     if (render.active()) return .ongoing;
     if (state.outcome == .victory) {
@@ -147,12 +184,12 @@ pub fn update(delta: f32) State.Outcome {
     var action: State.Action = undefined;
     if (state.actingMember() != null) {
         focusTimer.update(delta);
-        action = menu.update(&world, &state, delta) orelse return .ongoing;
+        action = menu.update(&battleWorld, &state, delta) orelse return .ongoing;
     } else {
         action = state.enemyAction();
     }
     const result = state.resolve(action);
-    menu.showResult(&world, &state, result);
+    menu.showResult(&battleWorld, &state, result);
     const resolved = result orelse return .ongoing;
     render.begin(&state, resolved);
     return .ongoing;
@@ -161,7 +198,7 @@ pub fn update(delta: f32) State.Outcome {
 fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
     const notice = sceneWorld.getResourcePtr(resource.Notice).normal();
     notice.reset();
-    const inventory = world.getResource(*resource.Inventory);
+    const inventory = battleWorld.getResource(*resource.Inventory);
     if (rewards.gold > 0 and rewards.gold <= std.math.maxInt(u32) - inventory.gold) {
         inventory.gold += rewards.gold;
         notice.addLineI18n(.@"reward.gold_gained", .{ .amount = rewards.gold });
@@ -256,8 +293,8 @@ pub fn draw() void {
     for (0..state.unitCount(.enemy)) |i| drawUnit(.enemy, i);
     for (0..state.unitCount(.party)) |i| drawUnit(.party, i);
     effect.draw();
-    render.drawHealthBars(&world);
-    render.drawPopups(&world);
+    render.drawHealthBars(&battleWorld);
+    render.drawPopups(&battleWorld);
     menu.draw(&state);
     switch (state.outcome) {
         .victory => menu.victory.draw(&state, &rewards),
@@ -268,10 +305,10 @@ pub fn draw() void {
 
 fn drawUnit(side: spawn.Side, i: usize) void {
     const entity = state.entity(side, i);
-    const sprite = world.getPtr(entity, Sprite);
-    const alive = render.hp(entity, world.get(entity, spawn.Vitals).hp) > 0;
+    const sprite = battleWorld.getPtr(entity, Sprite);
+    const alive = render.hp(entity, battleWorld.get(entity, spawn.Vitals).hp) > 0;
     const pose = render.pose(entity, alive);
-    var pos = world.get(entity, component.Position).add(pose.offset);
+    var pos = battleWorld.get(entity, component.Position).add(pose.offset);
     var option = pose.option;
     if (side == .party) {
         if (state.outcome == .victory and alive) {
@@ -282,7 +319,7 @@ fn drawUnit(side: spawn.Side, i: usize) void {
             pos = pos.add(zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut)));
         }
     }
-    const targeted = world.current(spawn.Targeted) == entity;
+    const targeted = battleWorld.current(spawn.Targeted) == entity;
     if (alive) drawShadow(sprite, pos, targeted);
     const frame = sprite.animator.frameIndex();
     const image = sprite.idle.image(sprite.row, frame) orelse playerFrames.get(frame);
