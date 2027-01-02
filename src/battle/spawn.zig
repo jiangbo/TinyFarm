@@ -57,6 +57,12 @@ pub const Turn = struct {
 
 pub const Guarding = struct {};
 
+pub const Name = ecs.StringId(.battle_name);
+
+pub fn unitName(world: *const World, entity: ecs.Entity) []const u8 {
+    return world.get(entity, Name).string(world);
+}
+
 pub const Portrait = struct { image: zhu.Image };
 
 pub const Sprite = struct {
@@ -201,6 +207,7 @@ pub fn enter(
 ) config.Troop {
     var units: Units = undefined;
     const party = sceneWorld.getResourcePtr(resource.Party);
+    const avatar = sceneWorld.getResourcePtr(resource.Avatar);
     const members = party.activeMembers();
     for (members, 0..) |id, i| {
         const pos = position(.party, i, members.len);
@@ -209,11 +216,12 @@ pub fn enter(
         const vitals = Vitals.init(stats, member.hp, member.mp);
         const turn = Turn.init(stats.agi);
         const sprite = Sprite.member(id);
-        const name = config.Actor.get(id).portrait;
-        const image = if (name) |value| zhu.image(value) else playerPortrait;
+        const name = world.stringId(Name, avatar.memberName(id));
+        const portraitName = config.Actor.get(id).portrait;
+        const image = if (portraitName) |value| zhu.image(value) else playerPortrait;
         const portrait = Portrait{ .image = image };
         units.party[i] = world.spawn(.{
-            id, pos, sprite, portrait, vitals, stats, turn,
+            id, name, pos, sprite, portrait, vitals, stats, turn,
         });
     }
 
@@ -231,6 +239,7 @@ pub fn enter(
     sprite.shadowOffset = monster.visual.shadowOffset;
 
     const enemyId = troop.enemyId();
+    const baseName = zhu.i18n.get(monster.name);
     const stats = monster.stats;
     const vitals = Vitals.init(stats, stats.mhp, stats.mmp);
     const turn = Turn.init(stats.agi);
@@ -238,8 +247,14 @@ pub fn enter(
     for (0..count) |i| {
         const pos = position(.enemy, i, count);
         const identity = Enemy{ .id = enemyId, .number = @intCast(i + 1) };
+        var buffer: [96]u8 = undefined;
+        var text = baseName;
+        if (identity.number > 1) {
+            text = zhu.format(&buffer, "{s} {d}", .{ baseName, identity.number });
+        }
+        const name = world.stringId(Name, text);
         units.enemies[i] = world.spawn(.{
-            identity, pos, sprite, portrait, vitals, stats, turn,
+            identity, name, pos, sprite, portrait, vitals, stats, turn,
         });
     }
     // 同敏捷时保持入场顺序，队员在前，敌人在后。

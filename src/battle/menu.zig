@@ -206,9 +206,10 @@ pub fn draw(state: *const State) void {
     layout.panel.draw(.zero);
     const style = layout.party;
     const origin = panelOrigin.add(style.position);
-    for (0..state.unitCount(.party)) |i| {
+    const members, _ = state.world.slice(ActorId);
+    for (members, 0..) |entity, i| {
         const x = @as(f32, @floatFromInt(i)) * style.step;
-        drawMember(state, i, origin.addX(x));
+        drawMember(state.world, entity, origin.addX(x));
     }
     if (depth == 0) return;
     if (depth > 1) backButton.draw(panelOrigin);
@@ -417,9 +418,8 @@ const targetMenu = struct {
     fn draw(state: *const State) void {
         for (0..buttons.itemCount()) |i| {
             const row = beginRow(&buttons, listOrigin, i, layout.command.listText);
-            var buffer: [96]u8 = undefined;
             const entity = state.entity(side, i);
-            row.name.drawText(unitName(state, entity, &buffer), row.origin);
+            row.name.drawText(spawn.unitName(state.world, entity), row.origin);
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
             } else {
@@ -517,14 +517,6 @@ const itemMenu = struct {
     }
 };
 
-fn unitName(state: *const State, entity: ecs.Entity, buffer: []u8) []const u8 {
-    if (state.world.get(entity, ?ActorId)) |id| return state.avatar.memberName(id);
-    const enemy = state.world.get(entity, spawn.Enemy);
-    const name = zhu.i18n.get(config.Enemy.get(enemy.id).name);
-    if (enemy.number == 1) return name;
-    return zhu.format(buffer, "{s} {d}", .{ name, enemy.number });
-}
-
 fn drawTopStatus(state: *const State) void {
     const view = layout.topStatus;
     const origin = view.area.min;
@@ -535,8 +527,7 @@ fn drawTopStatus(state: *const State) void {
     const outcome: State.Outcome = if (next) |value| value else state.outcome;
     if (outcome == .ongoing) {
         const entity = if (next) |value| value.ongoing.actor else state.currentActor();
-        var buffer: [96]u8 = undefined;
-        const name = unitName(state, entity, &buffer);
+        const name = spawn.unitName(state.world, entity);
         const side = zhu.i18n.get(switch (state.sideOf(entity)) {
             .party => .@"battle.side.player",
             .enemy => .@"battle.side.enemy",
@@ -589,8 +580,7 @@ const log = struct {
     }
 
     fn record(state: *const State, result: State.Result) void {
-        var actorBuffer: [96]u8 = undefined;
-        const actor = unitName(state, state.currentActor(), &actorBuffer);
+        const actor = spawn.unitName(state.world, state.currentActor());
         const normal = style.text.color;
         if (result.action == .guard) {
             return add(normal, .@"battle.log.guard", .{ .actor = actor });
@@ -606,9 +596,8 @@ const log = struct {
         }
 
         const target = result.target.?;
-        var targetBuffer: [96]u8 = undefined;
         const targetEntity = state.entity(target.side, target.index);
-        const name = unitName(state, targetEntity, &targetBuffer);
+        const name = spawn.unitName(state.world, targetEntity);
         switch (result.action) {
             .attack => add(normal, .@"battle.log.attack", .{
                 .actor = actor,
@@ -665,36 +654,35 @@ const log = struct {
 
 const koOpacity = 0.5;
 
-fn drawMember(state: *const State, index: usize, base: zhu.Vector2) void {
+fn drawMember(world: *const World, entity: ecs.Entity, base: zhu.Vector2) void {
     const style = layout.party;
-    const entity = state.entity(.party, index);
-    const id = state.world.get(entity, ActorId);
-    const member = state.world.get(entity, spawn.Vitals);
+    const name = spawn.unitName(world, entity);
+    const member = world.get(entity, spawn.Vitals);
     const hp = render.hp(entity, member.hp);
     const ko = hp <= 0;
     var pos = base;
     var card = style.card;
-    var name = style.name;
+    var label = style.name;
     var portraitColor: zhu.Color = .white;
     if (ko) {
         card.paint.color = card.paint.color.scaleAlpha(koOpacity);
-        name.color = zhu.Color.rgb(102, 102, 102).scaleAlpha(koOpacity);
+        label.color = zhu.Color.rgb(102, 102, 102).scaleAlpha(koOpacity);
         portraitColor = portraitColor.scaleAlpha(koOpacity);
-    } else if (state.actingMember() == entity) {
+    } else if (world.current(spawn.Turn) == entity) {
         const progress = focusTimer.ease(.cubeOut);
         pos = pos.add(style.currentOffset.scale(progress));
         var border = style.currentBorder;
-        name.color = border.color;
+        label.color = border.color;
         const pulse = zhu.ease.smoothstep(zhu.time.pingPong(style.pulsePeriod));
         border.color = border.color.mix(style.pulseColor, pulse).scaleAlpha(progress);
         card.paint.border = border;
     }
     card.draw(pos);
     const rect = style.nameRect.offset(pos);
-    _ = zhu.text.drawIn(state.avatar.memberName(id), rect, name);
+    _ = zhu.text.drawIn(name, rect, label);
 
     const portrait = style.portrait.offset(pos);
-    const image = state.world.get(entity, spawn.Portrait).image;
+    const image = world.get(entity, spawn.Portrait).image;
     zhu.batch.drawImageRect(image, portrait, .{ .color = portraitColor });
     drawStat(pos, style.hp, hp, member.maxHp, ko);
     drawStat(pos, style.mp, member.mp, member.maxMp, ko);
@@ -831,9 +819,10 @@ pub const victory = struct {
 
         pos = card.min;
         var levels: usize = 0;
-        for (state.party.activeMembers()) |id| {
+        const members, const ids = state.world.slice(ActorId);
+        for (members, ids) |entity, id| {
             const level = rewards.levelUp(state.party, id) orelse continue;
-            const name = state.avatar.memberName(id);
+            const name = spawn.unitName(state.world, entity);
             view.member.drawNamed("{name} Lv.{level}", .{
                 .name = zhu.text.styled(name, .{ .color = view.label.option.color }),
                 .level = level.level,

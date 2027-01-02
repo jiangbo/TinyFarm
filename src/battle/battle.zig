@@ -206,11 +206,12 @@ fn settleVictory(sceneWorld: *World, enemy: ecs.Entity) void {
     if (rewards.exp > 0) {
         notice.addLineI18n(.@"reward.exp_gained", .{ .amount = rewards.exp });
     }
-    for (state.party.activeMembers()) |id| {
+    const members, const ids = battleWorld.slice(resource.Party.ActorId);
+    for (members, ids) |entity, id| {
         const level = rewards.levelUp(state.party, id) orelse continue;
         var stats: [48]u8 = undefined;
         var line: [160]u8 = undefined;
-        const name = state.avatar.memberName(id);
+        const name = spawn.unitName(&battleWorld, entity);
         const args = .{ name, level.level, level.stats(&stats) };
         notice.addLine(zhu.format(&line, "{s} Lv.{d} {s}", args));
     }
