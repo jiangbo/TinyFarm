@@ -45,7 +45,7 @@ pub fn enter(sceneWorld: *const World, enemy: ecs.Entity) void {
     spawn.enter(&battleWorld, sceneWorld, enemy, render.playerPortrait);
     state = State.init(&battleWorld);
     // 战斗面板的第四个队员位置留给返回按钮。
-    std.debug.assert(state.unitCount(.party) < 4);
+    std.debug.assert(battleWorld.count(resource.Party.ActorId) < 4);
 
     const color = sceneWorld.getResourcePtr(resource.Map).clearColor();
     effect.enter();
@@ -150,10 +150,9 @@ const lungeTime = 0.14;
 fn forwardOffset(result: State.Result, attack: bool) zhu.Vector2 {
     const actor = state.currentActor();
     if (result.target) |dest| {
-        const entity = state.entity(dest.side, dest.index);
-        if (entity != actor) {
+        if (dest.entity != actor) {
             const from = state.world.get(actor, component.Position);
-            const delta = state.world.get(entity, component.Position).sub(from);
+            const delta = state.world.get(dest.entity, component.Position).sub(from);
             const distance = delta.length();
             var step: f32 = 14;
             if (attack) step = std.math.clamp(distance * 0.34, 18, 64);

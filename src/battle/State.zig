@@ -17,9 +17,9 @@ const Self = @This();
 pub const Outcome = enum { ongoing, victory, defeat, escaped };
 
 pub const Action = union(enum) {
-    attack: usize,
-    skill: struct { id: config.Skill.Id, target: usize },
-    item: struct { id: config.Item.Id, target: usize },
+    attack: ecs.Entity,
+    skill: struct { id: config.Skill.Id, target: ecs.Entity },
+    item: struct { id: config.Item.Id, target: ecs.Entity },
     guard,
     escape,
 };
@@ -38,8 +38,7 @@ pub const Result = struct {
     next: NextTurn,
 
     pub const Target = struct {
-        side: Side,
-        index: usize,
+        entity: ecs.Entity,
         hpChange: i32 = 0,
         guarded: bool = false,
         addedStatus: ?Skill.Status = null,
@@ -120,25 +119,6 @@ pub fn sideOf(self: *const Self, unit: ecs.Entity) Side {
     return if (self.world.has(unit, spawn.Enemy)) .enemy else .party;
 }
 
-pub fn unitCount(self: *const Self, side: Side) usize {
-    return switch (side) {
-        .party => self.world.count(ActorId),
-        .enemy => self.world.count(spawn.Enemy),
-    };
-}
-
-pub fn entity(self: *const Self, side: Side, index: usize) ecs.Entity {
-    return self.world.getResourcePtr(spawn.Units).get(side, index);
-}
-
-pub fn vitals(self: *const Self, side: Side, index: usize) *Vitals {
-    return self.world.getPtr(self.entity(side, index), Vitals);
-}
-
-fn stats(self: *const Self, side: Side, index: usize) config.Stats {
-    return self.world.get(self.entity(side, index), config.Stats);
-}
-
 // 入场从队首选人，之后从当前行动者的下一位开始。
 fn selectTurn(self: *const Self, after: ?ecs.Entity) NextTurn {
     var first: ?ecs.Entity = null;
@@ -164,16 +144,10 @@ fn selectTurn(self: *const Self, after: ?ecs.Entity) NextTurn {
 
 pub fn resolve(self: *Self, action: Action) ?Result {
     const actor = self.currentActor();
-    var target: Result.Target = switch (action) {
-        .attack => |i| .{ .side = self.sideOf(actor).opponent(), .index = i },
-        .skill => |skill| .{
-            .side = switch (Skill.get(skill.id).scope) {
-                .oneAlly => self.sideOf(actor),
-                .oneEnemy => self.sideOf(actor).opponent(),
-            },
-            .index = skill.target,
-        },
-        .item => |item| .{ .side = .party, .index = item.target },
+    const entity = switch (action) {
+        .attack => |target| target,
+        .skill => |skill| skill.target,
+        .item => |item| item.target,
         .guard => {
             self.world.add(actor, spawn.Guarding{});
             return .{ .action = action, .next = self.selectTurn(actor) };
@@ -184,13 +158,13 @@ pub fn resolve(self: *Self, action: Action) ?Result {
             return .{ .action = action, .next = next };
         },
     };
-    if (target.index >= self.unitCount(target.side)) return null;
-    const targetEntity = self.entity(target.side, target.index);
-    const dest = self.world.getPtr(targetEntity, Vitals);
+    var target: Result.Target = .{ .entity = entity };
+    const dest = self.world.getPtr(entity, Vitals);
     const before = dest.hp;
     if (before <= 0) return null;
     switch (action) {
         .attack => {
+            std.debug.assert(self.sideOf(actor) != self.sideOf(entity));
             const damage = @max(1, self.world.get(actor, config.Stats).atk);
             self.dealDamage(&target, damage);
         },
@@ -198,6 +172,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
             if (!self.useSkill(actor, skill.id, &target)) return null;
         },
         .item => |item| {
+            std.debug.assert(self.world.has(entity, ActorId));
             const use = config.Item.get(item.id).battleUse orelse return null;
             std.debug.assert(use.scope == .oneAlly);
             const inventory = self.world.getResourcePtr(resource.Inventory);
@@ -207,7 +182,7 @@ pub fn resolve(self: *Self, action: Action) ?Result {
         .guard, .escape => unreachable,
     }
     target.hpChange = dest.hp - before;
-    self.world.add(targetEntity, spawn.ActionTarget{});
+    self.world.add(entity, spawn.ActionTarget{});
     return .{
         .action = action,
         .target = target,
@@ -227,11 +202,12 @@ pub fn enemyAction(self: *const Self) Action {
         if (best == null or action.rating > best.?.rating) best = action;
     }
 
-    var targets: [Party.maxSlots]usize = undefined;
+    var targets: [Party.maxSlots]ecs.Entity = undefined;
     var count: usize = 0;
-    for (0..self.unitCount(.party)) |i| {
-        if (self.vitals(.party, i).hp <= 0) continue;
-        targets[count] = i;
+    const members, _ = self.world.slice(ActorId);
+    for (members) |member| {
+        if (self.world.get(member, Vitals).hp <= 0) continue;
+        targets[count] = member;
         count += 1;
     }
     const target = targets[zhu.random.int(usize, 0, count)];
@@ -243,15 +219,16 @@ pub fn enemyAction(self: *const Self) Action {
 
 fn dealDamage(self: *Self, target: *Result.Target, damage: i32) void {
     if (damage <= 0) return;
-    const entityId = self.entity(target.side, target.index);
-    target.guarded = self.world.has(entityId, spawn.Guarding);
+    target.guarded = self.world.has(target.entity, spawn.Guarding);
     const amount = if (target.guarded) @max(1, @divTrunc(damage, 2)) else damage;
-    const dest = self.world.getPtr(entityId, Vitals);
+    const dest = self.world.getPtr(target.entity, Vitals);
     dest.hp = @max(0, dest.hp - amount);
 }
 
 fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target) bool {
     const skill = Skill.get(id);
+    const ally = self.sideOf(actor) == self.sideOf(result.entity);
+    std.debug.assert(ally == (skill.scope == .oneAlly));
     const caster = self.world.getPtr(actor, Vitals);
     std.debug.assert(skill.mpCost >= 0);
     if (caster.mp < skill.mpCost) return false;
@@ -260,16 +237,16 @@ fn useSkill(self: *Self, actor: ecs.Entity, id: Skill.Id, result: *Result.Target
     const source = self.world.get(actor, config.Stats);
     switch (skill.effect) {
         .physical => {
-            const dest = self.stats(result.side, result.index);
+            const dest = self.world.get(result.entity, config.Stats);
             self.dealDamage(result, source.atk * 4 - dest.def * 2);
         },
         .magical => |bonus| {
-            const dest = self.stats(result.side, result.index);
+            const dest = self.world.get(result.entity, config.Stats);
             const damage = source.mat * 3 + bonus - dest.mdf * 2;
             self.dealDamage(result, damage);
         },
         .heal => {
-            const target = self.vitals(result.side, result.index);
+            const target = self.world.getPtr(result.entity, Vitals);
             target.recoverHp(source.mat * 2 + 40);
         },
         .none => {},

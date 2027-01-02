@@ -368,8 +368,7 @@ fn syncTarget(world: *World) void {
     if (currentMenu() == .target) {
         const buttons = &targetMenu.buttons;
         if (buttons.hovered() orelse buttons.selected) |index| {
-            const units = world.getResourcePtr(spawn.Units);
-            world.setCurrent(units.get(targetMenu.side, index), spawn.Targeted);
+            world.setCurrent(targetMenu.targets(world)[index], spawn.Targeted);
             return;
         }
     }
@@ -380,14 +379,24 @@ const targetMenu = struct {
     var buttons = layout.listMenu.buttons;
     var side: spawn.Side = undefined;
 
+    // 倒下的单位保留实体，只有 Turn 按敏捷排序，目标列表保持入场顺序。
+    fn targets(world: *const World) []const ecs.Entity {
+        return switch (side) {
+            .party => world.slice(ActorId)[0],
+            .enemy => world.slice(spawn.Enemy)[0],
+        };
+    }
+
     fn enter(state: *const State, scope: config.Scope) void {
         side = switch (scope) {
             .oneEnemy => .enemy,
             .oneAlly => .party,
         };
-        const count = state.unitCount(side);
-        buttons.grid.count = count;
-        for (0..count) |i| buttons.setDisabled(i, state.vitals(side, i).hp <= 0);
+        const units = targets(state.world);
+        buttons.grid.count = units.len;
+        for (units, 0..) |entity, i| {
+            buttons.setDisabled(i, state.world.get(entity, spawn.Vitals).hp <= 0);
+        }
 
         const previous = cursors.get(state.actingMemberId().?).target;
         var selected: ?usize = null;
@@ -403,22 +412,22 @@ const targetMenu = struct {
         const index = selected orelse return null;
         const actor = state.actingMemberId().?;
         const cursor = cursors.getPtr(actor);
+        const entity = targets(state.world)[index];
         cursor.target = .{ .side = side, .index = index };
         switch (menuStack[depth - 2]) {
-            .actor => return .{ .attack = index },
+            .actor => return .{ .attack = entity },
             .skill => {
                 const id = config.Actor.get(actor).skills[cursor.skill.?];
-                return .{ .skill = .{ .id = id, .target = index } };
+                return .{ .skill = .{ .id = id, .target = entity } };
             },
-            .item => return .{ .item = .{ .id = cursor.item.?, .target = index } },
+            .item => return .{ .item = .{ .id = cursor.item.?, .target = entity } },
             else => unreachable,
         }
     }
 
     fn draw(state: *const State) void {
-        for (0..buttons.itemCount()) |i| {
+        for (targets(state.world), 0..) |entity, i| {
             const row = beginRow(&buttons, listOrigin, i, layout.command.listText);
-            const entity = state.entity(side, i);
             row.name.drawText(spawn.unitName(state.world, entity), row.origin);
             if (buttons.isDisabled(i)) {
                 row.value.drawI18n(.@"battle.target.ko", row.origin);
@@ -597,8 +606,7 @@ const log = struct {
         }
 
         const target = result.target.?;
-        const targetEntity = state.entity(target.side, target.index);
-        const name = spawn.unitName(state.world, targetEntity);
+        const name = spawn.unitName(state.world, target.entity);
         switch (result.action) {
             .attack => add(normal, .@"battle.log.attack", .{
                 .actor = actor,
@@ -624,7 +632,7 @@ const log = struct {
                 .amount = target.hpChange,
             });
         }
-        if (state.vitals(target.side, target.index).hp == 0) {
+        if (state.world.get(target.entity, spawn.Vitals).hp == 0) {
             add(style.system, .@"battle.log.defeated", .{ .target = name });
         } else if (target.addedStatus) |status| {
             const label = zhu.i18n.get(switch (status) {

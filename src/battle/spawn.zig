@@ -11,32 +11,12 @@ const Visual = zhu.motion.Visual;
 const Position = component.Position;
 const Actor = component.actor.Actor;
 
-pub const Side = enum {
-    enemy,
-    party,
-
-    pub fn opponent(self: Side) Side {
-        return if (self == .party) .enemy else .party;
-    }
-};
+pub const Side = enum { enemy, party };
 
 pub const maxMonsters = blk: {
     var count: usize = 0;
     for (std.enums.values(config.Troop)) |troop| count = @max(count, troop.count());
     break :blk count;
-};
-
-// 站位在整场战斗中保持不变，倒下的单位也保留实体。
-pub const Units = struct {
-    party: [resource.Party.maxSlots]ecs.Entity,
-    enemies: [maxMonsters]ecs.Entity,
-
-    pub fn get(self: *const Units, side: Side, index: usize) ecs.Entity {
-        return switch (side) {
-            .party => self.party[index],
-            .enemy => self.enemies[index],
-        };
-    }
 };
 
 // 仅用作 current 的键，记录菜单当前指向的参战实体。
@@ -231,7 +211,6 @@ pub fn enter(
     enemy: ecs.Entity,
     playerPortrait: zhu.Image,
 ) void {
-    var units: Units = undefined;
     const party = world.getResourcePtr(resource.Party);
     const avatar = sceneWorld.getResourcePtr(resource.Avatar);
     const members = party.activeMembers();
@@ -246,7 +225,7 @@ pub fn enter(
         const portraitName = config.Actor.get(id).portrait;
         const image = if (portraitName) |value| zhu.image(value) else playerPortrait;
         const portrait = Portrait{ .image = image };
-        units.party[i] = world.spawn(.{
+        _ = world.spawn(.{
             id, name, pos, sprite, Visual{}, portrait, vitals, stats, turn,
         });
     }
@@ -279,13 +258,12 @@ pub fn enter(
             text = zhu.format(&buffer, "{s} {d}", .{ baseName, identity.number });
         }
         const name = world.stringId(Name, text);
-        units.enemies[i] = world.spawn(.{
+        _ = world.spawn(.{
             identity, name, pos, sprite, Visual{}, portrait, vitals, stats, turn,
         });
     }
     // 同敏捷时保持入场顺序，队员在前，敌人在后。
     world.sort(Turn, {}, Turn.faster);
-    world.addResource(units);
     world.addResource(Round{});
 }
 
