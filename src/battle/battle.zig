@@ -25,6 +25,7 @@ const Actor = component.actor.Actor;
 
 var battleWorld: World = undefined;
 var focusTimer: zhu.Timer = .init(0.18);
+
 pub fn init(allocator: std.mem.Allocator) void {
     battleWorld = World.init(allocator);
     effect.init();
@@ -72,9 +73,72 @@ pub fn exit(sceneWorld: *World) void {
     battleWorld.reset();
 }
 
+pub fn update(delta: f32) State.Outcome {
+    const world = &battleWorld;
+    // 命中新建的特效和飘字已计入命中后的时间，避免重复推进。
+    effect.update(delta);
+    updateTimers(world, delta);
+
+    const outcome = updatePhase(world, delta);
+
+    updateMoves(world);
+    updateFades(world);
+    updateZooms(world);
+    updateSprites(world, delta);
+    updateHealthBar(world, delta);
+    updateVisuals(world);
+    return outcome;
+}
+
+fn updatePhase(world: *World, delta: f32) State.Outcome {
+    const phase = world.getResourcePtr(Phase);
+    switch (phase.*) {
+        .choose => {
+            var action: State.Action = undefined;
+            if (State.actingMember(world) != null) {
+                focusTimer.update(delta);
+                action = menu.update(world, delta) orelse return .ongoing;
+            } else {
+                action = State.enemyAction(world);
+            }
+            const resolved = State.resolve(world, action);
+            menu.showResult(world, if (resolved) action else null);
+            if (resolved) beginMotion(action);
+        },
+        .acting => {
+            if (updateMotion(world, delta)) return .ongoing;
+            State.finishAction(world);
+            switch (phase.*) {
+                .choose => beginTurn(),
+                .victory => {
+                    menu.victory.begin();
+                    zhu.sound.play(.battleVictory);
+                },
+                .defeat => menu.defeat.begin(),
+                .escaped => return .escaped,
+                .acting => unreachable,
+            }
+        },
+        .victory => if (menu.victory.update(delta)) return .victory,
+        .defeat => if (menu.defeat.update()) return .defeat,
+        .escaped => return .escaped,
+    }
+    return .ongoing;
+}
+
 fn beginTurn() void {
     focusTimer.restart();
     menu.beginTurn(&battleWorld);
+}
+
+pub fn draw() void {
+    render.draw(&battleWorld);
+    menu.draw(&battleWorld);
+    switch (battleWorld.getResourcePtr(Phase).*) {
+        .victory => |*rewards| menu.victory.draw(&battleWorld, rewards),
+        .defeat => menu.defeat.draw(),
+        .choose, .acting, .escaped => {},
+    }
 }
 
 // 战斗实体上独立挂载的 Timer 表示其生命周期。
@@ -92,23 +156,6 @@ fn updateTimers(world: *World, delta: f32) void {
 
 fn olderFirst(_: void, a: zhu.Timer, b: zhu.Timer) bool {
     return a.elapsed > b.elapsed;
-}
-
-// 血条在动作结束后仍可继续显示，选中目标时保持不透明。
-fn updateHealthBar(world: *World, delta: f32) void {
-    const target = world.current(spawn.Targeted);
-    if (target) |entity| _ = spawn.healthBar(world, entity);
-
-    var query = world.query(.{spawn.HealthBar}).reverse();
-    while (query.next()) |row| {
-        const bar = row.getPtr(spawn.HealthBar);
-        bar.remaining -= delta;
-        if (row.entity == target) {
-            bar.remaining = @max(bar.remaining, spawn.HealthBar.fadeTime);
-        } else if (bar.remaining <= 0) {
-            world.remove(row.entity, spawn.HealthBar);
-        }
-    }
 }
 
 fn updateMoves(world: *World) void {
@@ -143,54 +190,25 @@ fn updateSprites(world: *World, delta: f32) void {
     }
 }
 
-const windupTime = 0.08;
-const lungeTime = 0.14;
+// 血条在动作结束后仍可继续显示，选中目标时保持不透明。
+fn updateHealthBar(world: *World, delta: f32) void {
+    const target = world.current(spawn.Targeted);
+    if (target) |entity| _ = spawn.healthBar(world, entity);
 
-fn forwardOffset(target: ?ecs.Entity, attack: bool) zhu.Vector2 {
-    const actor = State.currentActor(&battleWorld);
-    if (target) |dest| {
-        if (dest != actor) {
-            const from = battleWorld.get(actor, component.Position);
-            const delta = battleWorld.get(dest, component.Position).sub(from);
-            const distance = delta.length();
-            var step: f32 = 14;
-            if (attack) step = std.math.clamp(distance * 0.34, 18, 64);
-            return delta.scale(step / distance);
+    var query = world.query(.{spawn.HealthBar}).reverse();
+    while (query.next()) |row| {
+        const bar = row.getPtr(spawn.HealthBar);
+        bar.remaining -= delta;
+        if (row.entity == target) {
+            bar.remaining = @max(bar.remaining, spawn.HealthBar.fadeTime);
+        } else if (bar.remaining <= 0) {
+            world.remove(row.entity, spawn.HealthBar);
         }
     }
-    return .xy(if (State.sideOf(&battleWorld, actor) == .party) -14 else 14, 0);
 }
 
-fn attackMotion(target: ecs.Entity) Motion {
-    return .{
-        .kind = .{ .attack = forwardOffset(target, true) },
-        .impact = windupTime + lungeTime,
-        .duration = 0.72,
-    };
-}
-
-fn castMotion(target: ?ecs.Entity, impact: f32, duration: f32) Motion {
-    return .{
-        .kind = .{ .cast = forwardOffset(target, false) },
-        .impact = impact,
-        .duration = duration,
-    };
-}
-
-fn impactEffect(action: State.Action, hpChange: i32) ?spawn.EffectKind {
-    return switch (action) {
-        .attack => .hit,
-        .skill => |skill| switch (skill.id) {
-            .attack => .hit,
-            .bash => if (hpChange < 0) .hit else null,
-            .fire_1 => .fire,
-            .thunder_1 => .thunder,
-            .heal_1 => .heal,
-            .poison_spit => null,
-        },
-        .guard, .escape, .item => null,
-    };
-}
+const windupTime = 0.08;
+const lungeTime = 0.14;
 
 fn beginMotion(action: State.Action) void {
     _, const targets = battleWorld.slice(spawn.ActionTarget);
@@ -209,6 +227,52 @@ fn beginMotion(action: State.Action) void {
         .escape => .{ .kind = .escape, .impact = 0.16, .duration = 0.46 },
     };
     battleWorld.add(State.currentActor(&battleWorld), motion);
+}
+
+fn attackMotion(target: ecs.Entity) Motion {
+    return .{
+        .kind = .{ .attack = forwardOffset(target, true) },
+        .impact = windupTime + lungeTime,
+        .duration = 0.72,
+    };
+}
+
+fn castMotion(target: ?ecs.Entity, impact: f32, duration: f32) Motion {
+    return .{
+        .kind = .{ .cast = forwardOffset(target, false) },
+        .impact = impact,
+        .duration = duration,
+    };
+}
+
+fn forwardOffset(target: ?ecs.Entity, attack: bool) zhu.Vector2 {
+    const actor = State.currentActor(&battleWorld);
+    if (target) |dest| {
+        if (dest != actor) {
+            const from = battleWorld.get(actor, component.Position);
+            const delta = battleWorld.get(dest, component.Position).sub(from);
+            const distance = delta.length();
+            var step: f32 = 14;
+            if (attack) step = std.math.clamp(distance * 0.34, 18, 64);
+            return delta.scale(step / distance);
+        }
+    }
+    return .xy(if (State.sideOf(&battleWorld, actor) == .party) -14 else 14, 0);
+}
+
+fn impactEffect(action: State.Action, hpChange: i32) ?spawn.EffectKind {
+    return switch (action) {
+        .attack => .hit,
+        .skill => |skill| switch (skill.id) {
+            .attack => .hit,
+            .bash => if (hpChange < 0) .hit else null,
+            .fire_1 => .fire,
+            .thunder_1 => .thunder,
+            .heal_1 => .heal,
+            .poison_spit => null,
+        },
+        .guard, .escape, .item => null,
+    };
 }
 
 // 返回行动是否仍在播放。结束帧先补齐命中表现，再移除动作。
@@ -263,6 +327,65 @@ fn updateBarRatio(world: *World, entity: ecs.Entity, step: f32) void {
     bar.ratio = zhu.approach(bar.ratio, ratio, step);
 }
 
+fn updateVisuals(world: *World) void {
+    const actor = State.actingMember(world);
+    const victory = world.getResourcePtr(Phase).* == .victory;
+    const target = world.current(spawn.Targeted);
+    var query = world.query(.{ Sprite, spawn.Vitals, Visual });
+    while (query.next()) |row| {
+        const entity = row.entity;
+        const alive = row.get(spawn.Vitals).displayHp > 0;
+        const visual = row.getPtr(Visual);
+        visual.* = pose(world, entity, alive);
+        if (victory and alive and State.sideOf(world, entity) == .party) {
+            const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
+            visual.offset = visual.offset.add(.xy(-8, -2 + bob));
+            visual.color = .rgb(1.10, 1.08, 0.90);
+        } else if (actor == entity) {
+            const step = zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut));
+            visual.offset = visual.offset.add(step);
+        }
+
+        const sprite = row.getPtr(Sprite);
+        sprite.shadow = if (alive) .normal else .hidden;
+        if (target == entity) {
+            if (alive) sprite.shadow = .highlighted;
+            visual.color = zhu.Color.rgb(255, 209, 107).toFloat();
+            visual.alpha = 1;
+        }
+    }
+}
+
+fn pose(world: *const World, entity: ecs.Entity, alive: bool) Visual {
+    var result: Visual = .{};
+    var fall = zhu.motion.Progress.init(1);
+    var flash = false;
+    if (world.get(entity, ?Motion)) |motion| applyMotion(world, &result, motion);
+    if (world.get(entity, ?spawn.ActionTarget)) |target| {
+        const motion = world.get(State.currentActor(world), Motion);
+        const t = (motion.elapsed - motion.impact) / 0.30;
+        const hit = target.hpChange < 0 or target.addedStatus != null;
+        if (t >= 0 and t <= 1 and hit) {
+            const direction: f32 = if (@sin(t * pi * 10) >= 0) 1 else -1;
+            result.offset.x += direction * (1 - t) * 7;
+            flash = true;
+        }
+        const start = @max(0.36, motion.impact);
+        fall = zhu.motion.Progress.range(start, motion.duration, motion.elapsed)
+            .ease(.smoothstep);
+    }
+    if (!alive) {
+        result.offset.y += fall.scale(10);
+        result.radian = fall.scale(pi / 2.0);
+        const color = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
+        result.color = color.toFloat();
+        result.alpha = 0.65 * fall.mix(1, 0.38);
+    } else if (flash) {
+        result.color = .rgb(1.32, 0.52, 0.52);
+    }
+    return result;
+}
+
 fn applyMotion(world: *const World, visual: *Visual, motion: Motion) void {
     const elapsed = motion.elapsed;
     const duration = motion.duration;
@@ -308,118 +431,6 @@ fn applyMotion(world: *const World, visual: *Visual, motion: Motion) void {
             visual.scale = .all(pulse.mix(1, 1.035));
         },
     }
-}
-
-fn pose(world: *const World, entity: ecs.Entity, alive: bool) Visual {
-    var result: Visual = .{};
-    var fall = zhu.motion.Progress.init(1);
-    var flash = false;
-    if (world.get(entity, ?Motion)) |motion| applyMotion(world, &result, motion);
-    if (world.get(entity, ?spawn.ActionTarget)) |target| {
-        const motion = world.get(State.currentActor(world), Motion);
-        const t = (motion.elapsed - motion.impact) / 0.30;
-        const hit = target.hpChange < 0 or target.addedStatus != null;
-        if (t >= 0 and t <= 1 and hit) {
-            const direction: f32 = if (@sin(t * pi * 10) >= 0) 1 else -1;
-            result.offset.x += direction * (1 - t) * 7;
-            flash = true;
-        }
-        const start = @max(0.36, motion.impact);
-        fall = zhu.motion.Progress.range(start, motion.duration, motion.elapsed)
-            .ease(.smoothstep);
-    }
-    if (!alive) {
-        result.offset.y += fall.scale(10);
-        result.radian = fall.scale(pi / 2.0);
-        const color = if (flash) Color.rgb(151, 64, 73) else Color.rgb(115, 122, 140);
-        result.color = color.toFloat();
-        result.alpha = 0.65 * fall.mix(1, 0.38);
-    } else if (flash) {
-        result.color = .rgb(1.32, 0.52, 0.52);
-    }
-    return result;
-}
-
-fn updateVisuals(world: *World) void {
-    const actor = State.actingMember(world);
-    const victory = world.getResourcePtr(Phase).* == .victory;
-    const target = world.current(spawn.Targeted);
-    var query = world.query(.{ Sprite, spawn.Vitals, Visual });
-    while (query.next()) |row| {
-        const entity = row.entity;
-        const alive = row.get(spawn.Vitals).displayHp > 0;
-        const visual = row.getPtr(Visual);
-        visual.* = pose(world, entity, alive);
-        if (victory and alive and State.sideOf(world, entity) == .party) {
-            const bob = @sin(menu.victory.elapsed * std.math.tau * 1.2) * 2;
-            visual.offset = visual.offset.add(.xy(-8, -2 + bob));
-            visual.color = .rgb(1.10, 1.08, 0.90);
-        } else if (actor == entity) {
-            const step = zhu.Vector2.xy(-12, -2).scale(focusTimer.ease(.quadOut));
-            visual.offset = visual.offset.add(step);
-        }
-
-        const sprite = row.getPtr(Sprite);
-        sprite.shadow = if (alive) .normal else .hidden;
-        if (target == entity) {
-            if (alive) sprite.shadow = .highlighted;
-            visual.color = zhu.Color.rgb(255, 209, 107).toFloat();
-            visual.alpha = 1;
-        }
-    }
-}
-
-pub fn update(delta: f32) State.Outcome {
-    const world = &battleWorld;
-    // 命中新建的特效和飘字已计入命中后的时间，避免重复推进。
-    effect.update(delta);
-    updateTimers(world, delta);
-
-    const outcome = updatePhase(world, delta);
-
-    updateMoves(world);
-    updateFades(world);
-    updateZooms(world);
-    updateSprites(world, delta);
-    updateHealthBar(world, delta);
-    updateVisuals(world);
-    return outcome;
-}
-
-fn updatePhase(world: *World, delta: f32) State.Outcome {
-    const phase = world.getResourcePtr(Phase);
-    switch (phase.*) {
-        .choose => {
-            var action: State.Action = undefined;
-            if (State.actingMember(world) != null) {
-                focusTimer.update(delta);
-                action = menu.update(world, delta) orelse return .ongoing;
-            } else {
-                action = State.enemyAction(world);
-            }
-            const resolved = State.resolve(world, action);
-            menu.showResult(world, if (resolved) action else null);
-            if (resolved) beginMotion(action);
-        },
-        .acting => {
-            if (updateMotion(world, delta)) return .ongoing;
-            State.finishAction(world);
-            switch (phase.*) {
-                .choose => beginTurn(),
-                .victory => {
-                    menu.victory.begin();
-                    zhu.sound.play(.battleVictory);
-                },
-                .defeat => menu.defeat.begin(),
-                .escaped => return .escaped,
-                .acting => unreachable,
-            }
-        },
-        .victory => if (menu.victory.update(delta)) return .victory,
-        .defeat => if (menu.defeat.update()) return .defeat,
-        .escaped => return .escaped,
-    }
-    return .ongoing;
 }
 
 fn settleVictory(
@@ -494,14 +505,4 @@ fn resetEnemy(sceneWorld: *World, enemy: ecs.Entity) void {
     wander.moving = false;
     wander.waitTimer = encounter.cooldown;
     wander.stuckTimer = 0;
-}
-
-pub fn draw() void {
-    render.draw(&battleWorld);
-    menu.draw(&battleWorld);
-    switch (battleWorld.getResourcePtr(Phase).*) {
-        .victory => |*rewards| menu.victory.draw(&battleWorld, rewards),
-        .defeat => menu.defeat.draw(),
-        .choose, .acting, .escaped => {},
-    }
 }
